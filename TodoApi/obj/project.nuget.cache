@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "BTI8/I6g19I=",
+  "dgSpecHash": "OuYspMt/YUE=",
   "success": true,
-  "projectFilePath": "C:\\Users\\henri\\Desktop\\nunopsilva-dddnetcore-c2122b82f1b9\\TodoApi\\TodoApi.csproj",
+  "projectFilePath": "C:\\Users\\henri\\Desktop\\LEI-SEM5-PI-2025-26-3DK-02\\TodoApi\\TodoApi.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\henri\\.nuget\\packages\\microsoft.aspnetcore.openapi\\9.0.0\\microsoft.aspnetcore.openapi.9.0.0.nupkg.sha512",
     "C:\\Users\\henri\\.nuget\\packages\\microsoft.entityframeworkcore\\9.0.9\\microsoft.entityframeworkcore.9.0.9.nupkg.sha512",
