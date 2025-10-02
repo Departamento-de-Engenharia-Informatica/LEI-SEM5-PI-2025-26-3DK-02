@@ -3,143 +3,228 @@
 
 package DomainModel {
 
-'Entidades
+  ' =======================
+  ' PHYSICAL RESOURCES
+  ' =======================
+  package PhysicalResources {
 
-class PortAuthority{}
+    class Docks {
+      +capacity
+    }
 
-class PortAuthorityOfficer {
+    class Yards {
+    }
+
+    class Containers {
+      +containerID
+    }
+
+    class Warehouses {
+    }
+
+    class Cranes {
+    }
+
+    class CraneTypes {
+    }
+
+    class Trucks {
+    }
+
+    class PlateNumber {
+      +number
+      +country
+    }
+
+    class TerminalTractors {
+    }
+
+    class Vessels {
+      +imo
+      +size
+      +type
+      +cargo capacity
+      +length of dock
+      +number of sts cranes
+      +volume of containers
+    }
+  }
+
+  class TEUCapacity {
+    +bays
+    +rows
+    +tiers
+  }
+
+  class VesselType {
+  }
+
+  ' =======================
+  ' HUMAN RESOURCES
+  ' =======================
+  package HumanResources {
+
+    class Staff {
+      +staffID
+      +mecanographicNumber
+      +name
+      +role
+    }
+  }
+
+  class PortAuthority {
+  }
+
+  class PortAuthorityOfficer {
+  }
+
+  class ShippingAgent {
+  }
+
+  class ShippingAgentRepresentative {
+  }
+
+  class LogisticsOperator {
+  }
+
+  ' =======================
+  ' OPERATIONAL ENTITIES
+  ' =======================
+  enum Operations {
+    LOADING
+    UNLOADING
+  }
+
+  class VesselVisit {
+  }
+
+  class VesselVisitStatus {
+    APPROVED
+    REJECTED
+  }
+
+  class VesselVisitNotification {
+    +ETA
+    +ETD
+    +volume
+    +specialHandlingRequirements
+  }
+
+  class CrewInformation {
+    +captainsName
+    +numberOfCrewMembers
+  }
+
+  class OperationalWindow {
+    +startTime
+    +endTime
+  }
+
+  class OperationalCapacity {
+  }
+
+  enum CurrentAvailabilityStatus {
+    AVAILABLE
+    UNAVAILABLE
+    OUT OF SERVICE
+  }
+
+  class OperatingStaffRequirements {
+    +qualifications
+  }
+
+  class SetupTime {
+  }
+
+  enum StaffStatus {
+    AVAILABLE
+    UNAVAILABLE
+    REASSIGNED
+    ON LEAVE
+    TRAINING
+  }
+
+  class Cargo {
+  }
+
+  enum CargoType {
+    REEFERS
+    HAZARDOUS
+    GENERAL
+    OVERSIZE
+    ELECTRONICS
+    OTHER
+  }
+
+  enum OperationalTasks {
+    UNLOADING CONTAINER
+    MOVING CARGO TO YARD
+    ALLOCATING CRANES
+    ALLOCATING TRUCKS
+  }
+
+  class OperationalConditions {
+  }
+
+  class CargoManifest {
+    +nrOfContainers
+    +containersPosition
+  }
+
+  enum ManifestType {
+    LOADING
+    UNLOADING
+  }
+
+  ' =======================
+  ' RELATIONSHIPS
+  ' =======================
+
+  ' Authorities & Agents
+  PortAuthority "1" -- "0..*" PortAuthorityOfficer
+  ShippingAgent "1" -- "1..*" ShippingAgentRepresentative
+
+  ' Vessel & Visits
+  Vessels ---|> VesselType
+  VesselType ---|> TEUCapacity
+  VesselVisitNotification --|> CrewInformation
+  Vessels "1" -- "0..*" VesselVisit
+  VesselVisit "1" -- "1" VesselVisitStatus
+  VesselVisit "1" -- "0..2" CargoManifest
+  VesselVisit -- "0..1" Docks : assigned to >
+
+  ' Operational Tasks & Conditions
+  OperationalTasks "1" -- "0..*" Docks : assigned to >
+  OperationalConditions "1" -- "0..*" Docks : affects >
+
+  ' Cargo & Manifests
+  Cargo "1" -- "1" Containers : is stored in >
+  CargoManifest "1" -- "0..*" Cargo : contains >
+  Cargo "1" -- "1" CargoType : is of type >
+  CargoManifest "1" -- "1" ManifestType : is of type >
+
+  ' Equipment
+  Cranes "1" -- "1" CraneTypes : is of type >
+  Cranes "1" -- "1" CurrentAvailabilityStatus : has status >
+  Cranes "1" -- "0..*" OperationalWindow : works in >
+  Cranes "1" -- "1" SetupTime : requires >
+  Cranes "1" --- "1" OperationalCapacity : has >
+
+  Trucks "1" -- "1" CurrentAvailabilityStatus : has status >
+  Trucks "1" -- "0..*" OperationalWindow : works in >
+  Trucks "1" -- "1" PlateNumber : has >
+  Trucks "1" -- "1" SetupTime : requires >
+  Trucks "1" --- "1" OperationalCapacity : has >
+
+  TerminalTractors "1" -- "1" CurrentAvailabilityStatus : has status >
+
+  Yards "1" -- "0..*" Containers : stores >
+  Warehouses "1" -- "0..*" Containers : stores >
+
+  ' Staff
+  Staff "1" -- "1" StaffStatus : has status >
+  Staff "1" -- "0..*" OperationalWindow : works in >
+  Staff "1" -- "0..*" OperatingStaffRequirements : has >
 }
 
-class ShippingAgent {}
-class ShippingAgentRepresentative {
-}
-
-class LogisticsOperator {
-}
-
-class Docks {
-
-+capacity
-
-}
-
-class Yards {
-}
-
-class Containers{
-
-}
-
-
-class Warehouses {
-}
-
-
-enum Operations {
-LOADING
-UNLOADING
-
-}
-
-class Cranes {
-}
-class CraneTypes {
-}
-class Trucks {
-}
-class TerminalTractors {
-}
-class Vessels{
-+imo
-+size
-+type
-+cargo capacity
-+length of dock
-+ number of sts cranes
-+volume of containers
-
-
-}
-
-class TEUCapacity{
-+bays
-+rows
-+tiers
-}
-
-class VesselType{
-}
-
-
-
-
-
-class VesselVisit{}
-
-class VesselVisitStatus{
-APPROVED
-REJECTED
-}
-
-class VesselVisitNotification{
-+ETA
-+ETD
-+volume
-+specialHandlingRequirements
-}
-
-class CrewInformation{
-+captainsName
-+numberOfCrewMembers
-}
-
-class OperationalWindow{}
-
-class OperationalCapacity{}
-
-enum CurrentAvailabilityStatus{}
-
-class OperatingStaffRequirements{}
-
-class SetupTime{}
-
-class Staff{}
-
-enum StaffStatus {}
-
-class Cargo {
-}
-
-class CargoType {
-}
-
-
-
-
-
-
-
-
-
-
-
-'Packages PHYSICAL RESOURCES HUMAN RESOURCES
-
-
-
-'Ligações
-PortAuthority "1" -- "0..*" PortAuthorityOfficer
-ShippingAgent "1" -- "1..*" ShippingAgentRepresentative
-
-'Vessel
-Vessels --|> VesselType
-VesselType --|> TEUCapacity
-VesselVisitNotification --|> CrewInformation
-Vessels "1" -- "0..*" VesselVisit
-VesselVisit "1" -- "1" VesselVisitStatus
-
-VesselVisit -- "0..1" Docks : assigned to >
-
-
-}
 @enduml
