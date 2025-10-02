@@ -1,0 +1,145 @@
+@startuml
+'https://plantuml.com/sequence-diagram
+
+package DomainModel {
+
+'Entidades
+
+class PortAuthority{}
+
+class PortAuthorityOfficer {
+}
+
+class ShippingAgent {}
+class ShippingAgentRepresentative {
+}
+
+class LogisticsOperator {
+}
+
+class Docks {
+
++capacity
+
+}
+
+class Yards {
+}
+
+class Containers{
+
+}
+
+
+class Warehouses {
+}
+
+
+enum Operations {
+LOADING
+UNLOADING
+
+}
+
+class Cranes {
+}
+class CraneTypes {
+}
+class Trucks {
+}
+class TerminalTractors {
+}
+class Vessels{
++imo
++size
++type
++cargo capacity
++length of dock
++ number of sts cranes
++volume of containers
+
+
+}
+
+class TEUCapacity{
++bays
++rows
++tiers
+}
+
+class VesselType{
+}
+
+
+
+
+
+class VesselVisit{}
+
+class VesselVisitStatus{
+APPROVED
+REJECTED
+}
+
+class VesselVisitNotification{
++ETA
++ETD
++volume
++specialHandlingRequirements
+}
+
+class CrewInformation{
++captainsName
++numberOfCrewMembers
+}
+
+class OperationalWindow{}
+
+class OperationalCapacity{}
+
+enum CurrentAvailabilityStatus{}
+
+class OperatingStaffRequirements{}
+
+class SetupTime{}
+
+class Staff{}
+
+enum StaffStatus {}
+
+class Cargo {
+}
+
+class CargoType {
+}
+
+
+
+
+
+
+
+
+
+
+
+'Packages PHYSICAL RESOURCES HUMAN RESOURCES
+
+
+
+'Ligações
+PortAuthority "1" -- "0..*" PortAuthorityOfficer
+ShippingAgent "1" -- "1..*" ShippingAgentRepresentative
+
+'Vessel
+Vessels --|> VesselType
+VesselType --|> TEUCapacity
+VesselVisitNotification --|> CrewInformation
+Vessels "1" -- "0..*" VesselVisit
+VesselVisit "1" -- "1" VesselVisitStatus
+
+VesselVisit -- "0..1" Docks : assigned to >
+
+
+}
+@enduml
