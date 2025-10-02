@@ -10,6 +10,8 @@ package DomainModel {
 
     class Docks {
       +capacity
+      +numberOfSTSCranes
+      +length
     }
 
     class Yards {
@@ -26,6 +28,8 @@ package DomainModel {
     }
 
     class CraneTypes {
+      +STSCranes
+      +YardGantryCranes
     }
 
     class Trucks {
@@ -44,7 +48,6 @@ package DomainModel {
       +size
       +type
       +cargo capacity
-      +length of dock
       +number of sts cranes
       +volume of containers
     }
@@ -65,17 +68,30 @@ package DomainModel {
   package HumanResources {
 
     class Staff {
-      +staffID
       +mecanographicNumber
       +name
+      +email
+      +phoneNumber
       +role
+    }
+
+    class PortAuthorityOfficer {
+    }
+
+    class LogisticsOperator {
     }
   }
 
   class PortAuthority {
+      }
+
+  class AuthorizationRequest{
   }
 
-  class PortAuthorityOfficer {
+  enum RequestStatus{
+    +approved
+    +rejected
+    +pending
   }
 
   class ShippingAgent {
@@ -84,8 +100,7 @@ package DomainModel {
   class ShippingAgentRepresentative {
   }
 
-  class LogisticsOperator {
-  }
+
 
   ' =======================
   ' OPERATIONAL ENTITIES
@@ -116,6 +131,7 @@ package DomainModel {
   }
 
   class OperationalWindow {
+    +weekDays
     +startTime
     +endTime
   }
@@ -182,18 +198,29 @@ package DomainModel {
 
   ' Authorities & Agents
   PortAuthority "1" -- "0..*" PortAuthorityOfficer
+  PortAuthority "1" -- "1" AuthorizationRequest: validates
+  PortAuthority "1" -- "1" VesselVisitNotification: validates
+
+  AuthorizationRequest "1" -- "1" RequestStatus
+  ShippingAgent "1" -- "1" AuthorizationRequest: submits
   ShippingAgent "1" -- "1..*" ShippingAgentRepresentative
+  ShippingAgent "1" -- "1" VesselVisitNotification: submits
+  ShippingAgent "1" -- "1" Vessels: represent
 
   ' Vessel & Visits
   Vessels ---|> VesselType
+  Vessels "1" -- "0..*" VesselVisit
   VesselType ---|> TEUCapacity
   VesselVisitNotification --|> CrewInformation
-  Vessels "1" -- "0..*" VesselVisit
+  VesselVisitNotification "1" -- "1" VesselVisit
+  VesselVisitNotification "1" -- "1" RequestStatus
+
   VesselVisit "1" -- "1" VesselVisitStatus
   VesselVisit "1" -- "0..2" CargoManifest
   VesselVisit -- "0..1" Docks : assigned to >
 
   ' Operational Tasks & Conditions
+  LogisticsOperator "1" -- "1..*" OperationalTasks: define and schedule
   OperationalTasks "1" -- "0..*" Docks : assigned to >
   OperationalConditions "1" -- "0..*" Docks : affects >
 
@@ -220,6 +247,12 @@ package DomainModel {
 
   Yards "1" -- "0..*" Containers : stores >
   Warehouses "1" -- "0..*" Containers : stores >
+
+  Docks "1" -- "0..*" Trucks
+  Docks "1" -- "0..*" Warehouses
+  Docks "1" -- "0..*" Yards
+  Docks "1" -- "0..*" Cranes
+  Docks "1" -- "0..*" TerminalTractors
 
   ' Staff
   Staff "1" -- "1" StaffStatus : has status >
