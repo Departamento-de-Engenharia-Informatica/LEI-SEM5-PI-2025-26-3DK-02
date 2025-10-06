@@ -14,7 +14,7 @@
 
 ## 2. Requirements
 
-**US 2.2.3** – As a Shipping Agent Representative, I want to view the status of all my submitted Vessel Visit Notifications, so that I am always informed about the decisions of the Port Authority.
+**US 2.2.10** – As a Shipping Agent Representative, I want to view the status of all my submitted Vessel Visit Notifications, so that I am always informed about the decisions of the Port Authority.
 
 ### 2.1 Customer specifications and clarifications
 
@@ -25,21 +25,21 @@
 
 ### 2.2 Acceptance Criteria:
 
-- **US2.2.3.1** The system must allow a Shipping Agent Representative to view all Vessel Visit Notifications (VVNs) that they have submitted.  
-- **US2.2.3.2** The system must also allow the user to view VVNs submitted by other representatives from the same shipping agent organization.  
-- **US2.2.3.3** Each Vessel Visit Notification must display the following information:
+- **US2.2.10.1** The system must allow a Shipping Agent Representative to view all Vessel Visit Notifications (VVNs) that they have submitted.  
+- **US2.2.10.2** The system must also allow the user to view VVNs submitted by other representatives from the same shipping agent organization.  
+- **US2.2.10.3** Each Vessel Visit Notification must display the following information:
   - Vessel name and IMO number  
   - Submission date and time  
   - Current status (`In Progress`, `Pending`, `Approved`, `Rejected`)  
   - Dock assignment (if approved)  
   - Rejection reason (if rejected)  
-- **US2.2.3.4** The system must support filtering VVNs by:
+- **US2.2.10.4** The system must support filtering VVNs by:
   - Vessel name or IMO number  
   - Status  
   - Representative  
   - Submission date or time range  
-- **US2.2.3.5** The system must indicate if the list is empty or if no VVNs match the filter criteria.  
-- **US2.2.3.6** The system must display a clear success or error message in case of data retrieval issues.  
+- **US2.2.10.5** The system must indicate if the list is empty or if no VVNs match the filter criteria.  
+- **US2.2.10.6** The system must display a clear success or error message in case of data retrieval issues.  
 
 ### 2.3 Dependencies/References:
 
