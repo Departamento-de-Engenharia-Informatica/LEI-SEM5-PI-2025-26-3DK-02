@@ -18,11 +18,11 @@ namespace DDDSample1.Controllers
             _service = service;
         }
 
-        // GET: api/Docks?search=container
+        // GET: api/Docks
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<DockDTO>>> GetAll([FromQuery] string search)
+        public async Task<ActionResult<IEnumerable<DockDTO>>> GetAll()
         {
-            return await _service.GetAllAsync(search);
+            return await _service.GetAllAsync();
         }
 
         // GET: api/Docks/5
@@ -36,28 +36,10 @@ namespace DDDSample1.Controllers
 
         // POST: api/Docks
         [HttpPost]
-        public async Task<ActionResult<DockDTO>> Create(DockDTO dto)
+        public async Task<ActionResult<DockDTO>> Create(CreatingDockDTO dto)
         {
             var dock = await _service.AddAsync(dto);
             return CreatedAtAction(nameof(GetById), new { id = dock.Id }, dock);
-        }
-
-        // PUT: api/Docks/5
-        [HttpPut("{id}")]
-        public async Task<ActionResult<DockDTO>> Update(Guid id, DockDTO dto)
-        {
-            if (id != dto.Id) return BadRequest();
-
-            try
-            {
-                var dock = await _service.UpdateAsync(dto);
-                if (dock == null) return NotFound();
-                return Ok(dock);
-            }
-            catch (BusinessRuleValidationException ex)
-            {
-                return BadRequest(new { Message = ex.Message });
-            }
         }
 
         // DELETE: api/Docks/5

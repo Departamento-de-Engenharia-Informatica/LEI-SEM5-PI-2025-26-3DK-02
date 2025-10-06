@@ -14,7 +14,6 @@ namespace DDDSample1.Domain.Docks
         public float Depth { get; private set; }
         public float MaxDraft { get; private set; }
         public int STSCranes { get; private set; }
-        public bool Active { get; private set; }
 
         private Dock()
         {
@@ -26,11 +25,11 @@ namespace DDDSample1.Domain.Docks
         float maxDraft, int STSCranes)
         {
             this.Id = new DockId(Guid.NewGuid());
-            this.name = name;
-            this.location = location;
-            this.lenght = lenght;
-            this.dephth = dephth;
-            this.maxDraft = maxDraft;
+            this.Name = name;
+            this.Location = location;
+            this.Length = lenght;
+            this.Depth = dephth;
+            this.MaxDraft = maxDraft;
             this.STSCranes = STSCranes;
             this.Active = true;
         }
@@ -42,11 +41,11 @@ namespace DDDSample1.Domain.Docks
             if (!this.Active)
                 throw new BusinessRuleValidationException("Inactive dock cannot be updated.");
 
-            this.name = name;
-            this.location = location;
-            this.lenght = lenght;
-            this.dephth = dephth;
-            this.maxDraft = maxDraft;
+            this.Name = name;
+            this.Location = location;
+            this.Length = lenght;
+            this.Depth = dephth;
+            this.MaxDraft = maxDraft;
             this.STSCranes = STSCranes;
         }
         

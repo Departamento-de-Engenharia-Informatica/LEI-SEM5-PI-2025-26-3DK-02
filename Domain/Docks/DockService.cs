@@ -15,77 +15,26 @@ namespace DDDSample1.Domain.Docks
             this._unitOfWork = unitOfWork;
             this._repo = repo;
         }
-        
+
 
 
         public async Task<List<DockDTO>> GetAllAsync()
         {
             var list = await this._repo.GetAllAsync();
 
-            List<DockDTO> listDto = list.ConvertAll<DockDTO>(cat => new DockDTO
-            {
-                Id = cat.Id.AsGuid(),
-                name = cat.name,
-                location = cat.location,
-                lenght = cat.lenght,
-                dephth = cat.dephth,
-                maxDraft = cat.maxDraft,
-                STSCranes = cat.STSCranes,
-                Active = cat.Active
-            });
+            List<DockDTO> listDto = list.ConvertAll(cat => toDTO(cat));
 
             return listDto;
         }
-        
+
         public async Task<DockDTO> AddAsync(CreatingDockDTO dto)
         {
-            var dock = new Dock(dto.name, dto.location, dto.lenght, dto.dephth, dto.maxDraft, dto.STSCranes);
+            var dock = new Dock(dto.Name, dto.Location, dto.Length, dto.Depth, dto.MaxDraft, dto.STSCranes);
             await this._repo.AddAsync(dock);
             await this._unitOfWork.CommitAsync();
 
-            return new DockDTO
-            {
-                Id = dock.Id.AsGuid(),
-                name = dock.name,
-                location = dock.location,
-                lenght = dock.lenght,
-                dephth = dock.dephth,
-                maxDraft = dock.maxDraft,
-                STSCranes = dock.STSCranes,
-                Active = dock.Active
-            };
-        }     
-           
-        public async Task<DockDTO> UpdateAsync(DockDTO dto)
-        {
-            var dock = await this._repo.GetByIdAsync(new DockId(dto.Id));
-
-            if (dock == null)
-                return null;
-
-            // change all field
-            dock.ChangeName(dto.name);
-            dock.ChangeLocation(dto.location);
-            dock.ChangeLenght(dto.lenght);
-            dock.ChangeDephth(dto.dephth);
-            dock.ChangeMaxDraft(dto.maxDraft);
-            dock.ChangeSTSCranes(dto.STSCranes);
-
-            await this._unitOfWork.CommitAsync();
-
-            return new DockDTO
-            {
-                Id = dock.Id.AsGuid(),
-                name = dock.name,
-                location = dock.location,
-                lenght = dock.lenght,
-                dephth = dock.dephth,
-                maxDraft = dock.maxDraft,
-                STSCranes = dock.STSCranes,
-                Active = dock.Active
-            };
+            return toDTO(dock);
         }
-
         public async Task<DockDTO> GetByIdAsync(DockId id)
         {
             var cat = await this._repo.GetByIdAsync(id);
@@ -93,58 +42,38 @@ namespace DDDSample1.Domain.Docks
             if (cat == null)
                 return null;
 
-            return new DockDTO
-            {
-                Id = cat.Id.AsGuid(),
-                name = cat.name,
-                location = cat.location,
-                lenght = cat.lenght,
-                dephth = cat.dephth,
-                maxDraft = cat.maxDraft,
-                STSCranes = cat.STSCranes,
-                Active = cat.Active
-            };
+            return toDTO(cat);
 
         }
 
         public async Task<DockDTO> InactivateAsync(DockId id)
         {
-            var dock = await this._repo.GetByIdAsync(id); 
+            var dock = await this._repo.GetByIdAsync(id);
 
             if (dock == null)
-                return null;   
+                return null;
 
             // change all fields
             dock.MarkAsInative();
-            
+
             await this._unitOfWork.CommitAsync();
 
-            return new DockDTO { Id = dock.Id.AsGuid(), 
-                name = dock.name,
-                location = dock.location,
-                lenght = dock.lenght,
-                dephth = dock.dephth,
-                maxDraft = dock.maxDraft,
-                STSCranes = dock.STSCranes,
-                Active = dock.Active
-             };
+            return toDTO(dock);
         }
         
-
-         public async Task<CategoryDto> DeleteAsync(CategoryId id)
+        private DockDTO toDTO(Dock dock)
         {
-            var category = await this._repo.GetByIdAsync(id); 
-
-            if (category == null)
-                return null;   
-
-            if (category.Active)
-                throw new BusinessRuleValidationException("It is not possible to delete an active category.");
-            
-            this._repo.Remove(category);
-            await this._unitOfWork.CommitAsync();
-
-            return new CategoryDto { Id = category.Id.AsGuid(), Description = category.Description };
+            return new DockDTO
+            {
+                Id = dock.Id.AsGuid(),
+                Name = dock.Name,
+                Location = dock.Location,
+                Length = dock.Length,
+                Depth = dock.Depth,
+                MaxDraft = dock.MaxDraft,
+                STSCranes = dock.STSCranes,
+                Active = dock.Active
+            };
         }
     }
 }
