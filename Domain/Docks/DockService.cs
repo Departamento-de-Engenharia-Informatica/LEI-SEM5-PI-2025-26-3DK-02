@@ -29,7 +29,7 @@ namespace DDDSample1.Domain.Docks
 
         public async Task<DockDTO> AddAsync(CreatingDockDTO dto)
         {
-            var dock = new Dock(dto.Name, dto.Location, dto.Length, dto.Depth, dto.MaxDraft, dto.STSCranes);
+            var dock = new Dock(dto.Name, dto.Location, dto.Length, dto.Depth, dto.MaxDraft, dto.STSCranes, dto.VesselTypes);
             await this._repo.AddAsync(dock);
             await this._unitOfWork.CommitAsync();
 
@@ -72,7 +72,8 @@ namespace DDDSample1.Domain.Docks
                 Depth = dock.Depth,
                 MaxDraft = dock.MaxDraft,
                 STSCranes = dock.STSCranes,
-                Active = dock.Active
+                Active = dock.Active,
+                VesselTypes = dock.VesselTypes
             };
         }
     }
