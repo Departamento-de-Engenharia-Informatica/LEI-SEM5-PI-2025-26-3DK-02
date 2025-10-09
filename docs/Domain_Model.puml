@@ -44,12 +44,7 @@ package DomainModel {
     }
 
     class Vessels {
-      +imo
-      +size
-      +type
-      +cargo capacity
-      +number of sts cranes
-      +volume of containers
+      
     }
   }
 
@@ -60,6 +55,13 @@ package DomainModel {
   }
 
   class VesselType {
+    +imo
+    +description
+      +size
+      +type
+      +cargo capacity
+      +number of sts cranes
+      +volume of containers
   }
 
   ' =======================

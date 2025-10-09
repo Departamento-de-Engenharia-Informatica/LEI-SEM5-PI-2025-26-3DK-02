@@ -16,6 +16,7 @@ namespace DDDSample1.Infrastructure
 
         public DbSet<Family> Families { get; set; }
         public DbSet<VesselType> VesselTypes { get; set; }
+        public DbSet<Domain.ShippingAgentRepresentative.ShippingAgentRepresentative> ShippingAgentRepresentatives { get; set; }
 
 
         public DDDSample1DbContext(DbContextOptions options) : base(options)

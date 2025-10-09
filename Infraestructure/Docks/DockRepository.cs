@@ -5,12 +5,8 @@ namespace DDDSample1.Infrastructure.Docks
 {
     public class DockRepository : BaseRepository<Dock, DockId>, IDockRepository
     {
-    
-        public DockRepository(DDDSample1DbContext context):base(context.Docks)
+        public DockRepository(DDDSample1DbContext context) : base(context)
         {
-           
         }
-
-
     }
 }
