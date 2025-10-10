@@ -82,31 +82,41 @@ To create and submit Vessel Visit Notifications, the following must be considere
 
 ### 4.1 Rationale
 
-| Interaction ID | Responsibility Question                  | Responsible Class             | Justification with SOLID Principles                                                |
-|----------------|------------------------------------------|-------------------------------|------------------------------------------------------------------------------------|
-| R1             | Who initiates the notification creation? | `VisitNotificationController` | Handles incoming HTTP requests. *(SRP: UI/API responsibility)*                     |
-| R2             | Who coordinates the notification logic?  | `VisitNotificationService`    | Coordinates domain logic and persistence. *(SRP: business flow)*                   |
-| R3             | Who represents the Vessel Visit entity?  | `VesselVisit`                 | Encapsulates attributes and business rules. *(SRP: domain model; OCP: extensible)* |
-| R4             | Who persists notifications?              | `VesselVisitRepository`       | Stores and retrieves visit entities. *(SRP: persistence)*                          |
-| R5             | Who validates container IDs?             | `ContainerValidationService`  | Applies ISO 6346:2022 rules. *(SRP: domain logic; ISP: focused interface)*         |
-| R6             | Who sends notifications?                 | `NotificationService`         | Sends messages to Port Authority. *(SRP: communication; ISP: focused interface)*   |
-| R7             | Who logs actions?                        | `AuditLogger`                 | Records actions for traceability. *(SRP: logging responsibility)*                  |
+| Interaction ID | Responsibility Question                           | Responsible Class / Component                 | Justification with SOLID Principles                                                    |
+|----------------|---------------------------------------------------|-----------------------------------------------|----------------------------------------------------------------------------------------|
+| R1             | Who initiates the notification creation?          | `VesselVisitNotificationsController`         | Receives HTTP requests from the UI/API. *(SRP: UI/API responsibility)*                |
+| R2             | Who coordinates the notification creation logic? | `VesselVisitNotificationService`             | Maps DTOs to entities, handles aggregates, calls repository. *(SRP: business flow)*   |
+| R3             | Who represents the Vessel Visit entity?          | `VesselVisitNotification`                     | Encapsulates business rules, aggregates CargoManifests and CrewInfo. *(SRP; OCP)*    |
+| R4             | Who represents the Cargo Manifest?               | `CargoManifest`                               | Encapsulates manifest type, containers, total count. *(SRP: domain entity)*           |
+| R5             | Who represents individual containers?            | `Container`                                   | Maintains container info and location; validates ISO6346. *(SRP: domain entity)*      |
+| R6             | Who represents the crew?                         | `CrewInfo` & `PersonInfo`                     | Holds captain, crew members, and security details. *(SRP: domain entity)*             |
+| R7             | Who persists notifications?                      | `IVesselVisitNotificationRepository`         | Interface for CRUD operations on VesselVisitNotification. *(SRP: persistence)*        |
+| R8             | Who validates business rules (e.g., cargo limit) | `VesselVisitNotification` entity             | Throws `BusinessRuleValidationException` if rules violated. *(SRP: domain logic)*    |
+| R9             | Who transforms between entities and DTOs?       | `VesselVisitNotificationService`             | Converts nested DTOs (CrewInfoDto, CargoManifestDto, ContainerDto) ↔ entities.        |
+| R10            | Who handles transactions?                        | `IUnitOfWork`                                | Commits changes to the database. *(SRP: persistence transaction management)*          |
+| R11            | Who handles exceptions and validation feedback?  | `VesselVisitNotificationsController`         | Catches exceptions and returns HTTP response with meaningful messages. *(SRP: API)*  |
+| R12            | Who can extend for future operations?            | Service / Entities                            | Can add new attributes (e.g., hazard handling, special instructions) without breaking existing code. *(OCP)* |
 
 ### 4.2 Explanation of SOLID Principles Applied
 
-**Single Responsibility Principle (SRP)**
-- `VesselVisit` holds only business rules and state.
-- `VisitNotificationService` coordinates logic and calls other services.
-- `VesselVisitRepository` handles persistence.
-- `ContainerValidationService` handles ISO compliance.
-- `AuditLogger` handles logging.
+**Single Responsibility Principle (SRP)**  
+- `VesselVisitNotification` handles domain rules and state (aggregates CargoManifests and CrewInfo).  
+- `CargoManifest` and `Container` manage their own business logic (limits, ISO validation).  
+- `VesselVisitNotificationService` coordinates domain logic and transformations between DTOs and entities.  
+- `VesselVisitNotificationsController` handles HTTP requests and exception responses.  
+- `IVesselVisitNotificationRepository` and `IUnitOfWork` handle persistence.  
 
-**Open/Closed Principle (OCP)**
-- `VesselVisit` can evolve with new attributes (e.g., cargo hazard level) without breaking logic.
-- `VisitNotificationService` can be extended with new validation rules.
+**Open/Closed Principle (OCP)**  
+- Entities can evolve with new attributes (e.g., `SpecialInstructions`, hazardous cargo levels) without changing service logic.  
+- Service methods can be extended to include new business validations or event triggers.  
 
-**Interface Segregation Principle (ISP)**
-- Each service exposes only relevant operations.
+**Interface Segregation Principle (ISP)**  
+- `IVesselVisitNotificationRepository` exposes only CRUD operations relevant to vessel visit notifications.  
+- Each service (e.g., logging, container validation) exposes only operations it needs.  
+
+**Dependency Inversion Principle (DIP)**  
+- Services depend on abstractions (`IVesselVisitNotificationRepository`, `IUnitOfWork`) instead of concrete classes.  
+
 
 ### 4.3 Sequence Diagram (SD)
 
