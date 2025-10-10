@@ -29,18 +29,5 @@ namespace DDDSample1.Domain.Docks
             Active = active;
             VesselTypes = vesselTypes;
         }
-
-        
-    }
-    public class CreatingDockDTO
-    {
-        public string Name { get; set; }
-        public string Location { get; set; }
-        public float Length { get; set; }
-        public float Depth { get; set; }
-        public float MaxDraft { get; set; }
-        public int STSCranes { get; set; }
-        public List<VesselType> VesselTypes { get; set; }
-
     }
 }
