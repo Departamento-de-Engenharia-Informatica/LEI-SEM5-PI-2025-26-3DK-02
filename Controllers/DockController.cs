@@ -36,7 +36,7 @@ namespace DDDSample1.Controllers
 
         // POST: api/Docks
         [HttpPost]
-        public async Task<ActionResult<DockDTO>> Create(DockDTO dto)
+        public async Task<ActionResult<DockDTO>> Create(CreatingDockDTO dto)
         {
             var dock = await _service.AddAsync(dto);
             return CreatedAtAction(nameof(GetById), new { id = dock.Id }, dock);

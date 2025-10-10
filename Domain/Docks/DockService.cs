@@ -27,7 +27,7 @@ namespace DDDSample1.Domain.Docks
             return listDto;
         }
 
-        public async Task<DockDTO> AddAsync(DockDTO dto)
+        public async Task<DockDTO> AddAsync(CreatingDockDTO dto)
         {
             var dock = new Dock(dto.Name, dto.Location, dto.Length, dto.Depth, dto.MaxDraft, dto.STSCranes, dto.VesselTypes);
             await this._repo.AddAsync(dock);
