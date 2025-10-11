@@ -13,11 +13,12 @@ namespace DDDSample1.Domain.Docks
         public float MaxDraft { get; set; }
         public int STSCranes { get; set; }
         public bool Active { get; set; }
-        public List<VesselType> VesselTypes { get; set; }
+        public List<Guid> VesselTypesId { get; set; }
 
         public DockDTO() { }
 
-        public DockDTO(Guid id, string name, string location, float length, float depth, float maxDraft, int stsCranes, bool active, List<VesselType> vesselTypes)
+        public DockDTO(Guid id, string name, string location, float length, float depth,
+        float maxDraft, int stsCranes, bool active, List<Guid> vesselTypes)
         {
             Id = id;
             Name = name;
@@ -27,7 +28,7 @@ namespace DDDSample1.Domain.Docks
             MaxDraft = maxDraft;
             STSCranes = stsCranes;
             Active = active;
-            VesselTypes = vesselTypes;
+            VesselTypesId = vesselTypes;
         }
 
         
@@ -40,7 +41,7 @@ namespace DDDSample1.Domain.Docks
         public float Depth { get; set; }
         public float MaxDraft { get; set; }
         public int STSCranes { get; set; }
-        public List<VesselType> VesselTypes { get; set; }
+        public List<Guid> VesselTypesId { get; set; }
 
     }
 }

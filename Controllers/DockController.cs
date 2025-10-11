@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using DDDSample1.Domain.Docks;
 using DDDSample1.Domain.Shared;
+using DDDSample1.Domain.VesselTypes;
 
 namespace DDDSample1.Controllers
 {
@@ -32,6 +33,43 @@ namespace DDDSample1.Controllers
             var dock = await _service.GetByIdAsync(new DockId(id));
             if (dock == null) return NotFound();
             return dock;
+        }
+
+        // GET: api/Docks/name
+        [HttpGet("ByName/{name}")]
+        public async Task<ActionResult<IEnumerable<DockDTO>>> GetByName(string name)
+        {
+            var list = await _service.GetByNameAsync(name);
+
+            if (list == null || !list.Any())
+                return NotFound();
+
+            return Ok(list);
+        }
+
+
+        // GET: api/Docks
+        [HttpGet("ByVesselType/{vesselTypeId}")]
+        public async Task<ActionResult<IEnumerable<DockDTO>>> GetByVesselType(Guid vesselTypeId)
+        {
+            var docks = await _service.GetByVesselTypeAsync(vesselTypeId);
+
+            if (docks == null || !docks.Any())
+                return NotFound();
+
+            return Ok(docks);
+        }
+
+        // GET: api/Docks
+        [HttpGet("ByLocation/{location}")]
+        public async Task<ActionResult<IEnumerable<DockDTO>>> GetByLocation(string location)
+        {
+            var docks = await _service.GetByLocationAsync(location);
+
+            if (docks == null || !docks.Any())
+                return NotFound();
+
+            return Ok(docks);
         }
 
         // POST: api/Docks

@@ -14,9 +14,7 @@ namespace DDDSample1.Domain.Docks
         public float Depth { get; private set; }
         public float MaxDraft { get; private set; }
         public int STSCranes { get; private set; }
-        public List<VesselType> VesselTypes { get; internal set; }
-
-        private List<VesselType> _vesselTypes = new List<VesselType>();
+        public List<Guid> VesselTypesId = new List<Guid>();
         private Dock()
         {
             this.Active = true;
@@ -24,7 +22,7 @@ namespace DDDSample1.Domain.Docks
 
         public Dock(string name, string location,
         float lenght, float dephth,
-        float maxDraft, int STSCranes, List<VesselType> vesselTypes)
+        float maxDraft, int STSCranes, List<Guid> vesselTypesId)
         {
             if (string.IsNullOrWhiteSpace(name))
                 throw new BusinessRuleValidationException("Name cannot be empty.");
@@ -52,7 +50,10 @@ namespace DDDSample1.Domain.Docks
             this.MaxDraft = maxDraft;
             this.STSCranes = STSCranes;
             this.Active = true;
-            this._vesselTypes = vesselTypes ?? new List<VesselType>();
+            foreach (var vtId in vesselTypesId)
+            {
+                VesselTypesId.Add(vtId);
+            }
         }
 
         public void Update(string name, string location,
@@ -70,18 +71,15 @@ namespace DDDSample1.Domain.Docks
             this.STSCranes = STSCranes;
         }
         
-        public void AddVesselType(VesselType vesselType)
+        public void AddVesselType(Guid vesselType)
         {
-            if (vesselType == null)
-                throw new BusinessRuleValidationException("Vessel type cannot be empty.");
-
-            if (!_vesselTypes.Contains(vesselType))
-                _vesselTypes.Add(vesselType);
+            if (!VesselTypesId.Contains(vesselType))
+                VesselTypesId.Add(vesselType);
         }
 
-        public void RemoveVesselType(VesselType vesselType)
+        public void RemoveVesselType(Guid vesselType)
         {
-            _vesselTypes.Remove(vesselType);
+            VesselTypesId.Remove(vesselType);
         }
 
         public void MarkAsInative()

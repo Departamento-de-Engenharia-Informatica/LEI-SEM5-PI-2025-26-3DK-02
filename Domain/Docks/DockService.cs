@@ -29,7 +29,7 @@ namespace DDDSample1.Domain.Docks
 
         public async Task<DockDTO> AddAsync(CreatingDockDTO dto)
         {
-            var dock = new Dock(dto.Name, dto.Location, dto.Length, dto.Depth, dto.MaxDraft, dto.STSCranes, dto.VesselTypes);
+            var dock = new Dock(dto.Name, dto.Location, dto.Length, dto.Depth, dto.MaxDraft, dto.STSCranes, dto.VesselTypesId);
             await this._repo.AddAsync(dock);
             await this._unitOfWork.CommitAsync();
 
@@ -44,6 +44,35 @@ namespace DDDSample1.Domain.Docks
 
             return toDTO(cat);
 
+        }
+
+        public async Task<List<DockDTO>> GetByNameAsync(string name)
+{
+            var listDto = await GetAllAsync();
+
+            var listDtoName = listDto.FindAll(d => d.Name == name);
+
+            return listDtoName;
+        }
+
+
+        public async Task<List<DockDTO>> GetByVesselTypeAsync(Guid vesselTypeId)
+        {
+            var listDto = await GetAllAsync();
+
+            var listDtoType = listDto.FindAll(d => d.VesselTypesId.Any(vtId => vtId == vesselTypeId));
+
+            return listDtoType;
+        }
+
+        
+        public async Task<List<DockDTO>> GetByLocationAsync(string location)
+        {  
+            var listDto = await GetAllAsync();
+
+            var listDtoLocation = listDto.FindAll(d => d.Location == location);
+
+            return listDtoLocation;
         }
 
         public async Task<DockDTO> InactivateAsync(DockId id)
@@ -73,7 +102,7 @@ namespace DDDSample1.Domain.Docks
                 MaxDraft = dock.MaxDraft,
                 STSCranes = dock.STSCranes,
                 Active = dock.Active,
-                VesselTypes = dock.VesselTypes
+                VesselTypesId = dock.VesselTypesId
             };
         }
     }
