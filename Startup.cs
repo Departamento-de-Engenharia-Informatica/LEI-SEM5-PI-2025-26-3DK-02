@@ -14,6 +14,8 @@ using DDDSample1.Domain.Shared;
 using DDDSample1.Domain.Categories;
 using DDDSample1.Domain.Products;
 using DDDSample1.Domain.Families;
+using DDDSample1.Domain.StorageAreas;
+using DDDSample1.Infrastructure.StorageAreas;
 
 namespace DDDSample1
 {
@@ -90,6 +92,9 @@ namespace DDDSample1
 
             services.AddTransient<IFamilyRepository, FamilyRepository>();
             services.AddTransient<FamilyService>();
+
+            services.AddTransient<IStorageAreaRepository, StorageAreaRepository>();
+            services.AddTransient<StorageAreaService>();
         }
     }
 }
