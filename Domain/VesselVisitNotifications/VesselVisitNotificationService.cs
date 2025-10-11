@@ -24,39 +24,42 @@ namespace DDDSample1.Domain.VesselVisitNotifications
        public async Task<VesselVisitNotificationDto> AddAsync(CreatingVesselVisitNotificationDTO dto)
         {
             var cargoManifests = new List<CargoManifest>();
-            if(dto.ContainersInfo != null)
+            foreach (var manifestDto in dto.ContainersInfo)
             {
-                foreach(var manifestDto in dto.ContainersInfo)
+                var containers = new List<Container>();
+                foreach (var c in manifestDto.Containers)
                 {
-                    var containers = manifestDto.Containers?.Select(c => 
-                        new Container(c.ContainerId, c.CargoType, c.Contents, c.Bay, c.Row, c.Tier)
-                    ).ToList() ?? new List<Container>();
-
-                    cargoManifests.Add(new CargoManifest(manifestDto.Type, containers));
+                    containers.Add(new Container(
+                        c.ContainerId,
+                        c.CargoType,
+                        c.Contents,
+                        c.Bay,
+                        c.Row,
+                        c.Tier
+                    ));
                 }
+
+                cargoManifests.Add(new CargoManifest(manifestDto.Type, containers));
             }
 
-            var captainDto = dto.CrewInfo?.Captain;
+            // Map CrewInfo e SecurityMembers
+            var captainDto = dto.CrewInfo.Captain;
             var crewInfo = new CrewInfo(
-                new PersonInfo(captainDto?.Name ?? "", captainDto?.CitizenId ?? 0, captainDto?.Nationality ?? 0),
-                dto.CrewInfo?.CrewCount ?? 0
+                new PersonInfo(captainDto.Name, captainDto.CitizenId, captainDto.Nationality),
+                dto.CrewInfo.CrewCount
             );
 
-            if(dto.CrewInfo?.SecurityMembers != null)
+            foreach (var sec in dto.CrewInfo.SecurityMembers)
             {
-                foreach(var sec in dto.CrewInfo.SecurityMembers)
-                {
-                    crewInfo.AddSecurityMember(new PersonInfo(sec.Name, sec.CitizenId, sec.Nationality));
-                }
+                crewInfo.AddSecurityMember(new PersonInfo(sec.Name, sec.CitizenId, sec.Nationality));
             }
 
             var vesselVisitNotification = new VesselVisitNotification(
-                dto.ShippingAgentRepresentative, 
-                dto.ETA, 
-                dto.ETD, 
-                crewInfo, 
-                dto.DangerousCargo, 
-                dto.SpecialInstructions, 
+                dto.ETA,
+                dto.ETD,
+                crewInfo,
+                dto.DangerousCargo,
+                dto.SpecialInstructions,
                 cargoManifests
             );
 
@@ -142,7 +145,6 @@ namespace DDDSample1.Domain.VesselVisitNotifications
             return new VesselVisitNotificationDto
             {
                 Id = vvn.Id.AsGuid(),
-                ShippingAgentRepresentative = vvn.ShippingAgentRepresentative,
                 ETA = vvn.ETA,
                 ETD = vvn.ETD,
                 ContainersInfo = cargoManifestsDto,

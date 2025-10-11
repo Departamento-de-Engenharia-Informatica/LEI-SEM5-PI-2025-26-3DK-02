@@ -5,7 +5,6 @@ namespace DDDSample1.Domain.VesselVisitNotifications
     public class VesselVisitNotificationDto
     {
         public Guid Id { get; set; }
-        public ShippingAgentRepresentative.ShippingAgentRepresentative ShippingAgentRepresentative { get; set; }
         public string ETA { get; set; }
         public string ETD { get; set; }
         public List<CargoManifestDto> ContainersInfo { get; set; }
@@ -16,10 +15,9 @@ namespace DDDSample1.Domain.VesselVisitNotifications
 
         public VesselVisitNotificationDto() { }
 
-        public VesselVisitNotificationDto(ShippingAgentRepresentative.ShippingAgentRepresentative shippingAgentRepresentative,
-        string ETA, string ETD, List<CargoManifestDto> containersInfo, CrewInfoDto crewInfo, string status, bool dangerousCargo, string specialInstructions)
+        public VesselVisitNotificationDto(string ETA, string ETD, List<CargoManifestDto> containersInfo,
+        CrewInfoDto crewInfo, string status, bool dangerousCargo, string specialInstructions)
         {
-            this.ShippingAgentRepresentative = shippingAgentRepresentative;
             this.ETA = ETA;
             this.ETD = ETD;
             this.CrewInfo = crewInfo;
@@ -32,7 +30,6 @@ namespace DDDSample1.Domain.VesselVisitNotifications
     
     public class CreatingVesselVisitNotificationDTO
     {
-        public ShippingAgentRepresentative.ShippingAgentRepresentative ShippingAgentRepresentative { get; set; }
         public string ETA { get; set; }
         public string ETD { get; set; }
         public CrewInfoDto CrewInfo { get; set; }
