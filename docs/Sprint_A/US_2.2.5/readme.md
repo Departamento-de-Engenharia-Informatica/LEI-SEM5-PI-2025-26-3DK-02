@@ -109,29 +109,27 @@ To register a new shipping agent organization, the system must ensure:
 
 | Interaction ID | Responsibility Question                             | Responsible Class           | Justification with SOLID Principles                                                |
 |----------------|-----------------------------------------------------|-----------------------------|------------------------------------------------------------------------------------|
-| R1             | Who initiates storage area creation/update?         | `StorageAreaController`     | Handles incoming HTTP requests. *(SRP: UI/API responsibility)*                     |
-| R2             | Who coordinates the creation/update process?        | `StorageAreaService`        | Coordinates business logic and persistence. *(SRP: business flow)*                 |
-| R3             | Who represents the storage area entity?             | `StorageArea`               | Encapsulates attributes and business rules. *(SRP: domain model; OCP: extensible)* |
-| R4             | Who persists storage areas in the database?         | `StorageAreaRepository`     | Handles storage and retrieval. *(SRP: persistence)*                                |
-| R5             | Who defines the storage area identity?              | `StorageAreaId`             | Encapsulates identity logic. *(SRP: unique identification)*                         |
-| R6             | Who manages relationships between docks and areas?  | `DockStorageAssociation`    | Maintains mapping between docks and storage areas. *(SRP: relationship entity)*    |
-| R7             | Who ensures transaction consistency?                | `UnitOfWork`                | Commits changes atomically. *(SRP: transaction management)*                        |
+| R1             | Who initiates the registration?         | `Controller`     |                       |
+| R2             | Who coordinates business logic?        | `Service`        |                  |
+| R3             | Who represents the organization?            |` `               |  |
+| R4             | Who represents the representative?         | `Representative`     |    |
+| R5             | Who persists organization data?              | `Repository`             |  |
+| R6             | Who sends confirmation notifications?  | ` `    | |
+| R7             | Who validates data integrity (duplicates, format, etc.)?                | ` `                |   |
 
 ### 4.2 Explanation of SOLID Principles Applied
 
 **Single Responsibility Principle (SRP)**  
-- `StorageArea` contains only state and business rules.  
-- `StorageAreaService` orchestrates validation and persistence.  
-- `StorageAreaRepository` deals only with data storage.  
+-   
 
 **Open/Closed Principle (OCP)**  
-- New storage types or attributes can be added without modifying core logic.  
+-   
 
 **Liskov Substitution Principle (LSP)**  
-- `Yard` and `Warehouse` could extend `StorageArea` without breaking behavior.  
+-   
 
 **Interface Segregation Principle (ISP)**  
-- Repositories and services expose only necessary methods (e.g., `findByType`, `findByDock`).  
+- Repositories and services expose only necessary methods (e.g., ).  
 
 **Dependency Inversion Principle (DIP)**  
 - High-level modules depend on abstractions (interfaces), not concrete classes.  
