@@ -30,10 +30,10 @@ public class ShippingAgentRepresentative : Entity<ShippingAgentRepresentativeId>
             this.Email = email;
             this.PhoneNumber = phoneNumber;
             /*this.ShippingAgentId = shippingAgentId;*/
-            this.Active = active;
+            this.Active = true;
         }
 
-        public UpdateShippingAgentRepresentative(string citizenId,string name,string nationality,
+        public void UpdateShippingAgentRepresentative(string citizenId,string name,string nationality,
                                                  string email,int phoneNumber/*,string shippingAgentId*/,bool active)
                 {
                     if (!this.Active)

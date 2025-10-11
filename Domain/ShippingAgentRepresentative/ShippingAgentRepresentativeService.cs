@@ -8,9 +8,9 @@ namespace DDDSample1.Domain.ShippingAgentRepresentative
     public class ShippingAgentRepresentativeService
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly IDShippingAgentRepresentativeRepository _repo;
+        private readonly IShippingAgentRepresentativeRepository _repo;
 
-        public ShippingAgentRepresentativeService(IUnitOfWork unitOfWork, IshippingAgentRepresentativeRepository repo)
+        public ShippingAgentRepresentativeService(IUnitOfWork unitOfWork, IShippingAgentRepresentativeRepository repo)
         {
             this._unitOfWork = unitOfWork;
             this._repo = repo;
@@ -22,27 +22,29 @@ namespace DDDSample1.Domain.ShippingAgentRepresentative
         {
             var list = await this._repo.GetAllAsync();
 
-            List<ShippingAgentRepresentativeDTO> listDto = list.ConvertAll(cat => toDTO(cat));
+            List<ShippingAgentRepresentativeDTO> listDto = list.ConvertAll(cat => ToDTO(cat));
 
             return listDto;
         }
 
+        /*, dto.ShippingAgentId*/
         public async Task<ShippingAgentRepresentativeDTO> AddAsync(CreatingShippingAgentRepresentativeDTO dto)
         {
-            var shippingAgentRepresentative = new ShippingAgentRepresentative( dto.CitizenId, dto.Name,dto.Nationality, dto.Email, dto.PhoneNumber, ,/*, dto.ShippingAgentId*/);
+            var shippingAgentRepresentative = new ShippingAgentRepresentative( dto.CitizenId, dto.Name,dto.Nationality, 
+            dto.Email, dto.PhoneNumber);
             await this._repo.AddAsync(shippingAgentRepresentative);
             await this._unitOfWork.CommitAsync();
 
-            return toDTO(shippingAgentRepresentative);
+            return ToDTO(shippingAgentRepresentative);
         }
-        public async Task<ShippingAgentRepresentativeDTO> GetByIdAsync(ShippingAgentRepresentative id)
+        public async Task<ShippingAgentRepresentativeDTO> GetByIdAsync(ShippingAgentRepresentativeId id)
         {
             var cat = await this._repo.GetByIdAsync(id);
 
             if (cat == null)
                 return null;
 
-            return toDTO(cat);
+            return ToDTO(cat);
 
         }
 
@@ -58,22 +60,22 @@ namespace DDDSample1.Domain.ShippingAgentRepresentative
 
             await this._unitOfWork.CommitAsync();
 
-            return toDTO(shippingAgentRepresentative);
+            return ToDTO(shippingAgentRepresentative);
         }
         
-        private ShippingAgentRepresentativeDTO toDTO(ShippingAgentRepresentative shippingAgentRepresentative)
+        private ShippingAgentRepresentativeDTO ToDTO(ShippingAgentRepresentative shippingAgentRepresentative)
         {
             return new ShippingAgentRepresentativeDTO
             {
                 Id = shippingAgentRepresentative.Id.AsGuid(),
-                CitizenId = citizenId;
-                Name = name;
-                Nationality = nationality;
-                Email = email;
-                PhoneNumber = phoneNumber;
-                /*ShippingAgentId = shippingAgentId;*/
-                Active = active;
+                CitizenId = shippingAgentRepresentative.CitizenId,
+                Name = shippingAgentRepresentative.Name,
+                Nationality = shippingAgentRepresentative.Nationality,
+                Email = shippingAgentRepresentative.Email,
+                PhoneNumber = shippingAgentRepresentative.PhoneNumber,
+                Active = shippingAgentRepresentative.Active
             };
         }
+        /*ShippingAgentId = shippingAgentId;*/
     }
 }

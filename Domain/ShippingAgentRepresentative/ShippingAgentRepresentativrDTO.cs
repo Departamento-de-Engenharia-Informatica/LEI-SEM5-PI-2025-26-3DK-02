@@ -4,39 +4,41 @@ namespace DDDSample1.Domain.ShippingAgentRepresentative
 {
     public class ShippingAgentRepresentativeDTO
     {
-        public string CitizenId {get; private set; }
-        public string Name { get; private set; }
-        public string Nationality { get; private set; }
-        public string Email { get;  private set; }
-        public int PhoneNumber { get; private set; }
-        /*public string ShippingAgentId { get; private set; }*/
-        public bool Active{ get;  private set; }
+        public Guid Id { get; set; }
+        public string CitizenId {get; set; }
+        public string Name { get; set; }
+        public string Nationality { get; set; }
+        public string Email { get;  set; }
+        public int PhoneNumber { get; set; }
+        /*public string ShippingAgentId { get; set; }*/
+        public bool Active{ get;  set; }
 
         public ShippingAgentRepresentativeDTO() { }
 
+        /*string ShippingAgentId,*/
         public ShippingAgentRepresentativeDTO(Guid id, string citizenId,string name,string nationality,
-                                              string email,int phoneNumber,/*string ShippingAgentId,*/
+                                              string email,int phoneNumber,
                                               bool active)
         {
-            Id = ShippingAgentRepresentativeId;
+            Id = id;
             CitizenId = citizenId;
             Name = name;
             Nationality = nationality;
             Email = email;
             PhoneNumber = phoneNumber;
-            /*ShippingAgentId = shippingAgentId;*/
+            
             Active = active;
         }
-
+        /*ShippingAgentId = shippingAgentId;*/
         
     }
-    public class ShippingAgentRepresentativeDTO
+    public class CreatingShippingAgentRepresentativeDTO
     {
-        this.CitizenId = citizenId;
-        this.Name = name;
-        this.Nationality = nationality;
-        this.Email = email;
-        this.PhoneNumber = phoneNumber;
-        /*this.ShippingAgentId = shippingAgentId;*/
+        public string CitizenId { get; set; }
+        public string Name { get; set; }
+        public string Nationality { get; set; }
+        public string Email { get; set; }
+        public int PhoneNumber { get; set; }
     }
+    /*this.ShippingAgentId { get; set; }*/
 }
