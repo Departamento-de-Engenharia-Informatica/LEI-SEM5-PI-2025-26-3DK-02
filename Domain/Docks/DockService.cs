@@ -2,6 +2,7 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using DDDSample1.Domain.Shared;
 using DDDSample1.Domain.Docks;
+using DDDSample1.Domain.VesselTypes;
 
 namespace DDDSample1.Domain.Docks
 {
@@ -29,7 +30,7 @@ namespace DDDSample1.Domain.Docks
 
         public async Task<DockDTO> AddAsync(CreatingDockDTO dto)
         {
-            var dock = new Dock(dto.Name, dto.Location, dto.Length, dto.Depth, dto.MaxDraft, dto.STSCranes, dto.VesselTypesId);
+            var dock = new Dock(dto.Name, dto.Location, dto.Length, dto.Depth, dto.MaxDraft, dto.STSCranes, dto.VesselTypes);
             await this._repo.AddAsync(dock);
             await this._unitOfWork.CommitAsync();
 
@@ -56,11 +57,11 @@ namespace DDDSample1.Domain.Docks
         }
 
 
-        public async Task<List<DockDTO>> GetByVesselTypeAsync(Guid vesselTypeId)
+        public async Task<List<DockDTO>> GetByVesselTypeAsync(VesselType vesselType)
         {
             var listDto = await GetAllAsync();
 
-            var listDtoType = listDto.FindAll(d => d.VesselTypesId.Any(vtId => vtId == vesselTypeId));
+            var listDtoType = listDto.FindAll(d => d.VesselTypes.Any(vtId => vtId.Id == vesselType.Id));
 
             return listDtoType;
         }
@@ -102,7 +103,7 @@ namespace DDDSample1.Domain.Docks
                 MaxDraft = dock.MaxDraft,
                 STSCranes = dock.STSCranes,
                 Active = dock.Active,
-                VesselTypesId = dock.VesselTypesId
+                VesselTypes = dock.VesselTypesId
             };
         }
     }

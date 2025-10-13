@@ -49,10 +49,10 @@ namespace DDDSample1.Controllers
 
 
         // GET: api/Docks
-        [HttpGet("ByVesselType/{vesselTypeId}")]
-        public async Task<ActionResult<IEnumerable<DockDTO>>> GetByVesselType(Guid vesselTypeId)
+        [HttpGet("ByVesselType/{vesselType}")]
+        public async Task<ActionResult<IEnumerable<DockDTO>>> GetByVesselType(VesselType vesselType)
         {
-            var docks = await _service.GetByVesselTypeAsync(vesselTypeId);
+            var docks = await _service.GetByVesselTypeAsync(vesselType);
 
             if (docks == null || !docks.Any())
                 return NotFound();

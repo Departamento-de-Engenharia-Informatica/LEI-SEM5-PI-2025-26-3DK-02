@@ -14,7 +14,7 @@ namespace DDDSample1.Domain.Docks
         public float Depth { get; private set; }
         public float MaxDraft { get; private set; }
         public int STSCranes { get; private set; }
-        public List<Guid> VesselTypesId = new List<Guid>();
+        public List<VesselType> VesselTypesId = new List<VesselType>();
         private Dock()
         {
             this.Active = true;
@@ -22,7 +22,7 @@ namespace DDDSample1.Domain.Docks
 
         public Dock(string name, string location,
         float lenght, float dephth,
-        float maxDraft, int STSCranes, List<Guid> vesselTypesId)
+        float maxDraft, int STSCranes, List<VesselType> vesselTypes)
         {
             if (string.IsNullOrWhiteSpace(name))
                 throw new BusinessRuleValidationException("Name cannot be empty.");
@@ -50,9 +50,9 @@ namespace DDDSample1.Domain.Docks
             this.MaxDraft = maxDraft;
             this.STSCranes = STSCranes;
             this.Active = true;
-            foreach (var vtId in vesselTypesId)
+            foreach(var vt in vesselTypes)
             {
-                VesselTypesId.Add(vtId);
+                VesselTypesId.Add(vt);
             }
         }
 
@@ -71,13 +71,13 @@ namespace DDDSample1.Domain.Docks
             this.STSCranes = STSCranes;
         }
         
-        public void AddVesselType(Guid vesselType)
+        public void AddVesselType(VesselType vesselType)
         {
             if (!VesselTypesId.Contains(vesselType))
                 VesselTypesId.Add(vesselType);
         }
 
-        public void RemoveVesselType(Guid vesselType)
+        public void RemoveVesselType(VesselType vesselType)
         {
             VesselTypesId.Remove(vesselType);
         }
