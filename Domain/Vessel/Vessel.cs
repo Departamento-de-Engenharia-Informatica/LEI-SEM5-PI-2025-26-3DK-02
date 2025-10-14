@@ -5,7 +5,7 @@ using DDDSample1.Domain.VesselTypes;
 
 namespace DDDSample1.Domain.Vessels
 {
-    public class Vessel
+    public class Vessel : Entity<VesselIMO>, IAggregateRoot
     {
         public string IMO { get; private set; }  
         public string Name { get; private set; }

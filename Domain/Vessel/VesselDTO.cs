@@ -1,4 +1,6 @@
 using System;
+using Newtonsoft.Json;
+
 
 namespace DDDSample1.Domain.Vessels
 {

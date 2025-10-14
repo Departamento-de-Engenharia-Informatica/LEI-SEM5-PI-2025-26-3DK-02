@@ -11,20 +11,22 @@ namespace DDDSample1.Infrastructure.Vessels
     {
         private readonly DDDSample1DbContext _context;
 
-        public VesselRepository(DDDSample1DbContext context) : base(context.Vessels)
+        public VesselRepository(DDDSample1DbContext context) : base(context)
         {
             _context = context;
         }
 
-        public async Task<Vessel> GetByIMOAsync(string imo)
+         public async Task<Vessel?> GetByIMOAsync(string imo)
         {
             return await _context.Vessels
-                .FirstOrDefaultAsync(v => v.IMO == imo);
+                .Include(v => v.Type)
+                .FirstOrDefaultAsync(v => v.Id.AsString() == imo);
         }
 
         public async Task<List<Vessel>> GetByNameOrOperatorAsync(string search)
         {
             return await _context.Vessels
+                .Include(v => v.Type)
                 .Where(v => v.Name.Contains(search) || v.OperatorName.Contains(search))
                 .ToListAsync();
         }
