@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.OpenApi.Models;
+using DDDSample1.Infrastructure;
+using Microsoft.EntityFrameworkCore;
 
 namespace DDDSample1
 {
@@ -14,6 +16,8 @@ namespace DDDSample1
 
             // Adiciona serviços
             builder.Services.AddControllers();
+            builder.Services.AddDbContext<DDDSample1DbContext>(options =>
+                options.UseInMemoryDatabase("DDDSample1Db")); // Usando banco de dados em memória para simplicidade
             builder.Services.AddEndpointsApiExplorer(); // necessário para OpenAPI
             builder.Services.AddSwaggerGen(c =>
             {
