@@ -24,6 +24,8 @@ namespace DDDSample1.Infrastructure
         public DbSet<Dock> Docks { get; set; }
         public DbSet<VesselVisitNotification> VesselVisitNotifications { get; set; }
 
+        public DbSet<Domain.Vessels.Vessel> Vessels { get; set; }
+
         public DDDSample1DbContext(DbContextOptions options) : base(options)
         {
 

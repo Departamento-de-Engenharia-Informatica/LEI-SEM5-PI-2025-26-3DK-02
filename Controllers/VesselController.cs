@@ -16,7 +16,7 @@ namespace DDDSample1.Controllers
             _service = service;
         }
 
-        // GET: api/vessels?search=MSC
+        
         [HttpGet]
         public async Task<ActionResult<IEnumerable<VesselDto>>> GetAll([FromQuery] string search = null)
         {
@@ -24,7 +24,7 @@ namespace DDDSample1.Controllers
             return Ok(vessels);
         }
 
-        // GET: api/vessels/{imo}
+       
         [HttpGet("{imo}")]
         public async Task<ActionResult<VesselDto>> GetByIMO(string imo)
         {
@@ -35,7 +35,7 @@ namespace DDDSample1.Controllers
             return Ok(vessel);
         }
 
-        // POST: api/vessels
+       
         [HttpPost]
         public async Task<ActionResult<VesselDto>> Create([FromBody] CreatingVesselDto dto)
         {
@@ -43,7 +43,7 @@ namespace DDDSample1.Controllers
             return CreatedAtAction(nameof(GetByIMO), new { imo = vessel.IMO }, vessel);
         }
 
-        // PUT: api/vessels/{imo}
+       
         [HttpPut("{imo}")]
         public async Task<ActionResult<VesselDto>> Update(string imo, [FromBody] VesselDto dto)
         {
