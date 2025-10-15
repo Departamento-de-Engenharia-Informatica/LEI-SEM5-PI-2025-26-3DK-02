@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -26,29 +25,21 @@ namespace DDDSample1
 {
     public class Startup
     {
-        public Startup(IConfiguration configuration)
-        {
-            Configuration = configuration;
-        }
-
+        public Startup(IConfiguration configuration) => Configuration = configuration;
         public IConfiguration Configuration { get; }
 
-        
         public void ConfigureServices(IServiceCollection services)
         {
-            
-            services.AddDbContext<DDDSample1DbContext>(opt =>
-                opt.UseInMemoryDatabase("DDDSample1DB")
-                   .ReplaceService<IValueConverterSelector, StronglyEntityIdValueConverterSelector>()
-            );
+            // Banco InMemory
+            services.AddDbContext<DDDSample1DbContext>(options =>
+                options.UseInMemoryDatabase("DDDSample1DB"));
 
-            // Registo dos serviços do domínio
+            // Serviços do domínio
             ConfigureMyServices(services);
 
-            // Controllers e JSON
-            services.AddControllers().AddNewtonsoftJson();
+            services.AddControllers()
+                    .AddNewtonsoftJson();
 
-            // Swagger/OpenAPI
             services.AddEndpointsApiExplorer();
             services.AddSwaggerGen(c =>
             {
@@ -61,61 +52,48 @@ namespace DDDSample1
             });
         }
 
-        // Configura pipeline HTTP
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
-
                 app.UseSwagger();
                 app.UseSwaggerUI(c =>
                 {
                     c.SwaggerEndpoint("/swagger/v1/swagger.json", "DDDSample1 API v1");
-                    c.RoutePrefix = string.Empty; 
+                    c.RoutePrefix = string.Empty;
                 });
             }
-            else
-            {
-                app.UseHsts();
-            }
+            else app.UseHsts();
 
             app.UseHttpsRedirection();
             app.UseRouting();
             app.UseAuthorization();
-
-            app.UseEndpoints(endpoints =>
-            {
-                endpoints.MapControllers();
-            });
+            app.UseEndpoints(endpoints => endpoints.MapControllers());
         }
 
-        // Registo de serviços do domínio
-        public void ConfigureMyServices(IServiceCollection services)
+        private void ConfigureMyServices(IServiceCollection services)
         {
             // Unidade de trabalho
             services.AddTransient<IUnitOfWork, UnitOfWork>();
 
-    
+            // Categorias / Produtos / Famílias / StorageAreas
             services.AddTransient<ICategoryRepository, CategoryRepository>();
             services.AddTransient<CategoryService>();
-
             services.AddTransient<IProductRepository, ProductRepository>();
             services.AddTransient<ProductService>();
-
             services.AddTransient<IFamilyRepository, FamilyRepository>();
             services.AddTransient<FamilyService>();
-
             services.AddTransient<IStorageAreaRepository, StorageAreaRepository>();
             services.AddTransient<StorageAreaService>();
 
-            // --- Vessel Types ---
+            // Vessel Types
             services.AddTransient<IVesselTypeRepository, VesselTypeRepository>();
             services.AddTransient<VesselTypeService>();
 
-            // --- Vessels ---
+            // Vessels
             services.AddTransient<IVesselRepository, VesselRepository>();
-            services.AddTransient<VesselService>(); 
+            services.AddTransient<VesselService>();
         }
     }
 }

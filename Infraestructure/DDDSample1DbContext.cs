@@ -40,8 +40,7 @@ namespace DDDSample1.Infrastructure
             modelBuilder.ApplyConfiguration(new FamilyEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new DockEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new VesselVisitNotificationEntityTypeConfiguration());
-             modelBuilder.Entity<Vessel>().HasKey(v => v.Id); // BaseRepository precisa do Id
-            modelBuilder.Entity<VesselType>().HasKey(t => t.Id);
+            
         }
     }
 }

@@ -3,7 +3,6 @@ using System.Threading.Tasks;
 using DDDSample1.Domain.Vessels;
 using Microsoft.AspNetCore.Mvc;
 
-
 namespace DDDSample1.Controllers
 {
     [ApiController]
@@ -17,26 +16,21 @@ namespace DDDSample1.Controllers
             _service = service;
         }
 
-        
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<VesselDto>>> GetAll([FromQuery] string search = null)
+        public async Task<ActionResult<List<VesselDto>>> GetAll([FromQuery] string search = null)
         {
             var vessels = await _service.GetAllAsync(search);
             return Ok(vessels);
         }
 
-       
         [HttpGet("{imo}")]
         public async Task<ActionResult<VesselDto>> GetByIMO(string imo)
         {
             var vessel = await _service.GetByIMOAsync(imo);
-            if (vessel == null)
-                return NotFound();
-
+            if (vessel == null) return NotFound();
             return Ok(vessel);
         }
 
-       
         [HttpPost]
         public async Task<ActionResult<VesselDto>> Create([FromBody] CreatingVesselDto dto)
         {
@@ -44,18 +38,18 @@ namespace DDDSample1.Controllers
             return CreatedAtAction(nameof(GetByIMO), new { imo = vessel.IMO }, vessel);
         }
 
-       
         [HttpPut("{imo}")]
         public async Task<ActionResult<VesselDto>> Update(string imo, [FromBody] VesselDto dto)
         {
             if (imo != dto.IMO)
                 return BadRequest("IMO in URL and body must match.");
 
-            var updatedVessel = await _service.UpdateAsync(dto);
-            if (updatedVessel == null)
-                return NotFound();
+            var updated = await _service.UpdateAsync(dto);
+            if (updated == null) return NotFound();
 
-            return Ok(updatedVessel);
+            return Ok(updated);
         }
+
+        
     }
 }

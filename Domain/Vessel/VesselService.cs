@@ -1,47 +1,42 @@
-using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using DDDSample1.Domain.Shared;
 using DDDSample1.Domain.VesselTypes;
 using DDDSample1.Domain.Vessels;
 
-
 namespace DDDSample1.Domain.Vessels
 {
     public class VesselService
     {
-        private readonly IVesselRepository _repo;
+        private readonly IVesselRepository _vesselRepo;
         private readonly IVesselTypeRepository _typeRepo;
         private readonly IUnitOfWork _unitOfWork;
 
-        public VesselService(IVesselRepository repo, IVesselTypeRepository typeRepo, IUnitOfWork unitOfWork)
+        public VesselService(
+            IVesselRepository vesselRepo,
+            IVesselTypeRepository typeRepo,
+            IUnitOfWork unitOfWork)
         {
-            _repo = repo;
+            _vesselRepo = vesselRepo;
             _typeRepo = typeRepo;
             _unitOfWork = unitOfWork;
         }
 
-
         public async Task<List<VesselDto>> GetAllAsync(string search = null)
         {
-            List<Vessel> vessels;
-
-            if (!string.IsNullOrEmpty(search))
-                vessels = await _repo.GetByNameOrOperatorAsync(search);
-            else
-                vessels = await _repo.GetAllAsync();
+            List<Vessel> vessels = string.IsNullOrEmpty(search)
+                ? await _vesselRepo.GetAllAsync()
+                : await _vesselRepo.GetByNameOrOperatorAsync(search);
 
             return vessels.ConvertAll(ToDto);
         }
 
-        // Obter por IMO
-        public async Task<VesselDto> GetByIMOAsync(string imo)
+        public async Task<VesselDto?> GetByIMOAsync(string imo)
         {
-            var vessel = await _repo.GetByIMOAsync(imo);
+            var vessel = await _vesselRepo.GetByIMOAsync(imo);
             return vessel == null ? null : ToDto(vessel);
         }
 
-        // Criar novo navio
         public async Task<VesselDto> AddAsync(CreatingVesselDto dto)
         {
             var type = await _typeRepo.GetByIdAsync(new VesselTypeId(dto.VesselTypeId));
@@ -49,19 +44,16 @@ namespace DDDSample1.Domain.Vessels
                 throw new BusinessRuleValidationException("Invalid vessel type.");
 
             var vessel = new Vessel(dto.IMO, dto.Name, type, dto.OperatorName);
-
-            await _repo.AddAsync(vessel);
+            await _vesselRepo.AddAsync(vessel);
             await _unitOfWork.CommitAsync();
 
             return ToDto(vessel);
         }
 
-        // Atualizar navio existente
-        public async Task<VesselDto> UpdateAsync(VesselDto dto)
+        public async Task<VesselDto?> UpdateAsync(VesselDto dto)
         {
-            var vessel = await _repo.GetByIMOAsync(dto.IMO);
-            if (vessel == null)
-                return null;
+            var vessel = await _vesselRepo.GetByIMOAsync(dto.IMO);
+            if (vessel == null) return null;
 
             var type = await _typeRepo.GetByIdAsync(new VesselTypeId(dto.VesselTypeId));
             if (type == null)
@@ -73,17 +65,13 @@ namespace DDDSample1.Domain.Vessels
             return ToDto(vessel);
         }
 
-        // Converter entidade para DTO
-        private VesselDto ToDto(Vessel v)
+        private VesselDto ToDto(Vessel vessel) => new VesselDto
         {
-            return new VesselDto
-            {
-                IMO = v.IMO,
-                Name = v.Name,
-                VesselTypeId = v.Type.Id.AsGuid(),
-                VesselTypeName = v.Type.Name,
-                OperatorName = v.OperatorName
-            };
-        }
+            IMO = vessel.IMO,
+            Name = vessel.Name,
+            VesselTypeId = vessel.Type.Id.AsGuid(),
+            VesselTypeName = vessel.Type.Name,
+            OperatorName = vessel.OperatorName
+        };
     }
 }

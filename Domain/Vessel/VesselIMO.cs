@@ -11,19 +11,10 @@ namespace DDDSample1.Domain.Vessels
 
         public VesselIMO(string value) : base(value) { }
 
-        protected override object createFromString(string text)
-        {
-            return new Guid(text);
-        }
+        protected override object createFromString(string text) => new Guid(text);
 
-        public override string AsString()
-        {
-            return ((Guid)base.ObjValue).ToString();
-        }
+        public override string AsString() => ((Guid)base.ObjValue).ToString();
 
-        public Guid AsGuid()
-        {
-            return (Guid)base.ObjValue;
-        }
+        public Guid AsGuid() => (Guid)base.ObjValue;
     }
 }
