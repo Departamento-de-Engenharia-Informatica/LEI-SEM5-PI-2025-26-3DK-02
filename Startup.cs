@@ -1,19 +1,24 @@
 ﻿using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using Microsoft.OpenApi.Models;
 using DDDSample1.Infrastructure;
-using DDDSample1.Infrastructure.Categories;
-using DDDSample1.Infrastructure.Products;
-using DDDSample1.Infrastructure.Families;
 using DDDSample1.Infrastructure.Shared;
+using DDDSample1.Infrastructure.Vessels;
+using DDDSample1.Infrastructure.VesselTypes;
 using DDDSample1.Domain.Shared;
+using DDDSample1.Domain.Vessels;
+using DDDSample1.Domain.VesselTypes;
 using DDDSample1.Domain.Categories;
+using DDDSample1.Infrastructure.Categories;
 using DDDSample1.Domain.Products;
+using DDDSample1.Infrastructure.Products;
 using DDDSample1.Domain.Families;
+using DDDSample1.Infrastructure.Families;
 using DDDSample1.Domain.StorageAreas;
 using DDDSample1.Infrastructure.StorageAreas;
 
@@ -28,15 +33,16 @@ namespace DDDSample1
 
         public IConfiguration Configuration { get; }
 
-        // Adiciona serviços ao container
+        
         public void ConfigureServices(IServiceCollection services)
         {
-            // Configurar banco de dados em memória
+            
             services.AddDbContext<DDDSample1DbContext>(opt =>
                 opt.UseInMemoryDatabase("DDDSample1DB")
-                   .ReplaceService<IValueConverterSelector, StronglyEntityIdValueConverterSelector>());
+                   .ReplaceService<IValueConverterSelector, StronglyEntityIdValueConverterSelector>()
+            );
 
-            // Serviços do domínio
+            // Registo dos serviços do domínio
             ConfigureMyServices(services);
 
             // Controllers e JSON
@@ -44,22 +50,29 @@ namespace DDDSample1
 
             // Swagger/OpenAPI
             services.AddEndpointsApiExplorer();
-            services.AddSwaggerGen();
+            services.AddSwaggerGen(c =>
+            {
+                c.SwaggerDoc("v1", new OpenApiInfo
+                {
+                    Title = "DDDSample1 API",
+                    Version = "v1",
+                    Description = "Documentação da API usando Swagger/OpenAPI"
+                });
+            });
         }
 
-        // Configura o pipeline HTTP
+        // Configura pipeline HTTP
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
 
-                // Swagger apenas no desenvolvimento
                 app.UseSwagger();
                 app.UseSwaggerUI(c =>
                 {
-                    c.SwaggerEndpoint("/swagger/v1/swagger.json", "DDDSample1 API V1");
-                    c.RoutePrefix = string.Empty; // Swagger na raiz da aplicação
+                    c.SwaggerEndpoint("/swagger/v1/swagger.json", "DDDSample1 API v1");
+                    c.RoutePrefix = string.Empty; 
                 });
             }
             else
@@ -68,9 +81,7 @@ namespace DDDSample1
             }
 
             app.UseHttpsRedirection();
-
             app.UseRouting();
-
             app.UseAuthorization();
 
             app.UseEndpoints(endpoints =>
@@ -79,11 +90,13 @@ namespace DDDSample1
             });
         }
 
-        // Configura os serviços do domínio
+        // Registo de serviços do domínio
         public void ConfigureMyServices(IServiceCollection services)
         {
+            // Unidade de trabalho
             services.AddTransient<IUnitOfWork, UnitOfWork>();
 
+    
             services.AddTransient<ICategoryRepository, CategoryRepository>();
             services.AddTransient<CategoryService>();
 
@@ -95,6 +108,14 @@ namespace DDDSample1
 
             services.AddTransient<IStorageAreaRepository, StorageAreaRepository>();
             services.AddTransient<StorageAreaService>();
+
+            // --- Vessel Types ---
+            services.AddTransient<IVesselTypeRepository, VesselTypeRepository>();
+            services.AddTransient<VesselTypeService>();
+
+            // --- Vessels ---
+            services.AddTransient<IVesselRepository, VesselRepository>();
+            services.AddTransient<VesselService>(); 
         }
     }
 }

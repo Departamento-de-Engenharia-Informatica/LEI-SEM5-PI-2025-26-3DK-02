@@ -5,35 +5,33 @@ using DDDSample1.Domain.VesselTypes;
 
 namespace DDDSample1.Domain.Vessels
 {
-    public class Vessel : Entity<VesselIMO>, IAggregateRoot
+    public class Vessel : Entity<VesselIMO>
     {
+        public VesselIMO Id { get; private set; }  // Serve como Id
         public string IMO { get; private set; }  
         public string Name { get; private set; }
         public VesselType Type { get; private set; }
         public string OperatorName { get; private set; }
 
-        private Vessel() { } // necessário para ORM
+        private Vessel() { } // Para EF Core
 
         public Vessel(string imo, string name, VesselType type, string operatorName)
         {
             if (!IsValidIMO(imo))
                 throw new BusinessRuleValidationException("Invalid IMO number. Must be 7 digits with a valid check digit.");
+
+            Id = new VesselIMO(Guid.NewGuid()); // Cria o Id aqui
             IMO = imo;
-            Name = name ;
+            Name = name;
             Type = type;
             OperatorName = operatorName;
         }
 
         public void Update(string name, VesselType type, string operatorName)
         {
-            if (!string.IsNullOrWhiteSpace(name))
-                Name = name;
-
-            if (type != null)
-                Type = type;
-
-            if (!string.IsNullOrWhiteSpace(operatorName))
-                OperatorName = operatorName;
+            Name = name;
+            Type = type;
+            OperatorName = operatorName;
         }
 
         private bool IsValidIMO(string imo)

@@ -16,11 +16,11 @@ namespace DDDSample1.Infrastructure.Vessels
             _context = context;
         }
 
-         public async Task<Vessel?> GetByIMOAsync(string imo)
+        public async Task<Vessel?> GetByIMOAsync(string imo)
         {
             return await _context.Vessels
                 .Include(v => v.Type)
-                .FirstOrDefaultAsync(v => v.Id.AsString() == imo);
+                .FirstOrDefaultAsync(v => v.IMO == imo);
         }
 
         public async Task<List<Vessel>> GetByNameOrOperatorAsync(string search)
