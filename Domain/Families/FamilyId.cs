@@ -6,13 +6,23 @@ namespace DDDSample1.Domain.Families
     public class FamilyId : EntityId
     {
 
-        public FamilyId(String value):base(value)
+        public FamilyId(Guid value) : base(value)
         {
 
         }
 
+
+        // Para EF
+        protected FamilyId() { }
+
+        public Guid AsGuid()
+        {
+            return (Guid)base.ObjValue;
+        }
+
         override
-        protected  Object createFromString(String text){
+        protected Object createFromString(String text)
+        {
             return text;
         }
         override

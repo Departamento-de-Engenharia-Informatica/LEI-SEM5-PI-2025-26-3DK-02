@@ -1,3 +1,4 @@
+using System;
 using DDDSample1.Domain.Shared;
 
 namespace DDDSample1.Domain.Families
@@ -16,7 +17,7 @@ namespace DDDSample1.Domain.Families
 
         public Family(string code, string description)
         {
-            this.Id = new FamilyId(code);
+            this.Id = new FamilyId(Guid.Parse(code));
             this.Description = description;
             this.Active = true;
         }

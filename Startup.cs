@@ -4,96 +4,103 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Microsoft.OpenApi.Models;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using DDDSample1.Infrastructure;
-using DDDSample1.Infrastructure.Shared;
-using DDDSample1.Infrastructure.Vessels;
-using DDDSample1.Infrastructure.VesselTypes;
-using DDDSample1.Domain.Shared;
-using DDDSample1.Domain.Vessels;
-using DDDSample1.Domain.VesselTypes;
-using DDDSample1.Domain.Categories;
 using DDDSample1.Infrastructure.Categories;
-using DDDSample1.Domain.Products;
 using DDDSample1.Infrastructure.Products;
-using DDDSample1.Domain.Families;
 using DDDSample1.Infrastructure.Families;
-using DDDSample1.Domain.StorageAreas;
-using DDDSample1.Infrastructure.StorageAreas;
+using DDDSample1.Infrastructure.Shared;
+using DDDSample1.Domain.Shared;
+using DDDSample1.Domain.Categories;
+using DDDSample1.Domain.Products;
+using DDDSample1.Domain.Families;
+using DDDSample1.Domain.VesselTypes;
+using DDDSample1.Infrastructure.VesselTypes;
+
+using System;
 
 namespace DDDSample1
 {
     public class Startup
     {
-        public Startup(IConfiguration configuration) => Configuration = configuration;
+        public Startup(IConfiguration configuration)
+        {
+            Configuration = configuration;
+        }
+
         public IConfiguration Configuration { get; }
 
+        // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
-            // Banco InMemory
             services.AddDbContext<DDDSample1DbContext>(options =>
-                options.UseInMemoryDatabase("DDDSample1DB"));
-
-            // Serviços do domínio
+        options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection")));
             ConfigureMyServices(services);
 
-            services.AddControllers()
-                    .AddNewtonsoftJson();
 
-            services.AddEndpointsApiExplorer();
+            services.AddControllers().AddNewtonsoftJson();
+            // Swagger (.NET 5)
             services.AddSwaggerGen(c =>
             {
-                c.SwaggerDoc("v1", new OpenApiInfo
+                c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
                 {
-                    Title = "DDDSample1 API",
-                    Version = "v1",
-                    Description = "Documentação da API usando Swagger/OpenAPI"
+                    Title = "DDDNetCore API",
+                    Version = "v1"
                 });
             });
         }
 
+        // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
+
                 app.UseSwagger();
                 app.UseSwaggerUI(c =>
-                {
-                    c.SwaggerEndpoint("/swagger/v1/swagger.json", "DDDSample1 API v1");
-                    c.RoutePrefix = string.Empty;
-                });
+        {
+            c.SwaggerEndpoint("/swagger/v1/swagger.json", "DDDNetCore API V1");
+            c.RoutePrefix = string.Empty;
+        });
             }
-            else app.UseHsts();
+            else
+            {
+                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+                app.UseHsts();
+            }
 
             app.UseHttpsRedirection();
+
             app.UseRouting();
+
             app.UseAuthorization();
-            app.UseEndpoints(endpoints => endpoints.MapControllers());
+
+            app.UseEndpoints(endpoints =>
+            {
+                endpoints.MapControllers();
+            });
+
+
+
+
         }
 
-        private void ConfigureMyServices(IServiceCollection services)
+        public void ConfigureMyServices(IServiceCollection services)
         {
-            // Unidade de trabalho
             services.AddTransient<IUnitOfWork, UnitOfWork>();
 
-            // Categorias / Produtos / Famílias / StorageAreas
             services.AddTransient<ICategoryRepository, CategoryRepository>();
             services.AddTransient<CategoryService>();
+
             services.AddTransient<IProductRepository, ProductRepository>();
             services.AddTransient<ProductService>();
+
             services.AddTransient<IFamilyRepository, FamilyRepository>();
             services.AddTransient<FamilyService>();
-            services.AddTransient<IStorageAreaRepository, StorageAreaRepository>();
-            services.AddTransient<StorageAreaService>();
 
-            // Vessel Types
             services.AddTransient<IVesselTypeRepository, VesselTypeRepository>();
             services.AddTransient<VesselTypeService>();
-
-            // Vessels
-            services.AddTransient<IVesselRepository, VesselRepository>();
-            services.AddTransient<VesselService>();
         }
     }
 }

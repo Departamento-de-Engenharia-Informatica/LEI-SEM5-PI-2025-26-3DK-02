@@ -2,15 +2,12 @@ using Microsoft.EntityFrameworkCore;
 using DDDSample1.Domain.Categories;
 using DDDSample1.Domain.Products;
 using DDDSample1.Domain.Families;
-using DDDSample1.Domain.Docks;
-using DDDSample1.Domain.VesselVisitNotifications;
 using DDDSample1.Infrastructure.Categories;
 using DDDSample1.Infrastructure.Products;
-using DDDSample1.Domain.VesselTypes;
-using DDDSample1.Infrastructure.Docks;
-using DDDSample1.Infrastructure.VesselVisitNotifications;
-using DDDSample1.Domain.Vessels;
+using DDDSample1.Infrastructure.Families;
+using DDDSample1.Infrastructure.VesselTypes;
 
+using DDDSample1.Domain.VesselTypes;
 
 namespace DDDSample1.Infrastructure
 {
@@ -22,25 +19,26 @@ namespace DDDSample1.Infrastructure
 
         public DbSet<Family> Families { get; set; }
         public DbSet<VesselType> VesselTypes { get; set; }
-        public DbSet<Domain.ShippingAgentRepresentative.ShippingAgentRepresentative> ShippingAgentRepresentatives { get; set; }
-        public DbSet<Dock> Docks { get; set; }
-        public DbSet<VesselVisitNotification> VesselVisitNotifications { get; set; }
-
-        public DbSet<Vessel> Vessels { get; set; }
 
         public DDDSample1DbContext(DbContextOptions options) : base(options)
         {
 
         }
 
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
-        {
-            modelBuilder.ApplyConfiguration(new CategoryEntityTypeConfiguration());
-            modelBuilder.ApplyConfiguration(new ProductEntityTypeConfiguration());
-            modelBuilder.ApplyConfiguration(new FamilyEntityTypeConfiguration());
-            modelBuilder.ApplyConfiguration(new DockEntityTypeConfiguration());
-            modelBuilder.ApplyConfiguration(new VesselVisitNotificationEntityTypeConfiguration());
-            
-        }
+       protected override void OnModelCreating(ModelBuilder modelBuilder)
+{
+    // Ignorar os tipos de ID (são value objects, não entidades)
+    modelBuilder.Ignore<DDDSample1.Domain.Categories.CategoryId>();
+    modelBuilder.Ignore<DDDSample1.Domain.Families.FamilyId>();
+    modelBuilder.Ignore<DDDSample1.Domain.Products.ProductId>();
+    modelBuilder.Ignore<DDDSample1.Domain.VesselTypes.VesselTypeId>();
+
+    // Configurações existentes
+    modelBuilder.ApplyConfiguration(new CategoryEntityTypeConfiguration());
+    modelBuilder.ApplyConfiguration(new ProductEntityTypeConfiguration());
+    modelBuilder.ApplyConfiguration(new FamilyEntityTypeConfiguration());
+    modelBuilder.ApplyConfiguration(new VesselTypeEntityTypeConfiguration());
+}
+
     }
 }

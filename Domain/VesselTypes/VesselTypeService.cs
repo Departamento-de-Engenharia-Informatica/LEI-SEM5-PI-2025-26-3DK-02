@@ -12,8 +12,8 @@ namespace DDDSample1.Domain.VesselTypes
 
         public VesselTypeService(IVesselTypeRepository repo, IUnitOfWork unitOfWork)
         {
-            _repo = repo;
-            _unitOfWork = unitOfWork;
+            this._repo = repo;
+            this._unitOfWork = unitOfWork;
         }
 
         public async Task<List<VesselTypeDto>> GetAllAsync(string search = null)

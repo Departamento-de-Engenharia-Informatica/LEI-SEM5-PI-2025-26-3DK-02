@@ -7,28 +7,16 @@ namespace DDDSample1.Domain.Categories
     public class CategoryId : EntityId
     {
         [JsonConstructor]
-        public CategoryId(Guid value) : base(value)
-        {
-        }
+        public CategoryId(Guid value) : base(value) { }
 
-        public CategoryId(String value) : base(value)
-        {
-        }
+        public CategoryId(string value) : base(value) { }
 
-        override
-        protected  Object createFromString(String text){
-            return new Guid(text);
-        }
+        private CategoryId() { } // Para EF
 
-        override
-        public String AsString(){
-            Guid obj = (Guid) base.ObjValue;
-            return obj.ToString();
-        }
-        
-       
-        public Guid AsGuid(){
-            return (Guid) base.ObjValue;
-        }
+        protected override object createFromString(string text) => Guid.Parse(text);
+
+        public override string AsString() => AsGuid().ToString();
+
+        public new Guid AsGuid() => (Guid)base.ObjValue;
     }
 }

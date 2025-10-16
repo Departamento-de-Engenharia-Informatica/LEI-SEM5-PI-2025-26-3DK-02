@@ -25,6 +25,9 @@ namespace DDDSample1.Domain.Shared
                 this.ObjValue = value;
         }
 
+        // Para EF
+    protected EntityId() { }
+
        
         protected abstract Object createFromString(String text);
         

@@ -8,8 +8,17 @@ namespace DDDSample1.Infrastructure.Products
     {
         public void Configure(EntityTypeBuilder<Product> builder)
         {
-            //builder.ToTable("Products", SchemaNames.DDDSample1);
             builder.HasKey(b => b.Id);
+
+            // Conversor para ProductId
+            builder.Property(p => p.Id)
+       .HasConversion(
+            id => id.AsGuid(),
+            value => new ProductId(value)
+       );
+            builder.Property<bool>("_active").HasColumnName("Active");
+
+            // Aqui você pode adicionar outras propriedades e configurações
         }
     }
 }

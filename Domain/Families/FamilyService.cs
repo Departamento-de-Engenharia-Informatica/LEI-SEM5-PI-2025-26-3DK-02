@@ -1,6 +1,7 @@
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using DDDSample1.Domain.Shared;
+using System;
 
 namespace DDDSample1.Domain.Families
 {
@@ -47,7 +48,7 @@ namespace DDDSample1.Domain.Families
 
         public async Task<FamilyDto> UpdateAsync(FamilyDto dto)
         {
-            var family = await this._repo.GetByIdAsync(new FamilyId(dto.Id)); 
+            var family = await this._repo.GetByIdAsync(new FamilyId(Guid.Parse(dto.Id))); 
 
             if (family == null)
                 return null;   

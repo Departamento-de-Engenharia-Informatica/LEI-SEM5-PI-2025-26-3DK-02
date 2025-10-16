@@ -1,6 +1,5 @@
-﻿using Microsoft.AspNetCore.Builder;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
+﻿using Microsoft.AspNetCore;
+using Microsoft.AspNetCore.Hosting;
 
 namespace DDDSample1
 {
@@ -8,16 +7,11 @@ namespace DDDSample1
     {
         public static void Main(string[] args)
         {
-            var builder = WebApplication.CreateBuilder(args);
-
-            // Configura serviços
-            var startup = new Startup(builder.Configuration);
-            startup.ConfigureServices(builder.Services);
-
-            var app = builder.Build();
-            startup.Configure(app, app.Environment);
-
-            app.Run();
+            CreateWebHostBuilder(args).Build().Run();
         }
+
+        public static IWebHostBuilder CreateWebHostBuilder(string[] args) =>
+            WebHost.CreateDefaultBuilder(args)
+                .UseStartup<Startup>();
     }
 }

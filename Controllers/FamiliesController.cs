@@ -29,7 +29,7 @@ namespace DDDSample1.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<FamilyDto>> GetGetById(String id)
         {
-            var fam = await _service.GetByIdAsync(new FamilyId(id));
+            var fam = await _service.GetByIdAsync(new FamilyId(Guid.Parse(id)));
 
             if (fam == null)
             {
@@ -78,7 +78,7 @@ namespace DDDSample1.Controllers
         [HttpDelete("{id}")]
         public async Task<ActionResult<FamilyDto>> SoftDelete(String id)
         {
-            var fam = await _service.InactivateAsync(new FamilyId(id));
+            var fam = await _service.InactivateAsync(new FamilyId(Guid.Parse(id)));
 
             if (fam == null)
             {
@@ -94,7 +94,7 @@ namespace DDDSample1.Controllers
         {
             try
             {
-                var fam = await _service.DeleteAsync(new FamilyId(id));
+                var fam = await _service.DeleteAsync(new FamilyId(Guid.Parse(id)));
 
                 if (fam == null)
                 {

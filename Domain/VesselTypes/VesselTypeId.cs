@@ -16,6 +16,9 @@ namespace DDDSample1.Domain.VesselTypes
         {
         }
 
+        // Para EF
+        protected VesselTypeId() { }
+
         override
         protected  Object createFromString(String text){
             return new Guid(text);
