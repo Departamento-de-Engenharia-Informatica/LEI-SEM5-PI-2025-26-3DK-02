@@ -17,7 +17,7 @@ namespace DDDSample1.Domain.VesselVisitNotifications
         public int maxCargoManifests = 2;
 
         public VesselVisitNotification(string ETA, string ETD, CrewInfo crewInfo,
-        bool dangerousCargo, string specialInstructions, List<CargoManifest> cargoManifests)
+        bool dangerousCargo, string specialInstructions)
         {
             this.Id = new VesselVisitNotificationID(Guid.NewGuid());
             this.ETA = ETA;
@@ -26,7 +26,6 @@ namespace DDDSample1.Domain.VesselVisitNotifications
             this.Status = "in progress";
             this.DangerousCargo = dangerousCargo;
             this.SpecialInstructions = specialInstructions;
-            this.CargoManifests = cargoManifests;
         }
 
         public void AddCargoManifest(CargoManifest manifest)
@@ -34,6 +33,9 @@ namespace DDDSample1.Domain.VesselVisitNotifications
             if (this.CargoManifests.Count >= maxCargoManifests)
             {
                 throw new BusinessRuleValidationException("Cannot add more than two cargo manifests.");
+            } else if (this.CargoManifests.Exists(m => m.Type == manifest.Type))
+            {
+                throw new BusinessRuleValidationException("Cannot add two cargo manifests of the same type.");
             }
             CargoManifests.Add(manifest);
         }

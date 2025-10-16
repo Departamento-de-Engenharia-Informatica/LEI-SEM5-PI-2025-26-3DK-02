@@ -59,8 +59,7 @@ namespace DDDSample1.Domain.VesselVisitNotifications
                 dto.ETD,
                 crewInfo,
                 dto.DangerousCargo,
-                dto.SpecialInstructions,
-                cargoManifests
+                dto.SpecialInstructions
             );
 
             await _repo.AddAsync(vesselVisitNotification);
@@ -88,6 +87,33 @@ namespace DDDSample1.Domain.VesselVisitNotifications
             return ToDTO(vvn);
         }
 
+        public async Task<VesselVisitNotificationDto> addCargoManifest(VesselVisitNotificationID id, CargoManifestDto dto)
+        {
+            var vvn = await _repo.GetByIdAsync(id);
+            if (vvn == null) return null;
+
+            var containers = new List<Container>();
+            foreach (var c in dto.Containers)
+            {
+                containers.Add(new Container(
+                    c.ContainerId,
+                    c.CargoType,
+                    c.Contents,
+                    c.Bay,
+                    c.Row,
+                    c.Tier
+                ));
+            }
+
+            var manifest = new CargoManifest(dto.Type, containers);
+
+            vvn.AddCargoManifest(manifest);
+
+            await _unitOfWork.CommitAsync();
+
+            return ToDTO(vvn);
+        }
+       
         private VesselVisitNotificationDto ToDTO(VesselVisitNotification vvn)
         {
             var cargoManifestsDto = new List<CargoManifestDto>();
