@@ -1,4 +1,4 @@
-# US 2.2.6 Update a Vessel Visit Notification.
+# US 2.2.6 Update a Vessel Visit Notification
 
 ## 1. Context
 
@@ -7,6 +7,7 @@
   withdraw requests if necessary.
 
 ### 1.1 List of issues
+
 - Analysis #53
 - Design #54
 - Test #55
@@ -46,6 +47,7 @@ withdraw requests if necessary.
 **Input/Output data**
 
 *Typed data:*
+
 - ETA / ETD (datetime)
 - Cargo Manifest (structured list of containers)
 - Container ID (string, ISO 6346:2022 format)
@@ -53,15 +55,12 @@ withdraw requests if necessary.
 - Notification Status (enum: in progress, submitted)
 
 *Selected data:*
+
 - Already existing Vessel Notification
 
 **Output Data:**
+
 - Success or failure message of the operation.
-
-### 2.5 System Sequence Diagram (SSD)
-
-
----
 
 ## 3. Analysis
 
@@ -82,20 +81,14 @@ To update Vessel Visit Notification, the following must be considered:
 | R3             | Who represents the Vessel Visit Notification entity?           | `VesselVisitNotification`                          | Encapsulates attributes and business rules. *(SRP: domain model; OCP: extensible)* |
 | R4             | Who persists Vessel Visit Notification in the database? | `VesselVisitNotificationRepository`                | Stores and retrieves dock entities. *(SRP: persistence)*                           |
 | R5             | Who defines the Vessel Visit Notification identity?     | `VesselVisitNotificationId`                        | Strongly-typed identity. *(SRP: encapsulates identity logic)*                      |
-| R6             | Who ensures transaction consistency?                           | `UnitOfWork`                             | Commits changes atomically. *(SRP: transaction management)*                        |
+| R6             | Who ensures transaction consistency?                           | `IVesselVisitNotificationRepository`                             | Commits changes atomically. *(SRP: transaction management)*                        |
 
 ### 4.2 Explanation of SOLID Principles Applied
 
 **Single Responsibility Principle (SRP)**
+
 - `VesselVisitNotification` holds only business rules and state.
 - `VesselVisitNotificationService` coordinates logic and calls repositories.
 - `VesselVisitNotification
 **Open/Closed Principle (OCP)**
 - `Vessel Visit Notification` can evolve with new attributes without breaking logic.
-
-### 4.3 Sequence Diagram (SD)
-
-
-### 4.4 Class Diagram (CD)
-
-

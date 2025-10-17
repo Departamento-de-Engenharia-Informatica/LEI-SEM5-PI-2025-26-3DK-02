@@ -41,11 +41,13 @@ As a Shipping Agent Representative, I want to create/submit a Vessel Visit Notif
 - **2.2.1.** As a Port Authority Officer, I want to create and update vessel types, so
   that vessels can be classified consistently and their operational constraints
   are properly defined.
+
 ### 2.4 Input and Output Data
 
 **Input/Output data**
 
 *Typed data:*
+
 - Vessel Visit ID (UUID)
 - ETA / ETD (datetime)
 - Cargo Manifest (structured list of containers)
@@ -54,9 +56,11 @@ As a Shipping Agent Representative, I want to create/submit a Vessel Visit Notif
 - Notification Status (enum: in progress, submitted)
 
 *Selected data:*
+
 - Vessel (reference)
 
 **Output Data:**
+
 - Success or failure message of the operation
 - Validation errors (e.g., invalid container ID)
 - Notification status update
@@ -93,13 +97,13 @@ To create and submit Vessel Visit Notifications, the following must be considere
 | R7             | Who persists notifications?                      | `IVesselVisitNotificationRepository`         | Interface for CRUD operations on VesselVisitNotification. *(SRP: persistence)*        |
 | R8             | Who validates business rules (e.g., cargo limit) | `VesselVisitNotification` entity             | Throws `BusinessRuleValidationException` if rules violated. *(SRP: domain logic)*    |
 | R9             | Who transforms between entities and DTOs?       | `VesselVisitNotificationService`             | Converts nested DTOs (CrewInfoDto, CargoManifestDto, ContainerDto) ↔ entities.        |
-| R10            | Who handles transactions?                        | `IUnitOfWork`                                | Commits changes to the database. *(SRP: persistence transaction management)*          |
+| R10            | Who handles transactions?                        | `IVesselVisitNotificationRepository`                                | Commits changes to the database. *(SRP: persistence transaction management)*          |
 | R11            | Who handles exceptions and validation feedback?  | `VesselVisitNotificationsController`         | Catches exceptions and returns HTTP response with meaningful messages. *(SRP: API)*  |
-| R12            | Who can extend for future operations?            | Service / Entities                            | Can add new attributes (e.g., hazard handling, special instructions) without breaking existing code. *(OCP)* |
 
 ### 4.2 Explanation of SOLID Principles Applied
 
 **Single Responsibility Principle (SRP)**  
+
 - `VesselVisitNotification` handles domain rules and state (aggregates CargoManifests and CrewInfo).  
 - `CargoManifest` and `Container` manage their own business logic (limits, ISO validation).  
 - `VesselVisitNotificationService` coordinates domain logic and transformations between DTOs and entities.  
@@ -107,17 +111,15 @@ To create and submit Vessel Visit Notifications, the following must be considere
 - `IVesselVisitNotificationRepository` and `IUnitOfWork` handle persistence.  
 
 **Open/Closed Principle (OCP)**  
+
 - Entities can evolve with new attributes (e.g., `SpecialInstructions`, hazardous cargo levels) without changing service logic.  
 - Service methods can be extended to include new business validations or event triggers.  
 
 **Interface Segregation Principle (ISP)**  
+
 - `IVesselVisitNotificationRepository` exposes only CRUD operations relevant to vessel visit notifications.  
 - Each service (e.g., logging, container validation) exposes only operations it needs.  
 
 **Dependency Inversion Principle (DIP)**  
-- Services depend on abstractions (`IVesselVisitNotificationRepository`, `IUnitOfWork`) instead of concrete classes.  
 
-
-### 4.3 Sequence Diagram (SD)
-
-### 4.4 Class Diagram (CD)
+- Services depend on abstractions (`IVesselVisitNotificationRepository`, `IVesselVisitNotificationRepository`) instead of concrete classes.  
