@@ -117,6 +117,43 @@ namespace DDDNetCore.Migrations
 
                     b.ToTable("VesselTypes");
                 });
+
+            modelBuilder.Entity("DDDSample1.Domain.Vessels.Vessel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("IMO")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("OperatorName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid?>("TypeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("_active")
+                        .HasColumnType("bit")
+                        .HasColumnName("Active");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TypeId");
+
+                    b.ToTable("Vessels");
+                });
+
+            modelBuilder.Entity("DDDSample1.Domain.Vessels.Vessel", b =>
+                {
+                    b.HasOne("DDDSample1.Domain.VesselTypes.VesselType", "Type")
+                        .WithMany()
+                        .HasForeignKey("TypeId");
+
+                    b.Navigation("Type");
+                });
 #pragma warning restore 612, 618
         }
     }

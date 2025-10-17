@@ -6,6 +6,7 @@ using DDDSample1.Infrastructure.Categories;
 using DDDSample1.Infrastructure.Products;
 using DDDSample1.Infrastructure.Families;
 using DDDSample1.Infrastructure.VesselTypes;
+using DDDSample1.Infrastructure.Vessel;
 
 using DDDSample1.Domain.VesselTypes;
 
@@ -20,6 +21,8 @@ namespace DDDSample1.Infrastructure
         public DbSet<Family> Families { get; set; }
         public DbSet<VesselType> VesselTypes { get; set; }
 
+        public DbSet<DDDSample1.Domain.Vessels.Vessel> Vessels { get; set; }
+
         public DDDSample1DbContext(DbContextOptions options) : base(options)
         {
 
@@ -31,13 +34,15 @@ namespace DDDSample1.Infrastructure
     modelBuilder.Ignore<DDDSample1.Domain.Categories.CategoryId>();
     modelBuilder.Ignore<DDDSample1.Domain.Families.FamilyId>();
     modelBuilder.Ignore<DDDSample1.Domain.Products.ProductId>();
-    modelBuilder.Ignore<DDDSample1.Domain.VesselTypes.VesselTypeId>();
+            modelBuilder.Ignore<DDDSample1.Domain.VesselTypes.VesselTypeId>();
+            modelBuilder.Ignore<DDDSample1.Domain.Vessels.VesselId>();
 
     // Configurações existentes
     modelBuilder.ApplyConfiguration(new CategoryEntityTypeConfiguration());
     modelBuilder.ApplyConfiguration(new ProductEntityTypeConfiguration());
     modelBuilder.ApplyConfiguration(new FamilyEntityTypeConfiguration());
-    modelBuilder.ApplyConfiguration(new VesselTypeEntityTypeConfiguration());
+            modelBuilder.ApplyConfiguration(new VesselTypeEntityTypeConfiguration());
+            modelBuilder.ApplyConfiguration(new VesselEntityTypeConfiguration());
 }
 
     }
