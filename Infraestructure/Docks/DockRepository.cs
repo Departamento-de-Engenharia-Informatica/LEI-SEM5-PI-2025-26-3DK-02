@@ -1,9 +1,10 @@
 using DDDSample1.Domain.Docks;
+using DDDSample1.Domain.VesselTypes;
 using DDDSample1.Infrastructure.Shared;
-using System.Threading.Tasks;
-using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace DDDSample1.Infrastructure.Docks
 {
@@ -16,18 +17,18 @@ namespace DDDSample1.Infrastructure.Docks
             _context = context;
         }
 
-        public async Task<List<Dock>> GetByNameAsync(string name)
+        public async Task<List<Dock>> GetAllAsync()
         {
             return await _context.Docks
-                .Where(d => d.Name == name)
+                .Include(d => d.VesselTypesId)
                 .ToListAsync();
         }
-        
-        public async Task<List<Dock>> GetByVesselTypeAsync(Domain.VesselTypes.VesselType vesselType)
+
+        public async Task<Dock> GetByIdAsync(DockId id)
         {
             return await _context.Docks
-                .Where(d => d.VesselTypesId.Contains(vesselType))
-                .ToListAsync();
+                .Include(d => d.VesselTypesId)
+                .FirstOrDefaultAsync(d => d.Id == id);
         }
     }
 }

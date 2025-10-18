@@ -93,7 +93,7 @@ namespace DDDSample1.Domain.Docks
 
             return listDtoLocation;
         }
-        
+
         public async Task<DockDTO> ChangeStatusAsync(DockId id)
         {
             var dock = await this._repo.GetByIdAsync(id);
@@ -104,6 +104,74 @@ namespace DDDSample1.Domain.Docks
             dock.ChangeStatus();
 
             await this._unitOfWork.CommitAsync();
+
+            return toDTO(dock);
+        }
+        
+        public async Task<DockDTO> UpdateNameAsync(DockId id, string name)
+        {
+            var dock = await _repo.GetByIdAsync(id);
+            if (dock == null) return null;
+
+            dock.UpdateName(name);
+            await _unitOfWork.CommitAsync();
+
+            return toDTO(dock);
+        }
+
+        public async Task<DockDTO> UpdateLocationAsync(DockId id, string location)
+        {
+            var dock = await _repo.GetByIdAsync(id);
+            if (dock == null) return null;
+
+            dock.UpdateLocation(location);
+            await _unitOfWork.CommitAsync();
+
+            return toDTO(dock);
+        }
+
+        public async Task<DockDTO> UpdateDimensionsAsync(DockId id, float length, float depth, float maxDraft)
+        {
+            var dock = await _repo.GetByIdAsync(id);
+            if (dock == null) return null;
+
+            dock.UpdateDimensions(length, depth, maxDraft);
+            await _unitOfWork.CommitAsync();
+
+            return toDTO(dock);
+        }
+
+        public async Task<DockDTO> UpdateSTSCranesAsync(DockId id, int STSCranes)
+        {
+            var dock = await _repo.GetByIdAsync(id);
+            if (dock == null) return null;
+
+            dock.UpdateSTSCranes(STSCranes);
+            await _unitOfWork.CommitAsync();
+
+            return toDTO(dock);
+        }
+
+        public async Task<DockDTO> AddVesselTypeAsync(DockId dockId, VesselTypeId vesselTypeId)
+        {
+            var dock = await _repo.GetByIdAsync(dockId);
+            var vesselType = await _vesselTypeRepo.GetByIdAsync(vesselTypeId);
+            if (dock == null || vesselType == null) return null;
+
+            dock.AddVesselType(vesselType);
+            await _unitOfWork.CommitAsync();
+
+            return toDTO(dock);
+        }
+
+        public async Task<DockDTO> RemoveVesselTypeAsync(DockId dockId, VesselTypeId vesselTypeId)
+        {
+            var dock = await _repo.GetByIdAsync(dockId);
+            var vesselType = await _vesselTypeRepo.GetByIdAsync(vesselTypeId);
+            if (dock == null || vesselType == null) return null;
+
+            dock.RemoveVesselType(vesselType);
+            await _unitOfWork.CommitAsync();
 
             return toDTO(dock);
         }

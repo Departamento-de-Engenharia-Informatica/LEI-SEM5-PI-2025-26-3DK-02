@@ -9,7 +9,7 @@ namespace DDDSample1.Domain.Docks
 {
     public interface IDockRepository: IRepository<Dock, DockId>
     {
-        Task<List<Dock>> GetByNameAsync(string name);
-        Task<List<Dock>> GetByVesselTypeAsync(Domain.VesselTypes.VesselType vesselType);
+        Task<List<Dock>> GetAllAsync();
+        Task<Dock> GetByIdAsync(DockId id);
     }
 }

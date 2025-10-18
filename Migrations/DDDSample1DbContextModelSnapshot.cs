@@ -72,6 +72,50 @@ namespace DDDNetCore.Migrations
                     b.ToTable("Docks");
                 });
 
+            modelBuilder.Entity("DDDSample1.Domain.Docks.DockHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("ChangeType")
+                        .HasColumnType("int");
+
+                    b.Property<float?>("CurrentFloat")
+                        .HasColumnType("real");
+
+                    b.Property<int?>("CurrentNum")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CurrentStr")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("CurrentVesselTypes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid?>("DockId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<float?>("PreviousFloat")
+                        .HasColumnType("real");
+
+                    b.Property<int?>("PreviousNum")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PreviousStr")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("PreviousVesselTypes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DockId");
+
+                    b.ToTable("DockHistory");
+                });
+
             modelBuilder.Entity("DDDSample1.Domain.Families.Family", b =>
                 {
                     b.Property<Guid>("Id")
@@ -193,6 +237,14 @@ namespace DDDNetCore.Migrations
                     b.ToTable("DockVesselType");
                 });
 
+            modelBuilder.Entity("DDDSample1.Domain.Docks.DockHistory", b =>
+                {
+                    b.HasOne("DDDSample1.Domain.Docks.Dock", null)
+                        .WithMany("HistoryChange")
+                        .HasForeignKey("DockId")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
             modelBuilder.Entity("DDDSample1.Domain.Vessels.Vessel", b =>
                 {
                     b.HasOne("DDDSample1.Domain.VesselTypes.VesselType", "Type")
@@ -215,6 +267,11 @@ namespace DDDNetCore.Migrations
                         .HasForeignKey("VesselTypeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("DDDSample1.Domain.Docks.Dock", b =>
+                {
+                    b.Navigation("HistoryChange");
                 });
 #pragma warning restore 612, 618
         }

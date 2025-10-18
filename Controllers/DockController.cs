@@ -74,6 +74,33 @@ namespace DDDSample1.Controllers
             return CreatedAtAction(nameof(GetById), new { id = dock.Id }, dock);
         }
 
+        // ===== UPDATE INDIVIDUAL =====
+        [HttpPatch("{id:guid}/Name")]
+        public async Task<ActionResult<DockDTO>> UpdateName(Guid id, [FromBody] string name) =>
+            Ok(await _service.UpdateNameAsync(new DockId(id), name));
+
+        [HttpPatch("{id:guid}/Location")]
+        public async Task<ActionResult<DockDTO>> UpdateLocation(Guid id, [FromBody] string location) =>
+            Ok(await _service.UpdateLocationAsync(new DockId(id), location));
+
+        [HttpPatch("{id:guid}/Dimensions")]
+        public async Task<ActionResult<DockDTO>> UpdateDimensions(Guid id, [FromBody] DimensionsDTO dto) =>
+            Ok(await _service.UpdateDimensionsAsync(new DockId(id), dto.Length, dto.Depth, dto.MaxDraft));
+
+        [HttpPatch("{id:guid}/STSCranes")]
+        public async Task<ActionResult<DockDTO>> UpdateSTSCranes(Guid id, [FromBody] StsCranesDTO STSCranes) =>
+            Ok(await _service.UpdateSTSCranesAsync(new DockId(id), STSCranes.Number));
+
+        // ===== VESSEL TYPES =====
+        [HttpPatch("{id:guid}/AddVesselType/{vesselTypeId:guid}")]
+        public async Task<ActionResult<DockDTO>> AddVesselType(Guid id, Guid vesselTypeId) =>
+            Ok(await _service.AddVesselTypeAsync(new DockId(id), new VesselTypeId(vesselTypeId)));
+
+        [HttpPatch("{id:guid}/RemoveVesselType/{vesselTypeId:guid}")]
+        public async Task<ActionResult<DockDTO>> RemoveVesselType(Guid id, Guid vesselTypeId) =>
+            Ok(await _service.RemoveVesselTypeAsync(new DockId(id), new VesselTypeId(vesselTypeId)));
+
+
         // PATCH: api/Dock/{id}/ChangeStatus
         [HttpPatch("{id:guid}/ChangeStatus")]
         public async Task<ActionResult<DockDTO>> ChangeStatus(Guid id)
@@ -82,5 +109,16 @@ namespace DDDSample1.Controllers
             if (dock == null) return NotFound();
             return Ok(dock);
         }
+    }
+
+    public class DimensionsDTO
+    {
+        public float Length { get; set; }
+        public float Depth { get; set; }
+        public float MaxDraft { get; set; }
+    }
+    public class StsCranesDTO
+    {
+        public int Number{ get; set; }
     }
 }
