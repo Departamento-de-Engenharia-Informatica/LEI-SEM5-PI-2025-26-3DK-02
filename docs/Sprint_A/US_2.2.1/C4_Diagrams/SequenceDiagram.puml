@@ -1,33 +1,33 @@
 @startuml
 actor Officer
 
-participant "VesselsController" as Controller
-participant "VesselService" as Service
-participant "IVesselRepository" as Repo
+participant "VesselTypesController" as Controller
+participant "VesselTypeService" as Service
+participant "IVesselTypeRepository" as Repo
 participant "UnitOfWork" as UoW
-participant "External Vessel Registry" as Registry
+participant "Database" as DB
 
-Officer -> Controller: POST /api/vessels {CreatingVesselDto}
+Officer -> Controller: POST /api/vesseltypes {CreatingVesselTypeDto}
 activate Controller
 Controller -> Service: AddAsync(dto)
-
 activate Service
-Service -> Registry: Validar IMO
-activate Registry
-Registry --> Service: OK/Erro
-deactivate Registry
-Service -> Repo: AddAsync(new Vessel(...))
+Service -> Repo: AddAsync(vesselType)
 activate Repo
-Repo --> Service: Vessel entity
+Repo -> DB: INSERT INTO VesselTypes (...)
+activate DB
+DB --> Repo: Insert OK (record with Id)
+deactivate DB
+Repo --> Service: Persisted entity
 deactivate Repo
-
 Service -> UoW: CommitAsync()
 activate UoW
-
+UoW -> DB: SaveChanges()
+activate DB
+DB --> UoW: Commit OK
+deactivate DB
 UoW --> Service: Commit OK
 deactivate UoW
 deactivate Service
-Service --> Controller: VesselDto
-Controller --> Officer: 201 Created {VesselDto}
-
+Service --> Controller: VesselTypeDto
+Controller --> Officer: 201 Created {VesselTypeDto}
 @enduml

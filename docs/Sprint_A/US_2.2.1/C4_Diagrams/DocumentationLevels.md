@@ -1,19 +1,18 @@
 # Resumo da classificação por niveis dos vários diagramas
 
-## 1. Context Diagram – Nível 1
-O **Context Diagram** representa o sistema no seu ecossistema, mostrando os atores externos e sistemas com os quais interage. Neste caso, apresenta o **Port Authority Officer** como ator principal e o **External Vessel Registry** como sistema externo para validação de IMO. Este diagrama é de **nível 1** e ajuda a stakeholders e clientes a compreenderem rapidamente **quem usa o sistema e quais são as suas dependências externas**.
+**Context Diagram – Nível 1**  
+O Context Diagram mostra o Port Management System no seu ecossistema: o ator principal (Port Authority Officer) que cria/atualiza Vessel Types e quaisquer sistemas externos relevantes (por exemplo, um External Vessel Registry para consultas/validações). Este nível 1 é usado para comunicar rapidamente a stakeholders quem usa o sistema e quais dependências externas ele tem.
 
-## 2. Container Diagram – Nível 2
-O **Container Diagram** detalha os conteiners internos do sistema, como API, Domain Service, Repository e Database, mostrando responsabilidades e tecnologias utilizadas. É considerado **nível 2**, pois permite entender **como o sistema está estruturado internamente**, facilitando a comunicação entre desenvolvedores e arquitetos e mostrando a separação de camadas segundo a **Onion Architecture**.
+**Container Diagram – Nível 2**  
+O Container Diagram explica a organização interna do sistema em containers: API (endpoints REST), VesselType Service (lógica de domínio), Repository (persistência via EF Core) e Database (armazenamento relacional). É um nível 2 porque mostra responsabilidades, fronteiras tecnológicas e como os containers interagem — informação útil para arquitetos e equipas de desenvolvimento durante a implementação.
 
-## 3. Component Diagram – Nível 3
-O **Component Diagram** foca nos componentes dentro de um conteiner específico, neste caso o **Vessel Service**. Mostra `VesselService`, `IVesselRepository`, DTOs e `UnitOfWork`. É de **nível 3** e tem como objetivo detalhar **a modularidade interna da camada de serviço e suas dependências**, mantendo o núcleo de domínio isolado das camadas externas.
+**Component Diagram – Nível 3**  
+O Component Diagram foca nos componentes dentro dos containers relevantes: `VesselTypesController`, `VesselTypeService`, `VesselTypeRepository`, DTOs e `UnitOfWork`. Sendo nível 3, detalha a modularização interna e as dependências entre componentes, clarificando onde a lógica de negócio vive e como a persistência e os DTOs são usados.
 
-## 4. Sequence Diagram – Nível 4
-O **Sequence Diagram** detalha o fluxo de execução de uma operação crítica, como a criação de um Vessel. Apresenta a interação entre `Officer`, `VesselsController`, `VesselService`, `Repository`, `UnitOfWork` e sistema externo. É considerado **nível 4**, pois mostra **a ordem das mensagens entre componentes internos**, essencial para entender a execução de casos de uso no backend.
+**Sequence Diagram – Nível 4 (Create Vessel Type)**  
+O Sequence Diagram mostra o fluxo de execução detalhado do backend para criar um Vessel Type, enumerando as mensagens entre Controller → Service → Repository → Database e o Commit via UnitOfWork. É um nível 4 porque evidencia a ordem e a dependência temporal das operações internas essenciais para garantir consistência e controlo de erros.
 
-## 5. System Sequence Diagram (SSD) – Nível 4
-O **SSD** mostra a interação entre o ator (`Port Authority Officer`) e o sistema, focando apenas nas mensagens enviadas e recebidas pelo sistema. Também é de **nível 4**, e é usado para **verificar os requisitos funcionais e a interface do sistema**, sem detalhar ainda a implementação interna.
+**System Sequence Diagram (SSD) – Nível 4**  
+O SSD descreve a interação entre o ator (Port Authority Officer) e o sistema como uma caixa preta, focando nas mensagens de alto nível (create/update/search) e nas respostas (success/validation errors). Também classificado como nível 4, o SSD é útil para validar requisitos funcionais e definir os inputs/outputs antes de detalhar a implementação.
 
-## 6. Database Diagram – Nível 5
-O **Database Diagram** apresenta a estrutura de persistência, incluindo tabelas `Vessels` e `VesselTypes` e a relação entre elas. É de **nível 5** e mostra **a camada de infraestrutura**, ajudando a compreender como os dados são armazenados, garantindo consistência com a lógica do domínio e a arquitetura Onion.
+

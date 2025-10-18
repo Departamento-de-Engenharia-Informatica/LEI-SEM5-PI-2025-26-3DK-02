@@ -1,18 +1,24 @@
 @startuml
-title System Sequence Diagram – Registrar Vessel
+title SSD – Create / Update Vessel Type
 
 actor Officer
-
 participant "Port Management System" as System
 
 activate Officer
-Officer -> System: createVessel(CreatingVesselDto)
+Officer -> System: createVesselType(CreatingVesselTypeDto)
 activate System
-System --> Officer: success(VesselDto) / error(validation message)
+System --> Officer: success(VesselTypeDto) / error(validation message)
 deactivate System
 
-Officer -> System: updateVessel(VesselDto)
+Officer -> System: updateVesselType(VesselTypeDto)
 activate System
-System --> Officer: success(updated VesselDto) / error(not found or validation message)
+
+System --> Officer: success(updated VesselTypeDto) / error(not found or validation)
+deactivate System
+
+Officer -> System: searchVesselTypes(query)
+activate System
+System --> Officer: list<VesselTypeDto>
+deactivate System
 
 @enduml
