@@ -67,6 +67,8 @@ are properly defined.
 
 ### 2.5 System Sequence Diagram (SSD)
 
+
+
 ## 3. Analysis
 
 To create and update vessel types, the following must be considered:
@@ -116,15 +118,4 @@ To create and update vessel types, the following must be considered:
 - `VesselTypeService` depends on repository **interfaces**, not concrete classes, ensuring flexibility and testability.  
 
 ---
-
-### 4.3 Sequence Diagram (SD)
-
-
----
-
-### 4.4 Class Diagram (CD)
-
-
-
-
 

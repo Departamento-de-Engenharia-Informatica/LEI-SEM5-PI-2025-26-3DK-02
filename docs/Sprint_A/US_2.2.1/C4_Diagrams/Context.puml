@@ -1,0 +1,15 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+title C4 - Nível 1: Context Diagram (Vessels)
+
+Person(officer, "Port Authority Officer", "Regista e atualiza navios")
+
+System(system, "Port Management System", "Permite gerir, validar e pesquisar Vessels")
+
+System_Ext(registry, "External Vessel Registry", "Fornece dados oficiais de IMO para validação")
+
+Rel(officer, system, "Registar/Atualizar Vessel e pesquisar dados", "HTTPS/REST API")
+Rel(system, registry, "Validar IMO e obter dados oficiais do navio", "HTTPS/REST API")
+
+@enduml

@@ -1,0 +1,17 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title C4 - Nível 3: Component Diagram (Vessel Service)
+
+Container(service, "Vessel Service") {
+    Component(vesselService, "VesselService", "Domain Service", "Lógica de negócio: registar, atualizar, pesquisar vessels")
+    Component(vesselRepo, "IVesselRepository", "Repository Interface", "Interface de persistência de vessels")
+    Component(vesselDto, "VesselDto / CreatingVesselDto", "DTOs", "Transfere dados entre API e serviço")
+    Component(unitOfWork, "UnitOfWork", "Infrastructure", "Confirma alterações na base de dados")
+}
+
+Rel(vesselService, vesselRepo, "Acede para ler e registar dados")
+Rel(vesselService, unitOfWork, "Commit das alterações")
+Rel(vesselService, vesselDto, "Usa DTOs para entrada e saída")
+
+@enduml

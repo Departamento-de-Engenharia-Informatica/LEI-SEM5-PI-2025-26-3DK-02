@@ -1,0 +1,18 @@
+@startuml
+title System Sequence Diagram – Registrar Vessel
+
+actor Officer
+
+participant "Port Management System" as System
+
+activate Officer
+Officer -> System: createVessel(CreatingVesselDto)
+activate System
+System --> Officer: success(VesselDto) / error(validation message)
+deactivate System
+
+Officer -> System: updateVessel(VesselDto)
+activate System
+System --> Officer: success(updated VesselDto) / error(not found or validation message)
+
+@enduml
