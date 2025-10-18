@@ -7,6 +7,8 @@ using DDDSample1.Infrastructure.Products;
 using DDDSample1.Infrastructure.Families;
 using DDDSample1.Infrastructure.VesselTypes;
 using DDDSample1.Infrastructure.Vessel;
+using DDDSample1.Domain.Docks;
+using DDDSample1.Infrastructure.Docks;
 
 using DDDSample1.Domain.VesselTypes;
 
@@ -20,6 +22,8 @@ namespace DDDSample1.Infrastructure
 
         public DbSet<Family> Families { get; set; }
         public DbSet<VesselType> VesselTypes { get; set; }
+
+        public DbSet<Dock> Docks { get; set; }
 
         public DbSet<DDDSample1.Domain.Vessels.Vessel> Vessels { get; set; }
 
@@ -36,6 +40,7 @@ namespace DDDSample1.Infrastructure
     modelBuilder.Ignore<DDDSample1.Domain.Products.ProductId>();
             modelBuilder.Ignore<DDDSample1.Domain.VesselTypes.VesselTypeId>();
             modelBuilder.Ignore<DDDSample1.Domain.Vessels.VesselId>();
+    modelBuilder.Ignore<DDDSample1.Domain.Docks.DockId>();
 
     // Configurações existentes
     modelBuilder.ApplyConfiguration(new CategoryEntityTypeConfiguration());
@@ -43,6 +48,7 @@ namespace DDDSample1.Infrastructure
     modelBuilder.ApplyConfiguration(new FamilyEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new VesselTypeEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new VesselEntityTypeConfiguration());
+            modelBuilder.ApplyConfiguration(new DockEntityTypeConfiguration());
 }
 
     }

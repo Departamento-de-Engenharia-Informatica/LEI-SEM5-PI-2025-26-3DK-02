@@ -18,6 +18,8 @@ using DDDSample1.Domain.VesselTypes;
 using DDDSample1.Infrastructure.VesselTypes;
 using DDDSample1.Domain.Vessels;
 using DDDSample1.Infrastructure.Vessels;
+using DDDSample1.Domain.Docks;
+using DDDSample1.Infrastructure.Docks;
 
 using System;
 
@@ -106,6 +108,9 @@ namespace DDDSample1
 
             services.AddTransient<IVesselRepository, VesselRepository>();
             services.AddTransient<VesselService>();
+
+            services.AddTransient<IDockRepository, DockRepository>();
+            services.AddTransient<DockService>();
         }
     }
 }
