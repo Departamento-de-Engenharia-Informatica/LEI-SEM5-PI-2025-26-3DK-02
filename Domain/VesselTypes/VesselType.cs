@@ -1,5 +1,7 @@
 using System;
 using DDDSample1.Domain.Shared;
+using System.Collections.Generic;
+using DDDSample1.Domain.Docks;
 
 namespace DDDSample1.Domain.VesselTypes
 {
@@ -12,7 +14,7 @@ namespace DDDSample1.Domain.VesselTypes
         public int MaxBays { get; private set; }
         public int MaxTiers { get; private set; }
         public bool Active { get; private set; }
-
+        public List<Dock> AllowDocks { get; private set; } = new List<Dock>();
         private VesselType() { }
 
         public VesselType(string name, string description, int capacity, int maxRows, int maxBays, int maxTiers)

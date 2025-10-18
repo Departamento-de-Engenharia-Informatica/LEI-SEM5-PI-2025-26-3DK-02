@@ -9,8 +9,9 @@ using DDDSample1.Infrastructure.VesselTypes;
 using DDDSample1.Infrastructure.Vessel;
 using DDDSample1.Domain.Docks;
 using DDDSample1.Infrastructure.Docks;
-
 using DDDSample1.Domain.VesselTypes;
+
+using System.Collections.Generic;
 
 namespace DDDSample1.Infrastructure
 {
@@ -32,24 +33,34 @@ namespace DDDSample1.Infrastructure
 
         }
 
-       protected override void OnModelCreating(ModelBuilder modelBuilder)
-{
-    // Ignorar os tipos de ID (são value objects, não entidades)
-    modelBuilder.Ignore<DDDSample1.Domain.Categories.CategoryId>();
-    modelBuilder.Ignore<DDDSample1.Domain.Families.FamilyId>();
-    modelBuilder.Ignore<DDDSample1.Domain.Products.ProductId>();
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            // Ignorar os tipos de ID (são value objects, não entidades)
+            modelBuilder.Ignore<DDDSample1.Domain.Categories.CategoryId>();
+            modelBuilder.Ignore<DDDSample1.Domain.Families.FamilyId>();
+            modelBuilder.Ignore<DDDSample1.Domain.Products.ProductId>();
             modelBuilder.Ignore<DDDSample1.Domain.VesselTypes.VesselTypeId>();
             modelBuilder.Ignore<DDDSample1.Domain.Vessels.VesselId>();
-    modelBuilder.Ignore<DDDSample1.Domain.Docks.DockId>();
+            modelBuilder.Ignore<DDDSample1.Domain.Docks.DockId>();
 
-    // Configurações existentes
-    modelBuilder.ApplyConfiguration(new CategoryEntityTypeConfiguration());
-    modelBuilder.ApplyConfiguration(new ProductEntityTypeConfiguration());
-    modelBuilder.ApplyConfiguration(new FamilyEntityTypeConfiguration());
+            // Configurações existentes
+            modelBuilder.ApplyConfiguration(new CategoryEntityTypeConfiguration());
+            modelBuilder.ApplyConfiguration(new ProductEntityTypeConfiguration());
+            modelBuilder.ApplyConfiguration(new FamilyEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new VesselTypeEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new VesselEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new DockEntityTypeConfiguration());
-}
+
+            // Configuração da relação muitos-para-muitos
+            modelBuilder.Entity<Dock>()
+                .HasMany(d => d.VesselTypesId)
+                .WithMany(v => v.AllowDocks)
+                .UsingEntity<Dictionary<string, object>>(
+                    "DockVesselType",
+                    j => j.HasOne<VesselType>().WithMany().HasForeignKey("VesselTypeId"),
+                    j => j.HasOne<Dock>().WithMany().HasForeignKey("DockId")
+                );
+        }
 
     }
 }

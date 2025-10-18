@@ -76,7 +76,7 @@ namespace DDDSample1.Domain.Docks
         {
             if (VesselTypesId.Contains(vesselType))
                 throw new BusinessRuleValidationException("Vessel Type already associated.");
-
+            vesselType.AllowDocks.Add(this);
             VesselTypesId.Add(vesselType);
         }
 
@@ -84,6 +84,7 @@ namespace DDDSample1.Domain.Docks
         public void RemoveVesselType(VesselType vesselType)
         {
             VesselTypesId.Remove(vesselType);
+            vesselType.AllowDocks.Remove(this);
         }
 
         public void ChangeStatus()
