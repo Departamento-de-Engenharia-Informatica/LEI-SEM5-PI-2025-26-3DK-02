@@ -10,6 +10,7 @@ using DDDSample1.Infrastructure.Vessel;
 using DDDSample1.Domain.Docks;
 using DDDSample1.Infrastructure.Docks;
 using DDDSample1.Domain.VesselTypes;
+using DDDSample1.Infrastructure.Qualifications;
 
 using System.Collections.Generic;
 
@@ -30,6 +31,8 @@ namespace DDDSample1.Infrastructure
 
         public DbSet<DDDSample1.Domain.Vessels.Vessel> Vessels { get; set; }
 
+        public DbSet<DDDSample1.Domain.Qualifications.Qualification> Qualifications { get; set; }
+
         public DDDSample1DbContext(DbContextOptions options) : base(options)
         {
 
@@ -45,6 +48,7 @@ namespace DDDSample1.Infrastructure
             modelBuilder.Ignore<DDDSample1.Domain.Vessels.VesselId>();
             modelBuilder.Ignore<DDDSample1.Domain.Docks.DockId>();
             modelBuilder.Ignore<DDDSample1.Domain.Docks.DockHistoryId>();
+            modelBuilder.Ignore<DDDSample1.Domain.Qualifications.QualificationCode>();
 
             // Configurações existentes
             modelBuilder.ApplyConfiguration(new CategoryEntityTypeConfiguration());
@@ -54,6 +58,7 @@ namespace DDDSample1.Infrastructure
             modelBuilder.ApplyConfiguration(new VesselEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new DockEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new DockHistoryEntityTypeConfiguration());
+            modelBuilder.ApplyConfiguration(new QualificationEntityTypeConfiguration());
 
             // Configuração da relação muitos-para-muitos
             modelBuilder.Entity<Dock>()
