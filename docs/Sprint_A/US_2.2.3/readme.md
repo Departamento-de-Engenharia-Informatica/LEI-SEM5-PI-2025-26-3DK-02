@@ -28,6 +28,28 @@
 > The Port Authority is responsible for managing these facilities, ensuring that docks are allocated appropriately.  
 > Docks must be searchable and filterable by name, vessel type, and location.
 
+*From the client clarifications:*
+
+> Question: Which fields of a dock are allowed to be updated once it is registered?
+>
+> Answer: All excepting the id.
+
+> Question: Should the system maintain a log of dock updates, recording who made the changes and when?
+>
+> Answer: Yes, for compliance with the statement "All user interactions must be carefully logged, producing detailed records of every significant action
+performed in the system. These logs are not only essential for auditing and traceability but also serve
+as an important tool for diagnosing issues and analyzing user behavior." (cf. System Description document, section 3.3)
+
+> Question: Regarding the user story for registering and updating a dock, we are not sure what is meant by "location within the port." Should this be stored as geographic coordinates, or as a relative/semantic position (e.g., area, zone) within the port?
+>
+> Answer: In this case, you may consider the "location within the port" as a free text.
+
+> Question: Regarding this user story, can you confirm if a dock supports only one vessel type?
+>
+> Answer: No! That is clearly wrong.
+An acceptance criteria states that "The officer must specify the vessel types allowed to berth there.".
+On a given dock may berth several vessel types (e.g. Feeder and Panamax).
+
 ### 2.2 Acceptance Criteria
 
 - **US2.2.3.1** A dock record must include a unique identifier, name/number, location within the port, and physical characteristics (e.g., length, depth, max draft).
@@ -81,54 +103,59 @@ To create and update docks, the following must be considered:
 
 ## 4. Design
 
-### 4.1 Rationale
+## 4.1 Rationale
 
-# Dock System Responsibilities (SOLID)
+### Dock System Responsibilities (SOLID)
 
-| Interaction ID | Responsibility Question                               | Responsible Class     | Justification with SOLID Principles                                                                                       |
-|----------------|-------------------------------------------------------|----------------------|----------------------------------------------------------------------------------------------------------------------------|
-| R1             | Who initiates dock creation/update?                  | `DockController`     | Handles incoming HTTP requests. *(SRP: UI/API responsibility)*                                                             |
-| R2             | Who coordinates the creation/update process?        | `DockService`        | Coordinates domain logic and persistence, **and transforms DTOs to domain objects and vice-versa**. *(SRP: business flow & data mapping; OCP: easy to extend for new DTOs)* |
-| R3             | Who represents the dock entity?                     | `Dock`               | Encapsulates attributes and business rules. *(SRP: domain model; OCP: extensible)*                                         |
-| R4             | Who persists docks in the database?                 | `IDockRepository`    | Interface defines persistence contract. *(SRP: persistence abstraction; DIP: depends on abstraction, not concrete class)* |
-| R5             | Who implements the dock persistence?                | `DockRepository`     | Stores and retrieves dock entities. *(SRP: persistence implementation)*                                                  |
-| R6             | Who defines the dock identity?                      | `DockId`             | Strongly-typed identity. *(SRP: encapsulates identity logic)*                                                             |
-| R7             | Who ensures transaction consistency?                | `UnitOfWork`         | Commits changes atomically. *(SRP: transaction management)*                                                               |
-| R8             | Who defines the data transfer object for docks?     | `DockDTO`            | Represents dock data for communication layers. *(SRP: data transfer; OCP: can extend without modifying domain)*           |
-| R9             | Who transforms between DockDTO and Dock entity?     | `DockService`        | Converts `DockDTO` ↔ `Dock` when sending/receiving data. *(SRP: mapping; OCP: easy to extend to new DTOs)*               |
+| Interaction ID | Responsibility Question                                   | Responsible Class       | Justification with SOLID Principles                                                                                                                                                                                                                                     |
+|----------------|-----------------------------------------------------------|--------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| R1             | Who initiates dock creation or update requests?           | `DockController`         | Handles HTTP requests for creating/updating docks. Delegates all logic to the service layer. *(SRP: API responsibility only; DIP: depends on abstraction `IDockService`)*                                                                                              |
+| R2             | Who coordinates dock creation/update logic and manages history? | `DockService`            | Coordinates domain logic (creation, updates), triggers `DockHistory` recording, and ensures transaction integrity via `UnitOfWork`. *(SRP: business coordination; OCP: extendable for new operations like deactivate/reactivate)*                                        |
+| R3             | Who represents a dock and enforces business rules?        | `Dock`                   | Encapsulates all dock attributes, validation, and domain behaviors (`UpdateName`, `UpdateDimensions`, `AddVesselType`, etc.). Automatically adds `DockHistory` entries when state changes. *(SRP: domain logic; OCP: extendable with new rules)*                        |
+| R4             | Who maintains the history of changes to a dock?           | `DockHistory`            | Records and stores state changes (string, numeric, float, or vessel type updates). *(SRP: audit responsibility; OCP: supports new change types easily)*                                                                                                                |
+| R5             | Who defines the dock identity?                            | `DockId`                 | Strongly-typed identifier for `Dock`. *(SRP: identity encapsulation; LSP: replaceable in domain without side effects)*                                                                                                          |
+| R6             | Who persists docks and histories to the database?         | `IDockRepository`        | Defines contract for dock persistence (CRUD, search, and inclusion of related entities). *(SRP: persistence abstraction; DIP: high-level code depends only on interface)*                                                                                              |
+| R7             | Who implements dock persistence?                          | `DockRepository`         | Handles Entity Framework data access and mapping for `Dock` and its relations (including `DockHistory` and `VesselTypes`). *(SRP: persistence implementation; OCP: easy to extend with new queries)*                                                                    |
+| R8             | Who ensures all changes are committed atomically?         | `UnitOfWork`             | Manages database transactions — ensures dock creation, update, and history insertion happen together. *(SRP: transaction control; DIP: service depends on abstraction)*                                                                                                |
+| R9             | Who defines data transfer objects for dock operations?    | `DockDTO`, `CreateDockDTO`, `UpdateDockDTO` | DTOs encapsulate only input/output data. *(SRP: data representation; OCP: easily extendable to new attributes without breaking domain logic)*                                                                                     |
+| R10            | Who transforms between DTOs and domain entities?          | `DockService`            | Maps `CreateDockDTO`/`UpdateDockDTO` ↔ `Dock` entity, ensuring proper instantiation and update of domain objects. *(SRP: data mapping; OCP: extendable for new mappings)*                                                                                               |
 
-### 4.2 Explanation of SOLID Principles Applied
+---
 
-**Single Responsibility Principle (SRP)**
+## 4.2 Explanation of SOLID Principles Applied
 
-- `Dock` holds only business rules and state.
-- `DockService` coordinates logic and calls repositories, and transforms DTOs.
-- `DockRepository` handles persistence.
-- `DockController` handles HTTP/API requests.
-- `UnitOfWork` manages transaction consistency.
-- `DockDTO` encapsulates data for communication between layers.
+### **Single Responsibility Principle (SRP)**  
 
-**Open/Closed Principle (OCP)**
+- `DockController` handles only API routing and input/output translation.  
+- `DockService` orchestrates domain logic, manages persistence and mapping.  
+- `Dock` applies validation and business rules (e.g., `UpdateName`, `AddVesselType`).  
+- `DockHistory` records state changes to maintain a full audit trail.  
+- `DockRepository` deals exclusively with persistence logic.  
+- `UnitOfWork` ensures atomic operations (create + history insertion).  
 
-- `Dock` can evolve with new attributes or business rules without modifying existing code.
-- `DockService` can be extended to handle new DTO transformations or workflows without changing existing methods.
-- `IDockRepository` allows new query methods without affecting service logic.
+---
 
-**Liskov Substitution Principle (LSP)**
+### **Open/Closed Principle (OCP)**  
 
-- Any implementation of `IDockRepository` can replace another without affecting `DockService` or `UnitOfWork`.
+- Adding new change types to `DockHistory` (e.g., “DeactivateDock”) doesn’t break existing logic.  
+- `DockService` can be extended to support additional operations (e.g., batch update) without modifying current methods.  
 
-**Interface Segregation Principle (ISP)**
+---
 
-- `IDockRepository` defines only methods relevant to dock persistence (e.g., `GetByNameOrLocationAsync`), not unrelated operations.
-- Clients (`DockService`) depend only on the specific repository interface they use, avoiding fat interfaces.
+### **Liskov Substitution Principle (LSP)**  
 
-**Dependency Inversion Principle (DIP)**
+- Any implementation of `IDockRepository` (e.g., SQL, in-memory) can replace another without changing the service or controller.  
 
-- `DockService` depends on abstractions (`IDockRepository`), not concrete implementations.
-- `DockController` depends on `DockService` abstraction, allowing easy testing and substitution.
+---
 
+### **Interface Segregation Principle (ISP)**  
 
-### 4.3 Sequence Diagram (SD)
+- Each repository exposes only the operations it needs (no generic “fat” interfaces).  
+- `IDockRepository` focuses on `Dock` persistence, not unrelated entities.  
 
-### 4.4 Class Diagram (CD)
+---
+
+### **Dependency Inversion Principle (DIP)**  
+
+- `DockService` and `DockController` depend on abstractions (`IDockRepository`, `IUnitOfWork`), not concrete classes.  
+- `DockController` depends on the `IDockService` abstraction, enabling mocking in tests and easy replacement of service implementations.
