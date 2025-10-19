@@ -1,0 +1,249 @@
+@startuml
+title Sequence Diagram – US_2.2.3
+actor "Port Authority Officer" as User
+
+participant "DockController" as Controller
+participant "DockService" as Service
+participant "IDockRepository" as Repo
+participant "UnitOfWork" as UoW
+participant "IVesselTypeRepository" as RepoVT
+participant "Dock" as dock
+participant "DockHistory" as history
+participant "VesselType" as vesselType
+
+activate User
+' === Create Dock ===
+User -> Controller: POST /api/Dock {CreateDockDto}
+activate Controller
+Controller -> Service: AddAsync(dto)
+
+activate Service
+Service -> dock: Create(dto)
+activate dock
+dock -> history: create(dock.toString, VesselTypeId)
+activate history
+history --> dock: dockHistory
+deactivate history
+dock --> dock: HistoryChange.add(dockHistory)
+dock --> Service: dock
+deactivate dock
+
+Service -> Repo: AddAsync(dock)
+activate Repo
+Repo --> Service: Dock entity
+deactivate Repo
+
+Service -> UoW: CommitAsync()
+activate UoW
+UoW --> Service: Commit OK
+deactivate UoW
+Service --> Controller: DockDto
+deactivate Service
+Controller --> User: Created {DockDto}
+deactivate Controller
+
+' === Update Dock Name ===
+User -> Controller: PATCH /api/Dock/{id}/Name {newName}
+activate Controller
+Controller -> Service: UpdateNameAsync(dockId, newName)
+activate Service
+Service -> Repo: GetByIdAsync(dockId)
+activate Repo
+Repo --> Service: Dock entity
+deactivate Repo
+
+Service -> dock: UpdateName(newName)
+activate dock
+dock -> history: create(dock, Name, newName, TypeChange.NameUpdated)
+activate history
+history --> dock: dockHistory
+deactivate history
+dock --> dock: HistoryChange.add(dockHistory)
+dock --> Service: success
+deactivate dock
+
+Service -> UoW: CommitAsync()
+activate UoW
+UoW --> Service: Commit OK
+deactivate UoW
+Service --> Controller: updated DockDto
+deactivate Service
+Controller --> User: Updated {DockDto}
+deactivate Controller
+
+' === Update Dock Location ===
+User -> Controller: PATCH /api/Dock/{id}/Location {newLocation}
+activate Controller
+Controller -> Service: UpdateLocationAsync(dockId, newLocation)
+activate Service
+Service -> Repo: GetByIdAsync(dockId)
+activate Repo
+Repo --> Service: Dock entity
+deactivate Repo
+
+Service -> dock: UpdateLocation(newLocation)
+activate dock
+dock -> history: create(dock, Location, newLocation, TypeChange.LocationUpdated)
+activate history
+history --> dock: dockHistory
+deactivate history
+dock --> dock: HistoryChange.add(dockHistory)
+dock --> Service: success
+deactivate dock
+
+Service -> UoW: CommitAsync()
+activate UoW
+UoW --> Service: Commit OK
+deactivate UoW
+Service --> Controller: updated DockDto
+deactivate Service
+Controller --> User: Updated {DockDto}
+deactivate Controller
+
+' === Update Dock Dimensions ===
+User -> Controller: PATCH /api/Dock/{id}/Dimensions {length, depth, maxDraft}
+activate Controller
+Controller -> Service: UpdateDimensionsAsync(dockId, length, depth, maxDraft)
+activate Service
+Service -> Repo: GetByIdAsync(dockId)
+activate Repo
+Repo --> Service: Dock entity
+deactivate Repo
+
+Service -> dock: UpdateDimensions(length, depth, maxDraft)
+activate dock
+
+dock -> history: create(dock, PreviousLength, NewLength, TypeChanges.LengthUpdated)
+activate history
+history --> dock: dockHistory_Length
+deactivate history
+dock --> dock: HistoryChange.add(dockHistory_Length)
+
+dock -> history: create(dock, PreviousDepth, NewDepth, TypeChanges.DepthUpdated)
+activate history
+history --> dock: dockHistory_Depth
+deactivate history
+dock --> dock: HistoryChange.add(dockHistory_Depth)
+
+dock -> history: create(dock, PreviousMaxDraft, NewMaxDraft, TypeChanges.MaxDraftUpdated)
+activate history
+history --> dock: dockHistory_MaxDraft
+deactivate history
+dock --> dock: HistoryChange.add(dockHistory_MaxDraft)
+
+dock --> Service: success
+deactivate dock
+
+Service -> UoW: CommitAsync()
+activate UoW
+UoW --> Service: Commit OK
+deactivate UoW
+Service --> Controller: updated DockDto
+deactivate Service
+Controller --> User: Updated {DockDto}
+deactivate Controller
+
+' === Update STS Cranes ===
+User -> Controller: PATCH /api/Dock/{id}/STSCranes {stsCranes}
+activate Controller
+Controller -> Service: UpdateSTSCranesAsync(dockId, stsCranes)
+activate Service
+Service -> Repo: GetByIdAsync(dockId)
+activate Repo
+Repo --> Service: Dock entity
+deactivate Repo
+
+Service -> dock: UpdateSTSCranes(stsCranes)
+activate dock
+dock -> history: create(dock, STSCranes, NewSTSCranes, TypeChanges.STSCranesUpdated)
+activate history
+history --> dock: dockHistory
+deactivate history
+dock --> dock: HistoryChange.add(dockHistory)
+dock --> Service: success
+deactivate dock
+
+Service -> UoW: CommitAsync()
+activate UoW
+UoW --> Service: Commit OK
+deactivate UoW
+Service --> Controller: updated DockDto
+deactivate Service
+Controller --> User: Updated {DockDto}
+deactivate Controller
+
+' === Add Vessel Type to Dock ===
+User -> Controller: POST /api/docks/{id}/vesselTypes {vesselTypeId}
+activate Controller
+Controller -> Service: AddVesselTypeAsync(dockId, vesselTypeId)
+activate Service
+Service -> Repo: GetByIdAsync(dockId)
+activate Repo
+Repo --> Service: Dock entity
+deactivate Repo
+Service -> RepoVT: GetByIdAsync(vesselTypeId)
+activate RepoVT
+RepoVT --> Service: VesselType entity
+deactivate RepoVT
+
+Service -> dock: AddVesselType(vesselType)
+activate dock
+dock -> vesselType: AllowDocks.add(dock)
+activate vesselType
+vesselType --> dock: success
+deactivate vesselType
+dock -> history: create(dock, previousIds, currentIds)
+activate history
+history --> dock: dockHistory
+deactivate history
+dock --> dock: HistoryChange.add(dockHistory)
+dock --> Service: success
+deactivate dock
+
+Service -> UoW: CommitAsync()
+activate UoW
+UoW --> Service: Commit OK
+deactivate UoW
+Service --> Controller: updated DockDto
+deactivate Service
+Controller --> User: Updated {DockDto}
+deactivate Controller
+
+' === Remove Vessel Type from Dock ===
+User -> Controller: DELETE /api/docks/{id}/vesselTypes/{vesselTypeId}
+activate Controller
+Controller -> Service: RemoveVesselTypeAsync(dockId, vesselTypeId)
+activate Service
+Service -> Repo: GetByIdAsync(dockId)
+activate Repo
+Repo --> Service: Dock entity
+deactivate Repo
+Service -> RepoVT: GetByIdAsync(vesselTypeId)
+activate RepoVT
+RepoVT --> Service: VesselType entity
+deactivate RepoVT
+
+Service -> dock: RemoveVesselType(vesselType)
+activate dock
+dock -> vesselType: AllowDocks.remove(dock)
+activate vesselType
+vesselType --> dock: success
+deactivate vesselType
+dock -> history: create(dock, previousIds, currentIds)
+activate history
+history --> dock: dockHistory
+deactivate history
+dock --> dock: HistoryChange.add(dockHistory)
+dock --> Service: success
+deactivate dock
+
+Service -> UoW: CommitAsync()
+activate UoW
+UoW --> Service: Commit OK
+deactivate UoW
+Service --> Controller: updated DockDto
+deactivate Service
+Controller --> User: Updated {DockDto}
+deactivate Controller
+deactivate User
+@enduml
