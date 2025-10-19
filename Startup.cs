@@ -10,18 +10,21 @@ using DDDSample1.Infrastructure.Categories;
 using DDDSample1.Infrastructure.Products;
 using DDDSample1.Infrastructure.Families;
 using DDDSample1.Infrastructure.Shared;
+using DDDSample1.Infrastructure.VesselTypes;
+using DDDSample1.Infrastructure.Vessels;
+using DDDSample1.Infrastructure.Docks;
+using DDDSample1.Infrastructure.VesselVisitNotifications;
 using DDDSample1.Domain.Shared;
 using DDDSample1.Domain.Categories;
 using DDDSample1.Domain.Products;
 using DDDSample1.Domain.Families;
 using DDDSample1.Domain.VesselTypes;
-using DDDSample1.Infrastructure.VesselTypes;
 using DDDSample1.Domain.Vessels;
-using DDDSample1.Infrastructure.Vessels;
 using DDDSample1.Domain.Docks;
 using DDDSample1.Infrastructure.Docks;
 using DDDSample1.Domain.Qualifications;
 using DDDSample1.Infrastructure.Qualifications;
+using DDDSample1.Domain.VesselVisitNotifications;
 
 using System;
 
@@ -116,6 +119,10 @@ namespace DDDSample1
 
             services.AddTransient<IQualificationRepository, QualificationRepository>();
             services.AddTransient<QualificationService>();
+            
+            services.AddTransient<IVesselVisitNotificationRepository, VesselVisitNotificationRepository>();
+            services.AddTransient<VesselVisitNotificationService>();
+
         }
     }
 }

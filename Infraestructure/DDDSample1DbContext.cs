@@ -2,15 +2,20 @@ using Microsoft.EntityFrameworkCore;
 using DDDSample1.Domain.Categories;
 using DDDSample1.Domain.Products;
 using DDDSample1.Domain.Families;
+using DDDSample1.Domain.Docks;
+using DDDSample1.Domain.VesselTypes;
+using DDDSample1.Domain.VesselVisitNotifications;
 using DDDSample1.Infrastructure.Categories;
 using DDDSample1.Infrastructure.Products;
 using DDDSample1.Infrastructure.Families;
 using DDDSample1.Infrastructure.VesselTypes;
 using DDDSample1.Infrastructure.Vessel;
-using DDDSample1.Domain.Docks;
 using DDDSample1.Infrastructure.Docks;
 using DDDSample1.Domain.VesselTypes;
 using DDDSample1.Infrastructure.Qualifications;
+using DDDSample1.Infrastructure.VesselVisitNotifications;
+
+
 
 using System.Collections.Generic;
 
@@ -30,6 +35,7 @@ namespace DDDSample1.Infrastructure
         public DbSet<DockHistory> DockHistory { get; set; }
 
         public DbSet<DDDSample1.Domain.Vessels.Vessel> Vessels { get; set; }
+        public DbSet<VesselVisitNotification> VesselVisitNotifications { get; set; }
 
         public DbSet<DDDSample1.Domain.Qualifications.Qualification> Qualifications { get; set; }
 
@@ -49,6 +55,7 @@ namespace DDDSample1.Infrastructure
             modelBuilder.Ignore<DDDSample1.Domain.Docks.DockId>();
             modelBuilder.Ignore<DDDSample1.Domain.Docks.DockHistoryId>();
             modelBuilder.Ignore<DDDSample1.Domain.Qualifications.QualificationCode>();
+            modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.VesselVisitNotificationID>();
 
             // Configurações existentes
             modelBuilder.ApplyConfiguration(new CategoryEntityTypeConfiguration());
@@ -59,6 +66,8 @@ namespace DDDSample1.Infrastructure
             modelBuilder.ApplyConfiguration(new DockEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new DockHistoryEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new QualificationEntityTypeConfiguration());
+            modelBuilder.ApplyConfiguration(new VesselVisitNotificationEntityTypeConfiguration());
+            
 
             // Configuração da relação muitos-para-muitos
             modelBuilder.Entity<Dock>()
