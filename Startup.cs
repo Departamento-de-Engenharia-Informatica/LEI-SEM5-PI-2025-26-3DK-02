@@ -25,8 +25,10 @@ using DDDSample1.Infrastructure.Docks;
 using DDDSample1.Domain.Qualifications;
 using DDDSample1.Infrastructure.Qualifications;
 using DDDSample1.Domain.VesselVisitNotifications;
+using DDDSample1.Infrastructure.StorageAreas;
 
 using System;
+using DDDSample1.Domain.StorageArea;
 
 namespace DDDSample1
 {
@@ -122,6 +124,9 @@ namespace DDDSample1
             
             services.AddTransient<IVesselVisitNotificationRepository, VesselVisitNotificationRepository>();
             services.AddTransient<VesselVisitNotificationService>();
+
+            services.AddTransient<IStorageAreaRepository, StorageAreaRepository>();
+            services.AddTransient<StorageAreaService>();
 
         }
     }

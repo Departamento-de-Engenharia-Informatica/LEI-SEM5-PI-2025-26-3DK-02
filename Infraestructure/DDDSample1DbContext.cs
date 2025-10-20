@@ -14,6 +14,7 @@ using DDDSample1.Infrastructure.Docks;
 using DDDSample1.Domain.VesselTypes;
 using DDDSample1.Infrastructure.Qualifications;
 using DDDSample1.Infrastructure.VesselVisitNotifications;
+using DDDSample1.Infrastructure.StorageAreas;
 
 
 
@@ -34,7 +35,7 @@ namespace DDDSample1.Infrastructure
 
         public DbSet<DockHistory> DockHistory { get; set; }
 
-        public DbSet<DDDSample1.Domain.StorageArea.StorageArea> StorageAreas { get; set; }
+        public DbSet<DDDSample1.Domain.StorageArea.StorageArea> StorageArea { get; set; }
 
         public DbSet<DDDSample1.Domain.Vessels.Vessel> Vessels { get; set; }
         public DbSet<VesselVisitNotification> VesselVisitNotifications { get; set; }

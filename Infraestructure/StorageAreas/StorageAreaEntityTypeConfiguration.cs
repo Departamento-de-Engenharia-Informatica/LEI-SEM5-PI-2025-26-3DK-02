@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using DDDSample1.Domain.StorageArea;
 using System;
 
-namespace DDDSample1.Infrastructure.StorageArea
+namespace DDDSample1.Infrastructure.StorageAreas
 {
     internal class StorageAreaEntityTypeConfiguration : IEntityTypeConfiguration<DDDSample1.Domain.StorageArea.StorageArea>
     {

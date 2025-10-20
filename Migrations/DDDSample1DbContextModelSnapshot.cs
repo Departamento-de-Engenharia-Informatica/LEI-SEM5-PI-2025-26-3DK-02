@@ -179,6 +179,45 @@ namespace DDDNetCore.Migrations
                     b.ToTable("Qualifications");
                 });
 
+            modelBuilder.Entity("DDDSample1.Domain.StorageArea.StorageArea", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<int>("CurrentOccupancyTEU")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<int>("MaxCapacityTEU")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("PortScope")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("StorageAreas");
+                });
+
             modelBuilder.Entity("DDDSample1.Domain.VesselTypes.VesselType", b =>
                 {
                     b.Property<Guid>("Id")
@@ -390,6 +429,36 @@ namespace DDDNetCore.Migrations
                         .WithMany("HistoryChange")
                         .HasForeignKey("DockId")
                         .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("DDDSample1.Domain.StorageArea.StorageArea", b =>
+                {
+                    b.OwnsMany("DDDSample1.Domain.StorageArea.StorageAreaDockRelation", "ServedDocks", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<int>("DistanceMeters")
+                                .HasColumnType("int");
+
+                            b1.Property<Guid>("DockId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<Guid>("StorageAreaId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("StorageAreaId");
+
+                            b1.ToTable("StorageAreaServedDocks");
+
+                            b1.WithOwner()
+                                .HasForeignKey("StorageAreaId");
+                        });
+
+                    b.Navigation("ServedDocks");
                 });
 
             modelBuilder.Entity("DDDSample1.Domain.VesselVisitNotifications.CargoManifest", b =>
