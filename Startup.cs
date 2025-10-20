@@ -28,7 +28,7 @@ using DDDSample1.Domain.VesselVisitNotifications;
 using DDDSample1.Infrastructure.StorageAreas;
 using DDDSample1.Domain.StorageArea;
 using DDDSample1.Domain.OperatingStaff;
-using DDDSample1.Infrastructure.OperatingStaffs;
+using DDDSample1.Infrastructure.OperatingStaff;
 
 using System;
 using DDDSample1.Domain.StorageArea;

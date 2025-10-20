@@ -1,12 +1,15 @@
+using System;
+using System.Linq;
+using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using DDDSample1.Domain.OperatingStaff;
 
 namespace DDDSample1.Infrastructure.OperatingStaff
 {
-    internal class OperatingStaffEntityTypeConfiguration : IEntityTypeConfiguration<OperatingStaff>
+    internal class OperatingStaffEntityTypeConfiguration : IEntityTypeConfiguration<DDDSample1.Domain.OperatingStaff.OperatingStaff>
     {
-        public void Configure(EntityTypeBuilder<OperatingStaff> builder)
+        public void Configure(EntityTypeBuilder<DDDSample1.Domain.OperatingStaff.OperatingStaff> builder)
         {
             builder.HasKey(b => b.Id);
             builder.Property(b => b.MechanographicNumber).IsRequired().HasMaxLength(20);

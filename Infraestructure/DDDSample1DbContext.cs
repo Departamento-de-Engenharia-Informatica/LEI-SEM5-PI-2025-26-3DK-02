@@ -15,8 +15,8 @@ using DDDSample1.Domain.VesselTypes;
 using DDDSample1.Infrastructure.Qualifications;
 using DDDSample1.Infrastructure.VesselVisitNotifications;
 using DDDSample1.Infrastructure.StorageAreas;
-
-
+using DDDSample1.Domain.OperatingStaff;
+using DDDSample1.Infrastructure.OperatingStaff;
 
 using System.Collections.Generic;
 
