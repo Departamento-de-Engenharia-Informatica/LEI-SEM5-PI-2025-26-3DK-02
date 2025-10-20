@@ -7,12 +7,11 @@ namespace DDDSample1.Domain.StorageArea
     {
         public Guid Id { get; set; }
 
-        // Campos opcionais (permitindo PATCH)
+        // Campos opcionais
         public string? Description { get; set; }
         public int? MaxCapacityTEU { get; set; }
         public int? CurrentOccupancyTEU { get; set; }
 
-        // Apenas aplicável se PortScope = false (opcional no update)
         public List<StorageAreaDockRelationDto>? ServedDocks { get; set; }
 
         public UpdatingStorageAreaDto() { }
