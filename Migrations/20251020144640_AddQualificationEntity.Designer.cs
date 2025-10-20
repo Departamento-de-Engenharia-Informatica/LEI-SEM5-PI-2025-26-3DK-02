@@ -10,8 +10,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace DDDNetCore.Migrations
 {
     [DbContext(typeof(DDDSample1DbContext))]
-    [Migration("20251019212502_AddVesselVisitNotificationEntity")]
-    partial class AddVesselVisitNotificationEntity
+    [Migration("20251020144640_AddQualificationEntity")]
+    partial class AddQualificationEntity
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
@@ -160,6 +160,66 @@ namespace DDDNetCore.Migrations
                     b.ToTable("Products");
                 });
 
+            modelBuilder.Entity("DDDSample1.Domain.Qualifications.Qualification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("bit")
+                        .HasColumnName("Active1");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("_active")
+                        .HasColumnType("bit")
+                        .HasColumnName("Active");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Qualifications");
+                });
+
+            modelBuilder.Entity("DDDSample1.Domain.StorageArea.StorageArea", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<int>("CurrentOccupancyTEU")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<int>("MaxCapacityTEU")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("PortScope")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("StorageAreas");
+                });
+
             modelBuilder.Entity("DDDSample1.Domain.VesselTypes.VesselType", b =>
                 {
                     b.Property<Guid>("Id")
@@ -254,15 +314,15 @@ namespace DDDNetCore.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid?>("CaptainId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<int?>("CaptainCitizenId")
+                        .HasColumnType("int");
 
                     b.Property<int>("CrewCount")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CaptainId");
+                    b.HasIndex("CaptainCitizenId");
 
                     b.ToTable("CrewInfo");
                 });
@@ -342,12 +402,10 @@ namespace DDDNetCore.Migrations
 
             modelBuilder.Entity("PersonInfo", b =>
                 {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<int>("CitizenId")
-                        .HasColumnType("int");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
                     b.Property<Guid?>("CrewInfoId")
                         .HasColumnType("uniqueidentifier");
@@ -358,7 +416,7 @@ namespace DDDNetCore.Migrations
                     b.Property<string>("Nationality")
                         .HasColumnType("nvarchar(max)");
 
-                    b.HasKey("Id");
+                    b.HasKey("CitizenId");
 
                     b.HasIndex("CrewInfoId");
 
@@ -371,6 +429,36 @@ namespace DDDNetCore.Migrations
                         .WithMany("HistoryChange")
                         .HasForeignKey("DockId")
                         .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("DDDSample1.Domain.StorageArea.StorageArea", b =>
+                {
+                    b.OwnsMany("DDDSample1.Domain.StorageArea.StorageAreaDockRelation", "ServedDocks", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<int>("DistanceMeters")
+                                .HasColumnType("int");
+
+                            b1.Property<Guid>("DockId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<Guid>("StorageAreaId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("StorageAreaId");
+
+                            b1.ToTable("StorageAreaServedDocks");
+
+                            b1.WithOwner()
+                                .HasForeignKey("StorageAreaId");
+                        });
+
+                    b.Navigation("ServedDocks");
                 });
 
             modelBuilder.Entity("DDDSample1.Domain.VesselVisitNotifications.CargoManifest", b =>
@@ -391,7 +479,7 @@ namespace DDDNetCore.Migrations
                 {
                     b.HasOne("PersonInfo", "Captain")
                         .WithMany()
-                        .HasForeignKey("CaptainId");
+                        .HasForeignKey("CaptainCitizenId");
 
                     b.Navigation("Captain");
                 });

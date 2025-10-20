@@ -10,8 +10,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace DDDNetCore.Migrations
 {
     [DbContext(typeof(DDDSample1DbContext))]
-    [Migration("20251019215652_AddQualificationEntity")]
-    partial class AddQualificationEntity
+    [Migration("20251020144636_AddVesselVisitNotificationEntity")]
+    partial class AddVesselVisitNotificationEntity
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
@@ -181,6 +181,45 @@ namespace DDDNetCore.Migrations
                     b.ToTable("Qualifications");
                 });
 
+            modelBuilder.Entity("DDDSample1.Domain.StorageArea.StorageArea", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<int>("CurrentOccupancyTEU")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<int>("MaxCapacityTEU")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("PortScope")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("StorageAreas");
+                });
+
             modelBuilder.Entity("DDDSample1.Domain.VesselTypes.VesselType", b =>
                 {
                     b.Property<Guid>("Id")
@@ -215,6 +254,107 @@ namespace DDDNetCore.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("VesselTypes");
+                });
+
+            modelBuilder.Entity("DDDSample1.Domain.VesselVisitNotifications.CargoManifest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("TotalContainers")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("VesselVisitNotificationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VesselVisitNotificationId");
+
+                    b.ToTable("CargoManifest");
+                });
+
+            modelBuilder.Entity("DDDSample1.Domain.VesselVisitNotifications.Container", b =>
+                {
+                    b.Property<string>("ContainerId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("Bay")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("CargoManifestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("CargoType")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Contents")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Row")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Tier")
+                        .HasColumnType("int");
+
+                    b.HasKey("ContainerId");
+
+                    b.HasIndex("CargoManifestId");
+
+                    b.ToTable("Container");
+                });
+
+            modelBuilder.Entity("DDDSample1.Domain.VesselVisitNotifications.CrewInfo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("CaptainCitizenId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CrewCount")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CaptainCitizenId");
+
+                    b.ToTable("CrewInfo");
+                });
+
+            modelBuilder.Entity("DDDSample1.Domain.VesselVisitNotifications.VesselVisitNotification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("CrewInfoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("DangerousCargo")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ETA")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ETD")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SpecialInstructions")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CrewInfoId");
+
+                    b.ToTable("VesselVisitNotifications");
                 });
 
             modelBuilder.Entity("DDDSample1.Domain.Vessels.Vessel", b =>
@@ -260,12 +400,97 @@ namespace DDDNetCore.Migrations
                     b.ToTable("DockVesselType");
                 });
 
+            modelBuilder.Entity("PersonInfo", b =>
+                {
+                    b.Property<int>("CitizenId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<Guid?>("CrewInfoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Nationality")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("CitizenId");
+
+                    b.HasIndex("CrewInfoId");
+
+                    b.ToTable("PersonInfo");
+                });
+
             modelBuilder.Entity("DDDSample1.Domain.Docks.DockHistory", b =>
                 {
                     b.HasOne("DDDSample1.Domain.Docks.Dock", null)
                         .WithMany("HistoryChange")
                         .HasForeignKey("DockId")
                         .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("DDDSample1.Domain.StorageArea.StorageArea", b =>
+                {
+                    b.OwnsMany("DDDSample1.Domain.StorageArea.StorageAreaDockRelation", "ServedDocks", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<int>("DistanceMeters")
+                                .HasColumnType("int");
+
+                            b1.Property<Guid>("DockId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<Guid>("StorageAreaId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("StorageAreaId");
+
+                            b1.ToTable("StorageAreaServedDocks");
+
+                            b1.WithOwner()
+                                .HasForeignKey("StorageAreaId");
+                        });
+
+                    b.Navigation("ServedDocks");
+                });
+
+            modelBuilder.Entity("DDDSample1.Domain.VesselVisitNotifications.CargoManifest", b =>
+                {
+                    b.HasOne("DDDSample1.Domain.VesselVisitNotifications.VesselVisitNotification", null)
+                        .WithMany("CargoManifests")
+                        .HasForeignKey("VesselVisitNotificationId");
+                });
+
+            modelBuilder.Entity("DDDSample1.Domain.VesselVisitNotifications.Container", b =>
+                {
+                    b.HasOne("DDDSample1.Domain.VesselVisitNotifications.CargoManifest", null)
+                        .WithMany("Containers")
+                        .HasForeignKey("CargoManifestId");
+                });
+
+            modelBuilder.Entity("DDDSample1.Domain.VesselVisitNotifications.CrewInfo", b =>
+                {
+                    b.HasOne("PersonInfo", "Captain")
+                        .WithMany()
+                        .HasForeignKey("CaptainCitizenId");
+
+                    b.Navigation("Captain");
+                });
+
+            modelBuilder.Entity("DDDSample1.Domain.VesselVisitNotifications.VesselVisitNotification", b =>
+                {
+                    b.HasOne("DDDSample1.Domain.VesselVisitNotifications.CrewInfo", "CrewInfo")
+                        .WithMany()
+                        .HasForeignKey("CrewInfoId");
+
+                    b.Navigation("CrewInfo");
                 });
 
             modelBuilder.Entity("DDDSample1.Domain.Vessels.Vessel", b =>
@@ -292,9 +517,31 @@ namespace DDDNetCore.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("PersonInfo", b =>
+                {
+                    b.HasOne("DDDSample1.Domain.VesselVisitNotifications.CrewInfo", null)
+                        .WithMany("SecurityMembers")
+                        .HasForeignKey("CrewInfoId");
+                });
+
             modelBuilder.Entity("DDDSample1.Domain.Docks.Dock", b =>
                 {
                     b.Navigation("HistoryChange");
+                });
+
+            modelBuilder.Entity("DDDSample1.Domain.VesselVisitNotifications.CargoManifest", b =>
+                {
+                    b.Navigation("Containers");
+                });
+
+            modelBuilder.Entity("DDDSample1.Domain.VesselVisitNotifications.CrewInfo", b =>
+                {
+                    b.Navigation("SecurityMembers");
+                });
+
+            modelBuilder.Entity("DDDSample1.Domain.VesselVisitNotifications.VesselVisitNotification", b =>
+                {
+                    b.Navigation("CargoManifests");
                 });
 #pragma warning restore 612, 618
         }

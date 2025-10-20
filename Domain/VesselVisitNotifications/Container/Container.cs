@@ -1,11 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
+using System.ComponentModel.DataAnnotations;
+
 
 namespace DDDSample1.Domain.VesselVisitNotifications
 {
     public class Container
     {
+        [Key]
         public string ContainerId { get; private set; }
         public CargoType CargoType { get; private set; }
         public string Contents { get; private set; }

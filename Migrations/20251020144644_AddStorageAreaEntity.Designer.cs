@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace DDDNetCore.Migrations
 {
     [DbContext(typeof(DDDSample1DbContext))]
-    [Migration("20251020094020_AddStorageAreaEntity")]
+    [Migration("20251020144644_AddStorageAreaEntity")]
     partial class AddStorageAreaEntity
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -314,15 +314,15 @@ namespace DDDNetCore.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid?>("CaptainId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<int?>("CaptainCitizenId")
+                        .HasColumnType("int");
 
                     b.Property<int>("CrewCount")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CaptainId");
+                    b.HasIndex("CaptainCitizenId");
 
                     b.ToTable("CrewInfo");
                 });
@@ -402,12 +402,10 @@ namespace DDDNetCore.Migrations
 
             modelBuilder.Entity("PersonInfo", b =>
                 {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<int>("CitizenId")
-                        .HasColumnType("int");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
                     b.Property<Guid?>("CrewInfoId")
                         .HasColumnType("uniqueidentifier");
@@ -418,7 +416,7 @@ namespace DDDNetCore.Migrations
                     b.Property<string>("Nationality")
                         .HasColumnType("nvarchar(max)");
 
-                    b.HasKey("Id");
+                    b.HasKey("CitizenId");
 
                     b.HasIndex("CrewInfoId");
 
@@ -481,7 +479,7 @@ namespace DDDNetCore.Migrations
                 {
                     b.HasOne("PersonInfo", "Captain")
                         .WithMany()
-                        .HasForeignKey("CaptainId");
+                        .HasForeignKey("CaptainCitizenId");
 
                     b.Navigation("Captain");
                 });

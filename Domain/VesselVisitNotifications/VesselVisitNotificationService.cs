@@ -45,29 +45,33 @@ namespace DDDSample1.Domain.VesselVisitNotifications
                 throw new ArgumentException("Deve haver pelo menos um CargoManifest em ContainersInfo.", nameof(dto.ContainersInfo));
 
             var cargoManifests = new List<CargoManifest>();
-            foreach (var manifestDto in dto.ContainersInfo)
+            if (dto.ContainersInfo.Count != 0)
             {
-                if (manifestDto.Containers == null || manifestDto.Containers.Count == 0)
-                    throw new ArgumentException("Cada CargoManifest deve ter pelo menos um container.");
-
-                var containers = new List<Container>();
-                foreach (var c in manifestDto.Containers)
+                foreach (var manifestDto in dto.ContainersInfo)
                 {
-                    if (string.IsNullOrWhiteSpace(c.ContainerId))
-                        throw new ArgumentException("ContainerId não pode ser nulo ou vazio.");
+                    if (manifestDto.Containers == null || manifestDto.Containers.Count == 0)
+                        throw new ArgumentException("Cada CargoManifest deve ter pelo menos um container.");
 
-                    containers.Add(new Container(
-                        c.ContainerId,
-                        c.CargoType,
-                        c.Contents,
-                        c.Bay,
-                        c.Row,
-                        c.Tier
-                    ));
-                }
+                    var containers = new List<Container>();
+                    foreach (var c in manifestDto.Containers)
+                    {
+                        if (string.IsNullOrWhiteSpace(c.ContainerId))
+                            throw new ArgumentException("ContainerId não pode ser nulo ou vazio.");
 
-                cargoManifests.Add(new CargoManifest(manifestDto.Type, containers));
+                        containers.Add(new Container(
+                            c.ContainerId,
+                            c.CargoType,
+                            c.Contents,
+                            c.Bay,
+                            c.Row,
+                            c.Tier
+                        ));
+                    }
+
+                    cargoManifests.Add(new CargoManifest(manifestDto.Type, containers));
+                }   
             }
+            
 
             // Map CrewInfo e SecurityMembers
             var captainDto = dto.CrewInfo.Captain;
@@ -85,7 +89,11 @@ namespace DDDSample1.Domain.VesselVisitNotifications
 
                     crewInfo.AddSecurityMember(new PersonInfo(sec.Name, sec.CitizenId, sec.Nationality));
                 }
+            } else if(dto.DangerousCargo == true)
+            {
+                throw new ArgumentException("Com carga perigosa deve ser atribuida uma equipa de segurança");
             }
+            
 
             var vesselVisitNotification = new VesselVisitNotification(
                 dto.ETA,
@@ -95,7 +103,6 @@ namespace DDDSample1.Domain.VesselVisitNotifications
                 dto.SpecialInstructions
             );
 
-            // **Aqui é o passo que faltava**
             foreach (var manifest in cargoManifests)
             {
                 vesselVisitNotification.AddCargoManifest(manifest);
@@ -157,34 +164,38 @@ namespace DDDSample1.Domain.VesselVisitNotifications
         private VesselVisitNotificationDto ToDTO(VesselVisitNotification vvn)
         {
             var cargoManifestsDto = new List<CargoManifestDto>();
-            foreach (var manifest in vvn.CargoManifests)
+            if (vvn.CargoManifests.Count != 0)
             {
-                var containersDto = new List<ContainerDto>();
-                foreach (var container in manifest.Containers)
+                foreach (var manifest in vvn.CargoManifests)
                 {
-                    containersDto.Add(new ContainerDto
+                    var containersDto = new List<ContainerDto>();
+                    foreach (var container in manifest.Containers)
                     {
-                        ContainerId = container.ContainerId,
-                        CargoType = container.CargoType,
-                        Contents = container.Contents,
-                        Bay = container.Bay,
-                        Row = container.Row,
-                        Tier = container.Tier
+                        containersDto.Add(new ContainerDto
+                        {
+                            ContainerId = container.ContainerId,
+                            CargoType = container.CargoType,
+                            Contents = container.Contents,
+                            Bay = container.Bay,
+                            Row = container.Row,
+                            Tier = container.Tier
+                        });
+                    }
+
+                    cargoManifestsDto.Add(new CargoManifestDto
+                    {
+                        Type = manifest.Type,
+                        Containers = containersDto,
+                        TotalContainers = manifest.TotalContainers
                     });
                 }
-
-                cargoManifestsDto.Add(new CargoManifestDto
-                {
-                    Type = manifest.Type,
-                    Containers = containersDto,
-                    TotalContainers = manifest.TotalContainers
-                });
             }
-
+            
             CrewInfoDto crewDto = null;
-            if (vvn.CrewInfo != null)
+
+            var securityDto = new List<PersonInfoDto>();
+            if (vvn.CrewInfo.SecurityMembers.Count != 0)
             {
-                var securityDto = new List<PersonInfoDto>();
                 foreach (var sec in vvn.CrewInfo.SecurityMembers)
                 {
                     securityDto.Add(new PersonInfoDto
@@ -193,20 +204,21 @@ namespace DDDSample1.Domain.VesselVisitNotifications
                         CitizenId = sec.CitizenId,
                         Nationality = sec.Nationality
                     });
-                }
-
-                crewDto = new CrewInfoDto
-                {
-                    Captain = new PersonInfoDto
-                    {
-                        Name = vvn.CrewInfo.Captain.Name,
-                        CitizenId = vvn.CrewInfo.Captain.CitizenId,
-                        Nationality = vvn.CrewInfo.Captain.Nationality
-                    },
-                    CrewCount = vvn.CrewInfo.CrewCount,
-                    SecurityMembers = securityDto
-                };
+                }    
             }
+            
+
+            crewDto = new CrewInfoDto
+            {
+                Captain = new PersonInfoDto
+                {
+                    Name = vvn.CrewInfo.Captain.Name,
+                    CitizenId = vvn.CrewInfo.Captain.CitizenId,
+                    Nationality = vvn.CrewInfo.Captain.Nationality
+                },
+                CrewCount = vvn.CrewInfo.CrewCount,
+                SecurityMembers = securityDto
+            };
 
             return new VesselVisitNotificationDto
             {
