@@ -34,6 +34,8 @@ namespace DDDSample1.Infrastructure
 
         public DbSet<DockHistory> DockHistory { get; set; }
 
+        public DbSet<DDDSample1.Domain.StorageArea.StorageArea> StorageAreas { get; set; }
+
         public DbSet<DDDSample1.Domain.Vessels.Vessel> Vessels { get; set; }
         public DbSet<VesselVisitNotification> VesselVisitNotifications { get; set; }
 
@@ -54,6 +56,7 @@ namespace DDDSample1.Infrastructure
             modelBuilder.Ignore<DDDSample1.Domain.Vessels.VesselId>();
             modelBuilder.Ignore<DDDSample1.Domain.Docks.DockId>();
             modelBuilder.Ignore<DDDSample1.Domain.Docks.DockHistoryId>();
+            modelBuilder.Ignore<DDDSample1.Domain.StorageArea.StorageAreaId>();
             modelBuilder.Ignore<DDDSample1.Domain.Qualifications.QualificationCode>();
             modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.VesselVisitNotificationID>();
 
@@ -67,7 +70,7 @@ namespace DDDSample1.Infrastructure
             modelBuilder.ApplyConfiguration(new DockHistoryEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new QualificationEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new VesselVisitNotificationEntityTypeConfiguration());
-            
+            modelBuilder.ApplyConfiguration(new StorageAreaEntityTypeConfiguration());
 
             // Configuração da relação muitos-para-muitos
             modelBuilder.Entity<Dock>()
