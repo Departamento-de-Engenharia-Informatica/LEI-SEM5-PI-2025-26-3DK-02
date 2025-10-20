@@ -42,6 +42,8 @@ namespace DDDSample1.Infrastructure
 
         public DbSet<DDDSample1.Domain.Qualifications.Qualification> Qualifications { get; set; }
 
+        public DbSet<DDDSample1.Domain.OperatingStaff.OperatingStaff> OperatingStaff { get; set; }
+
         public DDDSample1DbContext(DbContextOptions options) : base(options)
         {
 
@@ -60,6 +62,7 @@ namespace DDDSample1.Infrastructure
             modelBuilder.Ignore<DDDSample1.Domain.StorageArea.StorageAreaId>();
             modelBuilder.Ignore<DDDSample1.Domain.Qualifications.QualificationCode>();
             modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.VesselVisitNotificationID>();
+            modelBuilder.Ignore<DDDSample1.Domain.OperatingStaff.OperatingStaffId>();
 
             // Configurações existentes
             modelBuilder.ApplyConfiguration(new CategoryEntityTypeConfiguration());
@@ -72,6 +75,7 @@ namespace DDDSample1.Infrastructure
             modelBuilder.ApplyConfiguration(new QualificationEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new VesselVisitNotificationEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new StorageAreaEntityTypeConfiguration());
+            modelBuilder.ApplyConfiguration(new OperatingStaffEntityTypeConfiguration());
 
             // Configuração da relação muitos-para-muitos
             modelBuilder.Entity<Dock>()

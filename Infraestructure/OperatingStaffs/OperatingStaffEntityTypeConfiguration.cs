@@ -1,0 +1,28 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using DDDSample1.Domain.OperatingStaff;
+
+namespace DDDSample1.Infrastructure.OperatingStaff
+{
+    internal class OperatingStaffEntityTypeConfiguration : IEntityTypeConfiguration<OperatingStaff>
+    {
+        public void Configure(EntityTypeBuilder<OperatingStaff> builder)
+        {
+            builder.HasKey(b => b.Id);
+            builder.Property(b => b.MechanographicNumber).IsRequired().HasMaxLength(20);
+            builder.HasIndex(b => b.MechanographicNumber).IsUnique();
+            builder.Property(b => b.ShortName).IsRequired();
+            builder.Property(b => b.Email).IsRequired();
+            builder.Property(b => b.Phone).IsRequired();
+            builder.Property(b => b.OperationalWindow);
+            builder.Property(b => b.Status);
+            builder.Property(b => b.Active);
+
+            builder.Property(b => b.Qualifications)
+                   .HasConversion(
+                       q => string.Join(",", q),
+                       q => q.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList()
+                   );
+        }
+    }
+}
