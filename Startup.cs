@@ -128,6 +128,17 @@ namespace DDDSample1
             services.AddTransient<IStorageAreaRepository, StorageAreaRepository>();
             services.AddTransient<StorageAreaService>();
 
+            services.AddTransient<ICargoManifestRepository, CargoManifestRepository>();
+            services.AddTransient<CargoManifest>();
+
+            services.AddTransient<IContainerRepository, ContainerRepository>();
+            services.AddTransient<Container>();
+
+            services.AddTransient<ICrewInfoRepository,CrewInfoRepository>();
+            services.AddTransient<CrewInfo>();
+
+            services.AddTransient<IPersonInfoRepository, PersonInfoRepository>();
+            services.AddTransient<PersonInfo>();
         }
     }
 }

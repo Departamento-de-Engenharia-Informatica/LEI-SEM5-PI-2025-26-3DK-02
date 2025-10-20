@@ -1,22 +1,38 @@
 using System;
 using System.ComponentModel.DataAnnotations;
+using System.Collections.Generic;
+using DDDSample1.Domain.Shared;
 
-public class PersonInfo
+
+namespace DDDSample1.Domain.VesselVisitNotifications
 {
-    [Key]
-    public int CitizenId { get; private set; }
-    public string Name { get; set; } 
-    public string Nationality { get; set; }
-
-    public PersonInfo(string name, int citizenId, string nationality)
+    public class PersonInfo : Entity<PersonInfoId>, IAggregateRoot
     {
-        Name = name;
-        CitizenId = citizenId;
-        Nationality = nationality;
+    public string Name { get; private set; } 
+    public string Nationality { get; private set; }
+    public List<CrewInfo> CrewInsered { get; private set; } = new List<CrewInfo>();
+
+    public PersonInfo(string name, string nif, string nationality)
+    {
+        this.Name = name;
+        this.Id = new PersonInfoId(nif);
+        this.Nationality = nationality;
     }
-        protected PersonInfo()
-        {
-        }
+    protected PersonInfo()
+    {
+    }
+
+    public void AddCrew(CrewInfo inf)
+    {
+        CrewInsered.Add(inf);
+    }
+    public void RemoveCrew(CrewInfo inf)
+    {
+        CrewInsered.Remove(inf);
+    }
         
+}    
 }
+
+
 
