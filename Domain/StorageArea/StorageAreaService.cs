@@ -49,7 +49,35 @@ namespace DDDSample1.Domain.StorageArea
 
             return MapToDto(area);
         }
-        
+
+        // ✅ Atualizar campos de uma Storage Area
+        public async Task<StorageAreaDto?> UpdateAsync(UpdatingStorageAreaDto dto)
+        {
+            var area = await _repo.GetByIdAsync(new StorageAreaId(dto.Id));
+            if (area == null)
+                return null;
+
+            // 🔹 Aplica as regras de negócio via métodos do domínio
+            if (dto.Description != null)
+                area.ChangeDescription(dto.Description);
+
+            if (dto.MaxCapacityTEU.HasValue)
+                area.UpdateCapacity(dto.MaxCapacityTEU.Value);
+
+            if (dto.CurrentOccupancyTEU.HasValue)
+                area.UpdateOccupancy(dto.CurrentOccupancyTEU.Value);
+
+            if (dto.ServedDocks != null)
+            {
+                var docks = dto.ServedDocks
+                    .Select(d => new StorageAreaDockRelation(d.DockId, d.DistanceMeters));
+                area.UpdateServedDocks(docks);
+            }
+
+            await _unitOfWork.CommitAsync();
+            return MapToDto(area);
+        }
+
         public async Task<StorageAreaDto?> InactivateAsync(StorageAreaId id)
         {
             var area = await _repo.GetByIdAsync(id);
