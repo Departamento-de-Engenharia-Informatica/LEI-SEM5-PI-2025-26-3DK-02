@@ -50,14 +50,14 @@ namespace DDDSample1.Domain.StorageArea
             return MapToDto(area);
         }
 
-        // ✅ Atualizar campos de uma Storage Area
+        // Atualizar campos de uma Storage Area
         public async Task<StorageAreaDto?> UpdateAsync(UpdatingStorageAreaDto dto)
         {
             var area = await _repo.GetByIdAsync(new StorageAreaId(dto.Id));
             if (area == null)
                 return null;
 
-            // 🔹 Aplica as regras de negócio via métodos do domínio
+            // Aplica as regras de negócio via métodos do domínio
             if (dto.Description != null)
                 area.ChangeDescription(dto.Description);
 
@@ -103,7 +103,7 @@ namespace DDDSample1.Domain.StorageArea
             return MapToDto(area);
         }
 
-        // 🔹 Mapper auxiliar
+        // Mapper
         private static StorageAreaDto MapToDto(StorageArea area)
         {
             return new StorageAreaDto

@@ -26,6 +26,9 @@ using DDDSample1.Domain.Qualifications;
 using DDDSample1.Infrastructure.Qualifications;
 using DDDSample1.Domain.VesselVisitNotifications;
 using DDDSample1.Infrastructure.StorageAreas;
+using DDDSample1.Domain.StorageArea;
+using DDDSample1.Domain.OperatingStaff;
+using DDDSample1.Infrastructure.OperatingStaff;
 
 using System;
 using DDDSample1.Domain.StorageArea;
@@ -139,6 +142,8 @@ namespace DDDSample1
 
             services.AddTransient<IPersonInfoRepository, PersonInfoRepository>();
             services.AddTransient<PersonInfo>();
+            services.AddTransient<IOperatingStaffRepository, OperatingStaffRepository>();
+            services.AddTransient<OperatingStaffService>();
         }
     }
 }

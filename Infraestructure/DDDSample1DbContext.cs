@@ -15,8 +15,8 @@ using DDDSample1.Domain.VesselTypes;
 using DDDSample1.Infrastructure.Qualifications;
 using DDDSample1.Infrastructure.VesselVisitNotifications;
 using DDDSample1.Infrastructure.StorageAreas;
-
-
+using DDDSample1.Domain.OperatingStaff;
+using DDDSample1.Infrastructure.OperatingStaff;
 
 using System.Collections.Generic;
 
@@ -46,6 +46,8 @@ namespace DDDSample1.Infrastructure
         public DbSet<CrewInfo> CrewInfos { get; set; }
         public DbSet<PersonInfo> PersonInfos { get; set; }
 
+        public DbSet<DDDSample1.Domain.OperatingStaff.OperatingStaff> OperatingStaff { get; set; }
+
         public DDDSample1DbContext(DbContextOptions options) : base(options)
         {
 
@@ -68,6 +70,7 @@ namespace DDDSample1.Infrastructure
             modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.ContainerId>();
             modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.CrewInfoId>();
             modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.PersonInfoId>();
+            modelBuilder.Ignore<DDDSample1.Domain.OperatingStaff.OperatingStaffId>();
 
             // Configurações existentes
             modelBuilder.ApplyConfiguration(new CategoryEntityTypeConfiguration());
@@ -90,6 +93,7 @@ namespace DDDSample1.Infrastructure
                 .WithOne(c => c.Vvn)          
                 .HasForeignKey<CrewInfo>(c => c.VvnId);  
 
+            modelBuilder.ApplyConfiguration(new OperatingStaffEntityTypeConfiguration());
 
             // Configuração da relação muitos-para-muitos
             modelBuilder.Entity<Dock>()
