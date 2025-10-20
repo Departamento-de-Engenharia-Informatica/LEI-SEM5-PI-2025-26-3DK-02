@@ -46,6 +46,7 @@ namespace DDDSample1.Domain.Docks
                 dto.Depth, 
                 dto.MaxDraft, 
                 dto.STSCranes,
+                
                 dto.VesselTypes.ConvertAll(vtId => 
                     this._vesselTypeRepo.GetByIdAsync(new VesselTypeId(vtId)).Result)
             );

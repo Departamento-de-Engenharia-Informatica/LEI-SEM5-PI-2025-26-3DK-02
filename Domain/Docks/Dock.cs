@@ -8,7 +8,7 @@ namespace DDDSample1.Domain.Docks
     public class Dock : Entity<DockId>, IAggregateRoot
     {
             
-        public bool Active{ get;  private set; }
+        public bool Active{ get;  private set; }=true;
         public string Name { get; private set; }
         public string Location { get; private set; }
         public float Length { get; private set; }
