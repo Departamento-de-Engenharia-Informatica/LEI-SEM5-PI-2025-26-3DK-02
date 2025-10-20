@@ -1,0 +1,25 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title C4 - Nível 3: Component Diagram (Qualification)
+
+Container(api, "Qualifications API") {
+    Component(controller, "QualificationController", "ASP.NET Controller", "Exponibiliza endpoints (GET/POST/PUT)")
+}
+
+Container(service, "Qualification Service") {
+    Component(qService, "QualificationService", "Domain Service", "Regras para criar, atualizar, pesquisar e inativar qualifications")
+    Component(qDto, "QualificationDto / CreatingQualificationDto", "DTOs", "Transfere dados entre API e domínio")
+}
+
+Container(repo, "Qualification Repository") {
+    Component(qRepo, "QualificationRepository", "Repository (EF Core)", "Persistência e consultas (GetByName)")
+    Component(unitOfWork, "UnitOfWork", "Infrastructure", "Commit de transações")
+}
+
+Rel(controller, qService, "POST/PUT/GET -> chama métodos de domínio")
+Rel(qService, qRepo, "Add/Update/Get")
+Rel(qService, unitOfWork, "CommitAsync após alterações")
+Rel(controller, qDto, "Recebe e devolve DTOs")
+
+@enduml
