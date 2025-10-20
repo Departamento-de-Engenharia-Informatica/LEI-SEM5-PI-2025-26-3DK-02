@@ -18,13 +18,13 @@ namespace DDDSample1.Domain.VesselVisitNotifications
             this._repo = repo;
         }
 
-        public async Task<List<VesselVisitNotificationDto>> GetAllAsync()
+/*        public async Task<List<VesselVisitNotificationDto>> GetAllAsync()
         {
             var list = await this._repo.GetAllAsync();
             return list.ConvertAll(vvn => ToDTO(vvn));
-        }
+        }*/
 
-        public async Task<VesselVisitNotificationDto> AddAsync(CreatingVesselVisitNotificationDTO dto)
+/*        public async Task<VesselVisitNotificationDto> AddAsync(CreatingVesselVisitNotificationDTO dto)
         {
             if (dto == null)
                 throw new ArgumentNullException(nameof(dto), "DTO não pode ser nulo.");
@@ -68,7 +68,7 @@ namespace DDDSample1.Domain.VesselVisitNotifications
                         ));
                     }
 
-                    cargoManifests.Add(new CargoManifest(manifestDto.Type, containers));
+                    cargoManifests.Add(new CargoManifest(manifestDto.Type, containers, this));
                 }   
             }
             
@@ -112,18 +112,18 @@ namespace DDDSample1.Domain.VesselVisitNotifications
             await _unitOfWork.CommitAsync();
 
             return ToDTO(vesselVisitNotification);
-        }
+        }*/
 
 
 
-        public async Task<VesselVisitNotificationDto> GetByIdAsync(VesselVisitNotificationID id)
+        /*public async Task<VesselVisitNotificationDto> GetByIdAsync(VesselVisitNotificationID id)
         {
             var vvn = await _repo.GetByIdAsync(id);
             if (vvn == null) return null;
             return ToDTO(vvn);
-        }
+        }*/
 
-        public async Task<VesselVisitNotificationDto> DeleteAsync(VesselVisitNotificationID id)
+        /*public async Task<VesselVisitNotificationDto> DeleteAsync(VesselVisitNotificationID id)
         {
             var vvn = await _repo.GetByIdAsync(id);
             if (vvn == null) return null;
@@ -132,9 +132,9 @@ namespace DDDSample1.Domain.VesselVisitNotifications
             await _unitOfWork.CommitAsync();
 
             return ToDTO(vvn);
-        }
+        }/*
 
-        public async Task<VesselVisitNotificationDto> addCargoManifest(VesselVisitNotificationID id, CargoManifestDto dto)
+        /*public async Task<VesselVisitNotificationDto> addCargoManifest(VesselVisitNotificationID id, CargoManifestDto dto)
         {
             var vvn = await _repo.GetByIdAsync(id);
             if (vvn == null) return null;
@@ -159,9 +159,9 @@ namespace DDDSample1.Domain.VesselVisitNotifications
             await _unitOfWork.CommitAsync();
 
             return ToDTO(vvn);
-        }
+        }*/
        
-        private VesselVisitNotificationDto ToDTO(VesselVisitNotification vvn)
+        /*private VesselVisitNotificationDto ToDTO(VesselVisitNotification vvn)
         {
             var cargoManifestsDto = new List<CargoManifestDto>();
             if (vvn.CargoManifests.Count != 0)
@@ -231,6 +231,6 @@ namespace DDDSample1.Domain.VesselVisitNotifications
                 DangerousCargo = vvn.DangerousCargo,
                 SpecialInstructions = vvn.SpecialInstructions
             };
-        }
+        }*/
     }
 }

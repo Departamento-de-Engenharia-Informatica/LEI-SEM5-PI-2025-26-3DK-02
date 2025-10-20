@@ -23,11 +23,11 @@ namespace DDDSample1.Domain.StorageArea
         public bool PortScope { get; private set; }
         public bool Active { get; private set; }
 
-        // Relação com os docks que esta storage area serve (quando PortScope = false)
+        // Relação com os docks que esta storage area serve
         private readonly List<StorageAreaDockRelation> _servedDocks = new();
         public IReadOnlyCollection<StorageAreaDockRelation> ServedDocks => _servedDocks.AsReadOnly();
 
-        private StorageArea() 
+        private StorageArea()
         {
             this.Active = true;
         }
@@ -117,8 +117,7 @@ namespace DDDSample1.Domain.StorageArea
                     "Cannot modify an inactive storage area.");
         }
     }
-
-    // Value Object (ou Entity, conforme design do projeto)
+    
     public class StorageAreaDockRelation
     {
         public Guid DockId { get; private set; }

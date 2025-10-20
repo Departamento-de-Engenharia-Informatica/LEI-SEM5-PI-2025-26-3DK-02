@@ -23,15 +23,20 @@ namespace DDDSample1.Domain.VesselVisitNotifications
             this.Id = new VesselVisitNotificationID(Guid.NewGuid());
             this.ETA = ETA;
             this.ETD = ETD;
-            this.CrewInfo = crewInfo;
             this.Status = "in progress";
             this.DangerousCargo = dangerousCargo;
             this.SpecialInstructions = specialInstructions;
+
+            AssignCrewInfo(crewInfo);
         }
         protected VesselVisitNotification()
         {
         }
-
+        public void AssignCrewInfo(CrewInfo crewInfo)
+        {
+            CrewInfo = crewInfo;
+            crewInfo?.AssignVvn(this);
+        }
         public void AddCargoManifest(CargoManifest manifest)
         {
             if (this.CargoManifests.Count >= maxCargoManifests)
