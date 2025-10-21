@@ -18,6 +18,7 @@ namespace DDDSample1.Controllers
             _service = service;
         }
 
+
         // GET: api/VesselVisitNotifications
         /*[HttpGet]
         public async Task<ActionResult<IEnumerable<VesselVisitNotificationDto>>> GetAll()
@@ -39,24 +40,24 @@ namespace DDDSample1.Controllers
         }*/
 
         // POST: api/VesselVisitNotifications
-/*        [HttpPost]
-        public async Task<ActionResult<VesselVisitNotificationDto>> Create(CreatingVesselVisitNotificationDTO dto)
-        {
-            try
-    {
-        var notification = await _service.AddAsync(dto);
-        return CreatedAtAction(nameof(GetById), new { id = notification.Id }, notification);
-    }
-    catch (DbUpdateException dbEx)
-    {
-        // Aqui mostramos o erro interno do banco
-        return BadRequest(new { Message = dbEx.InnerException?.Message ?? dbEx.Message });
-    }
-    catch (Exception ex)
-    {
-        return BadRequest(new { Message = ex.Message });
-    }
-        }*/
+        /*        [HttpPost]
+                public async Task<ActionResult<VesselVisitNotificationDto>> Create(CreatingVesselVisitNotificationDTO dto)
+                {
+                    try
+            {
+                var notification = await _service.AddAsync(dto);
+                return CreatedAtAction(nameof(GetById), new { id = notification.Id }, notification);
+            }
+            catch (DbUpdateException dbEx)
+            {
+                // Aqui mostramos o erro interno do banco
+                return BadRequest(new { Message = dbEx.InnerException?.Message ?? dbEx.Message });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { Message = ex.Message });
+            }
+                }*/
 
         // DELETE: api/VesselVisitNotifications/{id} (soft delete)
         /*[HttpDelete("{id}")]

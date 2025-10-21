@@ -17,8 +17,12 @@ namespace DDDSample1.Domain.VesselVisitNotifications
 
         public int maxCargoManifests = 2;
 
+        public ShippingAgentRepresentative.ShippingAgentRepresentative Representative { get; private set; }
+        public ShippingAgentRepresentative.ShippingAgentRepresentativeId RepresentativeId { get; private set; }
+        public DateTime SubmissionDate { get; private set; }
+
         public VesselVisitNotification(string ETA, string ETD, CrewInfo crewInfo,
-        bool dangerousCargo, string specialInstructions)
+        bool dangerousCargo, string specialInstructions,ShippingAgentRepresentative.ShippingAgentRepresentative representative)
         {
             this.Id = new VesselVisitNotificationID(Guid.NewGuid());
             this.ETA = ETA;
@@ -26,6 +30,9 @@ namespace DDDSample1.Domain.VesselVisitNotifications
             this.Status = "in progress";
             this.DangerousCargo = dangerousCargo;
             this.SpecialInstructions = specialInstructions;
+            this.SubmissionDate = DateTime.UtcNow;
+            this.Representative = representative;
+            this.RepresentativeId = representative.Id;
 
             AssignCrewInfo(crewInfo);
         }

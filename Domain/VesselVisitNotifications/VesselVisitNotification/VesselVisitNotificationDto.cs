@@ -14,6 +14,11 @@ namespace DDDSample1.Domain.VesselVisitNotifications
         public bool DangerousCargo { get; set; }
         public string SpecialInstructions { get; set; }
 
+        // Novos campos:
+    
+
+
+
         public VesselVisitNotificationDto() { }
 
         public VesselVisitNotificationDto(string ETA, string ETD, List<CargoManifestDto> containersInfo,
