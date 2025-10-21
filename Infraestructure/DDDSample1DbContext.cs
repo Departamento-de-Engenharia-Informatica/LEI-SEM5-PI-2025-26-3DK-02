@@ -17,6 +17,7 @@ using DDDSample1.Infrastructure.VesselVisitNotifications;
 using DDDSample1.Infrastructure.StorageAreas;
 using DDDSample1.Domain.OperatingStaff;
 using DDDSample1.Infrastructure.OperatingStaff;
+using DDDSample1.Infrastructure.ShippingAgentRepresentativeConfiguration;
 
 using System.Collections.Generic;
 
@@ -73,6 +74,8 @@ namespace DDDSample1.Infrastructure
             modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.CrewInfoId>();
             modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.PersonInfoId>();
             modelBuilder.Ignore<DDDSample1.Domain.OperatingStaff.OperatingStaffId>();
+            modelBuilder.Ignore<DDDSample1.Domain.ShippingAgentRepresentative.ShippingAgentRepresentativeId>();
+            
 
             // Configurações existentes
             modelBuilder.ApplyConfiguration(new CategoryEntityTypeConfiguration());
@@ -89,6 +92,7 @@ namespace DDDSample1.Infrastructure
             modelBuilder.ApplyConfiguration(new ContainerEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new CrewInfoEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new PersonInfoEntityTypeConfiguration());
+            modelBuilder.ApplyConfiguration(new ShippingAgentRepresentativeEntityTypeConfiguration());
 
             modelBuilder.Entity<VesselVisitNotification>()
                 .HasOne(v => v.CrewInfo)      

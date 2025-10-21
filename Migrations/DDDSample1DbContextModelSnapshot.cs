@@ -251,6 +251,50 @@ namespace DDDNetCore.Migrations
                     b.ToTable("Qualifications");
                 });
 
+            modelBuilder.Entity("DDDSample1.Domain.ShippingAgentRepresentative.ShippingAgentRepresentative", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("bit")
+                        .HasColumnName("Active1");
+
+                    b.Property<string>("CitizenId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Nationality")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("PhoneNumber")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("_active")
+                        .HasColumnType("bit")
+                        .HasColumnName("Active");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CitizenId")
+                        .IsUnique();
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.ToTable("Shipping_Agent_Representative");
+                });
+
             modelBuilder.Entity("DDDSample1.Domain.StorageArea.StorageArea", b =>
                 {
                     b.Property<Guid>("Id")
@@ -427,13 +471,21 @@ namespace DDDNetCore.Migrations
                     b.Property<string>("ETD")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("RepresentativeId1")
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<string>("SpecialInstructions")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Status")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime>("SubmissionDate")
+                        .HasColumnType("datetime2");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("RepresentativeId1");
 
                     b.ToTable("VesselVisitNotifications");
                 });
@@ -565,6 +617,15 @@ namespace DDDNetCore.Migrations
                         .HasForeignKey("DDDSample1.Domain.VesselVisitNotifications.CrewInfo", "VvnId");
 
                     b.Navigation("Vvn");
+                });
+
+            modelBuilder.Entity("DDDSample1.Domain.VesselVisitNotifications.VesselVisitNotification", b =>
+                {
+                    b.HasOne("DDDSample1.Domain.ShippingAgentRepresentative.ShippingAgentRepresentative", "Representative")
+                        .WithMany()
+                        .HasForeignKey("RepresentativeId1");
+
+                    b.Navigation("Representative");
                 });
 
             modelBuilder.Entity("DDDSample1.Domain.Vessels.Vessel", b =>
