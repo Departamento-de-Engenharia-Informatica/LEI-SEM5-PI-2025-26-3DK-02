@@ -12,7 +12,6 @@ namespace DDDSample1.Domain.VesselVisitNotifications
         public int Bay { get; set; }
         public int Row { get; set; }
         public int Tier { get; set; }
-        public List<CargoManifestDto> CargoManifests { get; set; } = new List<CargoManifestDto>();
     }    
 }
 

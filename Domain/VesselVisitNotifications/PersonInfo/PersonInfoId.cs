@@ -7,7 +7,7 @@ namespace DDDSample1.Domain.VesselVisitNotifications
 {
     public class PersonInfoId : EntityId
     {
-        private static readonly Regex NifRegex = new(@"^\d{9}$", RegexOptions.Compiled);
+        private static readonly Regex NifRegex = new(@"^PT\d{8}$", RegexOptions.Compiled);
 
         [JsonConstructor]
         public PersonInfoId(string value) : base(value)
