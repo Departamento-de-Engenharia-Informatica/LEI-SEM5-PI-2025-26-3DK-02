@@ -150,6 +150,7 @@ namespace DDDSample1
 
             services.AddTransient<IPersonInfoRepository, PersonInfoRepository>();
             services.AddTransient<PersonInfo>();
+            
             services.AddTransient<IOperatingStaffRepository, OperatingStaffRepository>();
             services.AddTransient<OperatingStaffService>();
 
