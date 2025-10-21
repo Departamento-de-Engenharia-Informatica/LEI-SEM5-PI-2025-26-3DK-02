@@ -1,0 +1,23 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title C4 - Nível 2: Container Diagram (Vessels)
+
+Person(officer, "Port Authority Officer", "")
+
+System_Boundary(system, "Port Management System") {
+    Container(api, )
+    Container(service, )
+    Container(repo, )
+    ContainerDb(db, )
+}
+
+System_Ext(registry, )
+
+Rel(officer, api, "Usa via HTTP/REST")
+Rel(api, service, "Chama métodos de domínio")
+Rel(service, repo, "Lê/Escreve vessels")
+Rel(repo, db, "Persistência via Entity Framework")
+Rel(service, registry, "Valida IMO via API externa")
+
+@enduml

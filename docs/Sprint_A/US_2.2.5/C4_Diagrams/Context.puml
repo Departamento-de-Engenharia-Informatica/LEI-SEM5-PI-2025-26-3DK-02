@@ -1,0 +1,15 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+title C4 - Nível 1: Context Diagram ()
+
+Person(officer, )
+
+System(system, )
+
+System_Ext(registry, )
+
+Rel(officer, system, )
+Rel(system, registry,)
+
+@enduml

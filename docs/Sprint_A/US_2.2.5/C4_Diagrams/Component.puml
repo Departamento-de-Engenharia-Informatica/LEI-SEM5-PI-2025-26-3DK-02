@@ -1,0 +1,25 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title C4 - Nível 3: Component Diagram ()
+
+Container(api, "") {
+    Component()
+}
+
+Container(service, "") {
+    Component()
+    Component()
+}
+
+Container(repo, "") {
+    Component()
+    Component()
+}
+
+Rel(controller, vesselService, "Chama métodos de negócio (registar/atualizar)")
+Rel(vesselService, vesselRepo, "Lê e escreve dados de vessels")
+Rel(vesselService, unitOfWork, "Efetua Commit após alterações")
+Rel(controller, vesselDto, "Recebe e devolve DTOs de vessels")
+
+@enduml
