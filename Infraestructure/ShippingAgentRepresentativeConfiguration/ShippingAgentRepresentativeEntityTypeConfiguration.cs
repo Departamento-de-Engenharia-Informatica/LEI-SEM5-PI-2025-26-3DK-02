@@ -1,0 +1,53 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using DDDSample1.Domain.ShippingAgentRepresentative;
+
+namespace DDDSample1.Infrastructure.ShippingAgentRepresentativeConfiguration
+{
+    internal class ShippingAgentRepresentativeEntityTypeConfiguration : IEntityTypeConfiguration<ShippingAgentRepresentative>
+    {
+        public void Configure(EntityTypeBuilder<ShippingAgentRepresentative> builder)
+        {
+            // cf. https://www.entityframeworktutorial.net/efcore/fluent-api-in-entity-framework-core.aspx
+            
+        // Table name
+        builder.ToTable("Shipping_Agent_Representative");
+
+        // Primary key
+        builder.HasKey(p => p.Id);
+
+        builder.Property(p => p.Id)
+                   .HasConversion(
+                        id => id.Value,
+                        value => new ShippingAgentRepresentativeId(value))
+                   .ValueGeneratedNever();
+
+        // Property configurations
+        builder.Property(p => p.CitizenId)
+               .IsRequired();
+
+       builder.HasIndex(p => p.CitizenId)
+                   .IsUnique();
+
+        builder.Property(p => p.Name)
+               .IsRequired()
+               .HasMaxLength(100);
+
+        builder.Property(p => p.Nationality)
+               .IsRequired();
+            
+       builder.Property(p => p.Email)
+               .IsRequired();
+
+       builder.HasIndex(p => p.Email)
+              .IsUnique();
+        
+       builder.Property(p => p.PhoneNumber)
+              .IsRequired();
+
+       builder.Property<bool>("_active").HasColumnName("Active");
+        }
+    }
+}
+
+
