@@ -48,6 +48,8 @@ namespace DDDSample1.Infrastructure
 
         public DbSet<DDDSample1.Domain.OperatingStaff.OperatingStaff> OperatingStaff { get; set; }
 
+        public DbSet<DDDSample1.Domain.ShippingAgentRepresentative.ShippingAgentRepresentative> ShippingAgentRepresentatives { get; set; }
+
         public DDDSample1DbContext(DbContextOptions options) : base(options)
         {
 
