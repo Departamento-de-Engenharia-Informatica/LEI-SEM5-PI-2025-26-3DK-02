@@ -15,6 +15,9 @@ using DDDSample1.Domain.VesselTypes;
 using DDDSample1.Infrastructure.Qualifications;
 using DDDSample1.Infrastructure.VesselVisitNotifications;
 using DDDSample1.Infrastructure.StorageAreas;
+using DDDSample1.Domain.ShippingAgentRepresentative;
+using DDDSample1.Infrastructure.ShippingAgentRepresentativeConfiguration;
+
 
 
 
@@ -42,6 +45,8 @@ namespace DDDSample1.Infrastructure
 
         public DbSet<DDDSample1.Domain.Qualifications.Qualification> Qualifications { get; set; }
 
+        public DbSet<ShippingAgentRepresentative> ShippingAgentRepresentatives { get; set; }
+
         public DDDSample1DbContext(DbContextOptions options) : base(options)
         {
 
@@ -60,6 +65,7 @@ namespace DDDSample1.Infrastructure
             modelBuilder.Ignore<DDDSample1.Domain.StorageArea.StorageAreaId>();
             modelBuilder.Ignore<DDDSample1.Domain.Qualifications.QualificationCode>();
             modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.VesselVisitNotificationID>();
+            modelBuilder.Ignore<DDDSample1.Domain.ShippingAgentRepresentative.ShippingAgentRepresentativeId>();
 
             // Configurações existentes
             modelBuilder.ApplyConfiguration(new CategoryEntityTypeConfiguration());
@@ -72,6 +78,7 @@ namespace DDDSample1.Infrastructure
             modelBuilder.ApplyConfiguration(new QualificationEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new VesselVisitNotificationEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new StorageAreaEntityTypeConfiguration());
+            modelBuilder.ApplyConfiguration(new ShippingAgentRepresentativeEntityTypeConfiguration());
 
             // Configuração da relação muitos-para-muitos
             modelBuilder.Entity<Dock>()
