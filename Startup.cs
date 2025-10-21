@@ -28,6 +28,9 @@ using DDDSample1.Domain.VesselVisitNotifications;
 using DDDSample1.Infrastructure.StorageAreas;
 using DDDSample1.Domain.ShippingAgentRepresentative;
 using DDDSample1.Infrastructure.ShippingAgentRepresentativeConfiguration;
+using DDDSample1.Domain.StorageArea;
+using DDDSample1.Domain.OperatingStaff;
+using DDDSample1.Infrastructure.OperatingStaff;
 
 
 using System;
@@ -131,8 +134,24 @@ namespace DDDSample1
             services.AddTransient<IStorageAreaRepository, StorageAreaRepository>();
             services.AddTransient<StorageAreaService>();
 
+
             services.AddTransient<IShippingAgentRepresentativeRepository, ShippingAgentRepresentativeRepository>();
             services.AddTransient<ShippingAgentRepresentativeService>();
+
+
+            services.AddTransient<ICargoManifestRepository, CargoManifestRepository>();
+            services.AddTransient<CargoManifest>();
+
+            services.AddTransient<IContainerRepository, ContainerRepository>();
+            services.AddTransient<Container>();
+
+            services.AddTransient<ICrewInfoRepository,CrewInfoRepository>();
+            services.AddTransient<CrewInfo>();
+
+            services.AddTransient<IPersonInfoRepository, PersonInfoRepository>();
+            services.AddTransient<PersonInfo>();
+            services.AddTransient<IOperatingStaffRepository, OperatingStaffRepository>();
+            services.AddTransient<OperatingStaffService>();
 
         }
     }

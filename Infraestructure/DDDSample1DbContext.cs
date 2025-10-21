@@ -15,10 +15,15 @@ using DDDSample1.Domain.VesselTypes;
 using DDDSample1.Infrastructure.Qualifications;
 using DDDSample1.Infrastructure.VesselVisitNotifications;
 using DDDSample1.Infrastructure.StorageAreas;
+
 using DDDSample1.Domain.ShippingAgentRepresentative;
 using DDDSample1.Infrastructure.ShippingAgentRepresentativeConfiguration;
 
 
+
+
+using DDDSample1.Domain.OperatingStaff;
+using DDDSample1.Infrastructure.OperatingStaff;
 
 
 using System.Collections.Generic;
@@ -44,6 +49,12 @@ namespace DDDSample1.Infrastructure
         public DbSet<VesselVisitNotification> VesselVisitNotifications { get; set; }
 
         public DbSet<DDDSample1.Domain.Qualifications.Qualification> Qualifications { get; set; }
+        public DbSet<CargoManifest> CargoManifests { get; set; }
+        public DbSet<Container> Containers { get; set; }
+        public DbSet<CrewInfo> CrewInfos { get; set; }
+        public DbSet<PersonInfo> PersonInfos { get; set; }
+
+        public DbSet<DDDSample1.Domain.OperatingStaff.OperatingStaff> OperatingStaff { get; set; }
 
         public DbSet<ShippingAgentRepresentative> ShippingAgentRepresentatives { get; set; }
 
@@ -65,7 +76,14 @@ namespace DDDSample1.Infrastructure
             modelBuilder.Ignore<DDDSample1.Domain.StorageArea.StorageAreaId>();
             modelBuilder.Ignore<DDDSample1.Domain.Qualifications.QualificationCode>();
             modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.VesselVisitNotificationID>();
+
             modelBuilder.Ignore<DDDSample1.Domain.ShippingAgentRepresentative.ShippingAgentRepresentativeId>();
+            modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.CargoManifestId>();
+            modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.ContainerId>();
+            modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.CrewInfoId>();
+            modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.PersonInfoId>();
+            modelBuilder.Ignore<DDDSample1.Domain.OperatingStaff.OperatingStaffId>();
+
 
             // Configurações existentes
             modelBuilder.ApplyConfiguration(new CategoryEntityTypeConfiguration());
@@ -78,7 +96,20 @@ namespace DDDSample1.Infrastructure
             modelBuilder.ApplyConfiguration(new QualificationEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new VesselVisitNotificationEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new StorageAreaEntityTypeConfiguration());
+
             modelBuilder.ApplyConfiguration(new ShippingAgentRepresentativeEntityTypeConfiguration());
+            modelBuilder.ApplyConfiguration(new CargoManifestEntityTypeConfiguration());
+            modelBuilder.ApplyConfiguration(new ContainerEntityTypeConfiguration());
+            modelBuilder.ApplyConfiguration(new CrewInfoEntityTypeConfiguration());
+            modelBuilder.ApplyConfiguration(new PersonInfoEntityTypeConfiguration());
+
+            modelBuilder.Entity<VesselVisitNotification>()
+                .HasOne(v => v.CrewInfo)      
+                .WithOne(c => c.Vvn)          
+                .HasForeignKey<CrewInfo>(c => c.VvnId);  
+
+            modelBuilder.ApplyConfiguration(new OperatingStaffEntityTypeConfiguration());
+
 
             // Configuração da relação muitos-para-muitos
             modelBuilder.Entity<Dock>()
@@ -88,6 +119,24 @@ namespace DDDSample1.Infrastructure
                     "DockVesselType",
                     j => j.HasOne<VesselType>().WithMany().HasForeignKey("VesselTypeId"),
                     j => j.HasOne<Dock>().WithMany().HasForeignKey("DockId")
+                );
+
+            modelBuilder.Entity<CargoManifest>()
+                .HasMany(cm => cm.Containers)
+                .WithMany(c => c.CmAtributed)
+                .UsingEntity<Dictionary<string, object>>(
+                    "CargoManifestContainer",
+                    j => j.HasOne<Container>().WithMany().HasForeignKey("ContainerId"),
+                    j => j.HasOne<CargoManifest>().WithMany().HasForeignKey("CargoManifestId")
+                );
+
+            modelBuilder.Entity<CrewInfo>()
+                .HasMany(c => c.ListPersonInfo)
+                .WithMany(p => p.CrewInsered)
+                .UsingEntity<Dictionary<string, object>>(
+                    "CrewInfoPersonInfo",
+                    j => j.HasOne<PersonInfo>().WithMany().HasForeignKey("PersonInfoId"),
+                    j => j.HasOne<CrewInfo>().WithMany().HasForeignKey("CrewInfoId")
                 );
         }
 

@@ -5,7 +5,7 @@ using System;
     public class PersonInfoDto
     {
         public string Name { get; set; }
-        public int CitizenId { get; set; }
+        public string CitizenId { get; set; }
         public string Nationality { get; set; }
     }    
 }

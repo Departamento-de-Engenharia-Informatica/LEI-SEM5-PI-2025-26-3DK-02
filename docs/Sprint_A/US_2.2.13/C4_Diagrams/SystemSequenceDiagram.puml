@@ -1,0 +1,23 @@
+@startuml
+title SSD – Create / Update / Search Qualifications
+
+actor Operator
+
+activate Operator
+
+Operator -> System: createQualification(CreatingQualificationDto)
+activate System
+System --> Operator: success(QualificationDto) / error(validation message)
+
+deactivate System
+Operator -> System: updateQualification(QualificationDto)
+activate System
+System --> Operator: success(updated QualificationDto) / error(not found or validation)
+
+deactivate System
+Operator -> System: searchQualifications(query)
+activate System
+System --> Operator: list<QualificationDto>
+deactivate System
+
+@enduml
