@@ -1,15 +1,13 @@
 @startuml
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
 
-title C4 - Nível 1: Context Diagram ()
+title C4 - Nível 1: Context Diagram (Shipping Agents)
 
-Person(officer, )
+Person(officer, "Port Authority Officer", "Regista e atualiza Shipping Agent Organizations")
+Person(rep, "Shipping Agent Representative", "Interage com o sistema em nome da organização")
 
-System(system, )
+System(system, "Port Management System", "Gerencia Shipping Agents, Vessels e Visit Notifications")
 
-System_Ext(registry, )
-
-Rel(officer, system, )
-Rel(system, registry,)
-
+Rel(officer, system, "Cria/Atualiza Shipping Agent Organizations")
+Rel(rep, system, "Recebe autenticação e notificações via email/telefone")
 @enduml

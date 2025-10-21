@@ -1,25 +1,27 @@
 @startuml
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
 
-title C4 - Nível 3: Component Diagram ()
+title C4 - Nível 3: Component Diagram (Shipping Agents)
 
-Container(api, "") {
-    Component()
+Container(api, "Shipping Agents API") {
+    Component(controller, "ShippingAgentsController", "ASP.NET Controller", "Endpoints para criar e atualizar Shipping Agents")
 }
 
-Container(service, "") {
-    Component()
-    Component()
+Container(service, "ShippingAgent Service") {
+    Component(agentService, "ShippingAgentService", "Domain Service", "Regras de negócio: criar agente e adicionar representantes")
+    Component(dto, "CreatingShippingAgentDto / ShippingAgentDto", "DTOs", "Transporte de dados entre API e domínio")
 }
 
-Container(repo, "") {
-    Component()
-    Component()
+Container(repo, "ShippingAgent Repository") {
+    Component(agentRepo, "ShippingAgentRepository", "Repository (EF Core)", "Persistência e consultas a ShippingAgents")
+    Component(repRepo, "ShippingAgentRepresentativeRepository", "Repository (EF Core)", "Gestão dos representantes")
 }
 
-Rel(controller, vesselService, "Chama métodos de negócio (registar/atualizar)")
-Rel(vesselService, vesselRepo, "Lê e escreve dados de vessels")
-Rel(vesselService, unitOfWork, "Efetua Commit após alterações")
-Rel(controller, vesselDto, "Recebe e devolve DTOs de vessels")
+ContainerDb(db, "Database", "SQL Server", "Armazena ShippingAgents e Representatives")
 
+Rel(controller, agentService, "POST/PUT -> chama métodos do domínio")
+Rel(agentService, agentRepo, "Adiciona ou atualiza ShippingAgent")
+Rel(agentService, repRepo, "Cria representantes")
+Rel(agentRepo, db, "CRUD ShippingAgents")
+Rel(repRepo, db, "CRUD Representatives")
 @enduml

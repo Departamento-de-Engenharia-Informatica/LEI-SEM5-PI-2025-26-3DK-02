@@ -1,23 +1,19 @@
 @startuml
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
 
-title C4 - Nível 2: Container Diagram (Vessels)
+title C4 - Nível 2: Container Diagram (Shipping Agents)
 
-Person(officer, "Port Authority Officer", "")
+Person(officer, "Port Authority Officer", "Regista e atualiza Shipping Agents")
 
 System_Boundary(system, "Port Management System") {
-    Container(api, )
-    Container(service, )
-    Container(repo, )
-    ContainerDb(db, )
+    Container(api, "Shipping Agents API", "ASP.NET Core", "Endpoints REST para gerir Shipping Agents e Representatives")
+    Container(service, "ShippingAgent Service", "Domain Layer", "Lógica de domínio: validação, criação e atualização de Shipping Agents")
+    Container(repo, "ShippingAgent Repository", "EF Core Repository", "Persistência e consultas de Shipping Agents")
+    ContainerDb(db, "Database", "SQL Server", "Armazena Shipping Agents e Representatives")
 }
 
-System_Ext(registry, )
-
 Rel(officer, api, "Usa via HTTP/REST")
-Rel(api, service, "Chama métodos de domínio")
-Rel(service, repo, "Lê/Escreve vessels")
-Rel(repo, db, "Persistência via Entity Framework")
-Rel(service, registry, "Valida IMO via API externa")
-
+Rel(api, service, "Invoca regras de negócio (Service Layer)")
+Rel(service, repo, "Lê/Escreve entidades")
+Rel(repo, db, "Persistência com Entity Framework Core")
 @enduml
