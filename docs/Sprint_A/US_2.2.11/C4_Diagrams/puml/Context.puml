@@ -1,0 +1,15 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+title C4 - Nível 1: Context Diagram (Operating Staff)
+
+Person(operator, "Logistics Operator", "Regista e gere Operating Staff Members")
+System(system, "Port Management System", "Gerencia os membros da equipa operacional e suas qualificações")
+System_Ext(hr, "HR Management System", "Sistema externo de Recursos Humanos para dados de pessoal")
+System_Ext(training, "Training Management System", "Sistema de gestão de formação e certificações")
+
+Rel(operator, system, "Criar/Atualizar/Desativar Staff Members")
+Rel(system, hr, "Sincronizar dados de pessoal", "HTTPS/REST API")
+Rel(system, training, "Validar qualificações e certificações", "HTTPS/REST API")
+
+@enduml
