@@ -18,6 +18,8 @@ using DDDSample1.Infrastructure.StorageAreas;
 using DDDSample1.Domain.OperatingStaff;
 using DDDSample1.Infrastructure.OperatingStaff;
 using DDDSample1.Infrastructure.ShippingAgentRepresentativeConfiguration;
+using DDDSample1.Domain.PhysicalResources;
+using DDDSample1.Infrastructure.PhysicalResources;
 
 using System.Collections.Generic;
 
@@ -48,6 +50,7 @@ namespace DDDSample1.Infrastructure
 
         public DbSet<DDDSample1.Domain.OperatingStaff.OperatingStaff> OperatingStaff { get; set; }
 
+        public DbSet<DDDSample1.Domain.PhysicalResources.PhysicalResource> PhysicalResources { get; set; }
         public DbSet<DDDSample1.Domain.ShippingAgentRepresentative.ShippingAgentRepresentative> ShippingAgentRepresentatives { get; set; }
 
         public DDDSample1DbContext(DbContextOptions options) : base(options)
@@ -58,20 +61,30 @@ namespace DDDSample1.Infrastructure
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             // Ignorar os tipos de ID (são value objects, não entidades)
-            modelBuilder.Ignore<DDDSample1.Domain.Categories.CategoryId>();
-            modelBuilder.Ignore<DDDSample1.Domain.Families.FamilyId>();
-            modelBuilder.Ignore<DDDSample1.Domain.Products.ProductId>();
-            modelBuilder.Ignore<DDDSample1.Domain.VesselTypes.VesselTypeId>();
+            modelBuilder.Ignore<CategoryId>();
+            modelBuilder.Ignore<FamilyId>();
+            modelBuilder.Ignore<ProductId>();
+            modelBuilder.Ignore<VesselTypeId>();
             modelBuilder.Ignore<DDDSample1.Domain.Vessels.VesselId>();
-            modelBuilder.Ignore<DDDSample1.Domain.Docks.DockId>();
-            modelBuilder.Ignore<DDDSample1.Domain.Docks.DockHistoryId>();
-            modelBuilder.Ignore<DDDSample1.Domain.StorageArea.StorageAreaId>();
+            modelBuilder.Ignore<DockId>();
+            modelBuilder.Ignore<DockHistoryId>();
+            modelBuilder.Ignore<Domain.StorageArea.StorageAreaId>();
             modelBuilder.Ignore<DDDSample1.Domain.Qualifications.QualificationCode>();
+<<<<<<< HEAD
             modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.VesselVisitNotificationID>();
             modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.CargoManifestId>();
             modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.ContainerId>();
             modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.PersonInfoId>();
             modelBuilder.Ignore<DDDSample1.Domain.OperatingStaff.OperatingStaffId>();
+=======
+            modelBuilder.Ignore<VesselVisitNotificationID>();
+            modelBuilder.Ignore<CargoManifestId>();
+            modelBuilder.Ignore<ContainerId>();
+            modelBuilder.Ignore<CrewInfoId>();
+            modelBuilder.Ignore<PersonInfoId>();
+            modelBuilder.Ignore<OperatingStaffId>();
+            modelBuilder.Ignore<PhysicalResourceId>();
+>>>>>>> 16f89ef2aac9391eee3ddcbe94c28b0f8eb85d1b
             modelBuilder.Ignore<DDDSample1.Domain.ShippingAgentRepresentative.ShippingAgentRepresentativeId>();
             
 
