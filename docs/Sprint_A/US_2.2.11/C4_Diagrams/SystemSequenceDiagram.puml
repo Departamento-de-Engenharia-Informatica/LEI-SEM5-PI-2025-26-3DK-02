@@ -1,0 +1,24 @@
+@startuml
+title SSD – Create / Update Vessel Type
+
+actor Officer
+participant "Port Management System" as System
+
+activate Officer
+Officer -> System: createVesselType(CreatingVesselTypeDto)
+activate System
+System --> Officer: success(VesselTypeDto) / error(validation message)
+deactivate System
+
+Officer -> System: updateVesselType(VesselTypeDto)
+activate System
+
+System --> Officer: success(updated VesselTypeDto) / error(not found or validation)
+deactivate System
+
+Officer -> System: searchVesselTypes(query)
+activate System
+System --> Officer: list<VesselTypeDto>
+deactivate System
+
+@enduml
