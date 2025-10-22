@@ -1,17 +1,34 @@
-# Resumo da classificação por niveis dos vários diagramas
+# Resumo da Classificação por Níveis dos Vários Diagramas
 
 ## 1. Context Diagram – Nível 1
-O **Context Diagram** representa o sistema no seu ecossistema, mostrando os atores externos e sistemas com os quais interage. Neste caso, 
+O **Context Diagram** representa o **sistema no seu ecossistema**, mostrando os **atores externos** e **as interações principais**.  
+Neste caso, o *Port Management System API* é visto como uma **caixa preta**, que interage diretamente com o **Port Authority Officer** (que regista e atualiza Shipping Agent Organizations) e com o **Shipping Agent Representative** (que recebe notificações e acede ao sistema através das credenciais fornecidas).  
+Este diagrama mostra **quem utiliza o sistema** e **com que propósito**, sem expor detalhes técnicos internos.
+
+---
 
 ## 2. Container Diagram – Nível 2
-O **Container Diagram** detalha os containers internos do sistema, como API, Domain Service, Repository e Database, mostrando responsabilidades e tecnologias utilizadas. É considerado **nível 2**, pois permite entender **como o sistema está estruturado internamente**, facilitando a comunicação entre desenvolvedores e arquitetos e mostrando a separação de camadas segundo a **Onion Architecture**.
+O **Container Diagram** detalha a **arquitetura interna do sistema**. Identifica os **principais containers** que o compõem — neste caso, a **API REST**, o **Domain Service**, o **Repository** e a **Database**.  
+Cada container representa um **bloco lógico de implementação** dentro da aplicação ASP.NET Core.  
+É considerado **nível 2** porque permite compreender **como o sistema está estruturado tecnicamente** e **como os diferentes componentes comunicam entre si** (ex.: API → Service → Repository → Database).  
+A sua organização segue os princípios da **Onion Architecture**, mantendo o domínio no centro e isolando dependências externas.
+
+---
 
 ## 3. Component Diagram – Nível 3
-O **Component Diagram** ... É de **nível 3** e tem como objetivo detalhar **a modularidade interna da camada de serviço e suas dependências**, mantendo o núcleo de domínio isolado das camadas externas.
+O **Component Diagram** é o diagrama que aprofunda o conteúdo do **Container Diagram**, mostrando a **modularidade interna** do sistema.  
+Neste nível, são identificados componentes como o `ShippingAgentsController`, o `ShippingAgentService`, e os `Repositories` responsáveis pela persistência (`ShippingAgentRepository`, `ShippingAgentRepresentativeRepository`).  
+Este diagrama é de **nível 3**, porque detalha **as dependências internas e responsabilidades de cada componente**, demonstrando como a lógica se mantém isolada da camada de infraestrutura.
+
+---
 
 ## 4. Sequence Diagram – Nível 4
-O **Sequence Diagram** ... É considerado **nível 4**, pois mostra **a ordem das mensagens entre componentes internos**, essencial para entender a execução de casos de uso no backend.
+O **Sequence Diagram** descreve a **sequência de interações entre componentes internos** durante a execução de um caso de uso.  
+É considerado **nível 4**, pois representa **a ordem das mensagens trocadas entre controladores, serviços e repositórios**, permitindo visualizar a dinâmica interna do sistema backend durante a execução de operações como *create* ou *update*.
+
+---
 
 ## 5. System Sequence Diagram (SSD) – Nível 4
-O **SSD** mostra a interação entre o ator (`Port Authority Officer`) e o sistema, focando apenas nas mensagens enviadas e recebidas pelo sistema. Também é de **nível 4**, e é usado para **verificar os requisitos funcionais e a interface do sistema**, sem detalhar ainda a implementação interna.
-
+O **System Sequence Diagram (SSD)** mostra a **interação direta entre o ator e o sistema**, sem entrar em detalhes de implementação.  
+Neste caso, o `Port Authority Officer` comunica diretamente com o *Port Management System API* para **criar ou atualizar Shipping Agent Organizations**.  
+O SSD é também de **nível 4**, pois foca-se na **interface funcional do sistema** — isto é, nas **mensagens enviadas e recebidas** pelo sistema — servindo como ponte entre os requisitos funcionais e o comportamento do backend.
