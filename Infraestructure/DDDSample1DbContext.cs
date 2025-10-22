@@ -52,6 +52,7 @@ namespace DDDSample1.Infrastructure
 
         public DbSet<DDDSample1.Domain.PhysicalResources.PhysicalResource> PhysicalResources { get; set; }
         public DbSet<DDDSample1.Domain.ShippingAgentRepresentative.ShippingAgentRepresentative> ShippingAgentRepresentatives { get; set; }
+        public DbSet<DDDSample1.Domain.PhysicalResources.PhysicalResource> PhysicalResource { get; set; }
 
         public DDDSample1DbContext(DbContextOptions options) : base(options)
         {
@@ -76,6 +77,7 @@ namespace DDDSample1.Infrastructure
             modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.PersonInfoId>();
             modelBuilder.Ignore<DDDSample1.Domain.OperatingStaff.OperatingStaffId>();
             modelBuilder.Ignore<DDDSample1.Domain.ShippingAgentRepresentative.ShippingAgentRepresentativeId>();
+            modelBuilder.Ignore<DDDSample1.Domain.PhysicalResources.PhysicalResourceId>();
             
 
             // Configurações existentes
@@ -94,6 +96,7 @@ namespace DDDSample1.Infrastructure
             modelBuilder.ApplyConfiguration(new PersonInfoEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new ShippingAgentRepresentativeEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new OperatingStaffEntityTypeConfiguration());
+            modelBuilder.ApplyConfiguration(new PhysicalResourceEntityTypeConfiguration());
 
             // Configuração da relação muitos-para-muitos
             modelBuilder.Entity<Dock>()
