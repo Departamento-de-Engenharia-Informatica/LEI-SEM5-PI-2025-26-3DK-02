@@ -9,8 +9,8 @@ planning and scheduling operations.
 ### 1.1 List of issues
 - Analysis: #67
 - Design: #68
-- Implement: #69
-- Test: #77  
+- Implement: #77
+- Test: #69  
 
 ---
 
