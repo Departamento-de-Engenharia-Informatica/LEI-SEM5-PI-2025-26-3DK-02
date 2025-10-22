@@ -69,26 +69,5 @@ namespace DDDSample1.Controllers
 
             return Ok(deleted);
         }
-
-        [HttpPut("{id}")]
-        public async Task<ActionResult<VesselVisitNotificationDto>> Update(
-            Guid id,
-            [FromBody] UpdateVesselVisitNotificationDto dto)
-        {
-            try
-            {
-                var notificationId = new VesselVisitNotificationID(id);
-                var result = await _service.UpdateAsync(notificationId, dto);
-                return Ok(result);
-            }
-            catch (BusinessRuleValidationException ex)
-            {
-                return BadRequest(new { Message = ex.Message });
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(new { Message = ex.Message });
-            }
-        }
     }
 }

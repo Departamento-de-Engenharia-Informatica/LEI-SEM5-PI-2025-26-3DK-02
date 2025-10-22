@@ -56,14 +56,4 @@ namespace DDDSample1.Domain.VesselVisitNotifications
         public string SpecialInstructions { get; set; }
         public string ShippingAgentRepresentativeId { get; set; }
     }
-
-    public class UpdateVesselVisitNotificationDto
-    {
-        public string ETA { get; set; }
-        public string ETD { get; set; }
-        public CrewInfoDto CrewInfo { get; set; }  // This already matches!
-        public bool? DangerousCargo { get; set; }
-        public string SpecialInstructions { get; set; }
-        public bool ShouldSubmit { get; set; }
-    }
 }
