@@ -2,15 +2,14 @@
 
 ## 1. Context
 
-- As a Port Authority Officer, I want to register and update storage areas so that (un)loading and storage operations can be assigned to the correct locations.
+ - As a Port Authority Officer, I want to register and update storage areas, so 
+that (un)loading and storage operations can be assigned to the correct locations.
 
 ### 1.1 List of issues
-- Analysis: #38  
-- Design: #39  
-- Implement: #40  
+- Analysis: #38
+- Design: #39
+- Implement: #40
 - Test: #41  
-
----
 
 ## 2. Requirements
 
@@ -18,75 +17,67 @@
 
 ### 2.1 Customer specifications and clarifications
 
-*From the specifications document:*  
+*From the specifications document:*
 
+> Storage areas must be uniquely identified and characterized by a unique identifier, type (e.g., yard, warehouse), and location within the port.  
+> Storage areas must define their maximum capacity and current occupancy, both measured in TEUs (Twenty-foot Equivalent Units).  
+> By default, a storage area serves all docks in the port. However, some storage areas (particularly yards) may be restricted to serve only a subset of docks, typically those geographically closer.  
+> Complementary information, such as the distance between docks and storage areas, must be manually recorded to support future logistics planning and optimization.  
 
+### 2.2 Acceptance Criteria:
 
-- Each storage area must be uniquely identified and characterized by:
-  - A **unique identifier**
-  - A **type** (e.g., yard, warehouse)
-  - A **location** within the port
+- US2.2.4.1 Each storage area must have a unique identifier (code), type (e.g., yard, warehouse), and location within the port.
+- US2.2.4.2 Storage areas must specify maximum capacity (in TEUs) and current occupancy.
+- US2.2.4.3 By default, a storage area serves the entire port (i.e., all docks). However, some storage areas (namely yards) may be constrained to serve only a few docks, usually the closest ones.
+- US2.2.4.4 Complementary information, such as the distance between docks and storage areas, must be manually recorded to support future logistics planning and optimization.
+- US2.2.4.5 Updates to storage areas must not allow the current occupancy to exceed maximum capacity.
+- US2.2.4.6 The system must prevent reducing maximum capacity below current occupancy.
+- US2.2.4.7 Active storage areas must be marked as inactive before deletion.
+- US2.2.4.8 The system must indicate the success or failure of the operation.
 
-- Each storage area must define:
-  - Its **maximum capacity**, measured in **TEUs** (Twenty-foot Equivalent Units)
-  - Its **current occupancy**, also in TEUs
+### 2.3 Dependencies/References:
 
-- By default, a storage area serves **all docks** in the port
-- Some storage areas — particularly **yards** — may be restricted to serve only a **subset of docks**, typically those geographically closer
-
-- **Complementary information**, such as the **distance between docks and storage areas**, must be manually recorded to support future logistics planning and optimization
-
-- When updating a storage area, the system must **prevent the current occupancy from exceeding the maximum capacity**
-
-### 2.2 Acceptance Criteria
-
-- **US2.2.4.1** Each storage area must have a unique identifier, type (e.g., yard, warehouse), and location
-within the port.
-- **US2.2.4.2** Storage areas must specify maximum capacity (in TEUs) and current occupancy. 
-- **US2.2.4.3** By default, a storage area serves the entire port (i.e., all docks). However, some storage areas
-(namely yards) may be constrained to serve only a few docks, usually the closest ones.  
-- **US2.2.4.4** Complementary information, such as the distance between docks and storage areas, must be
-manually recorded to support future logistics planning and optimization.  
-- **US2.2.4.5** Updates to storage areas must not allow the current occupancy to exceed maximum capacity. 
-
-### 2.3 Dependencies/References
-
-- **US2.2.3** Register and update docks.  
-- **US2.2.1** Create and update vessel types
+- **US2.2.3** - Register and update docks (required for dock-storage area associations).
+- **US2.2.1** - Create and update vessel types (for understanding port operations context).
 
 ### 2.4 Input and Output Data
 
 **Input/Output data**
 
 *Typed data:*
-- Storage Area ID 
-- Type 
-- Location 
-- Max Capacity
-- Current Occupancy
-- Distance to associated docks
+- Storage Area Code (string, unique identifier)
+- Description (string)
+- Location (string)
+- Type (enum: Yard, Warehouse, Other)
+- Max Capacity (integer, in TEUs)
+- Current Occupancy (integer, in TEUs)
+- Port Scope (boolean - serves all docks or specific docks)
+- Distance to associated docks (decimal, in meters)
 
 *Selected data:*
-- Associated Docks
+- Associated Docks (list of dock IDs)
 
 **Output Data:**
-- Success or failure message of the operation.  
-- List of storage areas filtered/searched by type, location, or dock association.
+- Success or failure message of the operation.
+- Created/Updated storage area information including all attributes, list of served docks with distances, and active status.
+- List of storage areas (for queries).
 
 ### 2.5 System Sequence Diagram (SSD)
 
-[System Sequence Diagram (SSD)](docs/US_2.2.4/svg/SSD.svg)
-
 ## 3. Analysis
 
-To create and update storage areas, the following must be considered:
+To register and update storage areas, the following must be considered:
 
-- Each storage area must have unique identification and key attributes defining its physical and operational characteristics.  
-- The system must track capacity and occupancy in TEUs for consistency with container logistics.  
-- Associations between storage areas and docks are optional but relevant for optimization and resource planning.  
-- Updates must not violate physical constraints (e.g., capacity limits).  
-- Complementary data (distances) are used for planning algorithms in future sprints.  
-- Referential integrity between docks and storage areas must be maintained.  
+- A storage area must always contain **code, type, location, maximum capacity, and current occupancy**.
+- Storage areas must be **active by default** when created.
+- Updating a storage area must only be possible if it is **active**.
+- The system must enforce: **CurrentOccupancy ≤ MaxCapacity** at all times.
+- The system must prevent **reducing maximum capacity below current occupancy**.
+- By default, a storage area serves **all docks** in the port.
+- Some storage areas (particularly **yards**) may be restricted to serve only a **subset of docks**.
+- **Distance information** between docks and storage areas must be recorded for future logistics planning.
+- Storage areas must be searchable and filterable by type and location.
+- The system must ensure **referential integrity** between docks and storage areas.
 
 ---
 
@@ -94,41 +85,36 @@ To create and update storage areas, the following must be considered:
 
 ### 4.1 Rationale
 
-| Interaction ID | Responsibility Question                             | Responsible Class           | Justification with SOLID Principles                                                |
-|----------------|-----------------------------------------------------|-----------------------------|------------------------------------------------------------------------------------|
-| R1             | Who initiates storage area creation/update?         | `StorageAreaController`     | Handles incoming HTTP requests. *(SRP: UI/API responsibility)*                     |
-| R2             | Who coordinates the creation/update process?        | `StorageAreaService`        | Coordinates business logic and persistence. *(SRP: business flow)*                 |
-| R3             | Who represents the storage area entity?             | `StorageArea`               | Encapsulates attributes and business rules. *(SRP: domain model; OCP: extensible)* |
-| R4             | Who persists storage areas in the database?         | `StorageAreaRepository`     | Handles storage and retrieval. *(SRP: persistence)*                                |
-| R5             | Who defines the storage area identity?              | `StorageAreaId`             | Encapsulates identity logic. *(SRP: unique identification)*                         |
-| R6             | Who manages relationships between docks and areas?  | `DockStorageAssociation`    | Maintains mapping between docks and storage areas. *(SRP: relationship entity)*    |
-| R7             | Who ensures transaction consistency?                | `UnitOfWork`                | Commits changes atomically. *(SRP: transaction management)*                        |
+| Interaction ID | Responsibility Question                             | Responsible Class             | Justification with SOLID Principles                                                                                   |
+|----------------|-----------------------------------------------------|-------------------------------|-----------------------------------------------------------------------------------------------------------------------|
+| R1             | Who initiates storage area creation/update?         | `StorageAreaController`       | The API controller handles incoming HTTP requests. **(SRP: UI/API responsibility)**                                   |
+| R2             | Who coordinates the creation/update process?        | `StorageAreaService`          | Service layer coordinates domain logic and persistence. **(SRP: business flow responsibility, DIP: uses abstractions)**|
+| R3             | Who represents the storage area entity?             | `StorageArea`                 | Encapsulates attributes and business rules. **(SRP: domain model responsibility; OCP: can evolve without modification)**|
+| R4             | Who persists storage areas in the database?         | `StorageAreaRepository`       | Responsible for storing and retrieving entities. **(SRP: persistence responsibility; LSP: interchangeable repos)**     |
+| R5             | Who defines the storage area identity?              | `StorageAreaId`               | Strongly-typed identity for storage areas. **(SRP: encapsulates identity logic)**                                       |
+| R6             | Who manages dock-storage area relationships?        | `StorageAreaDockRelation`     | Maintains mapping between docks and storage areas with distance. **(SRP: relationship management)**                    |
+| R7             | Who ensures transaction consistency?                | `UnitOfWork`                  | Commits changes atomically. **(SRP: transaction management responsibility)**                                           |
+
+---
 
 ### 4.2 Explanation of SOLID Principles Applied
 
 **Single Responsibility Principle (SRP)**  
-- `StorageArea` contains only state and business rules.  
-- `StorageAreaService` orchestrates validation and persistence.  
-- `StorageAreaRepository` deals only with data storage.  
+- `StorageArea` only holds business rules and state.  
+- `StorageAreaService` only coordinates business logic and calls repositories.  
+- `StorageAreaRepository` only handles persistence.  
 
 **Open/Closed Principle (OCP)**  
-- New storage types or attributes can be added without modifying core logic.  
+- `StorageArea` can evolve with new attributes without breaking existing logic.  
+- Service can be extended with new queries (e.g., filter by capacity) without modifying core code.  
 
 **Liskov Substitution Principle (LSP)**  
-- `Yard` and `Warehouse` could extend `StorageArea` without breaking behavior.  
+- Repository interfaces (`IStorageAreaRepository`) can be replaced with other implementations (e.g., mock, in-memory, EF Core).  
 
 **Interface Segregation Principle (ISP)**  
-- Repositories and services expose only necessary methods (e.g., `findByType`, `findByDock`).  
+- Repository exposes only the operations needed for storage area management, avoiding bloated interfaces.  
 
 **Dependency Inversion Principle (DIP)**  
-- High-level modules depend on abstractions (interfaces), not concrete classes.  
-
-### 4.3 Sequence Diagram (SD)
-
-[Sequence Diagram (SSD)](docs/US_2.2.4/svg/SD.svg)
-
-### 4.4 Class Diagram (CD)
-
-[Class Diagram (CD)](docs/US_2.2.4/svg/CD.svg)
+- `StorageAreaService` depends on repository **interfaces**, not concrete classes, ensuring flexibility and testability.  
 
 ---

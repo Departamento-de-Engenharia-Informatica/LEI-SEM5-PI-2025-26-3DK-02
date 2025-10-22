@@ -1,0 +1,23 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title C4 - Nível 2: Container Diagram (Vessel Types)
+
+Person(officer, "Port Authority Officer", "Cria e atualiza Vessel Types via UI/API")
+
+System_Boundary(system, "Port Management System") {
+    Container(api, "Vessel Types API", "ASP.NET Core", "Endpoints REST para gerir vessel types")
+    Container(service, "VesselType Service", "Domain", "Lógica de domínio para criar, atualizar, pesquisar Vessel Types")
+    Container(repo, "VesselType Repository", "Repository (EF Core)", "Acesso à base de dados para VesselTypes")
+    ContainerDb(db, "Database", "SQL Server / Relacional", "Armazena VesselTypes e relacionamentos")
+}
+
+System_Ext(registry, "External Vessel Registry", "Validação/consulta externa de Vessel Types")
+
+Rel(officer, api, "Usa via HTTP/REST")
+Rel(api, service, "Chama serviços de domínio")
+Rel(service, repo, "Lê/Escreve VesselTypes")
+Rel(repo, db, "Persistência via Entity Framework")
+Rel(service, registry, "Consultar/validar dados de Vessel Types", "HTTPS/REST API")
+
+@enduml
