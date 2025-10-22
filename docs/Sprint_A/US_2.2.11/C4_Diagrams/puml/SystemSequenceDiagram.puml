@@ -1,0 +1,41 @@
+@startuml
+title SSD – Register and Manage Operating Staff Members
+
+actor "Logistics Operator" as Operator
+participant ":System" as System
+
+activate Operator
+
+== Create Staff Member ==
+Operator -> System: createOperatingStaff(CreatingOperatingStaffDto)
+activate System
+System --> Operator: success(OperatingStaffDto) / error(validation message)
+deactivate System
+
+== Update Staff Member ==
+Operator -> System: updateOperatingStaff(id, UpdatingOperatingStaffDto)
+activate System
+System --> Operator: success(updated OperatingStaffDto) / error(not found or validation)
+deactivate System
+
+== Deactivate Staff Member ==
+Operator -> System: deactivateOperatingStaff(id)
+activate System
+System --> Operator: success(OperatingStaffDto) / error(not found)
+deactivate System
+
+== Reactivate Staff Member ==
+Operator -> System: reactivateOperatingStaff(id)
+activate System
+System --> Operator: success(OperatingStaffDto) / error(not found)
+deactivate System
+
+== List All Staff Members ==
+Operator -> System: getAllOperatingStaff(filter?)
+activate System
+System --> Operator: list<OperatingStaffDto>
+deactivate System
+
+deactivate Operator
+
+@enduml

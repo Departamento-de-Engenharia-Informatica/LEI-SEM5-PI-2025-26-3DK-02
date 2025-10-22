@@ -100,7 +100,7 @@ namespace DDDSample1.Domain.VesselVisitNotifications
                 crewInfo,
                 dto.DangerousCargo,
                 dto.SpecialInstructions,
-                representative 
+                representative.Id
             );
 
             // Criar CargoManifests

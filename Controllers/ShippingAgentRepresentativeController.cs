@@ -50,5 +50,7 @@ namespace DDDSample1.Controllers
             if (shippingAgentRepresentative == null) return NotFound();
             return Ok(shippingAgentRepresentative);
         }
+
+        
     }
 }
