@@ -34,7 +34,9 @@ using DDDSample1.Infrastructure.OperatingStaff;
 
 
 using System;
+using DDDSample1.Domain.PhysicalResources;
 using DDDSample1.Domain.StorageArea;
+using DDDSample1.Infrastructure.PhysicalResources;
 
 namespace DDDSample1
 {
@@ -153,6 +155,9 @@ namespace DDDSample1
             
             services.AddTransient<IOperatingStaffRepository, OperatingStaffRepository>();
             services.AddTransient<OperatingStaffService>();
+            
+            services.AddTransient<IPhysicalResourceRepository, PhysicalResourceRepository>();
+            services.AddTransient<PhysicalResourceService>();
 
         }
     }
