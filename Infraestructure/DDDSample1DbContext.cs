@@ -70,21 +70,11 @@ namespace DDDSample1.Infrastructure
             modelBuilder.Ignore<DockHistoryId>();
             modelBuilder.Ignore<Domain.StorageArea.StorageAreaId>();
             modelBuilder.Ignore<DDDSample1.Domain.Qualifications.QualificationCode>();
-<<<<<<< HEAD
             modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.VesselVisitNotificationID>();
             modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.CargoManifestId>();
             modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.ContainerId>();
             modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.PersonInfoId>();
             modelBuilder.Ignore<DDDSample1.Domain.OperatingStaff.OperatingStaffId>();
-=======
-            modelBuilder.Ignore<VesselVisitNotificationID>();
-            modelBuilder.Ignore<CargoManifestId>();
-            modelBuilder.Ignore<ContainerId>();
-            modelBuilder.Ignore<CrewInfoId>();
-            modelBuilder.Ignore<PersonInfoId>();
-            modelBuilder.Ignore<OperatingStaffId>();
-            modelBuilder.Ignore<PhysicalResourceId>();
->>>>>>> 16f89ef2aac9391eee3ddcbe94c28b0f8eb85d1b
             modelBuilder.Ignore<DDDSample1.Domain.ShippingAgentRepresentative.ShippingAgentRepresentativeId>();
             
 
