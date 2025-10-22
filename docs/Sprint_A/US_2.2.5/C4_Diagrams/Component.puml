@@ -7,13 +7,13 @@ Container(api, "Shipping Agents API") {
     Component(controller, "ShippingAgentsController", "ASP.NET Controller", "Endpoints HTTP para criar e atualizar Shipping Agents")
 }
 
-Container(service, "ShippingAgent Service") {
-    Component(agentService, "ShippingAgentService", "Domain Service", "Regras de negócio para criar agentes e representantes")
-    Component(dto, "CreatingShippingAgentDto / ShippingAgentDto", "DTOs", "Transporte de dados entre API e domínio")
+Container(service, "ShippingAgentRepresentative Service") {
+    Component(agentService, "ShippingAgentRepresentativeService", "Domain Service", "Regras de negócio para criar agentes e representantes")
+    Component(dto, "ShippingAgentRepresentativeDto / ShippingAgentDto", "DTOs", "Transporte de dados entre API e domínio")
 }
 
-Container(repo, "ShippingAgent Repository") {
-    Component(agentRepo, "ShippingAgentRepository", "Repository (EF Core)", "Persistência de ShippingAgents")
+Container(repo, "ShippingAgentRepresentative Repository") {
+    Component(agentRepo, "ShippingAgentRepresentativeRepository", "Repository (EF Core)", "Persistência de ShippingAgents")
     Component(repRepo, "ShippingAgentRepresentativeRepository", "Repository (EF Core)", "Gestão dos representantes")
 }
 

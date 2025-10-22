@@ -1,6 +1,46 @@
 @startuml
-actor Officer
+title Sequence Diagram - Register Shipping Agent Organization (US 2.2.5)
 
+actor Officer as "Port Authority Officer"
 
+participant "ShippingAgentRepresentativeController" as Controller
+participant "ShippingAgentRepresentativeService" as Service
+participant "ShippingAgentRepresentativeRepository" as Repository
+participant "Database" as DB
 
+Officer -> Controller: RegisterShippingAgent(CreatingShippingAgentDto)
+activate Controller
+
+Controller -> Service: RegisterAsync(CreatingShippingAgentDto)
+activate Service
+
+Service -> Repository: AddAsync(ShippingAgent)
+activate Repository
+
+Repository -> DB: INSERT ShippingAgent
+activate DB
+DB --> Repository: INSERT OK 
+deactivate DB
+Repository -> DB: INSERT Representatives 
+activate DB
+DB --> Repository: INSERT OK
+deactivate DB
+Repository --> Service: Persisted entity
+deactivate Repository
+
+Service -> Repository: CommitAsync()
+activate Repository
+Repository -> DB: SaveChanges()
+activate DB
+DB --> Repository: Commit OK
+deactivate DB
+Repository --> Service: Commit OK
+deactivate Repository
+
+Service --> Controller: ShippingAgentDto (created)
+deactivate Service
+
+Controller --> Officer: HTTP 201 Created (ShippingAgentDto)
+deactivate Controller
 @enduml
+

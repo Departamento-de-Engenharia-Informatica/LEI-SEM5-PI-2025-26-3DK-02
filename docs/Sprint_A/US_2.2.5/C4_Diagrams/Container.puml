@@ -7,8 +7,8 @@ Person(officer, "Port Authority Officer", "Regista e atualiza Shipping Agents")
 
 System_Boundary(system, "Port Management System API") {
     Container(api, "Shipping Agents REST API", "ASP.NET Core Web API", "Endpoints para gerir Shipping Agents e Representatives")
-    Container(service, "ShippingAgent Service", "Domain Layer", "Validação e lógica de negócio para criação e atualização")
-    Container(repo, "ShippingAgent Repository", "EF Core Repository", "Acesso a dados e persistência")
+    Container(service, "ShippingAgentRepresentative Service", "Domain Layer", "Validação e lógica de negócio para criação e atualização")
+    Container(repo, "ShippingAgentRepresentative Repository", "EF Core Repository", "Acesso a dados e persistência")
     ContainerDb(db, "Database", "SQL Server", "Armazena ShippingAgents e Representatives")
 }
 
