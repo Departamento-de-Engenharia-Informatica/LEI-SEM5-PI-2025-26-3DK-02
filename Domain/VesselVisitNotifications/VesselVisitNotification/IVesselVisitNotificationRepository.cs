@@ -7,5 +7,7 @@ namespace DDDSample1.Domain.VesselVisitNotifications
     public interface IVesselVisitNotificationRepository : IRepository<VesselVisitNotification, VesselVisitNotificationID>
     {
         Task<List<VesselVisitNotification>> GetAllWithIncludesAsync();
+        Task<VesselVisitNotification> GetByIdWithIncludesAsync(VesselVisitNotificationID id);
+
     }
 }

@@ -58,16 +58,5 @@ namespace DDDSample1.Controllers
                 return StatusCode(500, new { Message = ex.Message });
             }
         }
-
-        [HttpDelete("{id}")]
-        public async Task<ActionResult<VesselVisitNotificationDto>> Delete(Guid id)
-        {
-            var deleted = await _service.DeleteAsync(new VesselVisitNotificationID(id));
-
-            if (deleted == null)
-                return NotFound();
-
-            return Ok(deleted);
-        }
     }
 }

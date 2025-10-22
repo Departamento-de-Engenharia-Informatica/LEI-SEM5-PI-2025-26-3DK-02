@@ -40,7 +40,7 @@ namespace DDDSample1.Domain.VesselVisitNotifications
 
         public async Task<VesselVisitNotificationDto> GetByIdAsync(VesselVisitNotificationID id)
         {
-            var vvn = await _repo.GetByIdAsync(id);
+            var vvn = await _repo.GetByIdWithIncludesAsync(id);
             if (vvn == null) return null;
             return ToDTO(vvn);
         }
@@ -162,58 +162,47 @@ namespace DDDSample1.Domain.VesselVisitNotifications
             return ToDTO(vvn);
         }
 
-        public async Task<VesselVisitNotificationDto> DeleteAsync(VesselVisitNotificationID id)
-        {
-            var vvn = await _repo.GetByIdAsync(id);
-            if (vvn == null) return null;
-
-            _repo.Remove(vvn);
-            await _unitOfWork.CommitAsync();
-
-            return ToDTO(vvn);
-        }
-
         private VesselVisitNotificationDto ToDTO(VesselVisitNotification vvn)
         {
             return new VesselVisitNotificationDto
             {
-                Id = vvn.Id.AsString(),
+                Id = vvn.Id?.AsString() ?? string.Empty,
                 ETA = vvn.ETA,
                 ETD = vvn.ETD,
-                CaptainId = vvn.Captain,
-                
-                SecurityMembersIds = vvn.SecurityMembers?.Select(s => s).ToList() ?? new List<string>(),
+                CaptainId = vvn.Captain ?? string.Empty,
 
-                // Lista de crew completa
-                CrewDto = vvn.CrewMembers.Select(c => new PersonInfoDto
-                {
-                    Name = c.Name,
-                    CitizenId = c.Id.AsString(),
-                    Nationality = c.Nationality,
-                    Avaiable = c.Avaiable
-                }).ToList(),
+                SecurityMembersIds = vvn.SecurityMembers?.Select(s => s)?.ToList() ?? new List<string>(),
 
-                ContainersInfo = vvn.CargoManifests.Select(cm => new CargoManifestDto
+                CrewDto = vvn.CrewMembers?.Select(c => new PersonInfoDto
                 {
-                    Type = cm.Type,
-                    Containers = cm.Containers.Select(c => new ContainerDto
+                    Name = c?.Name ?? string.Empty,
+                    CitizenId = c?.Id?.AsString() ?? string.Empty,
+                    Nationality = c?.Nationality ?? string.Empty,
+                    Avaiable = c?.Avaiable ?? false
+                }).ToList() ?? new List<PersonInfoDto>(),
+
+                ContainersInfo = vvn.CargoManifests?.Select(cm => new CargoManifestDto
+                {
+                    Type = cm?.Type ?? 0,
+                    Containers = cm?.Containers?.Select(c => new ContainerDto
                     {
-                        ContainerId = c.Id.AsString(),
-                        CargoType = c.CargoType,
-                        Contents = c.Contents,
-                        Bay = c.Bay,
-                        Row = c.Row,
-                        Tier = c.Tier
-                    }).ToList(),
-                    TotalContainers = cm.TotalContainers
-                }).ToList(),
+                        ContainerId = c?.Id?.AsString() ?? string.Empty,
+                        CargoType = c?.CargoType ?? 0,
+                        Contents = c?.Contents ?? string.Empty,
+                        Bay = c?.Bay ?? 0,
+                        Row = c?.Row ?? 0,
+                        Tier = c?.Tier ?? 0
+                    }).ToList() ?? new List<ContainerDto>(),
+                    TotalContainers = cm?.TotalContainers ?? 0
+                }).ToList() ?? new List<CargoManifestDto>(),
 
-                ShippingAgentRepresentativeId = vvn.Representative.Id.AsString(),
+                ShippingAgentRepresentativeId = vvn.Representative?.Id?.AsString() ?? string.Empty,
                 DangerousCargo = vvn.DangerousCargo,
-                SpecialInstructions = vvn.SpecialInstructions,
-                Status = vvn.Status
+                SpecialInstructions = vvn.SpecialInstructions ?? string.Empty,
+                Status = vvn.Status ?? string.Empty
             };
         }
+
 
 
     }

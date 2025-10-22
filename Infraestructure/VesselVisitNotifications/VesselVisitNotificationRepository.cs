@@ -24,5 +24,15 @@ namespace DDDSample1.Infrastructure.VesselVisitNotifications
                 .Include(vvn => vvn.Representative)     
                 .ToListAsync();
         }
+        
+        public async Task<VesselVisitNotification> GetByIdWithIncludesAsync(VesselVisitNotificationID id)
+        {
+            return await _context.VesselVisitNotifications
+                .Include(v => v.CrewMembers)
+                .Include(v => v.CargoManifests)
+                .ThenInclude(cm => cm.Containers)
+                .Include(v => v.Representative)
+                .FirstOrDefaultAsync(v => v.Id == id);
+        }
     }
 }

@@ -78,7 +78,7 @@ namespace DDDSample1.Domain.VesselVisitNotifications
         public void ChangeETD(string etd) => this.ETD = etd;
         public void ChangeETA(string eta) => this.ETA = eta;
         public void ChangeSpecialInstructions(string instructions) => this.SpecialInstructions = instructions;
-        public void ChangeStatus()
+        public void Submit()
         {
             this.Status = "submitted";    
             foreach (PersonInfo person in CrewMembers)
