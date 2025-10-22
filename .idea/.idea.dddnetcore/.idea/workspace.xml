@@ -9,19 +9,21 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="f0a55021-34ea-46d6-9636-38ad1c2f6746" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/Infraestructure/DDDSample1DbContext.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Infraestructure/DDDSample1DbContext.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Infraestructure/OperatingStaffs/OperatingStaffEntityTypeConfiguration.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Infraestructure/OperatingStaffs/OperatingStaffEntityTypeConfiguration.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.dddnetcore/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.dddnetcore/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Domain/StorageArea/CreatingStorageAreaDto.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Domain/StorageArea/CreatingStorageAreaDto.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Domain/StorageArea/StorageArea.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Domain/StorageArea/StorageArea.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Domain/StorageArea/StorageAreaDto.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Domain/StorageArea/StorageAreaDto.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Domain/StorageArea/StorageAreaService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Domain/StorageArea/StorageAreaService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Domain/StorageArea/UpdatingStorageAreaDto.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Domain/StorageArea/UpdatingStorageAreaDto.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Infraestructure/StorageAreas/StorageAreaEntityTypeConfiguration.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Infraestructure/StorageAreas/StorageAreaEntityTypeConfiguration.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Migrations/DDDSample1DbContextModelSnapshot.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Migrations/DDDSample1DbContextModelSnapshot.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Startup.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Startup.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/bin/Debug/netcoreapp5.0/DDDNetCore.dll" beforeDir="false" afterPath="$PROJECT_DIR$/bin/Debug/netcoreapp5.0/DDDNetCore.dll" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/bin/Debug/netcoreapp5.0/DDDNetCore.exe" beforeDir="false" afterPath="$PROJECT_DIR$/bin/Debug/netcoreapp5.0/DDDNetCore.exe" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/bin/Debug/netcoreapp5.0/DDDNetCore.pdb" beforeDir="false" afterPath="$PROJECT_DIR$/bin/Debug/netcoreapp5.0/DDDNetCore.pdb" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/obj/DDDNetCore.csproj.EntityFrameworkCore.targets" beforeDir="false" afterPath="$PROJECT_DIR$/obj/DDDNetCore.csproj.EntityFrameworkCore.targets" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.AssemblyInfo.cs" beforeDir="false" afterPath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.AssemblyInfo.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.AssemblyInfoInputs.cache" beforeDir="false" afterPath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.AssemblyInfoInputs.cache" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.GeneratedMSBuildEditorConfig.editorconfig" beforeDir="false" afterPath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.GeneratedMSBuildEditorConfig.editorconfig" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.RazorTargetAssemblyInfo.cache" beforeDir="false" afterPath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.RazorTargetAssemblyInfo.cache" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.assets.cache" beforeDir="false" afterPath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.assets.cache" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.csproj.CoreCompileInputs.cache" beforeDir="false" afterPath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.csproj.CoreCompileInputs.cache" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.dll" beforeDir="false" afterPath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.dll" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.pdb" beforeDir="false" afterPath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.pdb" afterDir="false" />
@@ -39,8 +41,7 @@
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
   <component name="HighlightingSettingsPerFile">
-    <setting file="mock://diff.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://diff.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://C:/Users/PC/Desktop/LEI-SEM5-PI-2025-26-3DK-02/obj/Debug/netcoreapp5.0/DDDNetCore.AssemblyInfo.cs" root0="SKIP_HIGHLIGHTING" />
   </component>
   <component name="MetaFilesCheckinStateConfiguration" checkMetaFiles="true" />
   <component name="ProjectColorInfo">{
@@ -51,29 +52,29 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "ASKED_SHARE_PROJECT_CONFIGURATION_FILES": "true",
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "main",
-    "last_opened_file_path": "C:/Users/PC/Desktop",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "settings.editor.selected.configurable": "preferences.sourceCode.C#",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ASKED_SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/PC/Desktop&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.sourceCode.C#&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   },
-  "keyToStringList": {
-    "DatabaseDriversLRU": [
-      "sqlserver.localdb"
+  &quot;keyToStringList&quot;: {
+    &quot;DatabaseDriversLRU&quot;: [
+      &quot;sqlserver.localdb&quot;
     ]
   }
-}]]></component>
+}</component>
   <component name="RunManager" selected=".NET Launch Settings Profile.DDDNetCore: DDDSample1">
     <configuration name="DDDNetCore: DDDSample1" type="LaunchSettings" factoryName=".NET Launch Settings Profile">
       <option name="LAUNCH_PROFILE_PROJECT_FILE_PATH" value="$PROJECT_DIR$/DDDNetCore.csproj" />
@@ -117,7 +118,20 @@
       <updated>1761044572923</updated>
       <workItem from="1761044576159" duration="736000" />
       <workItem from="1761052010714" duration="1355000" />
+      <workItem from="1761117538650" duration="37000" />
+      <workItem from="1761117614109" duration="49000" />
+      <workItem from="1761117742221" duration="595000" />
+      <workItem from="1761118720391" duration="1416000" />
     </task>
+    <task id="LOCAL-00001" summary="Almost finished the US2.2.4 and US2.2.11 #40 &amp; #75">
+      <option name="closed" value="true" />
+      <created>1761118274022</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1761118274022</updated>
+    </task>
+    <option name="localTasksCounter" value="2" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -127,6 +141,8 @@
   <component name="UnityProjectConfiguration" hasMinimizedUI="false" />
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
+    <MESSAGE value="Almost finished the US2.2.4 and US2.2.11 #40 &amp; #75" />
+    <option name="LAST_COMMIT_MESSAGE" value="Almost finished the US2.2.4 and US2.2.11 #40 &amp; #75" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

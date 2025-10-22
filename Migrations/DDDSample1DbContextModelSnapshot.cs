@@ -301,6 +301,10 @@ namespace DDDNetCore.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("MaxCapacityTEU")
                         .HasColumnType("int");
 

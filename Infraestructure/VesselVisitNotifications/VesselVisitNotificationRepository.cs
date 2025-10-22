@@ -21,7 +21,7 @@ namespace DDDSample1.Infrastructure.VesselVisitNotifications
                 .Include(vvn => vvn.CrewMembers)
                 .Include(vvn => vvn.CargoManifests)
                     .ThenInclude(cm => cm.Containers)   
-                .Include(vvn => vvn.Representative)     
+                .Include(vvn => vvn.RepresentativeId)     
                 .ToListAsync();
         }
     }

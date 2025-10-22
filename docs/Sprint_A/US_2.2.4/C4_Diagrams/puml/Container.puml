@@ -1,0 +1,23 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title C4 - Nível 2: Container Diagram (Storage Areas)
+
+Person(officer, "Port Authority Officer", "Registra e atualiza Storage Areas via UI/API")
+
+System_Boundary(system, "Port Management System") {
+    Container(api, "Storage Area API", "ASP.NET Core", "Endpoints REST para gerir áreas de armazenamento")
+    Container(service, "StorageArea Service", "Domain", "Lógica de domínio para criar, atualizar e gerir Storage Areas")
+    Container(repo, "StorageArea Repository", "Repository (EF Core)", "Acesso à base de dados para StorageAreas")
+    ContainerDb(db, "Database", "SQL Server / Relacional", "Armazena StorageAreas, relações com Docks e histórico")
+}
+
+System_Ext(gis, "Geographic Information System", "Fornece dados de localização e cálculo de distâncias")
+
+Rel(officer, api, "Usa via HTTP/REST")
+Rel(api, service, "Chama serviços de domínio")
+Rel(service, repo, "Lê/Escreve StorageAreas")
+Rel(repo, db, "Persistência via Entity Framework")
+Rel(service, gis, "Consultar distâncias entre docks e áreas", "HTTPS/REST API")
+
+@enduml

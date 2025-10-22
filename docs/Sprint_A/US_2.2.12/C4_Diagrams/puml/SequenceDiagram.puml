@@ -1,0 +1,50 @@
+@startuml
+title SD – Create Physical Resource
+
+actor "Logistics Operator" as Operator
+
+participant "PhysicalResourceController" as Controller
+participant "PhysicalResourceService" as Service
+participant "PhysicalResource" as Entity
+participant "IPhysicalResourceRepository" as Repo
+participant "UnitOfWork" as UoW
+participant "Database" as DB
+
+== Create Physical Resource ==
+Operator -> Controller: POST /api/physicalresource {CreatingPhysicalResourceDto}
+activate Controller
+
+Controller -> Service: AddAsync(dto)
+activate Service
+
+Service -> Entity: new PhysicalResource(code, description, type, operationalCapacity, assignedAreaId, setupTime, qualifications)
+activate Entity
+Entity -> Entity: Validate business rules
+Entity --> Service: resource instance (Active = true, Status = Active)
+deactivate Entity
+
+Service -> Repo: AddAsync(resource)
+activate Repo
+Repo -> DB: INSERT INTO PhysicalResources (...)
+activate DB
+DB --> Repo: Insert OK (record with Id)
+deactivate DB
+Repo --> Service: Persisted entity
+deactivate Repo
+
+Service -> UoW: CommitAsync()
+activate UoW
+UoW -> DB: SaveChanges()
+activate DB
+DB --> UoW: Commit OK
+deactivate DB
+UoW --> Service: Commit OK
+deactivate UoW
+
+Service --> Controller: PhysicalResourceDto
+deactivate Service
+
+Controller --> Operator: 201 Created {PhysicalResourceDto}
+deactivate Controller
+
+@enduml

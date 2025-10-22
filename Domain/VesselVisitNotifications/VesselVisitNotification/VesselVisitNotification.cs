@@ -65,6 +65,7 @@ namespace DDDSample1.Domain.VesselVisitNotifications
         protected VesselVisitNotification() { }
 
         public void AddCargoManifest(CargoManifest manifest)
+
         {
             if (CargoManifests.Count >= 2)
                 throw new BusinessRuleValidationException("Cannot add more than two cargo manifests.");

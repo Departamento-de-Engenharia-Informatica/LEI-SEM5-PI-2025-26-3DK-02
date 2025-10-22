@@ -49,6 +49,9 @@ namespace DDDSample1.Infrastructure.StorageAreas
             // Port scope flag
             builder.Property(sa => sa.PortScope)
                    .IsRequired();
+            
+            builder.Property(b => b.Location)
+                   .IsRequired();
 
             // Active flag
             builder.Property(sa => sa.Active)

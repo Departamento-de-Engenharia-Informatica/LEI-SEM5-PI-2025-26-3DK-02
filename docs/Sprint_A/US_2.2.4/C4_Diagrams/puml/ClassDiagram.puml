@@ -1,0 +1,140 @@
+@startuml
+title Class Diagram – US 2.2.4 Register and Update Storage Areas
+
+' Controller Layer
+class StorageAreaController {
+  - service: StorageAreaService
+  + GetAll(): Task<ActionResult<IEnumerable<StorageAreaDto>>>
+  + GetById(id: Guid): Task<ActionResult<StorageAreaDto>>
+  + Create(dto: CreatingStorageAreaDto): Task<ActionResult<StorageAreaDto>>
+  + Update(id: Guid, dto: UpdatingStorageAreaDto): Task<ActionResult<StorageAreaDto>>
+  + Inactivate(id: Guid): Task<ActionResult<StorageAreaDto>>
+  + Delete(id: Guid): Task<ActionResult<StorageAreaDto>>
+}
+
+' Service Layer
+class StorageAreaService {
+  - unitOfWork: IUnitOfWork
+  - repo: IStorageAreaRepository
+  + GetAllAsync(): Task<List<StorageAreaDto>>
+  + GetByIdAsync(id: StorageAreaId): Task<StorageAreaDto?>
+  + AddAsync(dto: CreatingStorageAreaDto): Task<StorageAreaDto>
+  + UpdateAsync(dto: UpdatingStorageAreaDto): Task<StorageAreaDto?>
+  + InactivateAsync(id: StorageAreaId): Task<StorageAreaDto?>
+  + DeleteAsync(id: StorageAreaId): Task<StorageAreaDto?>
+  - MapToDto(area: StorageArea): StorageAreaDto
+}
+
+' Domain Entity
+class StorageArea <<Entity>> {
+  + Id: StorageAreaId
+  + Code: string
+  + Description: string
+  + Location: string
+  + Type: StorageAreaType
+  + MaxCapacityTEU: int
+  + CurrentOccupancyTEU: int
+  + PortScope: bool
+  + Active: bool
+  + ServedDocks: IReadOnlyCollection<StorageAreaDockRelation>
+  + ChangeDescription(description: string): void
+  + UpdateCapacity(newMaxCapacityTEU: int): void
+  + UpdateOccupancy(newOccupancyTEU: int): void
+  + UpdateServedDocks(servedDocks: IEnumerable<StorageAreaDockRelation>): void
+  + UpdateInfo(description, location, maxCapacity, currentOccupancy): void
+  + MarkAsInactive(): void
+  - EnsureActive(): void
+}
+
+enum StorageAreaType {
+  Yard
+  Warehouse
+  Other
+}
+
+' Value Objects
+class StorageAreaId <<ValueObject>> {
+  + Value: Guid
+  + StorageAreaId(value: Guid)
+  + AsGuid(): Guid
+  + AsString(): string
+}
+
+class StorageAreaDockRelation <<ValueObject>> {
+  + DockId: Guid
+  + DistanceMeters: int
+  + StorageAreaDockRelation(dockId: Guid, distanceMeters: int)
+}
+
+' DTOs
+class CreatingStorageAreaDto <<DTO>> {
+  + Code: string
+  + Description: string
+  + Location: string
+  + Type: string
+  + MaxCapacityTEU: int
+  + PortScope: bool
+  + ServedDocks: List<StorageAreaDockRelationDto>?
+}
+
+class UpdatingStorageAreaDto <<DTO>> {
+  + Id: Guid
+  + Description: string?
+  + Location: string?
+  + MaxCapacityTEU: int?
+  + CurrentOccupancyTEU: int?
+  + ServedDocks: List<StorageAreaDockRelationDto>?
+}
+
+class StorageAreaDto <<DTO>> {
+  + Id: Guid
+  + Code: string
+  + Description: string
+  + Location: string
+  + Type: string
+  + MaxCapacityTEU: int
+  + CurrentOccupancyTEU: int
+  + PortScope: bool
+  + Active: bool
+  + ServedDocks: List<StorageAreaDockRelationDto>
+}
+
+class StorageAreaDockRelationDto <<DTO>> {
+  + DockId: Guid
+  + DistanceMeters: int
+}
+
+' Repository Interface
+interface IStorageAreaRepository {
+  + GetAllAsync(): Task<List<StorageArea>>
+  + GetByIdAsync(id: StorageAreaId): Task<StorageArea?>
+  + AddAsync(area: StorageArea): Task<StorageArea>
+  + Remove(area: StorageArea): void
+}
+
+interface IUnitOfWork {
+  + CommitAsync(): Task<int>
+}
+
+' Relationships
+StorageAreaController --> StorageAreaService : uses
+StorageAreaService --> IStorageAreaRepository : uses
+StorageAreaService --> IUnitOfWork : uses
+StorageAreaService ..> StorageArea : creates/manipulates
+StorageAreaService ..> CreatingStorageAreaDto : receives
+StorageAreaService ..> UpdatingStorageAreaDto : receives
+StorageAreaService ..> StorageAreaDto : returns
+
+StorageArea *-- StorageAreaId : has
+StorageArea *-- StorageAreaType : has
+StorageArea "1" *-- "0..*" StorageAreaDockRelation : contains
+
+StorageAreaDto ..> StorageAreaDockRelationDto : contains
+CreatingStorageAreaDto ..> StorageAreaDockRelationDto : contains
+UpdatingStorageAreaDto ..> StorageAreaDockRelationDto : contains
+
+IStorageAreaRepository ..> StorageArea : manages
+
+
+
+@enduml
