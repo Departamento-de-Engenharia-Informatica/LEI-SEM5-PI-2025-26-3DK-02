@@ -15,6 +15,7 @@ namespace DDDSample1.Domain.StorageArea
     {
         public string Code { get; private set; }
         public string Description { get; private set; }
+        public string Location { get; private set; }
         public StorageAreaType Type { get; private set; }
 
         public int MaxCapacityTEU { get; private set; }
@@ -35,6 +36,7 @@ namespace DDDSample1.Domain.StorageArea
         public StorageArea(
             string code,
             string description,
+            string location,
             StorageAreaType type,
             int maxCapacityTEU,
             bool portScope,
@@ -49,6 +51,7 @@ namespace DDDSample1.Domain.StorageArea
             this.Id = new StorageAreaId(Guid.NewGuid());
             this.Code = code;
             this.Description = description;
+            this.Location = location;
             this.Type = type;
             this.MaxCapacityTEU = maxCapacityTEU;
             this.CurrentOccupancyTEU = 0;
@@ -106,6 +109,25 @@ namespace DDDSample1.Domain.StorageArea
 
             _servedDocks.Clear();
             _servedDocks.AddRange(servedDocks);
+        }
+
+        public void UpdateInfo(string description, string location, int maxCapacityTEU, int currentOccupancyTEU)
+        {
+            EnsureActive();
+
+            if (maxCapacityTEU < 0)
+                throw new BusinessRuleValidationException("Maximum capacity must be non-negative.");
+
+            if (currentOccupancyTEU < 0)
+                throw new BusinessRuleValidationException("Occupancy cannot be negative.");
+
+            if (currentOccupancyTEU > maxCapacityTEU)
+                throw new BusinessRuleValidationException("Occupancy cannot exceed maximum capacity.");
+
+            this.Description = description;
+            this.Location = location;
+            this.MaxCapacityTEU = maxCapacityTEU;
+            this.CurrentOccupancyTEU = currentOccupancyTEU;
         }
 
         public void MarkAsInactive() => this.Active = false;

@@ -10,29 +10,27 @@
   <component name="ChangeListManager">
     <list default="true" id="f0a55021-34ea-46d6-9636-38ad1c2f6746" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/.idea.dddnetcore/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.dddnetcore/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/bin/Debug/netcoreapp5.0/DDDNetCore.deps.json" beforeDir="false" afterPath="$PROJECT_DIR$/bin/Debug/netcoreapp5.0/DDDNetCore.deps.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Domain/StorageArea/CreatingStorageAreaDto.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Domain/StorageArea/CreatingStorageAreaDto.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Domain/StorageArea/StorageArea.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Domain/StorageArea/StorageArea.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Domain/StorageArea/StorageAreaDto.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Domain/StorageArea/StorageAreaDto.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Domain/StorageArea/StorageAreaService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Domain/StorageArea/StorageAreaService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Domain/StorageArea/UpdatingStorageAreaDto.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Domain/StorageArea/UpdatingStorageAreaDto.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Infraestructure/StorageAreas/StorageAreaEntityTypeConfiguration.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Infraestructure/StorageAreas/StorageAreaEntityTypeConfiguration.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Migrations/DDDSample1DbContextModelSnapshot.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Migrations/DDDSample1DbContextModelSnapshot.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/bin/Debug/netcoreapp5.0/DDDNetCore.dll" beforeDir="false" afterPath="$PROJECT_DIR$/bin/Debug/netcoreapp5.0/DDDNetCore.dll" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/bin/Debug/netcoreapp5.0/DDDNetCore.exe" beforeDir="false" afterPath="$PROJECT_DIR$/bin/Debug/netcoreapp5.0/DDDNetCore.exe" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/bin/Debug/netcoreapp5.0/DDDNetCore.pdb" beforeDir="false" afterPath="$PROJECT_DIR$/bin/Debug/netcoreapp5.0/DDDNetCore.pdb" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/bin/Debug/netcoreapp5.0/DDDNetCore.runtimeconfig.dev.json" beforeDir="false" afterPath="$PROJECT_DIR$/bin/Debug/netcoreapp5.0/DDDNetCore.runtimeconfig.dev.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/obj/DDDNetCore.csproj.nuget.dgspec.json" beforeDir="false" afterPath="$PROJECT_DIR$/obj/DDDNetCore.csproj.nuget.dgspec.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/obj/DDDNetCore.csproj.nuget.g.props" beforeDir="false" afterPath="$PROJECT_DIR$/obj/DDDNetCore.csproj.nuget.g.props" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/obj/DDDNetCore.csproj.nuget.g.targets" beforeDir="false" afterPath="$PROJECT_DIR$/obj/DDDNetCore.csproj.nuget.g.targets" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/obj/DDDNetCore.csproj.EntityFrameworkCore.targets" beforeDir="false" afterPath="$PROJECT_DIR$/obj/DDDNetCore.csproj.EntityFrameworkCore.targets" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.AssemblyInfo.cs" beforeDir="false" afterPath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.AssemblyInfo.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.AssemblyInfoInputs.cache" beforeDir="false" afterPath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.AssemblyInfoInputs.cache" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.GeneratedMSBuildEditorConfig.editorconfig" beforeDir="false" afterPath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.GeneratedMSBuildEditorConfig.editorconfig" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.RazorTargetAssemblyInfo.cache" beforeDir="false" afterPath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.RazorTargetAssemblyInfo.cache" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.assets.cache" beforeDir="false" afterPath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.assets.cache" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.csproj.AssemblyReference.cache" beforeDir="false" afterPath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.csproj.AssemblyReference.cache" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.csproj.CoreCompileInputs.cache" beforeDir="false" afterPath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.csproj.CoreCompileInputs.cache" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.csproj.FileListAbsolute.txt" beforeDir="false" afterPath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.csproj.FileListAbsolute.txt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.dll" beforeDir="false" afterPath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.dll" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.genruntimeconfig.cache" beforeDir="false" afterPath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.genruntimeconfig.cache" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.pdb" beforeDir="false" afterPath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.pdb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.sourcelink.json" beforeDir="false" afterPath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.sourcelink.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/apphost.exe" beforeDir="false" afterPath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/apphost.exe" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/ref/DDDNetCore.dll" beforeDir="false" afterPath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/ref/DDDNetCore.dll" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/obj/project.assets.json" beforeDir="false" afterPath="$PROJECT_DIR$/obj/project.assets.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/obj/project.nuget.cache" beforeDir="false" afterPath="$PROJECT_DIR$/obj/project.nuget.cache" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/refint/DDDNetCore.dll" beforeDir="false" afterPath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/refint/DDDNetCore.dll" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -122,8 +120,18 @@
       <workItem from="1761052010714" duration="1355000" />
       <workItem from="1761117538650" duration="37000" />
       <workItem from="1761117614109" duration="49000" />
-      <workItem from="1761117742221" duration="358000" />
+      <workItem from="1761117742221" duration="595000" />
+      <workItem from="1761118720391" duration="1416000" />
     </task>
+    <task id="LOCAL-00001" summary="Almost finished the US2.2.4 and US2.2.11 #40 &amp; #75">
+      <option name="closed" value="true" />
+      <created>1761118274022</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1761118274022</updated>
+    </task>
+    <option name="localTasksCounter" value="2" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -133,6 +141,8 @@
   <component name="UnityProjectConfiguration" hasMinimizedUI="false" />
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
+    <MESSAGE value="Almost finished the US2.2.4 and US2.2.11 #40 &amp; #75" />
+    <option name="LAST_COMMIT_MESSAGE" value="Almost finished the US2.2.4 and US2.2.11 #40 &amp; #75" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

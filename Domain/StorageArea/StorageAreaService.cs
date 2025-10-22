@@ -38,6 +38,7 @@ namespace DDDSample1.Domain.StorageArea
             var area = new StorageArea(
                 dto.Code,
                 dto.Description,
+                dto.Location,
                 Enum.Parse<StorageAreaType>(dto.Type, true),
                 dto.MaxCapacityTEU,
                 dto.PortScope,
@@ -50,23 +51,22 @@ namespace DDDSample1.Domain.StorageArea
             return MapToDto(area);
         }
 
-        // Atualizar campos de uma Storage Area
         public async Task<StorageAreaDto?> UpdateAsync(UpdatingStorageAreaDto dto)
         {
             var area = await _repo.GetByIdAsync(new StorageAreaId(dto.Id));
             if (area == null)
                 return null;
 
-            // Aplica as regras de negócio via métodos do domínio
-            if (dto.Description != null)
-                area.ChangeDescription(dto.Description);
+            // Atualiza informações principais e valida capacidade
+            area.UpdateInfo(
+                dto.Description,
+                dto.Location,
+                dto.MaxCapacityTEU ?? area.MaxCapacityTEU,          
+                dto.CurrentOccupancyTEU ?? area.CurrentOccupancyTEU  
+            );
 
-            if (dto.MaxCapacityTEU.HasValue)
-                area.UpdateCapacity(dto.MaxCapacityTEU.Value);
 
-            if (dto.CurrentOccupancyTEU.HasValue)
-                area.UpdateOccupancy(dto.CurrentOccupancyTEU.Value);
-
+            // Atualiza docks servidas se fornecidas
             if (dto.ServedDocks != null)
             {
                 var docks = dto.ServedDocks
@@ -81,7 +81,8 @@ namespace DDDSample1.Domain.StorageArea
         public async Task<StorageAreaDto?> InactivateAsync(StorageAreaId id)
         {
             var area = await _repo.GetByIdAsync(id);
-            if (area == null) return null;
+            if (area == null)
+                return null;
 
             area.MarkAsInactive();
             await _unitOfWork.CommitAsync();
@@ -92,7 +93,8 @@ namespace DDDSample1.Domain.StorageArea
         public async Task<StorageAreaDto?> DeleteAsync(StorageAreaId id)
         {
             var area = await _repo.GetByIdAsync(id);
-            if (area == null) return null;
+            if (area == null)
+                return null;
 
             if (area.Active)
                 throw new BusinessRuleValidationException("It is not possible to delete an active storage area.");
@@ -103,7 +105,6 @@ namespace DDDSample1.Domain.StorageArea
             return MapToDto(area);
         }
 
-        // Mapper
         private static StorageAreaDto MapToDto(StorageArea area)
         {
             return new StorageAreaDto
@@ -111,6 +112,7 @@ namespace DDDSample1.Domain.StorageArea
                 Id = area.Id.AsGuid(),
                 Code = area.Code,
                 Description = area.Description,
+                Location = area.Location,
                 Type = area.Type.ToString(),
                 MaxCapacityTEU = area.MaxCapacityTEU,
                 CurrentOccupancyTEU = area.CurrentOccupancyTEU,

@@ -8,6 +8,7 @@ namespace DDDSample1.Domain.StorageArea
         public Guid Id { get; set; }
         public string Code { get; set; }
         public string Description { get; set; }
+        public string Location { get; set; }
         public string Type { get; set; }           // "Yard", "Warehouse", etc.
         public int MaxCapacityTEU { get; set; }
         public int CurrentOccupancyTEU { get; set; }
