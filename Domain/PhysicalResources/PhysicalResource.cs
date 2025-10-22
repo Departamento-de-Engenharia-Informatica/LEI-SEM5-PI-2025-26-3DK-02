@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using DDDSample1.Domain.Shared;
@@ -32,7 +33,11 @@ namespace DDDSample1.Domain.PhysicalResources
         public List<string> RequiredQualifications { get; private set; } = new();
         public bool Active { get; private set; }
 
-        private PhysicalResource() { }
+        private PhysicalResource()
+        {
+            Code = string.Empty;
+            Description = string.Empty;
+        }
 
         public PhysicalResource(string code, string description, ResourceType type, int operationalCapacity,
             Guid? assignedAreaId = null, int? setupTimeMinutes = null, IEnumerable<string>? requiredQualifications = null)
@@ -69,6 +74,8 @@ namespace DDDSample1.Domain.PhysicalResources
         }
 
         public void MarkAsInactive() => Active = false;
+
+        public void MarkAsActive() => Active = true;
 
         private void EnsureActive()
         {

@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -22,6 +23,13 @@ namespace DDDSample1.Domain.PhysicalResources
         {
             var list = await _repo.GetAllAsync();
             return list.Select(MapToDto).ToList();
+        }
+
+        // Obter recurso físico por ID
+        public async Task<PhysicalResourceDto?> GetByIdAsync(PhysicalResourceId id)
+        {
+            var resource = await _repo.GetByIdAsync(id);
+            return resource == null ? null : MapToDto(resource);
         }
 
         // Criar novo recurso físico
@@ -63,12 +71,60 @@ namespace DDDSample1.Domain.PhysicalResources
             return MapToDto(resource);
         }
 
+        // Desativar um recurso físico (soft delete)
+        public async Task<PhysicalResourceDto?> DeactivateAsync(PhysicalResourceId id)
+        {
+            var resource = await _repo.GetByIdAsync(id);
+            if (resource == null) return null;
+
+            resource.MarkAsInactive();
+            resource.UpdateStatus(ResourceStatus.Inactive);
+            await _unitOfWork.CommitAsync();
+
+            return MapToDto(resource);
+        }
+
+        // Reativar um recurso físico
+        public async Task<PhysicalResourceDto?> ActivateAsync(PhysicalResourceId id)
+        {
+            var resource = await _repo.GetByIdAsync(id);
+            if (resource == null) return null;
+
+            resource.MarkAsActive();
+            resource.UpdateStatus(ResourceStatus.Active);
+            await _unitOfWork.CommitAsync();
+
+            return MapToDto(resource);
+        }
+
+        // Pesquisa / filtro de recursos físicos
+        public async Task<List<PhysicalResourceDto>> SearchAsync(string? code, string? description, string? type, string? status)
+        {
+            var list = await _repo.GetAllAsync();
+
+            var query = list.AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(code))
+                query = query.Where(r => r.Code.Contains(code, StringComparison.OrdinalIgnoreCase));
+
+            if (!string.IsNullOrWhiteSpace(description))
+                query = query.Where(r => r.Description.Contains(description, StringComparison.OrdinalIgnoreCase));
+
+            if (!string.IsNullOrWhiteSpace(type))
+                query = query.Where(r => r.Type.ToString().Equals(type, StringComparison.OrdinalIgnoreCase));
+
+            if (!string.IsNullOrWhiteSpace(status))
+                query = query.Where(r => r.Status.ToString().Equals(status, StringComparison.OrdinalIgnoreCase));
+
+            return query.Select(MapToDto).ToList();
+        }
+
         // Mapeamento entre Entity e DTO
         private static PhysicalResourceDto MapToDto(PhysicalResource r)
         {
             return new PhysicalResourceDto
             {
-                Id = Guid.Parse(r.Id.Value),  // Converte string para Guid
+                Id = Guid.Parse(r.Id.AsString()),
                 Code = r.Code,
                 Description = r.Description,
                 Type = r.Type.ToString(),

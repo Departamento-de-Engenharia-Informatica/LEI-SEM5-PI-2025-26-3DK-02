@@ -7,18 +7,18 @@ namespace DDDSample1.Domain.PhysicalResources
     {
         public PhysicalResourceId(Guid value) : base(value) { }
 
-        protected object CreateFromString(string text)
-        {
-            return new PhysicalResourceId(Guid.Parse(text));
-        }
+        public PhysicalResourceId(string value) : base(Guid.Parse(value)) { }
 
+        // Cria o valor GUID a partir de string (para EF e serialização)
         protected override object createFromString(string text)
         {
-            throw new NotImplementedException();
+            return Guid.Parse(text);
         }
-        
-        
 
-        public override string AsString() => Value.ToString();
+        // Evita recursão — não usa Value, acede diretamente a ObjValue
+        public override string AsString()
+        {
+            return ((Guid)this.ObjValue).ToString();
+        }
     }
 }

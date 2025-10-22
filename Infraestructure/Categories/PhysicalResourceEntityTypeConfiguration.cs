@@ -12,11 +12,11 @@ namespace DDDSample1.Infrastructure.PhysicalResources
         {
             builder.HasKey(b => b.Id);
 
-            // Converter PhysicalResourceId <-> Guid
+            // Converter PhysicalResourceId <-> Guid corretamente (sem recursão)
             builder.Property(b => b.Id)
                 .HasConversion(
-                    id => Guid.Parse(id.Value),
-                    value => new PhysicalResourceId(value)
+                    id => Guid.Parse(id.AsString()),    // domain → DB
+                    value => new PhysicalResourceId(value) // DB → domain
                 );
 
             builder.Property(b => b.Code).IsRequired().HasMaxLength(20);
@@ -30,7 +30,7 @@ namespace DDDSample1.Infrastructure.PhysicalResources
             builder.Property(b => b.SetupTimeMinutes);
             builder.Property(b => b.AssignedAreaId);
 
-            // Armazenar qualificações como string separada por vírgulas
+            // Guardar qualificações como string separada por vírgulas
             builder.Property(b => b.RequiredQualifications)
                 .HasConversion(
                     v => string.Join(",", v),

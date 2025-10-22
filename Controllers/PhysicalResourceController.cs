@@ -25,6 +25,15 @@ namespace DDDSample1.Controllers
             return Ok(list);
         }
 
+        // GET: api/PhysicalResource/{id}
+        [HttpGet("{id}")]
+        public async Task<ActionResult<PhysicalResourceDto>> GetById(Guid id)
+        {
+            var resource = await _service.GetByIdAsync(new PhysicalResourceId(id));
+            if (resource == null) return NotFound();
+            return Ok(resource);
+        }
+
         // POST: api/PhysicalResource
         [HttpPost]
         public async Task<ActionResult<PhysicalResourceDto>> Create(CreatingPhysicalResourceDto dto)
@@ -32,7 +41,7 @@ namespace DDDSample1.Controllers
             try
             {
                 var resource = await _service.AddAsync(dto);
-                return CreatedAtAction(nameof(GetAll), new { id = resource.Id }, resource);
+                return CreatedAtAction(nameof(GetById), new { id = resource.Id }, resource);
             }
             catch (Exception ex)
             {
@@ -59,6 +68,36 @@ namespace DDDSample1.Controllers
             {
                 return BadRequest(new { Message = ex.Message });
             }
+        }
+
+        // PATCH: api/PhysicalResource/{id}/deactivate
+        [HttpPatch("{id}/deactivate")]
+        public async Task<ActionResult<PhysicalResourceDto>> Deactivate(Guid id)
+        {
+            var result = await _service.DeactivateAsync(new PhysicalResourceId(id));
+            if (result == null) return NotFound();
+            return Ok(result);
+        }
+
+        // PATCH: api/PhysicalResource/{id}/activate
+        [HttpPatch("{id}/activate")]
+        public async Task<ActionResult<PhysicalResourceDto>> Activate(Guid id)
+        {
+            var result = await _service.ActivateAsync(new PhysicalResourceId(id));
+            if (result == null) return NotFound();
+            return Ok(result);
+        }
+
+        // GET: api/PhysicalResource/search?code=...&type=...&status=...
+        [HttpGet("search")]
+        public async Task<ActionResult<IEnumerable<PhysicalResourceDto>>> Search(
+            [FromQuery] string? code,
+            [FromQuery] string? description,
+            [FromQuery] string? type,
+            [FromQuery] string? status)
+        {
+            var results = await _service.SearchAsync(code, description, type, status);
+            return Ok(results);
         }
     }
 }
