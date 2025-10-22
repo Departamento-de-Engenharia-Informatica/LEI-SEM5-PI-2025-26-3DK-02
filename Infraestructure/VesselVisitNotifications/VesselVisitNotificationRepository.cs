@@ -18,8 +18,7 @@ namespace DDDSample1.Infrastructure.VesselVisitNotifications
         public async Task<List<VesselVisitNotification>> GetAllWithIncludesAsync()
         {
             return await _context.VesselVisitNotifications
-                .Include(vvn => vvn.CrewInfo)
-                    .ThenInclude(c => c.ListPersonInfo) 
+                .Include(vvn => vvn.CrewMembers)
                 .Include(vvn => vvn.CargoManifests)
                     .ThenInclude(cm => cm.Containers)   
                 .Include(vvn => vvn.Representative)     

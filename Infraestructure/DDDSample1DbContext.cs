@@ -44,7 +44,6 @@ namespace DDDSample1.Infrastructure
         public DbSet<DDDSample1.Domain.Qualifications.Qualification> Qualifications { get; set; }
         public DbSet<CargoManifest> CargoManifests { get; set; }
         public DbSet<Container> Containers { get; set; }
-        public DbSet<CrewInfo> CrewInfos { get; set; }
         public DbSet<PersonInfo> PersonInfos { get; set; }
 
         public DbSet<DDDSample1.Domain.OperatingStaff.OperatingStaff> OperatingStaff { get; set; }
@@ -71,7 +70,6 @@ namespace DDDSample1.Infrastructure
             modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.VesselVisitNotificationID>();
             modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.CargoManifestId>();
             modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.ContainerId>();
-            modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.CrewInfoId>();
             modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.PersonInfoId>();
             modelBuilder.Ignore<DDDSample1.Domain.OperatingStaff.OperatingStaffId>();
             modelBuilder.Ignore<DDDSample1.Domain.ShippingAgentRepresentative.ShippingAgentRepresentativeId>();
@@ -90,15 +88,8 @@ namespace DDDSample1.Infrastructure
             modelBuilder.ApplyConfiguration(new StorageAreaEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new CargoManifestEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new ContainerEntityTypeConfiguration());
-            modelBuilder.ApplyConfiguration(new CrewInfoEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new PersonInfoEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new ShippingAgentRepresentativeEntityTypeConfiguration());
-
-            modelBuilder.Entity<VesselVisitNotification>()
-                .HasOne(v => v.CrewInfo)      
-                .WithOne(c => c.Vvn)          
-                .HasForeignKey<CrewInfo>(c => c.VvnId);  
-
             modelBuilder.ApplyConfiguration(new OperatingStaffEntityTypeConfiguration());
 
             // Configuração da relação muitos-para-muitos
@@ -119,15 +110,16 @@ namespace DDDSample1.Infrastructure
                     j => j.HasOne<Container>().WithMany().HasForeignKey("ContainerId"),
                     j => j.HasOne<CargoManifest>().WithMany().HasForeignKey("CargoManifestId")
                 );
-
-            modelBuilder.Entity<CrewInfo>()
-                .HasMany(c => c.ListPersonInfo)
-                .WithMany(p => p.CrewInsered)
+            modelBuilder.Entity<VesselVisitNotification>()
+                .HasMany(v => v.CrewMembers)
+                .WithMany(p => p.CrewAssociated)
                 .UsingEntity<Dictionary<string, object>>(
-                    "CrewInfoPersonInfo",
+                    "VesselVisitNotificationPersonInfo",
                     j => j.HasOne<PersonInfo>().WithMany().HasForeignKey("PersonInfoId"),
-                    j => j.HasOne<CrewInfo>().WithMany().HasForeignKey("CrewInfoId")
+                    j => j.HasOne<VesselVisitNotification>().WithMany().HasForeignKey("VesselVisitNotificationId")
                 );
+
+
         }
 
     }

@@ -145,9 +145,6 @@ namespace DDDSample1
             services.AddTransient<IContainerRepository, ContainerRepository>();
             services.AddTransient<Container>();
 
-            services.AddTransient<ICrewInfoRepository,CrewInfoRepository>();
-            services.AddTransient<CrewInfo>();
-
             services.AddTransient<IPersonInfoRepository, PersonInfoRepository>();
             services.AddTransient<PersonInfo>();
             

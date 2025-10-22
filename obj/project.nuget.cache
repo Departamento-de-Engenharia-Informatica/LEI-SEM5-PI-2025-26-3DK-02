@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "+LD2zMA993BlFrDTxYzw6c1YyypFDVSOFR6JC7CB2i5zfl15MB4kkTnu7BJnTJIj9t1nK2XcF1C3YBxBUNSJsQ==",
+  "dgSpecHash": "fiw1X2YgKFI=",
   "success": true,
   "projectFilePath": "C:\\Users\\Utilizador\\Desktop\\LEI-SEM5-PI-2025-26-3DK-02\\DDDNetCore.csproj",
   "expectedPackageFiles": [
@@ -109,5 +109,16 @@
     "C:\\Users\\Utilizador\\.nuget\\packages\\system.xml.xmldocument\\4.3.0\\system.xml.xmldocument.4.3.0.nupkg.sha512",
     "C:\\Users\\Utilizador\\.nuget\\packages\\system.xml.xmlserializer\\4.3.0\\system.xml.xmlserializer.4.3.0.nupkg.sha512"
   ],
-  "logs": []
+  "logs": [
+    {
+      "code": "NU1903",
+      "level": "Warning",
+      "warningLevel": 1,
+      "message": "Package 'Newtonsoft.Json' 12.0.3 has a known high severity vulnerability, https://github.com/advisories/GHSA-5crp-9r3c-p9vr",
+      "libraryId": "Newtonsoft.Json",
+      "targetGraphs": [
+        "net5.0"
+      ]
+    }
+  ]
 }

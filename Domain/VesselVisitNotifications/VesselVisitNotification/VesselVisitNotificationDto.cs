@@ -1,4 +1,4 @@
-using System; 
+using System;
 using System.Collections.Generic;
 
 namespace DDDSample1.Domain.VesselVisitNotifications
@@ -8,8 +8,10 @@ namespace DDDSample1.Domain.VesselVisitNotifications
         public string Id { get; set; }
         public string ETA { get; set; }
         public string ETD { get; set; }
-        public List<CargoManifestDto> ContainersInfo { get; set; }
-        public CrewInfoDto CrewInfo { get; set; }
+        public List<CargoManifestDto> ContainersInfo { get; set; } = new List<CargoManifestDto>();
+        public string CaptainId { get; set; }
+        public List<string> SecurityMembersIds { get; set; } = new List<string>();
+        public List<PersonInfoDto> CrewDto { get; set; } = new List<PersonInfoDto>();
         public string Status { get; set; }
         public bool DangerousCargo { get; set; }
         public string SpecialInstructions { get; set; }
@@ -18,21 +20,25 @@ namespace DDDSample1.Domain.VesselVisitNotifications
         public VesselVisitNotificationDto() { }
 
         public VesselVisitNotificationDto(
-            string ETA, 
-            string ETD, 
+            string ETA,
+            string ETD,
             List<CargoManifestDto> containersInfo,
-            CrewInfoDto crewInfo, 
-            string status, 
-            bool dangerousCargo, 
+            string captainId,
+            List<string> securityMembersIds,
+            List<PersonInfoDto> crewDto,
+            string status,
+            bool dangerousCargo,
             string specialInstructions,
             string shippingAgentRepresentativeId)
         {
             this.ETA = ETA;
             this.ETD = ETD;
-            this.CrewInfo = crewInfo;
+            this.ContainersInfo = containersInfo ?? new List<CargoManifestDto>();
+            this.CaptainId = captainId;
+            this.SecurityMembersIds = securityMembersIds ?? new List<string>();
+            this.CrewDto = CrewDto;
             this.Status = status;
             this.DangerousCargo = dangerousCargo;
-            this.ContainersInfo = containersInfo;
             this.SpecialInstructions = specialInstructions;
             this.ShippingAgentRepresentativeId = shippingAgentRepresentativeId;
         }
@@ -42,10 +48,11 @@ namespace DDDSample1.Domain.VesselVisitNotifications
     {
         public string ETA { get; set; }
         public string ETD { get; set; }
-        public CrewInfoDto CrewInfo { get; set; }
-        public string Status { get; set; }
+        public string CaptainId { get; set; }
+        public List<string> SecurityMembersIds { get; set; } = new List<string>();
+        public List<PersonInfoDto> CrewDto { get; set; } = new List<PersonInfoDto>();
         public bool DangerousCargo { get; set; }
-        public List<CargoManifestDto> ContainersInfo { get; set; }
+        public List<CargoManifestDto> ContainersInfo { get; set; } = new List<CargoManifestDto>();
         public string SpecialInstructions { get; set; }
         public string ShippingAgentRepresentativeId { get; set; }
     }

@@ -1,6 +1,7 @@
 using System;
-using DDDSample1.Domain.Shared;
 using System.Collections.Generic;
+using DDDSample1.Domain.Shared;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace DDDSample1.Domain.VesselVisitNotifications
 {
@@ -8,77 +9,82 @@ namespace DDDSample1.Domain.VesselVisitNotifications
     {
         public string ETA { get; private set; }
         public string ETD { get; private set; }
-        public List<CargoManifest> CargoManifests { get; private set; } = new List<CargoManifest>();
-        public CrewInfo CrewInfo { get; private set; }
         public string Status { get; private set; }
-        public bool DangerousCargo { get; private set; } //falta implementar o updated
-
+        public bool DangerousCargo { get; private set; }
         public string SpecialInstructions { get; private set; }
-
-        public int maxCargoManifests = 2;
 
         public ShippingAgentRepresentative.ShippingAgentRepresentative Representative { get; private set; }
         public ShippingAgentRepresentative.ShippingAgentRepresentativeId RepresentativeId { get; private set; }
-        public DateTime SubmissionDate { get; private set; }
 
-        public VesselVisitNotification(string ETA, string ETD, CrewInfo crewInfo,
-        bool dangerousCargo, string specialInstructions,ShippingAgentRepresentative.ShippingAgentRepresentative representative)
+        public string Captain { get; private set; }
+        
+        [NotMapped]
+        public List<string> SecurityMembers { get; private set; } = new List<string>();
+
+        public List<PersonInfo> CrewMembers { get; private set; } = new List<PersonInfo>();
+
+        public List<CargoManifest> CargoManifests { get; private set; } = new List<CargoManifest>();
+        public int maxCargoManifests = 2;
+
+        public VesselVisitNotification(
+            string ETA, string ETD,
+            string captain,
+            List<string> securityMembers,
+            bool dangerousCargo,
+            string specialInstructions,
+            List<PersonInfo> crew,
+            ShippingAgentRepresentative.ShippingAgentRepresentative representative)
         {
             this.Id = new VesselVisitNotificationID(Guid.NewGuid());
             this.ETA = ETA;
             this.ETD = ETD;
-            this.Status = "in progress";
+            this.Captain = captain;
+            this.SecurityMembers = securityMembers;
             this.DangerousCargo = dangerousCargo;
+
+            if (this.DangerousCargo && (this.SecurityMembers == null || this.SecurityMembers.Count == 0))
+            {
+                throw new BusinessRuleValidationException(
+                    "Dangerous cargo needs Special Team."
+                );
+            }
+
+            this.Status = "in progress";
             this.SpecialInstructions = specialInstructions;
-            this.SubmissionDate = DateTime.UtcNow;
+
+            foreach (var p in crew)
+            {
+                CrewMembers.Add(p);
+                p.CrewAssociated.Add(this);
+            }
+            
             this.Representative = representative;
             this.RepresentativeId = representative.Id;
+        }
 
-            AssignCrewInfo(crewInfo);
-        }
-        protected VesselVisitNotification()
-        {
-        }
-        public void AssignCrewInfo(CrewInfo crewInfo)
-        {
-            CrewInfo = crewInfo;
-            crewInfo?.AssignVvn(this);
-        }
+        protected VesselVisitNotification() { }
+
         public void AddCargoManifest(CargoManifest manifest)
         {
-            if (this.CargoManifests.Count >= maxCargoManifests)
-            {
+            if (CargoManifests.Count >= 2)
                 throw new BusinessRuleValidationException("Cannot add more than two cargo manifests.");
-            } else if (this.CargoManifests.Exists(m => m.Type == manifest.Type))
-            {
+
+            if (CargoManifests.Exists(m => m.Type == manifest.Type))
                 throw new BusinessRuleValidationException("Cannot add two cargo manifests of the same type.");
-            }
+
             CargoManifests.Add(manifest);
         }
 
-        public void ChangeCrewInfo(CrewInfo crewInfo)
-        {
-            this.CrewInfo = crewInfo;
-        }
-        
-
-        public void ChangeETD(string etd)
-        {
-            this.ETD = etd;
-        }
-
-        public void ChangeETA(string eta)
-        {
-            this.ETA = eta;
-        }
-
-        public void ChangeSpecialInstructions(string specialInstructions)
-        {
-            this.SpecialInstructions = specialInstructions;
-        }
+        public void ChangeETD(string etd) => this.ETD = etd;
+        public void ChangeETA(string eta) => this.ETA = eta;
+        public void ChangeSpecialInstructions(string instructions) => this.SpecialInstructions = instructions;
         public void ChangeStatus()
         {
-            this.Status = "submitted";
-        }
-    } 
+            this.Status = "submitted";    
+            foreach (PersonInfo person in CrewMembers)
+            {
+                person.Avaiable = false;
+            }
+        } 
+    }
 }

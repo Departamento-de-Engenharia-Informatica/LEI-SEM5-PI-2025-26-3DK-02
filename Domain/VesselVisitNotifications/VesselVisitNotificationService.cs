@@ -1,9 +1,9 @@
 using DDDSample1.Domain.Shared;
+using DDDSample1.Domain.ShippingAgentRepresentative;
 using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
-using DDDSample1.Domain.ShippingAgentRepresentative;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace DDDSample1.Domain.VesselVisitNotifications
 {
@@ -12,15 +12,14 @@ namespace DDDSample1.Domain.VesselVisitNotifications
         private readonly IUnitOfWork _unitOfWork;
         private readonly IVesselVisitNotificationRepository _repo;
         private readonly IPersonInfoRepository _repo_person;
-        private readonly ICrewInfoRepository _repo_crew;
         private readonly ICargoManifestRepository _repo_cargo;
         private readonly IContainerRepository _repo_container;
         private readonly IShippingAgentRepresentativeRepository _repo_representative;
 
-        public VesselVisitNotificationService(IUnitOfWork unitOfWork,
+        public VesselVisitNotificationService(
+            IUnitOfWork unitOfWork,
             IVesselVisitNotificationRepository repo,
             IPersonInfoRepository repo_person,
-            ICrewInfoRepository repo_crew,
             ICargoManifestRepository repo_cargo,
             IContainerRepository repo_container,
             IShippingAgentRepresentativeRepository repo_representative)
@@ -28,7 +27,6 @@ namespace DDDSample1.Domain.VesselVisitNotifications
             _unitOfWork = unitOfWork;
             _repo = repo;
             _repo_person = repo_person;
-            _repo_crew = repo_crew;
             _repo_cargo = repo_cargo;
             _repo_container = repo_container;
             _repo_representative = repo_representative;
@@ -37,7 +35,7 @@ namespace DDDSample1.Domain.VesselVisitNotifications
         public async Task<List<VesselVisitNotificationDto>> GetAllAsync()
         {
             var list = await _repo.GetAllWithIncludesAsync();
-            return list.ConvertAll(vvn => ToDTO(vvn));
+            return list.Select(vvn => ToDTO(vvn)).ToList();
         }
 
         public async Task<VesselVisitNotificationDto> GetByIdAsync(VesselVisitNotificationID id)
@@ -49,84 +47,113 @@ namespace DDDSample1.Domain.VesselVisitNotifications
 
         public async Task<VesselVisitNotificationDto> AddAsync(CreatingVesselVisitNotificationDTO dto)
         {
-            // Buscar representante (vem do DTO)
+            if (dto == null) 
+                throw new BusinessRuleValidationException("DTO cannot be null.");
+
             if (string.IsNullOrWhiteSpace(dto.ShippingAgentRepresentativeId))
                 throw new BusinessRuleValidationException("Shipping Agent Representative ID is required.");
 
-            var representative = await _repo_representative.GetByIdAsync(new ShippingAgentRepresentativeId(dto.ShippingAgentRepresentativeId));
+            var representative = await _repo_representative.GetByIdAsync(
+                new ShippingAgentRepresentativeId(dto.ShippingAgentRepresentativeId));
+        
             if (representative == null)
-                throw new BusinessRuleValidationException($"Shipping Agent Representative with ID '{dto.ShippingAgentRepresentativeId}' not found.");
+                throw new BusinessRuleValidationException(
+                    $"Representative with ID '{dto.ShippingAgentRepresentativeId}' not found.");
 
-            // Criar ou buscar capitão
-            var captainId = dto.CrewInfo.Captain;
-            PersonInfoDto captainPerson = dto.CrewInfo.ListPerson
-                .FirstOrDefault(p => p.CitizenId == captainId);
-            PersonInfo captain = null;
-            if (captainId != null)
+            // Crew members
+            if (dto.CrewDto == null)
+                throw new BusinessRuleValidationException("CrewDto list is null!");
+
+            var crewMembers = new List<PersonInfo>();
+            foreach (var crewDto in dto.CrewDto)
             {
-                captain = await _repo_person.GetByIdAsync(new PersonInfoId(captainId));
+                var person = await _repo_person.GetByIdAsync(new PersonInfoId(crewDto.CitizenId));
+                if (person == null)
+                {
+                    person = new PersonInfo(crewDto.Name, crewDto.CitizenId, crewDto.Nationality);
+                    await _repo_person.AddAsync(person);
+                } else if (person.Avaiable == false)
+                {
+                    throw new BusinessRuleValidationException(
+                        $"Crew member with ID '{crewDto}' is already registered in a Vessel Visit Notification.");
+                }
+                crewMembers.Add(person);
+            }
+        
+            // Captain
+            if (string.IsNullOrWhiteSpace(dto.CaptainId))
+                throw new BusinessRuleValidationException("CaptainId is null or empty.");
+
+            var captain = crewMembers.FirstOrDefault(c => c.Id.AsString() == dto.CaptainId);
+            if (captain == null)
+            {
+                captain = await _repo_person.GetByIdAsync(new PersonInfoId(dto.CaptainId));
                 if (captain == null)
-                {
-                    captain = new PersonInfo(captainPerson.Name, captainPerson.CitizenId, captainPerson.Nationality);
-                    await _repo_person.AddAsync(captain);
-                }
+                    throw new BusinessRuleValidationException($"Captain with ID '{dto.CaptainId}' not found.");
             }
 
-            var crewInfo = new CrewInfo(captain, dto.CrewInfo.CrewCount);
+            // Security members
+            if (dto.DangerousCargo && (dto.SecurityMembersIds == null || dto.SecurityMembersIds.Count == 0))
+                throw new BusinessRuleValidationException("Dangerous cargo requires a security team.");
 
-            // Adicionar membros de segurança
-            if (dto.CrewInfo.Security != null)
+            foreach (var memberId in dto.SecurityMembersIds)
             {
-                for (int i = 0; i < dto.CrewInfo.Security.Count; i++)
+                var security = crewMembers.FirstOrDefault(c => c.Id.AsString() == memberId);
+                if (security == null)
                 {
-                    var memberId = dto.CrewInfo.Security[i];
-                    var member = await _repo_person.GetByIdAsync(new PersonInfoId(memberId));
-                    if (member == null)
-                    {
-                        var memberDto = dto.CrewInfo.ListPerson.Find(p => p.CitizenId == memberId);
-                        member = new PersonInfo(memberDto.Name, memberDto.CitizenId, memberDto.Nationality);
-                        await _repo_person.AddAsync(member);
-                    }
-                    crewInfo.AddSecurityMember(member);
+                    throw new BusinessRuleValidationException($"Security member with ID '{memberId}' not found.");
                 }
-            } else if (dto.DangerousCargo == true)
-            {
-                throw new BusinessRuleValidationException("With Dangerous cargo is necessay a security team.");                
             }
+            
 
+            // Cargo manifests
+            if (dto.ContainersInfo == null)
+                throw new BusinessRuleValidationException("ContainersInfo list is null.");
+        
             var vvn = new VesselVisitNotification(
                 dto.ETA,
                 dto.ETD,
-                crewInfo,
+                dto.CaptainId,
+                dto.SecurityMembersIds,
                 dto.DangerousCargo,
                 dto.SpecialInstructions,
-                representative 
+                crewMembers,
+                representative
             );
 
-            // Criar CargoManifests
-            if (dto.ContainersInfo != null)
+            foreach (var cmDto in dto.ContainersInfo)
             {
-                foreach (var cmDto in dto.ContainersInfo)
-                {
-                    var containers = new List<Container>();
-                    if (cmDto.Containers != null)
-                    {
-                        foreach (var cDto in cmDto.Containers)
-                        {
-                            var container = await _repo_container.GetByIdAsync(new ContainerId(cDto.ContainerId));
-                            if (container == null)
-                            {
-                                container = new Container(cDto.ContainerId, cDto.CargoType, cDto.Contents, cDto.Bay, cDto.Row, cDto.Tier);
-                                await _repo_container.AddAsync(container);
-                            }
-                            containers.Add(container);
-                        }
-                    }
+                if (cmDto == null) 
+                    throw new BusinessRuleValidationException("CargoManifest DTO is null.");
 
-                    var cargoManifest = new CargoManifest(cmDto.Type, containers, vvn);
-                    vvn.AddCargoManifest(cargoManifest);
-                    await _repo_cargo.AddAsync(cargoManifest);
+                if (cmDto.Containers == null)
+                    throw new BusinessRuleValidationException($"Containers list in CargoManifest is null.");
+
+                var containers = new List<Container>();
+                foreach (var cDto in cmDto.Containers)
+                {
+                    if (cDto == null)
+                        throw new BusinessRuleValidationException("Container DTO is null.");
+
+                    var container = await _repo_container.GetByIdAsync(new ContainerId(cDto.ContainerId));
+                    if (container == null)
+                    {
+                        container = new Container(
+                            cDto.ContainerId,
+                            cDto.CargoType,
+                            cDto.Contents,
+                            cDto.Bay,
+                            cDto.Row,
+                            cDto.Tier
+                        );
+                        await _repo_container.AddAsync(container);
+                    }
+                    containers.Add(container);
                 }
+            
+                var cargoManifest = new CargoManifest(cmDto.Type, containers, vvn);
+                vvn.AddCargoManifest(cargoManifest);
+                await _repo_cargo.AddAsync(cargoManifest);
             }
 
             await _repo.AddAsync(vvn);
@@ -146,113 +173,49 @@ namespace DDDSample1.Domain.VesselVisitNotifications
             return ToDTO(vvn);
         }
 
-        public async Task<VesselVisitNotificationDto> AddCargoManifest(VesselVisitNotificationID id, CargoManifestDto dto)
-        {
-            var vvn = await _repo.GetByIdAsync(id);
-            if (vvn == null)
-                throw new BusinessRuleValidationException("Vessel Visit Notification not found.");
-
-            var containers = new List<Container>();
-            if (dto.Containers != null)
-            {
-                foreach (var cDto in dto.Containers)
-                {
-                    var container = await _repo_container.GetByIdAsync(new ContainerId(cDto.ContainerId));
-                    if (container == null)
-                    {
-                        container = new Container(cDto.ContainerId, cDto.CargoType, cDto.Contents, cDto.Bay, cDto.Row, cDto.Tier);
-                        await _repo_container.AddAsync(container);
-                    }
-                    containers.Add(container);
-                }
-            }
-
-            var cargoManifest = new CargoManifest(dto.Type, containers, vvn);
-            vvn.AddCargoManifest(cargoManifest);
-
-            await _repo_cargo.AddAsync(cargoManifest);
-            await _unitOfWork.CommitAsync();
-
-            return ToDTO(vvn);
-        }
-
         private VesselVisitNotificationDto ToDTO(VesselVisitNotification vvn)
         {
-            var crewInfoDto = new CrewInfoDto
-            {
-                Id = vvn.CrewInfo.Id.AsString(),
-                Captain = vvn.CrewInfo.Captain?.AsString(), 
-                CrewCount = vvn.CrewInfo.CrewCount,
-                Security = vvn.CrewInfo.SecurityMembers?.ConvertAll(s => s.AsString()),
-                ListPerson = new List<PersonInfoDto>()
-            };
-
-            if (vvn.CrewInfo?.ListPersonInfo != null)
-            {
-                foreach (var p in vvn.CrewInfo.ListPersonInfo)
-                {
-                    if (p != null)
-                    {
-                        crewInfoDto.ListPerson.Add(new PersonInfoDto
-                        {
-                            Name = p.Name,
-                            CitizenId = p.Id.AsString(),
-                            Nationality = p.Nationality,
-                        });
-                    }
-                }
-            }
-
-            var containersDto = new List<CargoManifestDto>();
-            if (vvn.CargoManifests != null)
-            {
-                foreach (var cm in vvn.CargoManifests)
-                {
-                    if (cm == null) continue;
-
-                    var containerDtos = new List<ContainerDto>();
-                    if (cm.Containers != null)
-                    {
-                        foreach (var c in cm.Containers)
-                        {
-                            if (c != null)
-                            {
-                                containerDtos.Add(new ContainerDto
-                                {
-                                    ContainerId = c.Id.AsString(),
-                                    CargoType = c.CargoType,
-                                    Contents = c.Contents,
-                                    Bay = c.Bay,
-                                    Row = c.Row,
-                                    Tier = c.Tier
-                                });
-                            }
-                        }
-                    }
-
-                    containersDto.Add(new CargoManifestDto
-                    {
-                        Id = cm.Id.AsString(),
-                        Type = cm.Type,
-                        Containers = containerDtos,
-                        TotalContainers = cm.TotalContainers
-                    });
-                }
-            }
-
             return new VesselVisitNotificationDto
             {
                 Id = vvn.Id.AsString(),
                 ETA = vvn.ETA,
                 ETD = vvn.ETD,
-                Status = vvn.Status,
+                CaptainId = vvn.Captain,
+                
+                // Aqui transforma os objetos de segurança em lista de IDs
+                SecurityMembersIds = vvn.SecurityMembers.Select(s => s).ToList(),
+
+                // Lista de crew completa
+                CrewDto = vvn.CrewMembers.Select(c => new PersonInfoDto
+                {
+                    Name = c.Name,
+                    CitizenId = c.Id.AsString(),
+                    Nationality = c.Nationality,
+                    Avaiable = c.Avaiable
+                }).ToList(),
+
+                ContainersInfo = vvn.CargoManifests.Select(cm => new CargoManifestDto
+                {
+                    Type = cm.Type,
+                    Containers = cm.Containers.Select(c => new ContainerDto
+                    {
+                        ContainerId = c.Id.AsString(),
+                        CargoType = c.CargoType,
+                        Contents = c.Contents,
+                        Bay = c.Bay,
+                        Row = c.Row,
+                        Tier = c.Tier
+                    }).ToList(),
+                    TotalContainers = cm.TotalContainers
+                }).ToList(),
+
+                ShippingAgentRepresentativeId = vvn.Representative.Id.AsString(),
                 DangerousCargo = vvn.DangerousCargo,
                 SpecialInstructions = vvn.SpecialInstructions,
-                CrewInfo = crewInfoDto,
-                ContainersInfo = containersDto,
-                ShippingAgentRepresentativeId = vvn.RepresentativeId?.AsString()
+                Status = vvn.Status
             };
         }
+
 
     }
 }
