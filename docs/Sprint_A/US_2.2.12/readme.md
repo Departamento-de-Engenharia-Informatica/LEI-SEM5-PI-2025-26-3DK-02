@@ -2,12 +2,14 @@
 
 ## 1. Context
 
-- As a Logistics Operator, I want to register and manage physical resources (create, update, deactivate), so that they can be accurately considered during planning and scheduling operations.
+ - As a Logistics Operator, I want to register and manage physical resources 
+(create, update, deactivate), so that they can be accurately considered during 
+planning and scheduling operations.
 
 ### 1.1 List of issues
-- Analysis: #67  
-- Design: #68  
-- Implement: #69  
+- Analysis: #67
+- Design: #68
+- Implement: #69
 - Test: #77  
 
 ---
@@ -18,90 +20,74 @@
 
 ### 2.1 Customer specifications and clarifications
 
-*From the specifications document:*  
+*From the specifications document:*
 
-**Resource Types & Categories:**
-- **Cranes:** Ship-to-shore (STS) cranes (fixed at docks), yard gantry cranes (mobile)
-- **Trucks:** Terminal tractors for container transport between docks, yards, and warehouses
-- **Other equipment:** Equipment directly involved in vessel and yard operations
+> Physical resources include cranes (ship-to-shore cranes fixed at docks, yard gantry cranes mobile), trucks (terminal tractors for container transport), and other equipment directly involved in vessel and yard operations.  
+> Each resource must have a unique alpha-numeric code as primary identifier and a clear description for identification.  
+> Operational capacity varies by resource type: cranes measure containers per hour, trucks measure containers per trip and average speed.  
+> Resources can be optionally associated with specific docks or storage areas (assigned area).  
+> Resources must track current availability status (active, inactive, under maintenance), setup time in minutes before operations, qualification requirements for staff certifications, and operational window for weekly availability periods.  
+> Deactivation/reactivation must preserve all historical data for audit and planning purposes.  
+> Resources must be searchable and filterable by code, description, resource type, and status.  
 
-**Core Resource Attributes:**
-- **Unique alpha-numeric code** - primary identifier
-- **Description** - clear identification of the resource
-- **Operational capacity** - type-dependent measurement:
-  - Cranes: containers per hour
-  - Trucks: containers per trip + average speed
-- **Assigned area** - optional association with specific docks or storage areas
+### 2.2 Acceptance Criteria:
 
-**Operational Properties:**
-- **Current availability status:** active, inactive, under maintenance
-- **Setup time** - preparation time in minutes before operations
-- **Qualification requirements** - staff certifications needed to operate the resource
-- **Operational window** - weekly availability periods (shifts, maintenance windows)
+- US2.2.12.1 Resources include cranes (fixed and mobile), trucks, and other equipment directly involved in vessel and yard operations.
+- US2.2.12.2 Each resource must have a unique alpha-numeric code and a description.
+- US2.2.12.3 Each resource must store its operational capacity, which varies according to the kind of resource, and, if any, the assigned area (e.g., Dock A, Yard B).
+- US2.2.12.4 Additional properties must include: current availability status (active, inactive, under maintenance), setup time (in minutes) if relevant before starting operations, and staff qualification requirements ensuring only properly certified staff can be scheduled with the resource.
+- US2.2.12.5 Deactivation/reactivation must not delete resource data but preserve it for audit and historical planning purposes.
+- US2.2.12.6 Resources must be searchable and filterable by code, description, kind of resource, status.
+- US2.2.12.7 The system must indicate the success or failure of the operation.
 
-**Management Rules:**
-- **Deactivation/reactivation** preserves all historical data for audit and planning
-- **Search and filtering** by code, description, resource type, status, and location
+### 2.3 Dependencies/References:
 
-### 2.2 Acceptance Criteria
-
-- **US2.2.12.1** Resources include cranes (fixed and mobile), trucks, and other equipment directly involved in
-vessel and yard operations..  
-- **US2.2.12.2** Each resource must have a unique alpha-numeric code and a description.   
-- **US2.2.12.3** Each resource must store its operational capacity, which varies according to the kind of
-resource, and, if any, the assigned area (e.g., Dock A, Yard B).  
-- **US2.2.12.4** Additional properties must include:
-  - Current availability status (active, inactive, under maintenance).
-  - Setup time (in minutes), if relevant, before starting operations.
-  - (Staff) Qualification requirements, ensuring only properly certified staff can be
-scheduled with the resource  
-- **US2.2.12.5** Deactivation/reactivation must not delete resource data but preserve it for audit and
-historical planning purposes.  
-- **US2.2.12.6** Resources must be searchable and filterable by code, description, kind of resource, status.  
-
-### 2.3 Dependencies/References
-
-- **US2.2.11** Register and manage operating staff members (staff must match qualification requirements).  
-- **US2.2.13** Register and manage qualifications (resources require qualification references).  
-- **US2.2.4** Register and update storage areas (resources may be assigned to these areas).  
+- **US2.2.11** - Register and manage operating staff members (staff must match qualification requirements).
+- **US2.2.13** - Register and manage qualifications (resources require qualification references).
+- **US2.2.4** - Register and update storage areas (resources may be assigned to these areas).
 
 ### 2.4 Input and Output Data
 
 **Input/Output data**
 
 *Typed data:*
-- Resource Code 
-- Description 
-- Kind of Resource 
-- Operational Capacity 
-- Status 
-- Setup Time 
-- Assigned Area 
+- Resource Code (string, unique alpha-numeric identifier)
+- Description (string)
+- Type (enum: Crane, Truck, Equipment, Other)
+- Operational Capacity (integer)
+- Status (enum: Active, Inactive, UnderMaintenance)
+- Setup Time (integer, minutes, optional)
+- Assigned Area (Guid, optional)
 
 *Selected data:*
-- Qualification Requirements 
+- Required Qualifications (list of qualification names/IDs)
 
 **Output Data:**
-- Success or failure message of the operation.  
-- List of resources filtered/searched by code, kind, or status.  
+- Success or failure message of the operation.
+- Created/Updated resource information including all attributes, qualifications, and active status.
+- List of resources filtered/searched by code, type, or status.
 
 ### 2.5 System Sequence Diagram (SSD)
 
-[System Sequence Diagram (SSD)](docs/US_2.2.12/svg/SSD.svg)
+![System Sequence Diagram](C4_Diagrams/svg/SystemSequenceDiagram.svg)
 
 ---
 
 ## 3. Analysis
 
-To register and manage resources, the following must be considered:
+To register and manage physical resources, the following must be considered:
 
-- Every resource must have a unique code for identification and tracking.  
-- Operational capacity varies depending on the resource type and determines workload limits.  
-- Resources are optionally associated with physical areas (e.g., docks or yards).  
-- Setup time impacts scheduling and must be recorded.  
-- Qualification requirements ensure only authorized staff can operate each resource.  
-- Deactivation does not remove data but marks the resource as inactive to maintain historical integrity.  
-- The system must allow filtering and searching resources for planning and allocation.  
+- A physical resource must always contain **code, description, type, operational capacity, and status**.
+- Resources must be **active by default** when created with Status = Active.
+- Updating a resource must only be possible if it is **active**.
+- The system must support different **resource types**: Crane, Truck, Equipment, Other.
+- **Operational capacity** varies by resource type and determines workload limits.
+- Resources can be **optionally associated with areas** (docks or storage areas).
+- **Setup time** impacts scheduling and must be recorded when relevant.
+- **Qualification requirements** ensure only authorized staff can operate each resource.
+- Deactivation must not remove the resource record but mark it as **inactive** to preserve audit data.
+- Resources must be searchable and filterable by **code, description, type, and status**.
+- The system must ensure **referential integrity** between resources, areas, and qualifications.  
 
 ---
 
@@ -109,42 +95,66 @@ To register and manage resources, the following must be considered:
 
 ### 4.1 Rationale
 
-| Interaction ID | Responsibility Question                            | Responsible Class           | Justification with SOLID Principles                                                |
-|----------------|----------------------------------------------------|-----------------------------|------------------------------------------------------------------------------------|
-| R1             | Who initiates resource management actions?         | `ResourceController`        | Handles incoming HTTP requests. *(SRP: UI/API responsibility)*                     |
-| R2             | Who coordinates the create/update/deactivate flow? | `ResourceService`           | Coordinates business logic and persistence. *(SRP: business flow)*                 |
-| R3             | Who represents the resource entity?                | `Resource`                  | Encapsulates resource attributes and business rules. *(SRP: domain model)*         |
-| R4             | Who persists resources in the database?            | `ResourceRepository`        | Manages storage and retrieval. *(SRP: persistence)*                                |
-| R5             | Who defines the resource identity?                 | `ResourceCode`              | Encapsulates code uniqueness logic. *(SRP: identity management)*                   |
-| R6             | Who manages resource-qualification associations?   | `ResourceQualification`     | Links resources to qualification requirements. *(SRP: relationship entity)*        |
-| R7             | Who ensures atomic transactions?                   | `UnitOfWork`                | Commits all changes atomically. *(SRP: transaction management)*                    |
+| Interaction ID | Responsibility Question                              | Responsible Class              | Justification with SOLID Principles                                                                                   |
+|----------------|------------------------------------------------------|--------------------------------|-----------------------------------------------------------------------------------------------------------------------|
+| R1             | Who initiates resource management actions?           | `PhysicalResourceController`   | The API controller handles incoming HTTP requests. **(SRP: UI/API responsibility)**                                   |
+| R2             | Who coordinates the create/update/deactivate flow?   | `PhysicalResourceService`      | Service layer coordinates domain logic and persistence. **(SRP: business flow responsibility, DIP: uses abstractions)**|
+| R3             | Who represents the resource entity?                  | `PhysicalResource`             | Encapsulates attributes and business rules. **(SRP: domain model responsibility; OCP: can evolve without modification)**|
+| R4             | Who persists resources in the database?              | `PhysicalResourceRepository`   | Responsible for storing and retrieving entities. **(SRP: persistence responsibility; LSP: interchangeable repos)**     |
+| R5             | Who defines the resource identity?                   | `PhysicalResourceId`           | Strongly-typed identity for physical resources. **(SRP: encapsulates identity logic)**                                 |
+| R6             | Who ensures transaction consistency?                 | `UnitOfWork`                   | Commits changes atomically. **(SRP: transaction management responsibility)**                                           |
+
+---
 
 ### 4.2 Explanation of SOLID Principles Applied
 
 **Single Responsibility Principle (SRP)**  
-- `Resource` encapsulates state and rules for physical resources.  
-- `ResourceService` handles orchestration and validation.  
-- `ResourceRepository` isolates persistence logic.  
+- `PhysicalResource` only holds business rules and state.  
+- `PhysicalResourceService` only coordinates business logic and calls repositories.  
+- `PhysicalResourceRepository` only handles persistence.  
 
 **Open/Closed Principle (OCP)**  
-- New resource types or properties can be added without altering existing code.  
+- `PhysicalResource` can evolve with new resource types or attributes without breaking existing logic.  
+- Service can be extended with new queries (e.g., filter by assigned area) without modifying core code.  
 
 **Liskov Substitution Principle (LSP)**  
-- Specialized resources (e.g., `FixedCrane`, `MobileCrane`) can extend `Resource` safely.  
+- Repository interfaces (`IPhysicalResourceRepository`) can be replaced with other implementations (e.g., mock, in-memory, EF Core).  
 
 **Interface Segregation Principle (ISP)**  
-- Repositories and services expose specific interfaces for resource management and searching.  
+- Repository exposes only the operations needed for resource management, avoiding bloated interfaces.  
 
 **Dependency Inversion Principle (DIP)**  
-- Higher-level components depend on abstractions (`IResourceRepository`, `IQualificationService`).  
+- `PhysicalResourceService` depends on repository **interfaces**, not concrete classes, ensuring flexibility and testability.  
 
-### 4.3 Sequence Diagram (SD)
+---
 
-[Sequence Diagram (SD)](docs/US_2.2.12/svg/SD.svg)
+### 4.3 Sequence Diagrams (SD)
+
+#### 4.3.1 Create Physical Resource
+
+![Sequence Diagram - Create](C4_Diagrams/svg/SequenceDiagram.svg)
+
+#### 4.3.2 Update Physical Resource
+
+![Sequence Diagram - Update](C4_Diagrams/svg/SequenceDiagram_Update.svg)
 
 ### 4.4 Class Diagram (CD)
 
-[Class Diagram (CD)](docs/US_2.2.12/svg/CD.svg) 
+![Class Diagram](C4_Diagrams/svg/ClassDiagram.svg)
+
+### 4.5 C4 Diagrams
+
+#### 4.5.1 Context Diagram
+
+![C4 Context Diagram](C4_Diagrams/svg/Context.svg)
+
+#### 4.5.2 Container Diagram
+
+![C4 Container Diagram](C4_Diagrams/svg/Container.svg)
+
+#### 4.5.3 Component Diagram
+
+![C4 Component Diagram](C4_Diagrams/svg/Component.svg)
 
 ---
 

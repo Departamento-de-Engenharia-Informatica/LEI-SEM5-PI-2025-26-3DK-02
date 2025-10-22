@@ -33,11 +33,7 @@ namespace DDDSample1.Domain.PhysicalResources
         public List<string> RequiredQualifications { get; private set; } = new();
         public bool Active { get; private set; }
 
-        private PhysicalResource()
-        {
-            Code = string.Empty;
-            Description = string.Empty;
-        }
+        private PhysicalResource() { }
 
         public PhysicalResource(string code, string description, ResourceType type, int operationalCapacity,
             Guid? assignedAreaId = null, int? setupTimeMinutes = null, IEnumerable<string>? requiredQualifications = null)

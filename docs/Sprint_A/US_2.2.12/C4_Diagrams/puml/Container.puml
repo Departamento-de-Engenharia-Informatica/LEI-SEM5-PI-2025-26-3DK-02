@@ -1,0 +1,25 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title C4 - Nível 2: Container Diagram (Physical Resources)
+
+Person(operator, "Logistics Operator", "Gestor de recursos físicos")
+
+System_Boundary(system, "Port Management System") {
+    Container(api, "ASP.NET Core API", ".NET 6", "Expõe API REST para gestão de Physical Resources")
+    Container(service, "Service Layer", "C#", "Lógica de negócio para Physical Resources")
+    Container(repository, "Repository Layer", "Entity Framework Core", "Acesso e persistência de dados")
+    ContainerDb(db, "SQL Server", "Database", "Armazena Physical Resources, relacionamentos e histórico")
+}
+
+System_Ext(maintenance, "Maintenance Management System", "Sistema de gestão de manutenção")
+System_Ext(iot, "IoT Sensor Platform", "Plataforma de sensores")
+
+Rel(operator, api, "Gestão de recursos", "HTTPS/REST")
+Rel(api, service, "Invoca operações de negócio")
+Rel(service, repository, "Lê/Escreve dados")
+Rel(repository, db, "SQL Queries")
+Rel(api, maintenance, "Status de manutenção", "HTTPS/REST")
+Rel(api, iot, "Dados de sensores", "MQTT/WebSocket")
+
+@enduml

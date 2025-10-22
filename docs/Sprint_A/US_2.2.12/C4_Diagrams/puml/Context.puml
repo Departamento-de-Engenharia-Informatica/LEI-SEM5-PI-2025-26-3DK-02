@@ -1,0 +1,15 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+title C4 - Nível 1: Context Diagram (Physical Resources)
+
+Person(operator, "Logistics Operator", "Regista e gere Physical Resources")
+System(system, "Port Management System", "Gerencia recursos físicos do porto (cranes, trucks, equipment)")
+System_Ext(maintenance, "Maintenance Management System", "Sistema de gestão de manutenção de equipamentos")
+System_Ext(iot, "IoT Sensor Platform", "Plataforma de sensores IoT para monitorização em tempo real")
+
+Rel(operator, system, "Criar/Atualizar/Desativar Physical Resources")
+Rel(system, maintenance, "Sincronizar status de manutenção", "HTTPS/REST API")
+Rel(system, iot, "Receber dados de sensores e telemetria", "MQTT/WebSocket")
+
+@enduml
