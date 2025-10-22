@@ -64,6 +64,10 @@ that (un)loading and storage operations can be assigned to the correct locations
 
 ### 2.5 System Sequence Diagram (SSD)
 
+![System Sequence Diagram](C4_Diagrams/svg/SystemSequenceDiagram.svg)
+
+---
+
 ## 3. Analysis
 
 To register and update storage areas, the following must be considered:
@@ -116,5 +120,29 @@ To register and update storage areas, the following must be considered:
 
 **Dependency Inversion Principle (DIP)**  
 - `StorageAreaService` depends on repository **interfaces**, not concrete classes, ensuring flexibility and testability.  
+
+---
+
+### 4.3 Sequence Diagram (SD)
+
+![Sequence Diagram](C4_Diagrams/svg/SequenceDiagram.svg)
+
+### 4.4 Class Diagram (CD)
+
+![Class Diagram](C4_Diagrams/svg/CD.svg)
+
+### 4.5 C4 Diagrams
+
+#### 4.5.1 Context Diagram
+
+![C4 Context Diagram](C4_Diagrams/svg/Context.svg)
+
+#### 4.5.2 Container Diagram
+
+![C4 Container Diagram](C4_Diagrams/svg/Container.svg)
+
+#### 4.5.3 Component Diagram
+
+![C4 Component Diagram](C4_Diagrams/svg/Component.svg)
 
 ---

@@ -1,0 +1,35 @@
+@startuml
+title SSD – Register and Update Storage Areas
+
+actor "Port Authority Officer" as Officer
+participant ":System" as System
+
+activate Officer
+
+== Create Storage Area ==
+Officer -> System: createStorageArea(CreatingStorageAreaDto)
+activate System
+System --> Officer: success(StorageAreaDto) / error(validation message)
+deactivate System
+
+== Update Storage Area ==
+Officer -> System: updateStorageArea(id, UpdatingStorageAreaDto)
+activate System
+System --> Officer: success(updated StorageAreaDto) / error(not found or validation)
+deactivate System
+
+== Inactivate Storage Area ==
+Officer -> System: inactivateStorageArea(id)
+activate System
+System --> Officer: success(StorageAreaDto) / error(not found)
+deactivate System
+
+== List All Storage Areas ==
+Officer -> System: getAllStorageAreas()
+activate System
+System --> Officer: list<StorageAreaDto>
+deactivate System
+
+deactivate Officer
+
+@enduml

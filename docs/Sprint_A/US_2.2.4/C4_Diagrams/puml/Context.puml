@@ -1,0 +1,13 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+title C4 - Nível 1: Context Diagram (Storage Areas)
+
+Person(officer, "Port Authority Officer", "Registra e atualiza Storage Areas")
+System(system, "Port Management System", "Gerencia as áreas de armazenamento e docks do porto")
+System_Ext(gis, "Geographic Information System", "Fornece dados de localização e distâncias entre docks e áreas de armazenamento")
+
+Rel(officer, system, "Criar/Atualizar/Consultar Storage Areas")
+Rel(system, gis, "Consultar coordenadas e distâncias", "HTTPS/REST API")
+
+@enduml

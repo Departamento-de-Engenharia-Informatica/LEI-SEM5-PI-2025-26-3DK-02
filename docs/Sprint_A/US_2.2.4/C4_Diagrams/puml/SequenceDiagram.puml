@@ -1,0 +1,49 @@
+@startuml
+title SD – Create Storage Area
+
+actor "Port Authority Officer" as Officer
+
+participant "StorageAreaController" as Controller
+participant "StorageAreaService" as Service
+participant "StorageArea" as Entity
+participant "IStorageAreaRepository" as Repo
+participant "UnitOfWork" as UoW
+participant "Database" as DB
+
+Officer -> Controller: POST /api/storagearea {CreatingStorageAreaDto}
+activate Controller
+
+Controller -> Service: AddAsync(dto)
+activate Service
+
+Service -> Entity: new StorageArea(code, description, location, type, maxCapacity, portScope, servedDocks)
+activate Entity
+Entity -> Entity: Validate business rules
+Entity --> Service: storageArea instance
+deactivate Entity
+
+Service -> Repo: AddAsync(storageArea)
+activate Repo
+Repo -> DB: INSERT INTO StorageAreas (...)
+activate DB
+DB --> Repo: Insert OK (record with Id)
+deactivate DB
+Repo --> Service: Persisted entity
+deactivate Repo
+
+Service -> UoW: CommitAsync()
+activate UoW
+UoW -> DB: SaveChanges()
+activate DB
+DB --> UoW: Commit OK
+deactivate DB
+UoW --> Service: Commit OK
+deactivate UoW
+
+Service --> Controller: StorageAreaDto
+deactivate Service
+
+Controller --> Officer: 201 Created {StorageAreaDto}
+deactivate Controller
+
+@enduml
