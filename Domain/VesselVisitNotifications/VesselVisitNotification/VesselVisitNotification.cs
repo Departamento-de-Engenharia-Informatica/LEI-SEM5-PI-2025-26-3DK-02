@@ -83,10 +83,7 @@ namespace DDDSample1.Domain.VesselVisitNotifications
         {
             this.SpecialInstructions = specialInstructions;
         }
-        public void ChangeStatus()
-        {
-            this.Status = "submitted";
-        }
+        
 
         public bool CanBeUpdated()
         {

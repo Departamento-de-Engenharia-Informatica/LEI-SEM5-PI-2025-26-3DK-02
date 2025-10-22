@@ -176,6 +176,98 @@ namespace DDDSample1.Domain.VesselVisitNotifications
             return ToDTO(vvn);
         }
 
+        public async Task<VesselVisitNotificationDto> UpdateAsync(
+    VesselVisitNotificationID id, 
+    UpdateVesselVisitNotificationDto dto)
+{
+    var vvn = await _repo.GetByIdAsync(id);
+    
+    if (vvn == null)
+        throw new BusinessRuleValidationException($"Notification with id {id.AsGuid()} not found.");
+
+    
+    CrewInfo crewInfo = null;
+    if (dto.CrewInfo != null)
+    {
+        
+        var captainId = dto.CrewInfo.Captain;
+        
+        
+        PersonInfoDto captainDto = dto.CrewInfo.ListPerson?
+            .FirstOrDefault(p => p.CitizenId == captainId);
+        
+        PersonInfo captain = null;
+        if (captainId != null)
+        {
+            
+            captain = await _repo_person.GetByIdAsync(new PersonInfoId(captainId));
+            
+            
+            if (captain == null && captainDto != null)
+            {
+                captain = new PersonInfo(
+                    captainDto.Name, 
+                    captainDto.CitizenId, 
+                    captainDto.Nationality
+                );
+                await _repo_person.AddAsync(captain);
+            }
+        }
+
+        
+        crewInfo = new CrewInfo(captain, dto.CrewInfo.CrewCount);
+
+        
+        if (dto.CrewInfo.Security != null)
+        {
+            foreach (var memberId in dto.CrewInfo.Security)
+            {
+                var member = await _repo_person.GetByIdAsync(new PersonInfoId(memberId));
+                
+                if (member == null)
+                {
+                    var memberDto = dto.CrewInfo.ListPerson?
+                        .FirstOrDefault(p => p.CitizenId == memberId);
+                    
+                    if (memberDto != null)
+                    {
+                        member = new PersonInfo(
+                            memberDto.Name, 
+                            memberDto.CitizenId, 
+                            memberDto.Nationality
+                        );
+                        await _repo_person.AddAsync(member);
+                    }
+                }
+                
+                if (member != null)
+                {
+                    crewInfo.AddSecurityMember(member);
+                }
+            }
+        }
+    }
+
+    
+    vvn.Update(
+        dto.ETA,
+        dto.ETD,
+        crewInfo,
+        dto.DangerousCargo,
+        dto.SpecialInstructions
+    );
+
+    
+    if (dto.ShouldSubmit)
+    {
+        vvn.SubmitForApproval();
+    }
+
+    await _unitOfWork.CommitAsync();
+
+    return ToDTO(vvn);
+}
+
         private VesselVisitNotificationDto ToDTO(VesselVisitNotification vvn)
         {
             var crewInfoDto = new CrewInfoDto
@@ -245,7 +337,7 @@ namespace DDDSample1.Domain.VesselVisitNotifications
                 Id = vvn.Id.AsString(),
                 ETA = vvn.ETA,
                 ETD = vvn.ETD,
-                Status = vvn.Status,
+                Status = vvn.Status.ToString(),
                 DangerousCargo = vvn.DangerousCargo,
                 SpecialInstructions = vvn.SpecialInstructions,
                 CrewInfo = crewInfoDto,
