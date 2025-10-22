@@ -22,6 +22,8 @@ using DDDSample1.Domain.PhysicalResources;
 using DDDSample1.Infrastructure.PhysicalResources;
 
 using System.Collections.Generic;
+using System.Linq;
+using System;
 
 namespace DDDSample1.Infrastructure
 {
@@ -97,6 +99,13 @@ namespace DDDSample1.Infrastructure
             modelBuilder.ApplyConfiguration(new ShippingAgentRepresentativeEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new OperatingStaffEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new PhysicalResourceEntityTypeConfiguration());
+            
+            modelBuilder.Entity<VesselVisitNotification>()
+                .Property(v => v.SecurityMembers)
+                .HasConversion(
+                    v => string.Join(';', v),          
+                    v => v.Split(';', StringSplitOptions.RemoveEmptyEntries).ToList()
+                );
 
             // Configuração da relação muitos-para-muitos
             modelBuilder.Entity<Dock>()

@@ -18,8 +18,7 @@ namespace DDDSample1.Domain.VesselVisitNotifications
 
         public string Captain { get; private set; }
         
-        [NotMapped]
-        public List<string> SecurityMembers { get; private set; } = new List<string>();
+        public List<string> SecurityMembers { get; set; } = new List<string>();
 
         public List<PersonInfo> CrewMembers { get; private set; } = new List<PersonInfo>();
 

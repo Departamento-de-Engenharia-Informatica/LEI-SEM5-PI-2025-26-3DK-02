@@ -9,5 +9,13 @@
       <jdbc-url>Server=(localdb)\mssqllocaldb;Database=DDDSample1DB;Trusted_Connection=True;</jdbc-url>
       <working-dir>$ProjectFileDir$</working-dir>
     </data-source>
+    <data-source source="LOCAL" name="Microsoft SQL Server (JetBrains)" uuid="56ade2ad-162e-4bbf-9e59-2ff8824445db">
+      <driver-ref>sqlserver.jb</driver-ref>
+      <synchronize>true</synchronize>
+      <configured-by-url>true</configured-by-url>
+      <jdbc-driver>com.jetbrains.jdbc.sqlserver.SqlServerDriver</jdbc-driver>
+      <jdbc-url>Server=vsgate-s1.dei.isep.ipp.pt,10850;Database=DDDSample1DB;User Id=sa;Password=UJyQunq44w==Xm0a5;TrustServerCertificate=True;MultipleActiveResultSets=true;</jdbc-url>
+      <working-dir>$ProjectFileDir$</working-dir>
+    </data-source>
   </component>
 </project>

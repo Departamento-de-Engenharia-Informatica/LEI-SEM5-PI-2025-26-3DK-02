@@ -182,8 +182,7 @@ namespace DDDSample1.Domain.VesselVisitNotifications
                 ETD = vvn.ETD,
                 CaptainId = vvn.Captain,
                 
-                // Aqui transforma os objetos de segurança em lista de IDs
-                SecurityMembersIds = vvn.SecurityMembers.Select(s => s).ToList(),
+                SecurityMembersIds = vvn.SecurityMembers?.Select(s => s).ToList() ?? new List<string>(),
 
                 // Lista de crew completa
                 CrewDto = vvn.CrewMembers.Select(c => new PersonInfoDto

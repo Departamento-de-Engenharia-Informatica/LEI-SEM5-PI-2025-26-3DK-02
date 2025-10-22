@@ -194,6 +194,50 @@ namespace DDDNetCore.Migrations
                     b.ToTable("OperatingStaff");
                 });
 
+            modelBuilder.Entity("DDDSample1.Domain.PhysicalResources.PhysicalResource", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid?>("AssignedAreaId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("OperationalCapacity")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RequiredQualifications")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("SetupTimeMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("PhysicalResource");
+                });
+
             modelBuilder.Entity("DDDSample1.Domain.Products.Product", b =>
                 {
                     b.Property<Guid>("Id")
@@ -443,6 +487,9 @@ namespace DDDNetCore.Migrations
 
                     b.Property<string>("RepresentativeId1")
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("SecurityMembers")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("SpecialInstructions")
                         .HasColumnType("nvarchar(max)");
