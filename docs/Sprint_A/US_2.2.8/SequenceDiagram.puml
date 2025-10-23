@@ -87,6 +87,9 @@ deactivate VVN
 ' --- Cargo Manifest
 alt Cargo Manifest Exist
     loop MAX 2
+        Service -> Service : ContainersListNotNull
+        Service --> Controller: Error "Containers Can't Be Null" [if invalid]
+        
         loop
             Service -> Cont** : Create(ContainerId, CargoType, Contents, Bay, Row, Tier)
             activate Cont
