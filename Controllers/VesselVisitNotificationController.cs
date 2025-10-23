@@ -58,5 +58,100 @@ namespace DDDSample1.Controllers
                 return StatusCode(500, new { Message = ex.Message });
             }
         }
+        
+        [HttpPut("{id}/etaetd")]
+        public async Task<ActionResult<VesselVisitNotificationDto>> UpdateETAETD(
+            Guid id, 
+            [FromBody] UpdateETAETDDTO dto)
+        {
+            try
+            {
+                var updated = await _service.UpdateETAETDAsync(id, dto.ETA, dto.ETD);
+                return Ok(updated);
+            }
+            catch (BusinessRuleValidationException ex)
+            {
+                return BadRequest(new { Message = ex.Message });
+            }
+        }
+
+
+        [HttpPut("{id}/special-instructions")]
+        public async Task<ActionResult<VesselVisitNotificationDto>> UpdateSpecialInstructions(Guid id, [FromBody] string instructions)
+        {
+            try
+            {
+                var updated = await _service.UpdateSpecialInstructionsAsync(id, instructions);
+                return Ok(updated);
+            }
+            catch (BusinessRuleValidationException ex)
+            {
+                return BadRequest(new { Message = ex.Message });
+            }
+        }
+
+        [HttpPut("{id}/toggle-dangerous-cargo")]
+        public async Task<ActionResult<VesselVisitNotificationDto>> ToggleDangerousCargo(Guid id)
+        {
+            try
+            {
+                var updated = await _service.ToggleDangerousCargoAsync(id);
+                return Ok(updated);
+            }
+            catch (BusinessRuleValidationException ex)
+            {
+                return BadRequest(new { Message = ex.Message });
+            }
+        }
+        
+        [HttpPost("{id}/cargo-manifests")]
+        public async Task<ActionResult<VesselVisitNotificationDto>> AddCargoManifest(Guid id, [FromBody] CargoManifestDto dto)
+        {
+            try
+            {
+                var updated = await _service.AddCargoManifestAsync(id, dto);
+                return Ok(updated);
+            }
+            catch (BusinessRuleValidationException ex)
+            {
+                return BadRequest(new { Message = ex.Message });
+            }
+        }
+
+        [HttpDelete("{id}/cargo-manifests/{type}")]
+        public async Task<ActionResult<VesselVisitNotificationDto>> RemoveCargoManifest(Guid id,string type)
+        {
+            try
+            {
+                var updated = await _service.RemoveCargoManifestAsync(id, type);
+                return Ok(updated);
+            }
+            catch (BusinessRuleValidationException ex)
+            {
+                return BadRequest(new { Message = ex.Message });
+            }
+        }
+        
+        [HttpPut("{id}/submit")]
+        public async Task<ActionResult<VesselVisitNotificationDto>> Submit(Guid id)
+        {
+            try
+            {
+                var updated = await _service.SubmitVesselVisitAsync(id);
+                return Ok(updated);
+            }
+            catch (BusinessRuleValidationException ex)
+            {
+                return BadRequest(new { Message = ex.Message });
+            }
+        }
+
     }
+    
+    public class UpdateETAETDDTO
+    {
+        public string ETA { get; set; }
+        public string ETD { get; set; }
+    }
+
 }

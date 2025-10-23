@@ -11,10 +11,8 @@
     <list default="true" id="f0a55021-34ea-46d6-9636-38ad1c2f6746" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/.idea.dddnetcore/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.dddnetcore/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Controllers/VesselVisitNotificationController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Controllers/VesselVisitNotificationController.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Domain/VesselVisitNotifications/VesselVisitNotification/IVesselVisitNotificationRepository.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Domain/VesselVisitNotifications/VesselVisitNotification/IVesselVisitNotificationRepository.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Domain/VesselVisitNotifications/VesselVisitNotification/VesselVisitNotification.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Domain/VesselVisitNotifications/VesselVisitNotification/VesselVisitNotification.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Domain/VesselVisitNotifications/VesselVisitNotificationService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Domain/VesselVisitNotifications/VesselVisitNotificationService.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Infraestructure/VesselVisitNotifications/VesselVisitNotificationRepository.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Infraestructure/VesselVisitNotifications/VesselVisitNotificationRepository.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/bin/Debug/netcoreapp5.0/DDDNetCore.dll" beforeDir="false" afterPath="$PROJECT_DIR$/bin/Debug/netcoreapp5.0/DDDNetCore.dll" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/bin/Debug/netcoreapp5.0/DDDNetCore.exe" beforeDir="false" afterPath="$PROJECT_DIR$/bin/Debug/netcoreapp5.0/DDDNetCore.exe" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/bin/Debug/netcoreapp5.0/DDDNetCore.pdb" beforeDir="false" afterPath="$PROJECT_DIR$/bin/Debug/netcoreapp5.0/DDDNetCore.pdb" afterDir="false" />
@@ -130,7 +128,7 @@
       <workItem from="1761117614109" duration="49000" />
       <workItem from="1761117742221" duration="595000" />
       <workItem from="1761118720391" duration="1416000" />
-      <workItem from="1761168135557" duration="5520000" />
+      <workItem from="1761168135557" duration="9352000" />
     </task>
     <task id="LOCAL-00001" summary="Almost finished the US2.2.4 and US2.2.11 #40 &amp; #75">
       <option name="closed" value="true" />
@@ -148,7 +146,15 @@
       <option name="project" value="LOCAL" />
       <updated>1761172709865</updated>
     </task>
-    <option name="localTasksCounter" value="3" />
+    <task id="LOCAL-00003" summary="implementation getById #8 #62">
+      <option name="closed" value="true" />
+      <created>1761173784316</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1761173784316</updated>
+    </task>
+    <option name="localTasksCounter" value="4" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -171,7 +177,8 @@
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
     <MESSAGE value="Almost finished the US2.2.4 and US2.2.11 #40 &amp; #75" />
     <MESSAGE value="implementation us2.2.8 #9 #66" />
-    <option name="LAST_COMMIT_MESSAGE" value="implementation us2.2.8 #9 #66" />
+    <MESSAGE value="implementation getById #8 #62" />
+    <option name="LAST_COMMIT_MESSAGE" value="implementation getById #8 #62" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

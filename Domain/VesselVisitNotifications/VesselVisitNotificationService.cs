@@ -161,6 +161,129 @@ namespace DDDSample1.Domain.VesselVisitNotifications
 
             return ToDTO(vvn);
         }
+        
+        public async Task<VesselVisitNotificationDto> UpdateETAETDAsync(Guid id, string newETA, string newETD)
+        {
+            var vvn = await _repo.GetByIdWithIncludesAsync(new VesselVisitNotificationID(id));
+            if (vvn.Status != "in progress")
+                throw new BusinessRuleValidationException(
+                    $"Cannot update VesselVisitNotification with status '{vvn.Status}'. Only 'in progress' is allowed."
+                );
+            if (vvn == null)
+                throw new BusinessRuleValidationException($"VesselVisitNotification with ID '{id}' not found.");
+
+            vvn.ChangeETA(newETA);
+            vvn.ChangeETD(newETD);
+
+            await _unitOfWork.CommitAsync();
+            return ToDTO(vvn);
+        }
+        
+        public async Task<VesselVisitNotificationDto> UpdateSpecialInstructionsAsync(Guid id, string instructions)
+        {
+            var vvn = await _repo.GetByIdWithIncludesAsync(new VesselVisitNotificationID(id));
+            if (vvn.Status != "in progress")
+                throw new BusinessRuleValidationException(
+                    $"Cannot update VesselVisitNotification with status '{vvn.Status}'. Only 'in progress' is allowed."
+                );
+            if (vvn == null)
+                throw new BusinessRuleValidationException($"VesselVisitNotification with ID '{id}' not found.");
+
+            vvn.ChangeSpecialInstructions(instructions);
+
+            await _unitOfWork.CommitAsync();
+            return ToDTO(vvn);
+        }
+        
+        public async Task<VesselVisitNotificationDto> ToggleDangerousCargoAsync(Guid id)
+        {
+            var vvn = await _repo.GetByIdWithIncludesAsync(new VesselVisitNotificationID(id));
+            if (vvn.Status != "in progress")
+                throw new BusinessRuleValidationException(
+                    $"Cannot update VesselVisitNotification with status '{vvn.Status}'. Only 'in progress' is allowed."
+                );
+            if (vvn == null)
+                throw new BusinessRuleValidationException($"VesselVisitNotification with ID '{id}' not found.");
+
+            vvn.ChangeDangerousCargo();
+
+            await _unitOfWork.CommitAsync();
+            return ToDTO(vvn);
+        }
+        
+        public async Task<VesselVisitNotificationDto> AddCargoManifestAsync(Guid id, CargoManifestDto cmDto)
+        {
+            var vvn = await _repo.GetByIdWithIncludesAsync(new VesselVisitNotificationID(id));
+            if (vvn.Status != "in progress")
+                throw new BusinessRuleValidationException(
+                    $"Cannot update VesselVisitNotification with status '{vvn.Status}'. Only 'in progress' is allowed."
+                );
+            if (vvn == null)
+                throw new BusinessRuleValidationException($"VesselVisitNotification with ID '{id}' not found.");
+
+            if (cmDto.Containers == null || cmDto.Containers.Count == 0)
+                throw new BusinessRuleValidationException("Containers list cannot be empty.");
+
+            var containers = new List<Container>();
+            foreach (var cDto in cmDto.Containers)
+            {
+                var container = await _repo_container.GetByIdAsync(new ContainerId(cDto.ContainerId));
+                if (container == null)
+                {
+                    container = new Container(cDto.ContainerId, cDto.CargoType, cDto.Contents, cDto.Bay, cDto.Row, cDto.Tier);
+                    await _repo_container.AddAsync(container);
+                }
+                containers.Add(container);
+            }
+
+            var manifest = new CargoManifest(cmDto.Type, containers, vvn);
+            vvn.AddCargoManifest(manifest);
+            await _repo_cargo.AddAsync(manifest);
+
+            await _unitOfWork.CommitAsync();
+            return ToDTO(vvn);
+        }
+
+        public async Task<VesselVisitNotificationDto> RemoveCargoManifestAsync(Guid id, string type)
+        {
+            var vvn = await _repo.GetByIdWithIncludesAsync(new VesselVisitNotificationID(id));
+
+            if (vvn == null)
+                throw new BusinessRuleValidationException($"VesselVisitNotification with ID '{id}' not found.");
+
+            if (vvn.Status != "in progress")
+                throw new BusinessRuleValidationException(
+                    $"Cannot update VesselVisitNotification with status '{vvn.Status}'. Only 'in progress' is allowed."
+                );
+
+            if (!Enum.TryParse<ManifestType>(type, true, out var manifestTypeEnum))
+                throw new BusinessRuleValidationException($"Invalid CargoManifest type '{type}'. Use 'Loading' or 'Unloading'.");
+
+            var manifest = vvn.CargoManifests.FirstOrDefault(m => m.Type == manifestTypeEnum);
+            if (manifest == null)
+                throw new BusinessRuleValidationException($"CargoManifest of type '{type}' not found.");
+
+            vvn.RemoveCargoManifest(manifest);
+            await _unitOfWork.CommitAsync();
+
+            return ToDTO(vvn);
+        }
+
+        public async Task<VesselVisitNotificationDto> SubmitVesselVisitAsync(Guid id)
+        {
+            var vvn = await _repo.GetByIdWithIncludesAsync(new VesselVisitNotificationID(id));
+            if (vvn.Status != "in progress")
+                throw new BusinessRuleValidationException(
+                    $"Cannot update VesselVisitNotification with status '{vvn.Status}'. Only 'in progress' is allowed."
+                );
+            if (vvn == null)
+                throw new BusinessRuleValidationException($"VesselVisitNotification with ID '{id}' not found.");
+
+            vvn.Submit(); 
+            await _unitOfWork.CommitAsync();
+
+            return ToDTO(vvn);
+        }
 
         private VesselVisitNotificationDto ToDTO(VesselVisitNotification vvn)
         {

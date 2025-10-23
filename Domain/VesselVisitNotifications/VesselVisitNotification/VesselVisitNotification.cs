@@ -75,16 +75,49 @@ namespace DDDSample1.Domain.VesselVisitNotifications
             CargoManifests.Add(manifest);
         }
 
+        public void RemoveCargoManifest(CargoManifest manifest)
+        {
+            CargoManifests.Remove(manifest);
+        }
+
         public void ChangeETD(string etd) => this.ETD = etd;
         public void ChangeETA(string eta) => this.ETA = eta;
         public void ChangeSpecialInstructions(string instructions) => this.SpecialInstructions = instructions;
+
+        public void ChangeDangerousCargo()
+        {
+            if (this.DangerousCargo)
+            {
+                this.DangerousCargo = false;
+            }
+            else
+            {
+                this.DangerousCargo = true;
+            }
+        }
+        
         public void Submit()
         {
-            this.Status = "submitted";    
+            this.Status = "Submitted";    
             foreach (PersonInfo person in CrewMembers)
             {
                 person.Avaiable = false;
             }
-        } 
+        }
+
+        public void InProgressAgain()
+        {
+            this.Status = "in progress";
+        }
+
+        public void SetRejected()
+        {
+            this.Status = "Rejected";
+        }
+
+        public void SetAccepted()
+        {
+            this.Status = "Accepted";
+        }
     }
 }
