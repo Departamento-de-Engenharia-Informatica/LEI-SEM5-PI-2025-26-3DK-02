@@ -36,12 +36,12 @@ As a Port Authority Officer, I want to review pending Vessel Visit Notifications
 ### 2.3 Dependencies/References
 
 - **2.2.8.** As a Shipping Agent Representative, I want to create/submit a Vessel Visit
-Notification, so that the vessel berthing and later (un)loading
-operations at the port are scheduled and planned in a space and timely
-manner.
+  Notification, so that the vessel berthing and later (un)loading
+  operations at the port are scheduled and planned in a space and timely
+  manner.
 - **2.2.3.** As a Port Authority Officer, I want to register and update docks, so that the
   system accurately reflects the docking capacity of the port.
-- 
+-
 
 ### 2.4 Input and Output Data
 
@@ -62,8 +62,6 @@ manner.
 - Audit log entry of decision
 - Dock assignment record
 - Triggered scheduling workflow for Logistics Operator
-
-### 2.5 System Sequence Diagram (SSD)
 
 
 ---
@@ -93,7 +91,7 @@ To review and approve/reject Vessel Visit Notifications, the following must be c
 | R4             | Who persists visit decisions?           | `VesselVisitRepository` | Stores and retrieves visit entities. *(SRP: persistence)*                          |
 | R5             | Who assigns docks?                      | `DockAssignmentService` | Applies algorithmic or manual dock assignment. *(SRP: domain logic)*               |
 | R6             | Who sends notifications?                | `NotificationService`   | Sends messages to agents. *(SRP: communication)*                                   |
-| R7             | Who logs decisions?                     | `AuditLogger`           | Records actions for traceability. *(SRP: logging responsibility)*                  |
+| R7             | Who logs decisions?                     | `DecisionLog`           | Records actions for traceability. *(SRP: logging responsibility)*                  |
 
 ### 4.2 Explanation of SOLID Principles Applied
 
@@ -102,13 +100,8 @@ To review and approve/reject Vessel Visit Notifications, the following must be c
 - `VisitReviewService` coordinates logic and calls other services.
 - `VesselVisitRepository` handles persistence.
 - `NotificationService` handles communication.
-- `AuditLogger` handles logging.
+- `DecisionLog` handles logging.
 
 **Open/Closed Principle (OCP)**
 - `VesselVisit` can evolve with new attributes.
 - `VisitReviewService` can be extended with new decision rules.
-
-
-### 4.3 Sequence Diagram (SD)
-
-### 4.4 Class Diagram (CD)

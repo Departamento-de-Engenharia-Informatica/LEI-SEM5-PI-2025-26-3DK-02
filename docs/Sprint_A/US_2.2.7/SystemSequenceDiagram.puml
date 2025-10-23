@@ -1,0 +1,30 @@
+@startuml
+title System Sequence Diagram – US_2.2.7
+
+actor "Port Authority Officer" as Officer
+participant "Vessel Visit Notification System" as System
+
+activate Officer
+
+' === View Pending Notifications ===
+Officer -> System: GetByStatus("submitted")
+activate System
+System --> Officer: List<VesselVisitNotificationDTO> / error
+deactivate System
+
+' === Approve a Notification ===
+Officer -> System: Approve(vvnId, ApproveVesselVisitNotificationDTO)
+activate System
+System --> Officer: Updated VesselVisitNotificationDTO / error
+deactivate System
+
+' === Reject a Notification ===
+Officer -> System: Reject(vvnId, RejectVesselVisitNotificationDTO)
+activate System
+System --> Officer: Updated VesselVisitNotificationDTO / error
+deactivate System
+
+deactivate System
+
+deactivate Officer
+@enduml

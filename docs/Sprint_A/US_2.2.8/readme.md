@@ -65,8 +65,6 @@ As a Shipping Agent Representative, I want to create/submit a Vessel Visit Notif
 - Validation errors (e.g., invalid container ID)
 - Notification status update
 
-### 2.5 System Sequence Diagram (SSD)
-
 ---
 
 ## 3. Analysis
