@@ -20,6 +20,7 @@ using DDDSample1.Infrastructure.OperatingStaff;
 using DDDSample1.Infrastructure.ShippingAgentRepresentativeConfiguration;
 using DDDSample1.Domain.PhysicalResources;
 using DDDSample1.Infrastructure.PhysicalResources;
+using DDDSample1.Domain.ShippingAgents;
 
 using System.Collections.Generic;
 using System.Linq;
@@ -61,6 +62,8 @@ namespace DDDSample1.Infrastructure
         {
 
         }
+
+        public DbSet<ShippingAgent> ShippingAgents { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
