@@ -1,0 +1,589 @@
+Index: Domain/VesselVisitNotifications/DecisionLog/VesselVisitDecisionLogId.cs
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/Domain/VesselVisitNotifications/DecisionLog/VesselVisitDecisionLogId.cs b/Domain/VesselVisitNotifications/DecisionLog/VesselVisitDecisionLogId.cs
+new file mode 100644
+--- /dev/null	(date 1761209817365)
++++ b/Domain/VesselVisitNotifications/DecisionLog/VesselVisitDecisionLogId.cs	(date 1761209817365)
+@@ -0,0 +1,34 @@
++using System;
++using DDDSample1.Domain.Shared;
++using Newtonsoft.Json;
++
++namespace DDDSample1.Domain.VesselVisitNotifications
++{
++    public class VesselVisitDecisionLogId : EntityId
++    {
++        [JsonConstructor]
++        public VesselVisitDecisionLogId(Guid value) : base(value)
++        {
++        }
++
++        public VesselVisitDecisionLogId(String value) : base(value)
++        {
++        }
++
++        override
++            protected  Object createFromString(String text){
++            return new Guid(text);
++        }
++
++        override
++            public String AsString(){
++            Guid obj = (Guid) base.ObjValue;
++            return obj.ToString();
++        }
++        
++       
++        public Guid AsGuid(){
++            return (Guid) base.ObjValue;
++        }
++    }
++}
+\ No newline at end of file
+Index: Domain/VesselVisitNotifications/DecisionLog/IVesselVisitDecisionLogRepository.cs
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/Domain/VesselVisitNotifications/DecisionLog/IVesselVisitDecisionLogRepository.cs b/Domain/VesselVisitNotifications/DecisionLog/IVesselVisitDecisionLogRepository.cs
+new file mode 100644
+--- /dev/null	(date 1761209817344)
++++ b/Domain/VesselVisitNotifications/DecisionLog/IVesselVisitDecisionLogRepository.cs	(date 1761209817344)
+@@ -0,0 +1,9 @@
++
++using DDDSample1.Domain.Shared;
++
++namespace DDDSample1.Domain.VesselVisitNotifications
++{
++    public interface IVesselVisitDecisionLogRepository: IRepository<VesselVisitDecisionLog, VesselVisitDecisionLogId>
++    {
++    }
++}
+\ No newline at end of file
+Index: Infraestructure/DecisionLog/VesselVisitDecisionLogEntityTypeConfiguration.cs
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/Infraestructure/DecisionLog/VesselVisitDecisionLogEntityTypeConfiguration.cs b/Infraestructure/DecisionLog/VesselVisitDecisionLogEntityTypeConfiguration.cs
+new file mode 100644
+--- /dev/null	(date 1761210605117)
++++ b/Infraestructure/DecisionLog/VesselVisitDecisionLogEntityTypeConfiguration.cs	(date 1761210605117)
+@@ -0,0 +1,42 @@
++using Microsoft.EntityFrameworkCore;
++using Microsoft.EntityFrameworkCore.Metadata.Builders;
++using DDDSample1.Domain.VesselVisitNotifications;
++using System.Text.Json;
++using System.Collections.Generic;
++using System;
++
++
++namespace DDDSample1.Infrastructure.VesselVisitNotifications
++{
++    internal class VesselVisitDecisionLogEntityTypeConfiguration : IEntityTypeConfiguration<VesselVisitDecisionLog>
++    {
++        public void Configure(EntityTypeBuilder<VesselVisitDecisionLog> builder)
++        {
++            builder.HasKey(b => b.Id);
++
++            builder.Property(b => b.Id)
++                .HasConversion(
++                    id => id.AsGuid(),          // Para o banco de dados
++                    value => new VesselVisitDecisionLogId(value) // Para a aplicação
++                );
++
++            builder.Property(d => d.OfficerId)
++                .IsRequired()
++                .HasMaxLength(100);
++
++            builder.Property(d => d.Decision)
++                .IsRequired()
++                .HasMaxLength(20);
++
++            builder.Property(d => d.Reason)
++                .HasMaxLength(500);
++
++            builder.Property(d => d.Timestamp)
++                .IsRequired();
++            
++            builder.HasOne<VesselVisitNotification>()
++                .WithMany(v => v.DecisionLogs)
++                .OnDelete(DeleteBehavior.Cascade);
++        }
++    }
++}
+Index: Infraestructure/DecisionLog/VesselVisitDecisionLogRepository.cs
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/Infraestructure/DecisionLog/VesselVisitDecisionLogRepository.cs b/Infraestructure/DecisionLog/VesselVisitDecisionLogRepository.cs
+new file mode 100644
+--- /dev/null	(date 1761210605165)
++++ b/Infraestructure/DecisionLog/VesselVisitDecisionLogRepository.cs	(date 1761210605165)
+@@ -0,0 +1,16 @@
++using DDDSample1.Domain.VesselVisitNotifications;
++using DDDSample1.Infrastructure.Shared;
++
++namespace DDDSample1.Infrastructure.VesselVisitNotifications
++{
++    public class VesselVisitDecisionLogRepository : BaseRepository<VesselVisitDecisionLog, VesselVisitDecisionLogId>, IVesselVisitDecisionLogRepository
++    {
++    
++        public VesselVisitDecisionLogRepository(DDDSample1DbContext context):base(context.VesselVisitDecisionLogs)
++        {
++           
++        }
++
++
++    }
++}
+\ No newline at end of file
+Index: Domain/VesselVisitNotifications/VesselVisitNotificationService.cs
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>using DDDSample1.Domain.Shared;\r\nusing DDDSample1.Domain.ShippingAgentRepresentative;\r\nusing System;\r\nusing System.Collections.Generic;\r\nusing System.Linq;\r\nusing System.Threading.Tasks;\r\n\r\nnamespace DDDSample1.Domain.VesselVisitNotifications\r\n{\r\n    public class VesselVisitNotificationService\r\n    {\r\n        private readonly IUnitOfWork _unitOfWork;\r\n        private readonly IVesselVisitNotificationRepository _repo;\r\n        private readonly IPersonInfoRepository _repo_person;\r\n        private readonly ICargoManifestRepository _repo_cargo;\r\n        private readonly IContainerRepository _repo_container;\r\n        private readonly IShippingAgentRepresentativeRepository _repo_representative;\r\n\r\n        public VesselVisitNotificationService(\r\n            IUnitOfWork unitOfWork,\r\n            IVesselVisitNotificationRepository repo,\r\n            IPersonInfoRepository repo_person,\r\n            ICargoManifestRepository repo_cargo,\r\n            IContainerRepository repo_container,\r\n            IShippingAgentRepresentativeRepository repo_representative)\r\n        {\r\n            _unitOfWork = unitOfWork;\r\n            _repo = repo;\r\n            _repo_person = repo_person;\r\n            _repo_cargo = repo_cargo;\r\n            _repo_container = repo_container;\r\n            _repo_representative = repo_representative;\r\n        }\r\n\r\n        public async Task<List<VesselVisitNotificationDto>> GetAllAsync()\r\n        {\r\n            var list = await _repo.GetAllWithIncludesAsync();\r\n            return list.Select(vvn => ToDTO(vvn)).ToList();\r\n        }\r\n\r\n        public async Task<VesselVisitNotificationDto> GetByIdAsync(VesselVisitNotificationID id)\r\n        {\r\n            var vvn = await _repo.GetByIdWithIncludesAsync(id);\r\n            if (vvn == null) return null;\r\n            return ToDTO(vvn);\r\n        }\r\n\r\n        public async Task<VesselVisitNotificationDto> AddAsync(CreatingVesselVisitNotificationDTO dto)\r\n        {\r\n            if (dto == null) \r\n                throw new BusinessRuleValidationException(\"DTO cannot be null.\");\r\n\r\n            if (string.IsNullOrWhiteSpace(dto.ShippingAgentRepresentativeId))\r\n                throw new BusinessRuleValidationException(\"Shipping Agent Representative ID is required.\");\r\n\r\n            var representative = await _repo_representative.GetByIdAsync(\r\n                new ShippingAgentRepresentativeId(dto.ShippingAgentRepresentativeId));\r\n        \r\n            if (representative == null)\r\n                throw new BusinessRuleValidationException(\r\n                    $\"Representative with ID '{dto.ShippingAgentRepresentativeId}' not found.\");\r\n\r\n            // Crew members\r\n            if (dto.CrewDto == null)\r\n                throw new BusinessRuleValidationException(\"CrewDto list is null!\");\r\n\r\n            var crewMembers = new List<PersonInfo>();\r\n            foreach (var crewDto in dto.CrewDto)\r\n            {\r\n                var person = await _repo_person.GetByIdAsync(new PersonInfoId(crewDto.CitizenId));\r\n                if (person == null)\r\n                {\r\n                    person = new PersonInfo(crewDto.Name, crewDto.CitizenId, crewDto.Nationality);\r\n                    await _repo_person.AddAsync(person);\r\n                } else if (person.Avaiable == false)\r\n                {\r\n                    throw new BusinessRuleValidationException(\r\n                        $\"Crew member with ID '{crewDto}' is already registered in a Vessel Visit Notification.\");\r\n                }\r\n                crewMembers.Add(person);\r\n            }\r\n        \r\n            // Captain\r\n            if (string.IsNullOrWhiteSpace(dto.CaptainId))\r\n                throw new BusinessRuleValidationException(\"CaptainId is null or empty.\");\r\n\r\n            var captain = crewMembers.FirstOrDefault(c => c.Id.AsString() == dto.CaptainId);\r\n            if (captain == null)\r\n            {\r\n                captain = await _repo_person.GetByIdAsync(new PersonInfoId(dto.CaptainId));\r\n                if (captain == null)\r\n                    throw new BusinessRuleValidationException($\"Captain with ID '{dto.CaptainId}' not found.\");\r\n            }\r\n\r\n            // Security members\r\n            if (dto.DangerousCargo && (dto.SecurityMembersIds == null || dto.SecurityMembersIds.Count == 0))\r\n                throw new BusinessRuleValidationException(\"Dangerous cargo requires a security team.\");\r\n\r\n            foreach (var memberId in dto.SecurityMembersIds)\r\n            {\r\n                var security = crewMembers.FirstOrDefault(c => c.Id.AsString() == memberId);\r\n                if (security == null)\r\n                {\r\n                    throw new BusinessRuleValidationException($\"Security member with ID '{memberId}' not found.\");\r\n                }\r\n            }\r\n            \r\n\r\n            // Cargo manifests\r\n            if (dto.ContainersInfo == null)\r\n                throw new BusinessRuleValidationException(\"ContainersInfo list is null.\");\r\n        \r\n            var vvn = new VesselVisitNotification(\r\n                dto.ETA,\r\n                dto.ETD,\r\n                dto.CaptainId,\r\n                dto.SecurityMembersIds,\r\n                dto.DangerousCargo,\r\n                dto.SpecialInstructions,\r\n                crewMembers,\r\n                representative\r\n            );\r\n\r\n            foreach (var cmDto in dto.ContainersInfo)\r\n            {\r\n                if (cmDto == null) \r\n                    throw new BusinessRuleValidationException(\"CargoManifest DTO is null.\");\r\n\r\n                if (cmDto.Containers == null)\r\n                    throw new BusinessRuleValidationException($\"Containers list in CargoManifest is null.\");\r\n\r\n                var containers = new List<Container>();\r\n                foreach (var cDto in cmDto.Containers)\r\n                {\r\n                    if (cDto == null)\r\n                        throw new BusinessRuleValidationException(\"Container DTO is null.\");\r\n\r\n                    var container = await _repo_container.GetByIdAsync(new ContainerId(cDto.ContainerId));\r\n                    if (container == null)\r\n                    {\r\n                        container = new Container(\r\n                            cDto.ContainerId,\r\n                            cDto.CargoType,\r\n                            cDto.Contents,\r\n                            cDto.Bay,\r\n                            cDto.Row,\r\n                            cDto.Tier\r\n                        );\r\n                        await _repo_container.AddAsync(container);\r\n                    }\r\n                    containers.Add(container);\r\n                }\r\n            \r\n                var cargoManifest = new CargoManifest(cmDto.Type, containers, vvn);\r\n                vvn.AddCargoManifest(cargoManifest);\r\n                await _repo_cargo.AddAsync(cargoManifest);\r\n            }\r\n\r\n            await _repo.AddAsync(vvn);\r\n            await _unitOfWork.CommitAsync();\r\n\r\n            return ToDTO(vvn);\r\n        }\r\n        \r\n        public async Task<VesselVisitNotificationDto> UpdateETAETDAsync(Guid id, string newETA, string newETD)\r\n        {\r\n            var vvn = await _repo.GetByIdWithIncludesAsync(new VesselVisitNotificationID(id));\r\n            if (vvn.Status != \"in progress\")\r\n                throw new BusinessRuleValidationException(\r\n                    $\"Cannot update VesselVisitNotification with status '{vvn.Status}'. Only 'in progress' is allowed.\"\r\n                );\r\n            if (vvn == null)\r\n                throw new BusinessRuleValidationException($\"VesselVisitNotification with ID '{id}' not found.\");\r\n\r\n            vvn.ChangeETA(newETA);\r\n            vvn.ChangeETD(newETD);\r\n\r\n            await _unitOfWork.CommitAsync();\r\n            return ToDTO(vvn);\r\n        }\r\n        \r\n        public async Task<VesselVisitNotificationDto> UpdateSpecialInstructionsAsync(Guid id, string instructions)\r\n        {\r\n            var vvn = await _repo.GetByIdWithIncludesAsync(new VesselVisitNotificationID(id));\r\n            if (vvn.Status != \"in progress\")\r\n                throw new BusinessRuleValidationException(\r\n                    $\"Cannot update VesselVisitNotification with status '{vvn.Status}'. Only 'in progress' is allowed.\"\r\n                );\r\n            if (vvn == null)\r\n                throw new BusinessRuleValidationException($\"VesselVisitNotification with ID '{id}' not found.\");\r\n\r\n            vvn.ChangeSpecialInstructions(instructions);\r\n\r\n            await _unitOfWork.CommitAsync();\r\n            return ToDTO(vvn);\r\n        }\r\n        \r\n        public async Task<VesselVisitNotificationDto> ToggleDangerousCargoAsync(Guid id)\r\n        {\r\n            var vvn = await _repo.GetByIdWithIncludesAsync(new VesselVisitNotificationID(id));\r\n            if (vvn.Status != \"in progress\")\r\n                throw new BusinessRuleValidationException(\r\n                    $\"Cannot update VesselVisitNotification with status '{vvn.Status}'. Only 'in progress' is allowed.\"\r\n                );\r\n            if (vvn == null)\r\n                throw new BusinessRuleValidationException($\"VesselVisitNotification with ID '{id}' not found.\");\r\n\r\n            vvn.ChangeDangerousCargo();\r\n\r\n            await _unitOfWork.CommitAsync();\r\n            return ToDTO(vvn);\r\n        }\r\n        \r\n        public async Task<VesselVisitNotificationDto> AddCargoManifestAsync(Guid id, CargoManifestDto cmDto)\r\n        {\r\n            var vvn = await _repo.GetByIdWithIncludesAsync(new VesselVisitNotificationID(id));\r\n            if (vvn.Status != \"in progress\")\r\n                throw new BusinessRuleValidationException(\r\n                    $\"Cannot update VesselVisitNotification with status '{vvn.Status}'. Only 'in progress' is allowed.\"\r\n                );\r\n            if (vvn == null)\r\n                throw new BusinessRuleValidationException($\"VesselVisitNotification with ID '{id}' not found.\");\r\n\r\n            if (cmDto.Containers == null || cmDto.Containers.Count == 0)\r\n                throw new BusinessRuleValidationException(\"Containers list cannot be empty.\");\r\n\r\n            var containers = new List<Container>();\r\n            foreach (var cDto in cmDto.Containers)\r\n            {\r\n                var container = await _repo_container.GetByIdAsync(new ContainerId(cDto.ContainerId));\r\n                if (container == null)\r\n                {\r\n                    container = new Container(cDto.ContainerId, cDto.CargoType, cDto.Contents, cDto.Bay, cDto.Row, cDto.Tier);\r\n                    await _repo_container.AddAsync(container);\r\n                }\r\n                containers.Add(container);\r\n            }\r\n\r\n            var manifest = new CargoManifest(cmDto.Type, containers, vvn);\r\n            vvn.AddCargoManifest(manifest);\r\n            await _repo_cargo.AddAsync(manifest);\r\n\r\n            await _unitOfWork.CommitAsync();\r\n            return ToDTO(vvn);\r\n        }\r\n\r\n        public async Task<VesselVisitNotificationDto> RemoveCargoManifestAsync(Guid id, string type)\r\n        {\r\n            var vvn = await _repo.GetByIdWithIncludesAsync(new VesselVisitNotificationID(id));\r\n\r\n            if (vvn == null)\r\n                throw new BusinessRuleValidationException($\"VesselVisitNotification with ID '{id}' not found.\");\r\n\r\n            if (vvn.Status != \"in progress\")\r\n                throw new BusinessRuleValidationException(\r\n                    $\"Cannot update VesselVisitNotification with status '{vvn.Status}'. Only 'in progress' is allowed.\"\r\n                );\r\n\r\n            if (!Enum.TryParse<ManifestType>(type, true, out var manifestTypeEnum))\r\n                throw new BusinessRuleValidationException($\"Invalid CargoManifest type '{type}'. Use 'Loading' or 'Unloading'.\");\r\n\r\n            var manifest = vvn.CargoManifests.FirstOrDefault(m => m.Type == manifestTypeEnum);\r\n            if (manifest == null)\r\n                throw new BusinessRuleValidationException($\"CargoManifest of type '{type}' not found.\");\r\n\r\n            vvn.RemoveCargoManifest(manifest);\r\n            await _unitOfWork.CommitAsync();\r\n\r\n            return ToDTO(vvn);\r\n        }\r\n\r\n        public async Task<VesselVisitNotificationDto> SubmitVesselVisitAsync(Guid id)\r\n        {\r\n            var vvn = await _repo.GetByIdWithIncludesAsync(new VesselVisitNotificationID(id));\r\n            if (vvn.Status != \"in progress\")\r\n                throw new BusinessRuleValidationException(\r\n                    $\"Cannot update VesselVisitNotification with status '{vvn.Status}'. Only 'in progress' is allowed.\"\r\n                );\r\n            if (vvn == null)\r\n                throw new BusinessRuleValidationException($\"VesselVisitNotification with ID '{id}' not found.\");\r\n\r\n            vvn.Submit(); \r\n            await _unitOfWork.CommitAsync();\r\n\r\n            return ToDTO(vvn);\r\n        }\r\n\r\n        private VesselVisitNotificationDto ToDTO(VesselVisitNotification vvn)\r\n        {\r\n            return new VesselVisitNotificationDto\r\n            {\r\n                Id = vvn.Id?.AsString() ?? string.Empty,\r\n                ETA = vvn.ETA,\r\n                ETD = vvn.ETD,\r\n                CaptainId = vvn.Captain ?? string.Empty,\r\n\r\n                SecurityMembersIds = vvn.SecurityMembers?.Select(s => s)?.ToList() ?? new List<string>(),\r\n\r\n                CrewDto = vvn.CrewMembers?.Select(c => new PersonInfoDto\r\n                {\r\n                    Name = c?.Name ?? string.Empty,\r\n                    CitizenId = c?.Id?.AsString() ?? string.Empty,\r\n                    Nationality = c?.Nationality ?? string.Empty,\r\n                    Avaiable = c?.Avaiable ?? false\r\n                }).ToList() ?? new List<PersonInfoDto>(),\r\n\r\n                ContainersInfo = vvn.CargoManifests?.Select(cm => new CargoManifestDto\r\n                {\r\n                    Type = cm?.Type ?? 0,\r\n                    Containers = cm?.Containers?.Select(c => new ContainerDto\r\n                    {\r\n                        ContainerId = c?.Id?.AsString() ?? string.Empty,\r\n                        CargoType = c?.CargoType ?? 0,\r\n                        Contents = c?.Contents ?? string.Empty,\r\n                        Bay = c?.Bay ?? 0,\r\n                        Row = c?.Row ?? 0,\r\n                        Tier = c?.Tier ?? 0\r\n                    }).ToList() ?? new List<ContainerDto>(),\r\n                    TotalContainers = cm?.TotalContainers ?? 0\r\n                }).ToList() ?? new List<CargoManifestDto>(),\r\n\r\n                ShippingAgentRepresentativeId = vvn.Representative?.Id?.AsString() ?? string.Empty,\r\n                DangerousCargo = vvn.DangerousCargo,\r\n                SpecialInstructions = vvn.SpecialInstructions ?? string.Empty,\r\n                Status = vvn.Status ?? string.Empty\r\n            };\r\n        }\r\n\r\n\r\n\r\n    }\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/Domain/VesselVisitNotifications/VesselVisitNotificationService.cs b/Domain/VesselVisitNotifications/VesselVisitNotificationService.cs
+--- a/Domain/VesselVisitNotifications/VesselVisitNotificationService.cs	(revision d39483391145fab81187d1b2c5d5ba64edda68f2)
++++ b/Domain/VesselVisitNotifications/VesselVisitNotificationService.cs	(date 1761212793511)
+@@ -4,6 +4,7 @@
+ using System.Collections.Generic;
+ using System.Linq;
+ using System.Threading.Tasks;
++using DDDSample1.Domain.Docks;
+ 
+ namespace DDDSample1.Domain.VesselVisitNotifications
+ {
+@@ -15,6 +16,7 @@
+         private readonly ICargoManifestRepository _repo_cargo;
+         private readonly IContainerRepository _repo_container;
+         private readonly IShippingAgentRepresentativeRepository _repo_representative;
++        private readonly IDockRepository _repo_dock;
+ 
+         public VesselVisitNotificationService(
+             IUnitOfWork unitOfWork,
+@@ -22,7 +24,8 @@
+             IPersonInfoRepository repo_person,
+             ICargoManifestRepository repo_cargo,
+             IContainerRepository repo_container,
+-            IShippingAgentRepresentativeRepository repo_representative)
++            IShippingAgentRepresentativeRepository repo_representative,
++            IDockRepository repo_dock)
+         {
+             _unitOfWork = unitOfWork;
+             _repo = repo;
+@@ -30,6 +33,7 @@
+             _repo_cargo = repo_cargo;
+             _repo_container = repo_container;
+             _repo_representative = repo_representative;
++            _repo_dock = repo_dock;
+         }
+ 
+         public async Task<List<VesselVisitNotificationDto>> GetAllAsync()
+@@ -281,10 +285,43 @@
+ 
+             vvn.Submit(); 
+             await _unitOfWork.CommitAsync();
++
++            return ToDTO(vvn);
++        }
++        
++        public async Task<VesselVisitNotificationDto> ApproveAsync(Guid id, ApproveVesselVisitNotificationDTO dto)
++        {
++            var vvn = await _repo.GetByIdWithIncludesAsync(new VesselVisitNotificationID(id));
++
++            if (vvn == null)
++                throw new BusinessRuleValidationException($"VesselVisitNotification with ID '{id}' not found.");
++            
++            var dock = _repo_dock.GetByIdAsync(new DockId(dto.AssignedDock));
++            if (dock == null)
++                throw new BusinessRuleValidationException($"Dock with ID '{dto.AssignedDock}' not found.");
++
++            vvn.Approve(dto.OfficerId, dto.AssignedDock);
++
++            await _unitOfWork.CommitAsync();
++
++            return ToDTO(vvn);
++        }
++
++        public async Task<VesselVisitNotificationDto> RejectAsync(Guid id, RejectVesselVisitNotificationDTO dto)
++        {
++            var vvn = await _repo.GetByIdWithIncludesAsync(new VesselVisitNotificationID(id));
++
++            if (vvn == null)
++                throw new BusinessRuleValidationException($"VesselVisitNotification with ID '{id}' not found.");
++
++            vvn.Reject(dto.OfficerId, dto.Reason);
++            
++            await _unitOfWork.CommitAsync();
+ 
+             return ToDTO(vvn);
+         }
+ 
++
+         private VesselVisitNotificationDto ToDTO(VesselVisitNotification vvn)
+         {
+             return new VesselVisitNotificationDto
+Index: Startup.cs
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>using Microsoft.AspNetCore.Builder;\r\nusing Microsoft.AspNetCore.Hosting;\r\nusing Microsoft.EntityFrameworkCore;\r\nusing Microsoft.Extensions.Configuration;\r\nusing Microsoft.Extensions.DependencyInjection;\r\nusing Microsoft.Extensions.Hosting;\r\nusing Microsoft.EntityFrameworkCore.Storage.ValueConversion;\r\nusing DDDSample1.Infrastructure;\r\nusing DDDSample1.Infrastructure.Categories;\r\nusing DDDSample1.Infrastructure.Products;\r\nusing DDDSample1.Infrastructure.Families;\r\nusing DDDSample1.Infrastructure.Shared;\r\nusing DDDSample1.Infrastructure.VesselTypes;\r\nusing DDDSample1.Infrastructure.Vessels;\r\nusing DDDSample1.Infrastructure.Docks;\r\nusing DDDSample1.Infrastructure.VesselVisitNotifications;\r\nusing DDDSample1.Domain.Shared;\r\nusing DDDSample1.Domain.Categories;\r\nusing DDDSample1.Domain.Products;\r\nusing DDDSample1.Domain.Families;\r\nusing DDDSample1.Domain.VesselTypes;\r\nusing DDDSample1.Domain.Vessels;\r\nusing DDDSample1.Domain.Docks;\r\nusing DDDSample1.Infrastructure.Docks;\r\nusing DDDSample1.Domain.Qualifications;\r\nusing DDDSample1.Infrastructure.Qualifications;\r\nusing DDDSample1.Domain.VesselVisitNotifications;\r\nusing DDDSample1.Infrastructure.StorageAreas;\r\nusing DDDSample1.Domain.ShippingAgentRepresentative;\r\nusing DDDSample1.Infrastructure.ShippingAgentRepresentativeConfiguration;\r\nusing DDDSample1.Domain.StorageArea;\r\nusing DDDSample1.Domain.OperatingStaff;\r\nusing DDDSample1.Infrastructure.OperatingStaff;\r\n\r\n\r\nusing System;\r\nusing DDDSample1.Domain.PhysicalResources;\r\nusing DDDSample1.Domain.StorageArea;\r\nusing DDDSample1.Infrastructure.PhysicalResources;\r\n\r\nnamespace DDDSample1\r\n{\r\n    public class Startup\r\n    {\r\n        public Startup(IConfiguration configuration)\r\n        {\r\n            Configuration = configuration;\r\n        }\r\n\r\n        public IConfiguration Configuration { get; }\r\n\r\n        // This method gets called by the runtime. Use this method to add services to the container.\r\n        public void ConfigureServices(IServiceCollection services)\r\n        {\r\n            services.AddDbContext<DDDSample1DbContext>(options =>\r\n        options.UseSqlServer(Configuration.GetConnectionString(\"DefaultConnection\")));\r\n            ConfigureMyServices(services);\r\n\r\n\r\n            services.AddControllers().AddNewtonsoftJson();\r\n            // Swagger (.NET 5)\r\n            services.AddSwaggerGen(c =>\r\n            {\r\n                c.SwaggerDoc(\"v1\", new Microsoft.OpenApi.Models.OpenApiInfo\r\n                {\r\n                    Title = \"DDDNetCore API\",\r\n                    Version = \"v1\"\r\n                });\r\n            });\r\n        }\r\n\r\n        // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.\r\n        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)\r\n        {\r\n            if (env.IsDevelopment())\r\n            {\r\n                app.UseDeveloperExceptionPage();\r\n\r\n                app.UseSwagger();\r\n                app.UseSwaggerUI(c =>\r\n        {\r\n            c.SwaggerEndpoint(\"/swagger/v1/swagger.json\", \"DDDNetCore API V1\");\r\n            c.RoutePrefix = string.Empty;\r\n        });\r\n            }\r\n            else\r\n            {\r\n                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.\r\n                app.UseHsts();\r\n            }\r\n\r\n            app.UseHttpsRedirection();\r\n\r\n            app.UseRouting();\r\n\r\n            app.UseAuthorization();\r\n\r\n            app.UseEndpoints(endpoints =>\r\n            {\r\n                endpoints.MapControllers();\r\n            });\r\n\r\n\r\n\r\n\r\n        }\r\n\r\n        public void ConfigureMyServices(IServiceCollection services)\r\n        {\r\n            services.AddTransient<IUnitOfWork, UnitOfWork>();\r\n\r\n            services.AddTransient<ICategoryRepository, CategoryRepository>();\r\n            services.AddTransient<CategoryService>();\r\n\r\n            services.AddTransient<IProductRepository, ProductRepository>();\r\n            services.AddTransient<ProductService>();\r\n\r\n            services.AddTransient<IFamilyRepository, FamilyRepository>();\r\n            services.AddTransient<FamilyService>();\r\n\r\n            services.AddTransient<IVesselTypeRepository, VesselTypeRepository>();\r\n            services.AddTransient<VesselTypeService>();\r\n\r\n            services.AddTransient<IVesselRepository, VesselRepository>();\r\n            services.AddTransient<VesselService>();\r\n\r\n            services.AddTransient<IDockRepository, DockRepository>();\r\n            services.AddTransient<DockService>();\r\n\r\n            services.AddTransient<IQualificationRepository, QualificationRepository>();\r\n            services.AddTransient<QualificationService>();\r\n            \r\n            services.AddTransient<IVesselVisitNotificationRepository, VesselVisitNotificationRepository>();\r\n            services.AddTransient<VesselVisitNotificationService>();\r\n\r\n            services.AddTransient<IStorageAreaRepository, StorageAreaRepository>();\r\n            services.AddTransient<StorageAreaService>();\r\n\r\n\r\n            services.AddTransient<IShippingAgentRepresentativeRepository, ShippingAgentRepresentativeRepository>();\r\n            services.AddTransient<ShippingAgentRepresentativeService>();\r\n\r\n\r\n            services.AddTransient<ICargoManifestRepository, CargoManifestRepository>();\r\n            services.AddTransient<CargoManifest>();\r\n\r\n            services.AddTransient<IContainerRepository, ContainerRepository>();\r\n            services.AddTransient<Container>();\r\n\r\n            services.AddTransient<IPersonInfoRepository, PersonInfoRepository>();\r\n            services.AddTransient<PersonInfo>();\r\n            \r\n            services.AddTransient<IOperatingStaffRepository, OperatingStaffRepository>();\r\n            services.AddTransient<OperatingStaffService>();\r\n            \r\n            services.AddTransient<IPhysicalResourceRepository, PhysicalResourceRepository>();\r\n            services.AddTransient<PhysicalResourceService>();\r\n\r\n        }\r\n    }\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/Startup.cs b/Startup.cs
+--- a/Startup.cs	(revision d39483391145fab81187d1b2c5d5ba64edda68f2)
++++ b/Startup.cs	(date 1761210605139)
+@@ -136,11 +136,9 @@
+             services.AddTransient<IStorageAreaRepository, StorageAreaRepository>();
+             services.AddTransient<StorageAreaService>();
+ 
+-
+             services.AddTransient<IShippingAgentRepresentativeRepository, ShippingAgentRepresentativeRepository>();
+             services.AddTransient<ShippingAgentRepresentativeService>();
+ 
+-
+             services.AddTransient<ICargoManifestRepository, CargoManifestRepository>();
+             services.AddTransient<CargoManifest>();
+ 
+@@ -155,7 +153,9 @@
+             
+             services.AddTransient<IPhysicalResourceRepository, PhysicalResourceRepository>();
+             services.AddTransient<PhysicalResourceService>();
+-
++            
++            services.AddTransient<IVesselVisitDecisionLogRepository, VesselVisitDecisionLogRepository>();
++            services.AddTransient<VesselVisitDecisionLog>();
+         }
+     }
+ }
+Index: Domain/VesselVisitNotifications/DecisionLog/VesselVsitDecisionLogDto.cs
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/Domain/VesselVisitNotifications/DecisionLog/VesselVsitDecisionLogDto.cs b/Domain/VesselVisitNotifications/DecisionLog/VesselVsitDecisionLogDto.cs
+new file mode 100644
+--- /dev/null	(date 1761211903608)
++++ b/Domain/VesselVisitNotifications/DecisionLog/VesselVsitDecisionLogDto.cs	(date 1761211903608)
+@@ -0,0 +1,28 @@
++using System;
++
++namespace DDDSample1.Domain.VesselVisitNotifications
++{
++    public class VesselVisitDecisionLogDto
++    {
++        public string OfficerId { get; set; }
++        public string Decision { get; set; } 
++        public string Reason { get; set; } 
++        public string AssignedDock { get; set; }
++        public DateTime Timestamp { get; set; }
++    }
++
++    // DTO para aprovar
++    public class ApproveVesselVisitNotificationDTO
++    {
++        public string OfficerId { get; set; }
++        public string AssignedDock { get; set; }
++    }
++
++    // DTO para rejeitar
++    public class RejectVesselVisitNotificationDTO
++    {
++        public string OfficerId { get; set; }
++        public string Reason { get; set; }
++    }
++
++}
+\ No newline at end of file
+Index: obj/Debug/netcoreapp5.0/DDDNetCore.AssemblyInfo.cs
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>//------------------------------------------------------------------------------\r\n// <auto-generated>\r\n//     This code was generated by a tool.\r\n//\r\n//     Changes to this file may cause incorrect behavior and will be lost if\r\n//     the code is regenerated.\r\n// </auto-generated>\r\n//------------------------------------------------------------------------------\r\n\r\nusing System;\r\nusing System.Reflection;\r\n\r\n[assembly: System.Reflection.AssemblyCompanyAttribute(\"DDDNetCore\")]\r\n[assembly: System.Reflection.AssemblyConfigurationAttribute(\"Debug\")]\r\n[assembly: System.Reflection.AssemblyFileVersionAttribute(\"1.0.0.0\")]\r\n[assembly: System.Reflection.AssemblyInformationalVersionAttribute(\"1.0.0+e8a060dd967fa39d8593b6b17562d071ab964f5c\")]\r\n[assembly: System.Reflection.AssemblyProductAttribute(\"DDDNetCore\")]\r\n[assembly: System.Reflection.AssemblyTitleAttribute(\"DDDNetCore\")]\r\n[assembly: System.Reflection.AssemblyVersionAttribute(\"1.0.0.0\")]\r\n\r\n// Generated by the MSBuild WriteCodeFragment class.\r\n\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/obj/Debug/netcoreapp5.0/DDDNetCore.AssemblyInfo.cs b/obj/Debug/netcoreapp5.0/DDDNetCore.AssemblyInfo.cs
+--- a/obj/Debug/netcoreapp5.0/DDDNetCore.AssemblyInfo.cs	(revision d39483391145fab81187d1b2c5d5ba64edda68f2)
++++ b/obj/Debug/netcoreapp5.0/DDDNetCore.AssemblyInfo.cs	(date 1761212963220)
+@@ -13,7 +13,7 @@
+ [assembly: System.Reflection.AssemblyCompanyAttribute("DDDNetCore")]
+ [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
+ [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
+-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e8a060dd967fa39d8593b6b17562d071ab964f5c")]
++[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d39483391145fab81187d1b2c5d5ba64edda68f2")]
+ [assembly: System.Reflection.AssemblyProductAttribute("DDDNetCore")]
+ [assembly: System.Reflection.AssemblyTitleAttribute("DDDNetCore")]
+ [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
+Index: obj/Debug/netcoreapp5.0/DDDNetCore.sourcelink.json
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>{\"documents\":{\"C:\\\\Users\\\\Utilizador\\\\Desktop\\\\LEI-SEM5-PI-2025-26-3DK-02\\\\*\":\"https://raw.githubusercontent.com/Departamento-de-Engenharia-Informatica/LEI-SEM5-PI-2025-26-3DK-02/e8a060dd967fa39d8593b6b17562d071ab964f5c/*\"}}
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/obj/Debug/netcoreapp5.0/DDDNetCore.sourcelink.json b/obj/Debug/netcoreapp5.0/DDDNetCore.sourcelink.json
+--- a/obj/Debug/netcoreapp5.0/DDDNetCore.sourcelink.json	(revision d39483391145fab81187d1b2c5d5ba64edda68f2)
++++ b/obj/Debug/netcoreapp5.0/DDDNetCore.sourcelink.json	(date 1761212963423)
+@@ -1,1 +1,1 @@
+-{"documents":{"C:\\Users\\Utilizador\\Desktop\\LEI-SEM5-PI-2025-26-3DK-02\\*":"https://raw.githubusercontent.com/Departamento-de-Engenharia-Informatica/LEI-SEM5-PI-2025-26-3DK-02/e8a060dd967fa39d8593b6b17562d071ab964f5c/*"}}
+\ No newline at end of file
++{"documents":{"C:\\Users\\Utilizador\\Desktop\\LEI-SEM5-PI-2025-26-3DK-02\\*":"https://raw.githubusercontent.com/Departamento-de-Engenharia-Informatica/LEI-SEM5-PI-2025-26-3DK-02/d39483391145fab81187d1b2c5d5ba64edda68f2/*"}}
+\ No newline at end of file
+Index: Controllers/VesselVisitNotificationController.cs
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>using Microsoft.AspNetCore.Mvc;\r\nusing System;\r\nusing System.Collections.Generic;\r\nusing System.Threading.Tasks;\r\nusing DDDSample1.Domain.Shared;\r\nusing DDDSample1.Domain.VesselVisitNotifications;\r\nusing Microsoft.EntityFrameworkCore; \r\n\r\nnamespace DDDSample1.Controllers\r\n{\r\n    [Route(\"api/[controller]\")]\r\n    [ApiController]\r\n    public class VesselVisitNotificationsController : ControllerBase\r\n    {\r\n        private readonly VesselVisitNotificationService _service;\r\n\r\n        public VesselVisitNotificationsController(VesselVisitNotificationService service)\r\n        {\r\n            _service = service;\r\n        }\r\n\r\n        [HttpGet]\r\n        public async Task<ActionResult<IEnumerable<VesselVisitNotificationDto>>> GetAll()\r\n        {\r\n            var list = await _service.GetAllAsync();\r\n            return Ok(list);\r\n        }\r\n\r\n        [HttpGet(\"{id}\")]\r\n        public async Task<ActionResult<VesselVisitNotificationDto>> GetById(Guid id)\r\n        {\r\n            var notification = await _service.GetByIdAsync(new VesselVisitNotificationID(id));\r\n\r\n            if (notification == null)\r\n                return NotFound();\r\n\r\n            return Ok(notification);\r\n        }\r\n\r\n        [HttpPost]\r\n        public async Task<ActionResult<VesselVisitNotificationDto>> Create([FromBody] CreatingVesselVisitNotificationDTO dto)\r\n        {\r\n            try\r\n            {\r\n                var notification = await _service.AddAsync(dto);\r\n                return CreatedAtAction(nameof(GetById), new { id = notification.Id }, notification);\r\n            }\r\n            catch (BusinessRuleValidationException ex)\r\n            {\r\n                return BadRequest(new { Message = ex.Message });\r\n            }\r\n            catch (DbUpdateException dbEx)\r\n            {\r\n                return BadRequest(new { Message = dbEx.InnerException?.Message ?? dbEx.Message });\r\n            }\r\n            catch (Exception ex)\r\n            {\r\n                return StatusCode(500, new { Message = ex.Message });\r\n            }\r\n        }\r\n        \r\n        [HttpPut(\"{id}/etaetd\")]\r\n        public async Task<ActionResult<VesselVisitNotificationDto>> UpdateETAETD(\r\n            Guid id, \r\n            [FromBody] UpdateETAETDDTO dto)\r\n        {\r\n            try\r\n            {\r\n                var updated = await _service.UpdateETAETDAsync(id, dto.ETA, dto.ETD);\r\n                return Ok(updated);\r\n            }\r\n            catch (BusinessRuleValidationException ex)\r\n            {\r\n                return BadRequest(new { Message = ex.Message });\r\n            }\r\n        }\r\n\r\n\r\n        [HttpPut(\"{id}/special-instructions\")]\r\n        public async Task<ActionResult<VesselVisitNotificationDto>> UpdateSpecialInstructions(Guid id, [FromBody] string instructions)\r\n        {\r\n            try\r\n            {\r\n                var updated = await _service.UpdateSpecialInstructionsAsync(id, instructions);\r\n                return Ok(updated);\r\n            }\r\n            catch (BusinessRuleValidationException ex)\r\n            {\r\n                return BadRequest(new { Message = ex.Message });\r\n            }\r\n        }\r\n\r\n        [HttpPut(\"{id}/toggle-dangerous-cargo\")]\r\n        public async Task<ActionResult<VesselVisitNotificationDto>> ToggleDangerousCargo(Guid id)\r\n        {\r\n            try\r\n            {\r\n                var updated = await _service.ToggleDangerousCargoAsync(id);\r\n                return Ok(updated);\r\n            }\r\n            catch (BusinessRuleValidationException ex)\r\n            {\r\n                return BadRequest(new { Message = ex.Message });\r\n            }\r\n        }\r\n        \r\n        [HttpPost(\"{id}/cargo-manifests\")]\r\n        public async Task<ActionResult<VesselVisitNotificationDto>> AddCargoManifest(Guid id, [FromBody] CargoManifestDto dto)\r\n        {\r\n            try\r\n            {\r\n                var updated = await _service.AddCargoManifestAsync(id, dto);\r\n                return Ok(updated);\r\n            }\r\n            catch (BusinessRuleValidationException ex)\r\n            {\r\n                return BadRequest(new { Message = ex.Message });\r\n            }\r\n        }\r\n\r\n        [HttpDelete(\"{id}/cargo-manifests/{type}\")]\r\n        public async Task<ActionResult<VesselVisitNotificationDto>> RemoveCargoManifest(Guid id,string type)\r\n        {\r\n            try\r\n            {\r\n                var updated = await _service.RemoveCargoManifestAsync(id, type);\r\n                return Ok(updated);\r\n            }\r\n            catch (BusinessRuleValidationException ex)\r\n            {\r\n                return BadRequest(new { Message = ex.Message });\r\n            }\r\n        }\r\n        \r\n        [HttpPut(\"{id}/submit\")]\r\n        public async Task<ActionResult<VesselVisitNotificationDto>> Submit(Guid id)\r\n        {\r\n            try\r\n            {\r\n                var updated = await _service.SubmitVesselVisitAsync(id);\r\n                return Ok(updated);\r\n            }\r\n            catch (BusinessRuleValidationException ex)\r\n            {\r\n                return BadRequest(new { Message = ex.Message });\r\n            }\r\n        }\r\n\r\n    }\r\n    \r\n    public class UpdateETAETDDTO\r\n    {\r\n        public string ETA { get; set; }\r\n        public string ETD { get; set; }\r\n    }\r\n\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/Controllers/VesselVisitNotificationController.cs b/Controllers/VesselVisitNotificationController.cs
+--- a/Controllers/VesselVisitNotificationController.cs	(revision d39483391145fab81187d1b2c5d5ba64edda68f2)
++++ b/Controllers/VesselVisitNotificationController.cs	(date 1761212944376)
+@@ -145,7 +145,34 @@
+                 return BadRequest(new { Message = ex.Message });
+             }
+         }
++        
++        [HttpPost("{id}/approve")]
++        public async Task<ActionResult<VesselVisitNotificationDto>> Approve(Guid id, [FromBody] ApproveVesselVisitNotificationDTO dto)
++        {
++            try
++            {
++                var result = await _service.ApproveAsync(id, dto);
++                return Ok(result);
++            }
++            catch (BusinessRuleValidationException ex)
++            {
++                return BadRequest(new { Message = ex.Message });
++            }
++        }
+ 
++        [HttpPost("{id}/reject")]
++        public async Task<ActionResult<VesselVisitNotificationDto>> Reject(Guid id, [FromBody] RejectVesselVisitNotificationDTO dto)
++        {
++            try
++            {
++                var result = await _service.RejectAsync(id, dto);
++                return Ok(result);
++            }
++            catch (BusinessRuleValidationException ex)
++            {
++                return BadRequest(new { Message = ex.Message });
++            }
++        }
+     }
+     
+     public class UpdateETAETDDTO
+Index: Domain/VesselVisitNotifications/VesselVisitNotification/VesselVisitNotification.cs
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>using System;\r\nusing System.Collections.Generic;\r\nusing DDDSample1.Domain.Shared;\r\nusing System.ComponentModel.DataAnnotations.Schema;\r\n\r\nnamespace DDDSample1.Domain.VesselVisitNotifications\r\n{\r\n    public class VesselVisitNotification : Entity<VesselVisitNotificationID>, IAggregateRoot\r\n    {\r\n        public string ETA { get; private set; }\r\n        public string ETD { get; private set; }\r\n        public string Status { get; private set; }\r\n        public bool DangerousCargo { get; private set; }\r\n        public string SpecialInstructions { get; private set; }\r\n\r\n        public ShippingAgentRepresentative.ShippingAgentRepresentative Representative { get; private set; }\r\n        public ShippingAgentRepresentative.ShippingAgentRepresentativeId RepresentativeId { get; private set; }\r\n\r\n        public string Captain { get; private set; }\r\n        \r\n        public List<string> SecurityMembers { get; set; } = new List<string>();\r\n\r\n        public List<PersonInfo> CrewMembers { get; private set; } = new List<PersonInfo>();\r\n\r\n        public List<CargoManifest> CargoManifests { get; private set; } = new List<CargoManifest>();\r\n        public int maxCargoManifests = 2;\r\n\r\n        public VesselVisitNotification(\r\n            string ETA, string ETD,\r\n            string captain,\r\n            List<string> securityMembers,\r\n            bool dangerousCargo,\r\n            string specialInstructions,\r\n            List<PersonInfo> crew,\r\n            ShippingAgentRepresentative.ShippingAgentRepresentative representative)\r\n        {\r\n            this.Id = new VesselVisitNotificationID(Guid.NewGuid());\r\n            this.ETA = ETA;\r\n            this.ETD = ETD;\r\n            this.Captain = captain;\r\n            this.SecurityMembers = securityMembers;\r\n            this.DangerousCargo = dangerousCargo;\r\n\r\n            if (this.DangerousCargo && (this.SecurityMembers == null || this.SecurityMembers.Count == 0))\r\n            {\r\n                throw new BusinessRuleValidationException(\r\n                    \"Dangerous cargo needs Special Team.\"\r\n                );\r\n            }\r\n\r\n            this.Status = \"in progress\";\r\n            this.SpecialInstructions = specialInstructions;\r\n\r\n            foreach (var p in crew)\r\n            {\r\n                CrewMembers.Add(p);\r\n                p.CrewAssociated.Add(this);\r\n            }\r\n            \r\n            this.Representative = representative;\r\n            this.RepresentativeId = representative.Id;\r\n        }\r\n\r\n        protected VesselVisitNotification() { }\r\n\r\n        public void AddCargoManifest(CargoManifest manifest)\r\n\r\n        {\r\n            if (CargoManifests.Count >= 2)\r\n                throw new BusinessRuleValidationException(\"Cannot add more than two cargo manifests.\");\r\n\r\n            if (CargoManifests.Exists(m => m.Type == manifest.Type))\r\n                throw new BusinessRuleValidationException(\"Cannot add two cargo manifests of the same type.\");\r\n\r\n            CargoManifests.Add(manifest);\r\n        }\r\n\r\n        public void RemoveCargoManifest(CargoManifest manifest)\r\n        {\r\n            CargoManifests.Remove(manifest);\r\n        }\r\n\r\n        public void ChangeETD(string etd) => this.ETD = etd;\r\n        public void ChangeETA(string eta) => this.ETA = eta;\r\n        public void ChangeSpecialInstructions(string instructions) => this.SpecialInstructions = instructions;\r\n\r\n        public void ChangeDangerousCargo()\r\n        {\r\n            if (this.DangerousCargo)\r\n            {\r\n                this.DangerousCargo = false;\r\n            }\r\n            else\r\n            {\r\n                this.DangerousCargo = true;\r\n            }\r\n        }\r\n        \r\n        public void Submit()\r\n        {\r\n            this.Status = \"Submitted\";    \r\n            foreach (PersonInfo person in CrewMembers)\r\n            {\r\n                person.Avaiable = false;\r\n            }\r\n        }\r\n\r\n        public void InProgressAgain()\r\n        {\r\n            this.Status = \"in progress\";\r\n        }\r\n\r\n        public void SetRejected()\r\n        {\r\n            this.Status = \"Rejected\";\r\n        }\r\n\r\n        public void SetAccepted()\r\n        {\r\n            this.Status = \"Accepted\";\r\n        }\r\n    }\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/Domain/VesselVisitNotifications/VesselVisitNotification/VesselVisitNotification.cs b/Domain/VesselVisitNotifications/VesselVisitNotification/VesselVisitNotification.cs
+--- a/Domain/VesselVisitNotifications/VesselVisitNotification/VesselVisitNotification.cs	(revision d39483391145fab81187d1b2c5d5ba64edda68f2)
++++ b/Domain/VesselVisitNotifications/VesselVisitNotification/VesselVisitNotification.cs	(date 1761211541455)
+@@ -23,6 +23,8 @@
+         public List<PersonInfo> CrewMembers { get; private set; } = new List<PersonInfo>();
+ 
+         public List<CargoManifest> CargoManifests { get; private set; } = new List<CargoManifest>();
++        public List<VesselVisitDecisionLog> DecisionLogs { get; private set; } = new List<VesselVisitDecisionLog>();
++        
+         public int maxCargoManifests = 2;
+ 
+         public VesselVisitNotification(
+@@ -66,7 +68,7 @@
+         public void AddCargoManifest(CargoManifest manifest)
+ 
+         {
+-            if (CargoManifests.Count >= 2)
++            if (CargoManifests.Count >= maxCargoManifests)
+                 throw new BusinessRuleValidationException("Cannot add more than two cargo manifests.");
+ 
+             if (CargoManifests.Exists(m => m.Type == manifest.Type))
+@@ -110,14 +112,29 @@
+             this.Status = "in progress";
+         }
+ 
+-        public void SetRejected()
++        public void Approve(string officerId, string dock)
+         {
+-            this.Status = "Rejected";
++            if (this.Status != "submitted")
++                throw new BusinessRuleValidationException("Only submitted notifications can be approved.");
++            if (this.Status == "approved")
++                throw new BusinessRuleValidationException("It is already Approved.");
++            if (string.IsNullOrWhiteSpace(dock))
++                throw new BusinessRuleValidationException("Dock assignment is required to approve.");
++
++            this.Status = "approved";
++            this.DecisionLogs.Add(new VesselVisitDecisionLog(officerId, "approved", dock, this.Id));
+         }
+ 
+-        public void SetAccepted()
++        public void Reject(string officerId, string reason)
+         {
+-            this.Status = "Accepted";
++            if (this.Status != "submitted")
++                throw new BusinessRuleValidationException("Only submitted notifications can be rejected.");
++
++            if (string.IsNullOrWhiteSpace(reason))
++                throw new BusinessRuleValidationException("Reason for rejection is required.");
++
++            this.Status = "rejected";
++            this.DecisionLogs.Add(new VesselVisitDecisionLog(officerId, "rejected", reason, this.Id));
+         }
+     }
+ }
+Index: Infraestructure/DDDSample1DbContext.cs
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>using Microsoft.EntityFrameworkCore;\r\nusing DDDSample1.Domain.Categories;\r\nusing DDDSample1.Domain.Products;\r\nusing DDDSample1.Domain.Families;\r\nusing DDDSample1.Domain.Docks;\r\nusing DDDSample1.Domain.VesselTypes;\r\nusing DDDSample1.Domain.VesselVisitNotifications;\r\nusing DDDSample1.Infrastructure.Categories;\r\nusing DDDSample1.Infrastructure.Products;\r\nusing DDDSample1.Infrastructure.Families;\r\nusing DDDSample1.Infrastructure.VesselTypes;\r\nusing DDDSample1.Infrastructure.Vessel;\r\nusing DDDSample1.Infrastructure.Docks;\r\nusing DDDSample1.Domain.VesselTypes;\r\nusing DDDSample1.Infrastructure.Qualifications;\r\nusing DDDSample1.Infrastructure.VesselVisitNotifications;\r\nusing DDDSample1.Infrastructure.StorageAreas;\r\nusing DDDSample1.Domain.OperatingStaff;\r\nusing DDDSample1.Infrastructure.OperatingStaff;\r\nusing DDDSample1.Infrastructure.ShippingAgentRepresentativeConfiguration;\r\nusing DDDSample1.Domain.PhysicalResources;\r\nusing DDDSample1.Infrastructure.PhysicalResources;\r\n\r\nusing System.Collections.Generic;\r\nusing System.Linq;\r\nusing System;\r\n\r\nnamespace DDDSample1.Infrastructure\r\n{\r\n    public class DDDSample1DbContext : DbContext\r\n    {\r\n        public DbSet<Category> Categories { get; set; }\r\n\r\n        public DbSet<Product> Products { get; set; }\r\n\r\n        public DbSet<Family> Families { get; set; }\r\n        public DbSet<VesselType> VesselTypes { get; set; }\r\n\r\n        public DbSet<Dock> Docks { get; set; }\r\n\r\n        public DbSet<DockHistory> DockHistory { get; set; }\r\n\r\n        public DbSet<DDDSample1.Domain.StorageArea.StorageArea> StorageArea { get; set; }\r\n\r\n        public DbSet<DDDSample1.Domain.Vessels.Vessel> Vessels { get; set; }\r\n        public DbSet<VesselVisitNotification> VesselVisitNotifications { get; set; }\r\n\r\n        public DbSet<DDDSample1.Domain.Qualifications.Qualification> Qualifications { get; set; }\r\n        public DbSet<CargoManifest> CargoManifests { get; set; }\r\n        public DbSet<Container> Containers { get; set; }\r\n        public DbSet<PersonInfo> PersonInfos { get; set; }\r\n\r\n        public DbSet<DDDSample1.Domain.OperatingStaff.OperatingStaff> OperatingStaff { get; set; }\r\n\r\n        public DbSet<DDDSample1.Domain.PhysicalResources.PhysicalResource> PhysicalResources { get; set; }\r\n        public DbSet<DDDSample1.Domain.ShippingAgentRepresentative.ShippingAgentRepresentative> ShippingAgentRepresentatives { get; set; }\r\n        public DbSet<DDDSample1.Domain.PhysicalResources.PhysicalResource> PhysicalResource { get; set; }\r\n\r\n        public DDDSample1DbContext(DbContextOptions options) : base(options)\r\n        {\r\n\r\n        }\r\n\r\n        protected override void OnModelCreating(ModelBuilder modelBuilder)\r\n        {\r\n            // Ignorar os tipos de ID (são value objects, não entidades)\r\n            modelBuilder.Ignore<CategoryId>();\r\n            modelBuilder.Ignore<FamilyId>();\r\n            modelBuilder.Ignore<ProductId>();\r\n            modelBuilder.Ignore<VesselTypeId>();\r\n            modelBuilder.Ignore<DDDSample1.Domain.Vessels.VesselId>();\r\n            modelBuilder.Ignore<DockId>();\r\n            modelBuilder.Ignore<DockHistoryId>();\r\n            modelBuilder.Ignore<Domain.StorageArea.StorageAreaId>();\r\n            modelBuilder.Ignore<DDDSample1.Domain.Qualifications.QualificationCode>();\r\n            modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.VesselVisitNotificationID>();\r\n            modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.CargoManifestId>();\r\n            modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.ContainerId>();\r\n            modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.PersonInfoId>();\r\n            modelBuilder.Ignore<DDDSample1.Domain.OperatingStaff.OperatingStaffId>();\r\n            modelBuilder.Ignore<DDDSample1.Domain.ShippingAgentRepresentative.ShippingAgentRepresentativeId>();\r\n            modelBuilder.Ignore<DDDSample1.Domain.PhysicalResources.PhysicalResourceId>();\r\n            \r\n\r\n            // Configurações existentes\r\n            modelBuilder.ApplyConfiguration(new CategoryEntityTypeConfiguration());\r\n            modelBuilder.ApplyConfiguration(new ProductEntityTypeConfiguration());\r\n            modelBuilder.ApplyConfiguration(new FamilyEntityTypeConfiguration());\r\n            modelBuilder.ApplyConfiguration(new VesselTypeEntityTypeConfiguration());\r\n            modelBuilder.ApplyConfiguration(new VesselEntityTypeConfiguration());\r\n            modelBuilder.ApplyConfiguration(new DockEntityTypeConfiguration());\r\n            modelBuilder.ApplyConfiguration(new DockHistoryEntityTypeConfiguration());\r\n            modelBuilder.ApplyConfiguration(new QualificationEntityTypeConfiguration());\r\n            modelBuilder.ApplyConfiguration(new VesselVisitNotificationEntityTypeConfiguration());\r\n            modelBuilder.ApplyConfiguration(new StorageAreaEntityTypeConfiguration());\r\n            modelBuilder.ApplyConfiguration(new CargoManifestEntityTypeConfiguration());\r\n            modelBuilder.ApplyConfiguration(new ContainerEntityTypeConfiguration());\r\n            modelBuilder.ApplyConfiguration(new PersonInfoEntityTypeConfiguration());\r\n            modelBuilder.ApplyConfiguration(new ShippingAgentRepresentativeEntityTypeConfiguration());\r\n            modelBuilder.ApplyConfiguration(new OperatingStaffEntityTypeConfiguration());\r\n            modelBuilder.ApplyConfiguration(new PhysicalResourceEntityTypeConfiguration());\r\n            \r\n            modelBuilder.Entity<VesselVisitNotification>()\r\n                .Property(v => v.SecurityMembers)\r\n                .HasConversion(\r\n                    v => string.Join(';', v),          \r\n                    v => v.Split(';', StringSplitOptions.RemoveEmptyEntries).ToList()\r\n                );\r\n\r\n            // Configuração da relação muitos-para-muitos\r\n            modelBuilder.Entity<Dock>()\r\n                .HasMany(d => d.VesselTypesId)\r\n                .WithMany(v => v.AllowDocks)\r\n                .UsingEntity<Dictionary<string, object>>(\r\n                    \"DockVesselType\",\r\n                    j => j.HasOne<VesselType>().WithMany().HasForeignKey(\"VesselTypeId\"),\r\n                    j => j.HasOne<Dock>().WithMany().HasForeignKey(\"DockId\")\r\n                );\r\n\r\n            modelBuilder.Entity<CargoManifest>()\r\n                .HasMany(cm => cm.Containers)\r\n                .WithMany(c => c.CmAtributed)\r\n                .UsingEntity<Dictionary<string, object>>(\r\n                    \"CargoManifestContainer\",\r\n                    j => j.HasOne<Container>().WithMany().HasForeignKey(\"ContainerId\"),\r\n                    j => j.HasOne<CargoManifest>().WithMany().HasForeignKey(\"CargoManifestId\")\r\n                );\r\n            modelBuilder.Entity<VesselVisitNotification>()\r\n                .HasMany(v => v.CrewMembers)\r\n                .WithMany(p => p.CrewAssociated)\r\n                .UsingEntity<Dictionary<string, object>>(\r\n                    \"VesselVisitNotificationPersonInfo\",\r\n                    j => j.HasOne<PersonInfo>().WithMany().HasForeignKey(\"PersonInfoId\"),\r\n                    j => j.HasOne<VesselVisitNotification>().WithMany().HasForeignKey(\"VesselVisitNotificationId\")\r\n                );\r\n\r\n\r\n        }\r\n\r\n    }\r\n}
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/Infraestructure/DDDSample1DbContext.cs b/Infraestructure/DDDSample1DbContext.cs
+--- a/Infraestructure/DDDSample1DbContext.cs	(revision d39483391145fab81187d1b2c5d5ba64edda68f2)
++++ b/Infraestructure/DDDSample1DbContext.cs	(date 1761210605153)
+@@ -55,7 +55,8 @@
+         public DbSet<DDDSample1.Domain.PhysicalResources.PhysicalResource> PhysicalResources { get; set; }
+         public DbSet<DDDSample1.Domain.ShippingAgentRepresentative.ShippingAgentRepresentative> ShippingAgentRepresentatives { get; set; }
+         public DbSet<DDDSample1.Domain.PhysicalResources.PhysicalResource> PhysicalResource { get; set; }
+-
++        
++        public DbSet<VesselVisitDecisionLog>  VesselVisitDecisionLogs { get; set; }
+         public DDDSample1DbContext(DbContextOptions options) : base(options)
+         {
+ 
+@@ -80,6 +81,7 @@
+             modelBuilder.Ignore<DDDSample1.Domain.OperatingStaff.OperatingStaffId>();
+             modelBuilder.Ignore<DDDSample1.Domain.ShippingAgentRepresentative.ShippingAgentRepresentativeId>();
+             modelBuilder.Ignore<DDDSample1.Domain.PhysicalResources.PhysicalResourceId>();
++            modelBuilder.Ignore<VesselVisitDecisionLogId>();
+             
+ 
+             // Configurações existentes
+@@ -99,6 +101,7 @@
+             modelBuilder.ApplyConfiguration(new ShippingAgentRepresentativeEntityTypeConfiguration());
+             modelBuilder.ApplyConfiguration(new OperatingStaffEntityTypeConfiguration());
+             modelBuilder.ApplyConfiguration(new PhysicalResourceEntityTypeConfiguration());
++            modelBuilder.ApplyConfiguration(new VesselTypeEntityTypeConfiguration());
+             
+             modelBuilder.Entity<VesselVisitNotification>()
+                 .Property(v => v.SecurityMembers)
+Index: .idea/.idea.dddnetcore/.idea/workspace.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+><?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<project version=\"4\">\r\n  <component name=\"AutoGeneratedRunConfigurationManager\">\r\n    <projectFile profileName=\"DDDSample1\">DDDNetCore.csproj</projectFile>\r\n    <projectFile profileName=\"IIS Express\">DDDNetCore.csproj</projectFile>\r\n  </component>\r\n  <component name=\"AutoImportSettings\">\r\n    <option name=\"autoReloadType\" value=\"SELECTIVE\" />\r\n  </component>\r\n  <component name=\"ChangeListManager\">\r\n    <list default=\"true\" id=\"f0a55021-34ea-46d6-9636-38ad1c2f6746\" name=\"Changes\" comment=\"\">\r\n      <change beforePath=\"$PROJECT_DIR$/.idea/.idea.dddnetcore/.idea/workspace.xml\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/.idea/.idea.dddnetcore/.idea/workspace.xml\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/Controllers/VesselVisitNotificationController.cs\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/Controllers/VesselVisitNotificationController.cs\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/Domain/VesselVisitNotifications/VesselVisitNotification/VesselVisitNotification.cs\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/Domain/VesselVisitNotifications/VesselVisitNotification/VesselVisitNotification.cs\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/Domain/VesselVisitNotifications/VesselVisitNotificationService.cs\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/Domain/VesselVisitNotifications/VesselVisitNotificationService.cs\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/bin/Debug/netcoreapp5.0/DDDNetCore.dll\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/bin/Debug/netcoreapp5.0/DDDNetCore.dll\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/bin/Debug/netcoreapp5.0/DDDNetCore.exe\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/bin/Debug/netcoreapp5.0/DDDNetCore.exe\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/bin/Debug/netcoreapp5.0/DDDNetCore.pdb\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/bin/Debug/netcoreapp5.0/DDDNetCore.pdb\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.AssemblyInfo.cs\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.AssemblyInfo.cs\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.AssemblyInfoInputs.cache\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.AssemblyInfoInputs.cache\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.RazorTargetAssemblyInfo.cache\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.RazorTargetAssemblyInfo.cache\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.dll\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.dll\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.pdb\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.pdb\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.sourcelink.json\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.sourcelink.json\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/obj/Debug/netcoreapp5.0/apphost.exe\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/obj/Debug/netcoreapp5.0/apphost.exe\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/obj/Debug/netcoreapp5.0/ref/DDDNetCore.dll\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/obj/Debug/netcoreapp5.0/ref/DDDNetCore.dll\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/obj/Debug/netcoreapp5.0/refint/DDDNetCore.dll\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/obj/Debug/netcoreapp5.0/refint/DDDNetCore.dll\" afterDir=\"false\" />\r\n    </list>\r\n    <option name=\"SHOW_DIALOG\" value=\"false\" />\r\n    <option name=\"HIGHLIGHT_CONFLICTS\" value=\"true\" />\r\n    <option name=\"HIGHLIGHT_NON_ACTIVE_CHANGELIST\" value=\"false\" />\r\n    <option name=\"LAST_RESOLUTION\" value=\"IGNORE\" />\r\n  </component>\r\n  <component name=\"Git.Settings\">\r\n    <option name=\"RECENT_GIT_ROOT_PATH\" value=\"$PROJECT_DIR$\" />\r\n  </component>\r\n  <component name=\"GitHubPullRequestSearchHistory\"><![CDATA[{\r\n  \"lastFilter\": {\r\n    \"state\": \"OPEN\",\r\n    \"assignee\": \"PedroTeixeira1230688\"\r\n  }\r\n}]]></component>\r\n  <component name=\"GithubPullRequestsUISettings\"><![CDATA[{\r\n  \"selectedUrlAndAccountId\": {\r\n    \"url\": \"https://github.com/Departamento-de-Engenharia-Informatica/LEI-SEM5-PI-2025-26-3DK-02.git\",\r\n    \"accountId\": \"f9e2e815-ec06-4702-8d4e-b49c37fc3b9b\"\r\n  }\r\n}]]></component>\r\n  <component name=\"HighlightingSettingsPerFile\">\r\n    <setting file=\"mock://C:/Users/Utilizador/Desktop/LEI-SEM5-PI-2025-26-3DK-02/obj/Debug/netcoreapp5.0/.NETCoreApp,Version=v5.0.AssemblyAttributes.cs\" root0=\"SKIP_HIGHLIGHTING\" />\r\n  </component>\r\n  <component name=\"MetaFilesCheckinStateConfiguration\" checkMetaFiles=\"true\" />\r\n  <component name=\"ProjectColorInfo\">{\r\n  &quot;associatedIndex&quot;: 8\r\n}</component>\r\n  <component name=\"ProjectId\" id=\"34NCJjC1L0p7RmnBbC3IoBsLzaA\" />\r\n  <component name=\"ProjectViewState\">\r\n    <option name=\"hideEmptyMiddlePackages\" value=\"true\" />\r\n    <option name=\"showLibraryContents\" value=\"true\" />\r\n  </component>\r\n  <component name=\"PropertiesComponent\">{\r\n  &quot;keyToString&quot;: {\r\n    &quot;ASKED_SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,\r\n    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,\r\n    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,\r\n    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,\r\n    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,\r\n    &quot;git-widget-placeholder&quot;: &quot;main&quot;,\r\n    &quot;last_opened_file_path&quot;: &quot;C:/Users/PC/Desktop&quot;,\r\n    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,\r\n    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,\r\n    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,\r\n    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,\r\n    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,\r\n    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.sourceCode.C#&quot;,\r\n    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;\r\n  },\r\n  &quot;keyToStringList&quot;: {\r\n    &quot;DatabaseDriversLRU&quot;: [\r\n      &quot;sqlserver.localdb&quot;\r\n    ]\r\n  }\r\n}</component>\r\n  <component name=\"RunManager\" selected=\".NET Launch Settings Profile.DDDNetCore: DDDSample1\">\r\n    <configuration name=\"DDDNetCore: DDDSample1\" type=\"LaunchSettings\" factoryName=\".NET Launch Settings Profile\">\r\n      <option name=\"LAUNCH_PROFILE_PROJECT_FILE_PATH\" value=\"$PROJECT_DIR$/DDDNetCore.csproj\" />\r\n      <option name=\"LAUNCH_PROFILE_TFM\" value=\"net5.0\" />\r\n      <option name=\"LAUNCH_PROFILE_NAME\" value=\"DDDSample1\" />\r\n      <option name=\"USE_EXTERNAL_CONSOLE\" value=\"0\" />\r\n      <option name=\"USE_MONO\" value=\"0\" />\r\n      <option name=\"RUNTIME_ARGUMENTS\" value=\"\" />\r\n      <option name=\"GENERATE_APPLICATIONHOST_CONFIG\" value=\"1\" />\r\n      <option name=\"SHOW_IIS_EXPRESS_OUTPUT\" value=\"0\" />\r\n      <option name=\"SEND_DEBUG_REQUEST\" value=\"1\" />\r\n      <option name=\"ADDITIONAL_IIS_EXPRESS_ARGUMENTS\" value=\"\" />\r\n      <option name=\"AUTO_ATTACH_CHILDREN\" value=\"0\" />\r\n      <method v=\"2\">\r\n        <option name=\"Build\" />\r\n      </method>\r\n    </configuration>\r\n    <configuration name=\"DDDNetCore: IIS Express\" type=\"LaunchSettings\" factoryName=\".NET Launch Settings Profile\">\r\n      <option name=\"LAUNCH_PROFILE_PROJECT_FILE_PATH\" value=\"$PROJECT_DIR$/DDDNetCore.csproj\" />\r\n      <option name=\"LAUNCH_PROFILE_TFM\" value=\"net5.0\" />\r\n      <option name=\"LAUNCH_PROFILE_NAME\" value=\"IIS Express\" />\r\n      <option name=\"USE_EXTERNAL_CONSOLE\" value=\"0\" />\r\n      <option name=\"USE_MONO\" value=\"0\" />\r\n      <option name=\"RUNTIME_ARGUMENTS\" value=\"\" />\r\n      <option name=\"GENERATE_APPLICATIONHOST_CONFIG\" value=\"1\" />\r\n      <option name=\"SHOW_IIS_EXPRESS_OUTPUT\" value=\"0\" />\r\n      <option name=\"SEND_DEBUG_REQUEST\" value=\"1\" />\r\n      <option name=\"ADDITIONAL_IIS_EXPRESS_ARGUMENTS\" value=\"\" />\r\n      <option name=\"AUTO_ATTACH_CHILDREN\" value=\"0\" />\r\n      <method v=\"2\">\r\n        <option name=\"Build\" />\r\n      </method>\r\n    </configuration>\r\n  </component>\r\n  <component name=\"TaskManager\">\r\n    <task active=\"true\" id=\"Default\" summary=\"Default task\">\r\n      <changelist id=\"f0a55021-34ea-46d6-9636-38ad1c2f6746\" name=\"Changes\" comment=\"\" />\r\n      <created>1761044572923</created>\r\n      <option name=\"number\" value=\"Default\" />\r\n      <option name=\"presentableId\" value=\"Default\" />\r\n      <updated>1761044572923</updated>\r\n      <workItem from=\"1761044576159\" duration=\"736000\" />\r\n      <workItem from=\"1761052010714\" duration=\"1355000\" />\r\n      <workItem from=\"1761117538650\" duration=\"37000\" />\r\n      <workItem from=\"1761117614109\" duration=\"49000\" />\r\n      <workItem from=\"1761117742221\" duration=\"595000\" />\r\n      <workItem from=\"1761118720391\" duration=\"1416000\" />\r\n      <workItem from=\"1761168135557\" duration=\"9352000\" />\r\n    </task>\r\n    <task id=\"LOCAL-00001\" summary=\"Almost finished the US2.2.4 and US2.2.11 #40 &amp; #75\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1761118274022</created>\r\n      <option name=\"number\" value=\"00001\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00001\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1761118274022</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00002\" summary=\"implementation us2.2.8 #9 #66\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1761172709865</created>\r\n      <option name=\"number\" value=\"00002\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00002\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1761172709865</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00003\" summary=\"implementation getById #8 #62\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1761173784316</created>\r\n      <option name=\"number\" value=\"00003\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00003\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1761173784316</updated>\r\n    </task>\r\n    <option name=\"localTasksCounter\" value=\"4\" />\r\n    <servers />\r\n  </component>\r\n  <component name=\"TypeScriptGeneratedFilesManager\">\r\n    <option name=\"version\" value=\"3\" />\r\n  </component>\r\n  <component name=\"UnityCheckinConfiguration\" checkUnsavedScenes=\"true\" />\r\n  <component name=\"UnityProjectConfiguration\" hasMinimizedUI=\"false\" />\r\n  <component name=\"Vcs.Log.Tabs.Properties\">\r\n    <option name=\"TAB_STATES\">\r\n      <map>\r\n        <entry key=\"MAIN\">\r\n          <value>\r\n            <State />\r\n          </value>\r\n        </entry>\r\n      </map>\r\n    </option>\r\n  </component>\r\n  <component name=\"VcsManagerConfiguration\">\r\n    <option name=\"CLEAR_INITIAL_COMMIT_MESSAGE\" value=\"true\" />\r\n    <MESSAGE value=\"Almost finished the US2.2.4 and US2.2.11 #40 &amp; #75\" />\r\n    <MESSAGE value=\"implementation us2.2.8 #9 #66\" />\r\n    <MESSAGE value=\"implementation getById #8 #62\" />\r\n    <option name=\"LAST_COMMIT_MESSAGE\" value=\"implementation getById #8 #62\" />\r\n  </component>\r\n  <component name=\"XDebuggerManager\">\r\n    <breakpoint-manager>\r\n      <breakpoints>\r\n        <breakpoint enabled=\"true\" type=\"DotNet_Exception_Breakpoints\">\r\n          <properties exception=\"System.OperationCanceledException\" breakIfHandledByOtherCode=\"false\" displayValue=\"System.OperationCanceledException\" />\r\n          <option name=\"timeStamp\" value=\"1\" />\r\n        </breakpoint>\r\n        <breakpoint enabled=\"true\" type=\"DotNet_Exception_Breakpoints\">\r\n          <properties exception=\"System.Threading.Tasks.TaskCanceledException\" breakIfHandledByOtherCode=\"false\" displayValue=\"System.Threading.Tasks.TaskCanceledException\" />\r\n          <option name=\"timeStamp\" value=\"2\" />\r\n        </breakpoint>\r\n        <breakpoint enabled=\"true\" type=\"DotNet_Exception_Breakpoints\">\r\n          <properties exception=\"System.Threading.ThreadAbortException\" breakIfHandledByOtherCode=\"false\" displayValue=\"System.Threading.ThreadAbortException\" />\r\n          <option name=\"timeStamp\" value=\"3\" />\r\n        </breakpoint>\r\n      </breakpoints>\r\n    </breakpoint-manager>\r\n  </component>\r\n</project>
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/.idea/.idea.dddnetcore/.idea/workspace.xml b/.idea/.idea.dddnetcore/.idea/workspace.xml
+--- a/.idea/.idea.dddnetcore/.idea/workspace.xml	(revision d39483391145fab81187d1b2c5d5ba64edda68f2)
++++ b/.idea/.idea.dddnetcore/.idea/workspace.xml	(date 1761212793886)
+@@ -9,16 +9,25 @@
+   </component>
+   <component name="ChangeListManager">
+     <list default="true" id="f0a55021-34ea-46d6-9636-38ad1c2f6746" name="Changes" comment="">
++      <change afterPath="$PROJECT_DIR$/Domain/VesselVisitNotifications/DecisionLog/IVesselVisitDecisionLogRepository.cs" afterDir="false" />
++      <change afterPath="$PROJECT_DIR$/Domain/VesselVisitNotifications/DecisionLog/VesselVisitDecisionLogId.cs" afterDir="false" />
++      <change afterPath="$PROJECT_DIR$/Domain/VesselVisitNotifications/DecisionLog/VesselVsisitDecisionLog.cs" afterDir="false" />
++      <change afterPath="$PROJECT_DIR$/Domain/VesselVisitNotifications/DecisionLog/VesselVsitDecisionLogDto.cs" afterDir="false" />
++      <change afterPath="$PROJECT_DIR$/Infraestructure/DecisionLog/VesselVisitDecisionLogEntityTypeConfiguration.cs" afterDir="false" />
++      <change afterPath="$PROJECT_DIR$/Infraestructure/DecisionLog/VesselVisitDecisionLogRepository.cs" afterDir="false" />
+       <change beforePath="$PROJECT_DIR$/.idea/.idea.dddnetcore/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.dddnetcore/.idea/workspace.xml" afterDir="false" />
+       <change beforePath="$PROJECT_DIR$/Controllers/VesselVisitNotificationController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Controllers/VesselVisitNotificationController.cs" afterDir="false" />
+       <change beforePath="$PROJECT_DIR$/Domain/VesselVisitNotifications/VesselVisitNotification/VesselVisitNotification.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Domain/VesselVisitNotifications/VesselVisitNotification/VesselVisitNotification.cs" afterDir="false" />
+       <change beforePath="$PROJECT_DIR$/Domain/VesselVisitNotifications/VesselVisitNotificationService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Domain/VesselVisitNotifications/VesselVisitNotificationService.cs" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/Infraestructure/DDDSample1DbContext.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Infraestructure/DDDSample1DbContext.cs" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/Startup.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Startup.cs" afterDir="false" />
+       <change beforePath="$PROJECT_DIR$/bin/Debug/netcoreapp5.0/DDDNetCore.dll" beforeDir="false" afterPath="$PROJECT_DIR$/bin/Debug/netcoreapp5.0/DDDNetCore.dll" afterDir="false" />
+       <change beforePath="$PROJECT_DIR$/bin/Debug/netcoreapp5.0/DDDNetCore.exe" beforeDir="false" afterPath="$PROJECT_DIR$/bin/Debug/netcoreapp5.0/DDDNetCore.exe" afterDir="false" />
+       <change beforePath="$PROJECT_DIR$/bin/Debug/netcoreapp5.0/DDDNetCore.pdb" beforeDir="false" afterPath="$PROJECT_DIR$/bin/Debug/netcoreapp5.0/DDDNetCore.pdb" afterDir="false" />
+       <change beforePath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.AssemblyInfo.cs" beforeDir="false" afterPath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.AssemblyInfo.cs" afterDir="false" />
+       <change beforePath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.AssemblyInfoInputs.cache" beforeDir="false" afterPath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.AssemblyInfoInputs.cache" afterDir="false" />
+       <change beforePath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.RazorTargetAssemblyInfo.cache" beforeDir="false" afterPath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.RazorTargetAssemblyInfo.cache" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.csproj.CoreCompileInputs.cache" beforeDir="false" afterPath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.csproj.CoreCompileInputs.cache" afterDir="false" />
+       <change beforePath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.dll" beforeDir="false" afterPath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.dll" afterDir="false" />
+       <change beforePath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.pdb" beforeDir="false" afterPath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.pdb" afterDir="false" />
+       <change beforePath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.sourcelink.json" beforeDir="false" afterPath="$PROJECT_DIR$/obj/Debug/netcoreapp5.0/DDDNetCore.sourcelink.json" afterDir="false" />
+@@ -34,20 +43,23 @@
+   <component name="Git.Settings">
+     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+   </component>
+-  <component name="GitHubPullRequestSearchHistory"><![CDATA[{
+-  "lastFilter": {
+-    "state": "OPEN",
+-    "assignee": "PedroTeixeira1230688"
++  <component name="GitHubPullRequestSearchHistory">{
++  &quot;lastFilter&quot;: {
++    &quot;state&quot;: &quot;OPEN&quot;,
++    &quot;assignee&quot;: &quot;PedroTeixeira1230688&quot;
+   }
+-}]]></component>
+-  <component name="GithubPullRequestsUISettings"><![CDATA[{
+-  "selectedUrlAndAccountId": {
+-    "url": "https://github.com/Departamento-de-Engenharia-Informatica/LEI-SEM5-PI-2025-26-3DK-02.git",
+-    "accountId": "f9e2e815-ec06-4702-8d4e-b49c37fc3b9b"
++}</component>
++  <component name="GithubPullRequestsUISettings">{
++  &quot;selectedUrlAndAccountId&quot;: {
++    &quot;url&quot;: &quot;https://github.com/Departamento-de-Engenharia-Informatica/LEI-SEM5-PI-2025-26-3DK-02.git&quot;,
++    &quot;accountId&quot;: &quot;f9e2e815-ec06-4702-8d4e-b49c37fc3b9b&quot;
+   }
+-}]]></component>
++}</component>
+   <component name="HighlightingSettingsPerFile">
+-    <setting file="mock://C:/Users/Utilizador/Desktop/LEI-SEM5-PI-2025-26-3DK-02/obj/Debug/netcoreapp5.0/.NETCoreApp,Version=v5.0.AssemblyAttributes.cs" root0="SKIP_HIGHLIGHTING" />
++    <setting file="file://$PROJECT_DIR$/Domain/VesselVisitNotifications/DecisionLog/VesselVsisitDecisionLog.cs" root0="FORCE_HIGHLIGHTING" />
++    <setting file="file://$PROJECT_DIR$/Domain/VesselVisitNotifications/DecisionLog/VesselVsitDecisionLogDto.cs" root0="FORCE_HIGHLIGHTING" />
++    <setting file="mock://C:/Users/Utilizador/Desktop/LEI-SEM5-PI-2025-26-3DK-02/Domain/VesselVisitNotifications/VesselVisitNotificationService.cs" root0="SKIP_HIGHLIGHTING" />
++    <setting file="mock://C:/Users/Utilizador/Desktop/LEI-SEM5-PI-2025-26-3DK-02/obj/Debug/netcoreapp5.0/DDDNetCore.AssemblyInfo.cs" root0="SKIP_HIGHLIGHTING" />
+   </component>
+   <component name="MetaFilesCheckinStateConfiguration" checkMetaFiles="true" />
+   <component name="ProjectColorInfo">{
+Index: Domain/VesselVisitNotifications/DecisionLog/VesselVsisitDecisionLog.cs
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/Domain/VesselVisitNotifications/DecisionLog/VesselVsisitDecisionLog.cs b/Domain/VesselVisitNotifications/DecisionLog/VesselVsisitDecisionLog.cs
+new file mode 100644
+--- /dev/null	(date 1761210106313)
++++ b/Domain/VesselVisitNotifications/DecisionLog/VesselVsisitDecisionLog.cs	(date 1761210106313)
+@@ -0,0 +1,26 @@
++using System;
++using DDDSample1.Domain.Shared;
++
++namespace DDDSample1.Domain.VesselVisitNotifications
++{
++    public class VesselVisitDecisionLog : Entity<VesselVisitDecisionLogId>, IAggregateRoot
++    {
++        public VesselVisitNotificationID VvnId { get; private set; }
++        public string OfficerId { get; private set; }
++        public string Decision { get; private set; } 
++        public string Reason { get; private set; }
++        public DateTime Timestamp { get; private set; } = DateTime.UtcNow;
++
++        protected VesselVisitDecisionLog() { }
++
++        public VesselVisitDecisionLog(string officerId, string decision, string reason, VesselVisitNotificationID vesselVisitNotificationID)
++        {
++            this.Id = new VesselVisitDecisionLogId(Guid.NewGuid());
++            OfficerId = officerId;
++            Decision = decision;
++            Reason = reason;
++            Timestamp = DateTime.UtcNow;
++            VvnId = vesselVisitNotificationID;
++        }
++    }
++}
+\ No newline at end of file

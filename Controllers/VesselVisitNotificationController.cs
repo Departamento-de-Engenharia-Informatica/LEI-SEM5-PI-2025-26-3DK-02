@@ -145,7 +145,48 @@ namespace DDDSample1.Controllers
                 return BadRequest(new { Message = ex.Message });
             }
         }
+        
+        [HttpPost("{id}/approve")]
+        public async Task<ActionResult<VesselVisitNotificationDto>> Approve(Guid id, [FromBody] ApproveVesselVisitNotificationDTO dto)
+        {
+            try
+            {
+                var result = await _service.ApproveAsync(id, dto);
+                return Ok(result);
+            }
+            catch (BusinessRuleValidationException ex)
+            {
+                return BadRequest(new { Message = ex.Message });
+            }
+        }
 
+        [HttpPost("{id}/reject")]
+        public async Task<ActionResult<VesselVisitNotificationDto>> Reject(Guid id, [FromBody] RejectVesselVisitNotificationDTO dto)
+        {
+            try
+            {
+                var result = await _service.RejectAsync(id, dto);
+                return Ok(result);
+            }
+            catch (BusinessRuleValidationException ex)
+            {
+                return BadRequest(new { Message = ex.Message });
+            }
+        }
+        
+        [HttpPost("{id}/reviewRejected")]
+        public async Task<ActionResult<VesselVisitNotificationDto>> Review(Guid id)
+        {
+            try
+            {
+                var result = await _service.SetRejectedToInProcess(id);
+                return Ok(result);
+            }
+            catch (BusinessRuleValidationException ex)
+            {
+                return BadRequest(new { Message = ex.Message });
+            }
+        }
     }
     
     public class UpdateETAETDDTO

@@ -468,6 +468,38 @@ namespace DDDNetCore.Migrations
                     b.ToTable("PersonInfos");
                 });
 
+            modelBuilder.Entity("DDDSample1.Domain.VesselVisitNotifications.VesselVisitDecisionLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Decision")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("OfficerId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("Timestamp")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("VvnId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VvnId");
+
+                    b.ToTable("VesselVisitDecisionLogs");
+                });
+
             modelBuilder.Entity("DDDSample1.Domain.VesselVisitNotifications.VesselVisitNotification", b =>
                 {
                     b.Property<Guid>("Id")
@@ -624,6 +656,14 @@ namespace DDDNetCore.Migrations
                     b.Navigation("Vvn");
                 });
 
+            modelBuilder.Entity("DDDSample1.Domain.VesselVisitNotifications.VesselVisitDecisionLog", b =>
+                {
+                    b.HasOne("DDDSample1.Domain.VesselVisitNotifications.VesselVisitNotification", null)
+                        .WithMany("DecisionLogs")
+                        .HasForeignKey("VvnId")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
             modelBuilder.Entity("DDDSample1.Domain.VesselVisitNotifications.VesselVisitNotification", b =>
                 {
                     b.HasOne("DDDSample1.Domain.ShippingAgentRepresentative.ShippingAgentRepresentative", "Representative")
@@ -680,6 +720,8 @@ namespace DDDNetCore.Migrations
             modelBuilder.Entity("DDDSample1.Domain.VesselVisitNotifications.VesselVisitNotification", b =>
                 {
                     b.Navigation("CargoManifests");
+
+                    b.Navigation("DecisionLogs");
                 });
 #pragma warning restore 612, 618
         }

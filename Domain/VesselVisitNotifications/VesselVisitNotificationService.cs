@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using DDDSample1.Domain.Docks;
 
 namespace DDDSample1.Domain.VesselVisitNotifications
 {
@@ -15,6 +16,7 @@ namespace DDDSample1.Domain.VesselVisitNotifications
         private readonly ICargoManifestRepository _repo_cargo;
         private readonly IContainerRepository _repo_container;
         private readonly IShippingAgentRepresentativeRepository _repo_representative;
+        private readonly IDockRepository _repo_dock;
 
         public VesselVisitNotificationService(
             IUnitOfWork unitOfWork,
@@ -22,7 +24,8 @@ namespace DDDSample1.Domain.VesselVisitNotifications
             IPersonInfoRepository repo_person,
             ICargoManifestRepository repo_cargo,
             IContainerRepository repo_container,
-            IShippingAgentRepresentativeRepository repo_representative)
+            IShippingAgentRepresentativeRepository repo_representative,
+            IDockRepository repo_dock)
         {
             _unitOfWork = unitOfWork;
             _repo = repo;
@@ -30,6 +33,7 @@ namespace DDDSample1.Domain.VesselVisitNotifications
             _repo_cargo = repo_cargo;
             _repo_container = repo_container;
             _repo_representative = repo_representative;
+            _repo_dock = repo_dock;
         }
 
         public async Task<List<VesselVisitNotificationDto>> GetAllAsync()
@@ -284,6 +288,61 @@ namespace DDDSample1.Domain.VesselVisitNotifications
 
             return ToDTO(vvn);
         }
+        
+        public async Task<ApproveVesselVisitNotificationDTO> ApproveAsync(Guid id, ApproveVesselVisitNotificationDTO dto)
+        {
+            var vvn = await _repo.GetByIdWithIncludesAsync(new VesselVisitNotificationID(id));
+
+            if (vvn == null)
+                throw new BusinessRuleValidationException($"VesselVisitNotification with ID '{id}' not found.");
+    
+            var dock = await _repo_dock.GetByIdAsync(new DockId(dto.AssignedDock));
+            if (dock == null)
+                throw new BusinessRuleValidationException($"Dock with ID '{dto.AssignedDock}' not found.");
+
+            var decisionLog = vvn.Approve(dto.OfficerId, dto.AssignedDock);
+
+            await _unitOfWork.CommitAsync();
+
+            return new ApproveVesselVisitNotificationDTO(
+                decisionLog.OfficerId,
+                decisionLog.Reason
+            );
+        }
+
+        public async Task<RejectVesselVisitNotificationDTO> RejectAsync(Guid id, RejectVesselVisitNotificationDTO dto)
+        {
+            var vvn = await _repo.GetByIdWithIncludesAsync(new VesselVisitNotificationID(id));
+
+            if (vvn == null)
+                throw new BusinessRuleValidationException($"VesselVisitNotification with ID '{id}' not found.");
+
+            var decisionLog = vvn.Reject(dto.OfficerId, dto.Reason);
+
+            await _unitOfWork.CommitAsync();
+
+            return new RejectVesselVisitNotificationDTO(
+                decisionLog.OfficerId,
+                decisionLog.Reason
+            );
+        }
+
+        public async Task<VesselVisitNotificationDto> SetRejectedToInProcess(Guid id)
+        {
+            var vvn = await _repo.GetByIdWithIncludesAsync(new VesselVisitNotificationID(id));
+            if (vvn == null)
+                throw new BusinessRuleValidationException($"VesselVisitNotification with ID '{id}' not found.");
+            if (vvn.Status != "Rejected")
+            {
+                throw new BusinessRuleValidationException($"Cannot set to 'in progress' with status '{vvn.Status}'.");
+            }
+            
+            vvn.InProgressAgain();
+            await _unitOfWork.CommitAsync();
+            return ToDTO(vvn);
+        }
+
+
 
         private VesselVisitNotificationDto ToDTO(VesselVisitNotification vvn)
         {
@@ -325,8 +384,5 @@ namespace DDDSample1.Domain.VesselVisitNotifications
                 Status = vvn.Status ?? string.Empty
             };
         }
-
-
-
     }
 }

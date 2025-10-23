@@ -136,10 +136,8 @@ namespace DDDSample1
             services.AddTransient<IStorageAreaRepository, StorageAreaRepository>();
             services.AddTransient<StorageAreaService>();
 
-
             services.AddTransient<IShippingAgentRepresentativeRepository, ShippingAgentRepresentativeRepository>();
             services.AddTransient<ShippingAgentRepresentativeService>();
-
 
             services.AddTransient<ICargoManifestRepository, CargoManifestRepository>();
             services.AddTransient<CargoManifest>();
@@ -155,7 +153,9 @@ namespace DDDSample1
             
             services.AddTransient<IPhysicalResourceRepository, PhysicalResourceRepository>();
             services.AddTransient<PhysicalResourceService>();
-
+            
+            services.AddTransient<IVesselVisitDecisionLogRepository, VesselVisitDecisionLogRepository>();
+            services.AddTransient<VesselVisitDecisionLog>();
         }
     }
 }

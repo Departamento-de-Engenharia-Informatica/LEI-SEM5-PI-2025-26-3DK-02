@@ -23,6 +23,8 @@ namespace DDDSample1.Domain.VesselVisitNotifications
         public List<PersonInfo> CrewMembers { get; private set; } = new List<PersonInfo>();
 
         public List<CargoManifest> CargoManifests { get; private set; } = new List<CargoManifest>();
+        public List<VesselVisitDecisionLog> DecisionLogs { get; private set; } = new List<VesselVisitDecisionLog>();
+        
         public int maxCargoManifests = 2;
 
         public VesselVisitNotification(
@@ -66,7 +68,7 @@ namespace DDDSample1.Domain.VesselVisitNotifications
         public void AddCargoManifest(CargoManifest manifest)
 
         {
-            if (CargoManifests.Count >= 2)
+            if (CargoManifests.Count >= maxCargoManifests)
                 throw new BusinessRuleValidationException("Cannot add more than two cargo manifests.");
 
             if (CargoManifests.Exists(m => m.Type == manifest.Type))
@@ -110,14 +112,35 @@ namespace DDDSample1.Domain.VesselVisitNotifications
             this.Status = "in progress";
         }
 
-        public void SetRejected()
+        public VesselVisitDecisionLog Approve(string officerId, string dock)
         {
-            this.Status = "Rejected";
+            if (this.Status != "Submitted")
+                throw new BusinessRuleValidationException("Only submitted notifications can be approved.");
+            if (this.Status == "Approved")
+                throw new BusinessRuleValidationException("It is already Approved.");
+            if (string.IsNullOrWhiteSpace(dock))
+                throw new BusinessRuleValidationException("Dock assignment is required to approve.");
+
+            this.Status = "Approved";
+            var aux = new VesselVisitDecisionLog(officerId, "Approved", dock, this.Id);
+            this.DecisionLogs.Add(aux);
+
+            return aux;
         }
 
-        public void SetAccepted()
+        public VesselVisitDecisionLog Reject(string officerId, string reason)
         {
-            this.Status = "Accepted";
-        }
+            if (this.Status != "Submitted")
+                throw new BusinessRuleValidationException("Only submitted notifications can be rejected.");
+
+            if (string.IsNullOrWhiteSpace(reason))
+                throw new BusinessRuleValidationException("Reason for rejection is required.");
+
+            this.Status = "Rejected";
+            
+            var aux = new VesselVisitDecisionLog(officerId, "Rejected", reason, this.Id);
+            this.DecisionLogs.Add(aux);
+
+            return aux;        }
     }
 }

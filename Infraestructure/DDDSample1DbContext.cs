@@ -55,7 +55,8 @@ namespace DDDSample1.Infrastructure
         public DbSet<DDDSample1.Domain.PhysicalResources.PhysicalResource> PhysicalResources { get; set; }
         public DbSet<DDDSample1.Domain.ShippingAgentRepresentative.ShippingAgentRepresentative> ShippingAgentRepresentatives { get; set; }
         public DbSet<DDDSample1.Domain.PhysicalResources.PhysicalResource> PhysicalResource { get; set; }
-
+        
+        public DbSet<VesselVisitDecisionLog>  VesselVisitDecisionLogs { get; set; }
         public DDDSample1DbContext(DbContextOptions options) : base(options)
         {
 
@@ -80,6 +81,7 @@ namespace DDDSample1.Infrastructure
             modelBuilder.Ignore<DDDSample1.Domain.OperatingStaff.OperatingStaffId>();
             modelBuilder.Ignore<DDDSample1.Domain.ShippingAgentRepresentative.ShippingAgentRepresentativeId>();
             modelBuilder.Ignore<DDDSample1.Domain.PhysicalResources.PhysicalResourceId>();
+            modelBuilder.Ignore<VesselVisitDecisionLogId>();
             
 
             // Configurações existentes
@@ -99,6 +101,7 @@ namespace DDDSample1.Infrastructure
             modelBuilder.ApplyConfiguration(new ShippingAgentRepresentativeEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new OperatingStaffEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new PhysicalResourceEntityTypeConfiguration());
+            modelBuilder.ApplyConfiguration(new VesselVisitDecisionLogEntityTypeConfiguration());
             
             modelBuilder.Entity<VesselVisitNotification>()
                 .Property(v => v.SecurityMembers)
