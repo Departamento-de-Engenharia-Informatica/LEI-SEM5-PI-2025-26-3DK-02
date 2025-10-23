@@ -36,6 +36,13 @@ namespace DDDSample1.Controllers
 
             return Ok(notification);
         }
+        
+        [HttpGet("status/{status}")]
+        public async Task<ActionResult<IEnumerable<VesselVisitNotificationDto>>> GetSubmitted(string status)
+        {
+            var list = await _service.GetByStatus(status);
+            return Ok(list);
+        }
 
         [HttpPost]
         public async Task<ActionResult<VesselVisitNotificationDto>> Create([FromBody] CreatingVesselVisitNotificationDTO dto)

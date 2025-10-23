@@ -342,6 +342,27 @@ namespace DDDSample1.Domain.VesselVisitNotifications
             return ToDTO(vvn);
         }
 
+        public async Task<List<VesselVisitNotificationDto>> GetByStatus(string status)
+        {
+            var listVvn = await _repo.GetAllWithIncludesAsync();
+            
+            List<VesselVisitNotificationDto> result = new List<VesselVisitNotificationDto>();
+
+            foreach (var vvn in listVvn)
+            {
+                if (vvn.Status == status)
+                {
+                    result.Add(ToDTO(vvn));
+                }
+            }
+
+            if (listVvn.Count == 0)
+            {
+                throw new BusinessRuleValidationException($"No VesselVisitNotifications found for status '{status}'.");
+            }
+            return result;
+        }
+
 
 
         private VesselVisitNotificationDto ToDTO(VesselVisitNotification vvn)
