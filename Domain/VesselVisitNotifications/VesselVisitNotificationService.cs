@@ -324,6 +324,14 @@ namespace DDDSample1.Domain.VesselVisitNotifications
                 );
             if (vvn == null)
                 throw new BusinessRuleValidationException($"VesselVisitNotification with ID '{id}' not found.");
+            foreach (var p in vvn.CrewMembers)
+            {
+                if (!p.Avaiable)
+                {
+                    throw new BusinessRuleValidationException(
+                        $"The member with NIF '{p.Id.AsString()}' is already assigned in another crew.");
+                }
+            }
 
             vvn.Submit(); 
             await _unitOfWork.CommitAsync();
