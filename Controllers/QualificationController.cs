@@ -18,11 +18,11 @@ namespace DDDSample1.Controllers
             _service = service;
         }
 
-        // GET: api/Qualification?search=engineer
+   
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<QualificationDto>>> GetAll([FromQuery] string search)
+        public async Task<ActionResult<IEnumerable<QualificationDto>>> GetAll()
         {
-            return await _service.GetAllAsync(search);
+            return await _service.GetAllAsync();
         }
 
         // GET: api/Qualification/5

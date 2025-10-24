@@ -16,13 +16,11 @@ namespace DDDSample1.Domain.Qualifications
             this._unitOfWork = unitOfWork;
         }
 
-        public async Task<List<QualificationDto>> GetAllAsync(string search = null)
+        public async Task<List<QualificationDto>> GetAllAsync()
         {
             List<Qualification> list;
 
-            if (!string.IsNullOrEmpty(search))
-                list = await _repo.GetByNameAsync(search);
-            else
+           
                 list = await _repo.GetAllAsync();
 
             return list.ConvertAll(q => ToDto(q));
