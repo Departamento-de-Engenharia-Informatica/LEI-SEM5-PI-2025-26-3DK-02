@@ -1,24 +1,11 @@
 @startuml
-title System Sequence Diagram – Register and Retrieve Shipping Agents (US 2.2.5)
+title System Sequence Diagram – Register Shipping Agent Organization (US 2.2.5)
 
-actor Officer as "Port Authority Officer"
+actor Officer
 participant "Port Management System" as System
 
-' == Register New Shipping Agent ==
-Officer -> System: createShippingAgent(CreatingShippingAgentDto)
+Officer -> System: POST /api/shippingagent/register {CreatingShippingAgentDto}
 activate System
-System --> Officer: success(ShippingAgentDto) / error(validation message)
-deactivate System
-
-' == Retrieve All Shipping Agents ==
-Officer -> System: listAllShippingAgents()
-activate System
-System --> Officer: list(ShippingAgentDto)
-deactivate System
-
-' == Retrieve Specific Shipping Agent ==
-Officer -> System: getShippingAgentById(ShippingAgentId)
-activate System
-System --> Officer: ShippingAgentDto / error(not found)
+System --> Officer: HTTP 201 Created {ShippingAgentDto}\n/ 400 Bad Request (validation error)\n/ 500 Internal Server Error
 deactivate System
 @enduml
