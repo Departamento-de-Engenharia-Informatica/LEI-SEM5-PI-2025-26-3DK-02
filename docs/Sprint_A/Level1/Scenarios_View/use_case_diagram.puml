@@ -1,0 +1,57 @@
+@startuml
+left to right direction
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor #E6F0FF
+  BorderColor #3366CC
+  ArrowColor #3366CC
+}
+
+title Use Case Diagram
+
+actor "Port Authority Officer" as Officer
+actor "Shipping Agent Representative" as Agent
+actor "Logistics Operator" as Operator
+
+rectangle "Back-end Module" {
+
+  (Register & Manage Vessel Types) as UC1
+  (Register & Update Vessels) as UC2
+  (Register & Update Docks) as UC3
+  (Register & Update Storage Areas) as UC4
+  (Register Shipping Agent Organizations) as UC5
+  (Manage Organization Representatives) as UC6
+  (Review & Approve/Reject Vessel Visit Notifications) as UC7
+
+  (Create / Submit Vessel Visit Notification) as UC8
+  (Update In-progress Vessel Visit Notification) as UC9
+  (View Status of Vessel Visit Notifications) as UC10
+
+  (Manage Staff Members) as UC11
+  (Manage Physical Resources) as UC12
+  (Manage Qualifications) as UC13
+}
+
+' --- Relations ---
+Officer --> UC1
+Officer --> UC2
+Officer --> UC3
+Officer --> UC4
+Officer --> UC5
+Officer --> UC6
+Officer --> UC7
+
+Agent --> UC8
+Agent --> UC9
+Agent --> UC10
+
+Operator --> UC11
+Operator --> UC12
+Operator --> UC13
+
+' --- Optional dependencies ---
+UC9 --> UC8 : «extends»
+UC10 --> UC8 : «includes»
+UC6 --> UC5 : «includes»
+
+@enduml
