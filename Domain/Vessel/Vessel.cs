@@ -14,24 +14,42 @@ namespace DDDSample1.Domain.Vessels
 
         private Vessel() { } // EF Core
 
-        public Vessel(string imo, string name, VesselType type, string operatorName)
-        {
-            if (!IsValidIMO(imo))
-                throw new BusinessRuleValidationException("Invalid IMO number. Must be 7 digits with a valid check digit.");
+     public Vessel(string imo, string name, VesselType type, string operatorName)
+{
+    if (!IsValidIMO(imo))
+        throw new BusinessRuleValidationException("Invalid IMO number. Must be 7 digits with a valid check digit.");
 
-           this.Id = new VesselId(Guid.NewGuid()); 
-            IMO = imo;
-            Name = name;
-            Type = type;
-            OperatorName = operatorName;
-        }
+    if (string.IsNullOrWhiteSpace(name))
+        throw new BusinessRuleValidationException("Vessel name cannot be empty.");
 
-        public void Update(string name, VesselType type, string operatorName)
-        {
-            Name = name;
-            Type = type;
-            OperatorName = operatorName;
-        }
+    if (type == null)
+        throw new BusinessRuleValidationException("Vessel type is required.");
+
+    if (string.IsNullOrWhiteSpace(operatorName))
+        throw new BusinessRuleValidationException("Operator name cannot be empty.");
+
+    this.Id = new VesselId(Guid.NewGuid());
+    IMO = imo;
+    Name = name;
+    Type = type;
+    OperatorName = operatorName;
+}
+     public void Update(string name, VesselType type, string operatorName)
+{
+    // Validação das invariantes do agregado
+    if (string.IsNullOrWhiteSpace(name))
+        throw new BusinessRuleValidationException("Vessel name cannot be empty.");
+
+    if (type == null)
+        throw new BusinessRuleValidationException("Vessel type is required.");
+
+    if (string.IsNullOrWhiteSpace(operatorName))
+        throw new BusinessRuleValidationException("Operator name cannot be empty.");
+
+    Name = name;
+    Type = type;
+    OperatorName = operatorName;
+}
 
         private bool IsValidIMO(string imo)
         {
