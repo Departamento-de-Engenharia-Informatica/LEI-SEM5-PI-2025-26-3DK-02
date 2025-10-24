@@ -15,7 +15,7 @@ namespace Tests.Domain.ShippingAgentTests
             // Arrange
             var representatives = new List<SARep>
             {
-                new SARep("12345678", "Maria Silva", "Portuguese", "maria@porto.pt", "+351912345678")
+                new SARep("12345678", "Maria Silva", "Portuguese", "maria@porto.pt", 912345678)
             };
 
             // Act
@@ -38,7 +38,7 @@ namespace Tests.Domain.ShippingAgentTests
         {
             var reps = new List<SARep>
             {
-                new SARep("12345678", "Maria Silva", "Portuguese", "maria@porto.pt", "+351912345678")
+                new SARep("12345678", "Maria Silva", "Portuguese", "maria@porto.pt", 912345678)
             };
 
             Assert.Throws<BusinessRuleValidationException>(() =>
@@ -51,7 +51,7 @@ namespace Tests.Domain.ShippingAgentTests
         {
             var reps = new List<SARep>
             {
-                new SARep("12345678", "Maria Silva", "Portuguese", "maria@porto.pt", "+351912345678")
+                new SARep("12345678", "Maria Silva", "Portuguese", "maria@porto.pt", 912345678)
             };
 
             Assert.Throws<BusinessRuleValidationException>(() =>

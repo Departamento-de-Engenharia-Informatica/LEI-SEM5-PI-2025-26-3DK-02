@@ -35,7 +35,7 @@ namespace Tests.Domain.ShippingAgentTests
         {
             // Arrange
             var repId = Guid.NewGuid().ToString();
-            var representative = new SARep("12345678", "Maria Silva", "Portuguese", "maria@porto.pt", "+351912345678");
+            var representative = new SARep("12345678", "Maria Silva", "Portuguese", "maria@porto.pt", 912345678);
 
             _mockRepRepo.Setup(r => r.GetByIdAsync(It.IsAny<ShippingAgentRepresentativeId>()))
                         .ReturnsAsync(representative);
@@ -87,7 +87,7 @@ namespace Tests.Domain.ShippingAgentTests
         public async Task GetAllAsync_ShouldReturnListOfAgents()
         {
             // Arrange
-            var rep = new SARep("12345678", "Maria Silva", "Portuguese", "maria@porto.pt", "+351912345678");
+            var rep = new SARep("12345678", "Maria Silva", "Portuguese", "maria@porto.pt", 912345678);
             var agents = new List<ShippingAgent>
             {
                 new ShippingAgent("Porto Shipping", "PSL", "Rua das Docas 10", "PT123456789", new List<SARep>{ rep }),
