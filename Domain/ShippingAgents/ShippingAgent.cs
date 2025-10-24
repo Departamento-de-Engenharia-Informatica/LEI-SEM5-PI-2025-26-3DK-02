@@ -50,9 +50,6 @@ namespace DDDSample1.Domain.ShippingAgents
             Active = true;
         }
 
-        public void MarkAsInactive()
-        {
-            this.Active = false;
-        }
+
     }
 }

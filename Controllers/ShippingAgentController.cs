@@ -78,27 +78,6 @@ namespace DDDSample1.Controllers
             }
         }
 
-        // PUT - Inactivate a Shipping Agent
-        [HttpPut("{id}/inactivate")]
-        public async Task<ActionResult<ShippingAgentDto>> Inactivate(Guid id)
-        {
-            try
-            {
-                var updated = await _service.InactivateAsync(new ShippingAgentId(id));
-
-                if (updated == null)
-                    return NotFound(new { Message = "Shipping Agent not found." });
-
-                return Ok(updated);
-            }
-            catch (BusinessRuleValidationException ex)
-            {
-                return BadRequest(new { Message = ex.Message });
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new { Message = ex.Message });
-            }
-        }
+        
     }
 }

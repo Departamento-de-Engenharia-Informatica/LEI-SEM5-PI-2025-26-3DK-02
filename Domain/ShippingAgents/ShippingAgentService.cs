@@ -2,30 +2,50 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using DDDSample1.Domain.Shared;
-
-// Alias para evitar conflito com o namespace ShippingAgentRepresentative
 using SARep = DDDSample1.Domain.ShippingAgentRepresentative.ShippingAgentRepresentative;
+using DDDSample1.Domain.ShippingAgentRepresentative;
 
 namespace DDDSample1.Domain.ShippingAgents
 {
     public class ShippingAgentService
     {
         private readonly IShippingAgentRepository _agentRepo;
+        private readonly IShippingAgentRepresentativeRepository _repRepo;
         private readonly IUnitOfWork _unitOfWork;
 
-        public ShippingAgentService(IShippingAgentRepository agentRepo, IUnitOfWork unitOfWork)
+        public ShippingAgentService(
+            IShippingAgentRepository agentRepo,
+            IShippingAgentRepresentativeRepository repRepo,
+            IUnitOfWork unitOfWork)
         {
             _agentRepo = agentRepo;
+            _repRepo = repRepo;
             _unitOfWork = unitOfWork;
         }
 
         public async Task<ShippingAgentDto> RegisterAsync(CreatingShippingAgentDto dto)
         {
-            var representatives = dto.Representatives.Select(r =>
-                new SARep(r.CitizenId, r.Name, r.Nationality, r.Email, r.PhoneNumber)
-            ).ToList();
+            if (dto == null)
+                throw new BusinessRuleValidationException("Invalid request data.");
 
-            var agent = new ShippingAgent(dto.LegalName, dto.AlternativeName, dto.Address, dto.TaxNumber, representatives);
+            // Ir buscar os representantes à base de dados
+            var representatives = new List<SARep>();
+            foreach (var repId in dto.RepresentativeIds)
+            {
+                var rep = await _repRepo.GetByIdAsync(new ShippingAgentRepresentativeId(repId));
+                if (rep == null)
+                    throw new BusinessRuleValidationException($"Invalid representative ID: {repId}");
+
+                representatives.Add(rep);
+            }
+
+            var agent = new ShippingAgent(
+                dto.LegalName,
+                dto.AlternativeName,
+                dto.Address,
+                dto.TaxNumber,
+                representatives
+            );
 
             await _agentRepo.AddAsync(agent);
             await _unitOfWork.CommitAsync();
@@ -33,39 +53,17 @@ namespace DDDSample1.Domain.ShippingAgents
             return ToDto(agent);
         }
 
-
         public async Task<List<ShippingAgentDto>> GetAllAsync()
         {
             var list = await _agentRepo.GetAllAsync();
-
-            return list.Select(agent => ToDto(agent)).ToList();
+            return list.Select(ToDto).ToList();
         }
-
 
         public async Task<ShippingAgentDto> GetByIdAsync(ShippingAgentId id)
         {
             var agent = await _agentRepo.GetByIdAsync(id);
-
-            if (agent == null)
-                return null;
-
-            return ToDto(agent);
+            return agent == null ? null : ToDto(agent);
         }
-
-        public async Task<ShippingAgentDto> InactivateAsync(ShippingAgentId id)
-        {
-            var agent = await _agentRepo.GetByIdAsync(id);
-
-            if (agent == null)
-                return null;
-
-            agent.MarkAsInactive();
-
-            await _unitOfWork.CommitAsync();
-
-            return ToDto(agent);
-        }
-
 
         private ShippingAgentDto ToDto(ShippingAgent agent)
         {
