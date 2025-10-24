@@ -1,22 +1,40 @@
 @startuml
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
 
 title Level 2 - Logical View
+skinparam componentStyle rectangle
+' ==== Actors ====
+interface admin  as "Administrator UI"
+interface agent   as "Shipping Agent Representative UI"
+interface officer as "Port Authority Officer UI"
+interface operator as "Logistics Operator UI"
 
-Person(admin, "Administrator")
-Person(agent, "Shipping Agent Representative")
-Person(officer, "Port Authority Officer")
-Person(operator, "Logistics Operator")
-
-System_Boundary(webSys, "Web System") {
-    Container(webApp, "Web App (GUI)", "Provides web interface") 
-    Container(api, "Web API", "Exposes business logic to Web App") 
+System_Boundary(system, "Port Management System") {
+Container(web, "WebApp GUI"){
 }
 
-Rel(admin, webApp, "Uses")
-Rel(agent, webApp, "Uses")
-Rel(officer, webApp, "Uses")
-Rel(operator, webApp, "Uses")
+Container(BackEndApp, "Backend API",".NET5"){
+}
 
-Rel(webApp, api, "Uses")
+Container(PlaningService2, "Planning Service","c#"){
+}
+
+
+
+
+
+' ==== System ====
+Rel(admin,   WebApp, "")
+Rel(agent,   WebApp, "")
+Rel(officer, WebApp, "")
+Rel(operator,WebApp, "")
+Rel(WebApp, web,"")
+Rel(web, BackEndApi,"")
+Rel(BackEndApi,BackEndApp,"")
+Rel(BackEndApp,PlaningService,"")
+Rel(PlaningService,PlaningService2,"calls")
+}
+
+Rel(PlaningService2, ExternalSystem, "sends data to")
+
 @enduml
