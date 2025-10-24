@@ -122,6 +122,10 @@ namespace DDDSample1.Domain.VesselVisitNotifications
         public void InProgressAgain()
         {
             this.Status = "in progress";
+            foreach (PersonInfo person in CrewMembers)
+            {
+                person.Avaiable = true;
+            }
         }
 
         public VesselVisitDecisionLog Approve(string officerId, string dock)
@@ -144,11 +148,17 @@ namespace DDDSample1.Domain.VesselVisitNotifications
         {
             if (this.Status != "Submitted")
                 throw new BusinessRuleValidationException("Only submitted notifications can be rejected.");
-
+            if (this.Status == "Rejected")
+                throw new BusinessRuleValidationException("It is already Rejected.");
             if (string.IsNullOrWhiteSpace(reason))
                 throw new BusinessRuleValidationException("Reason for rejection is required.");
 
             this.Status = "Rejected";
+            
+            foreach (PersonInfo person in CrewMembers)
+            {
+                person.Avaiable = true;
+            }
             
             var aux = new VesselVisitDecisionLog(officerId, "Rejected", reason, this.Id);
             this.DecisionLogs.Add(aux);
