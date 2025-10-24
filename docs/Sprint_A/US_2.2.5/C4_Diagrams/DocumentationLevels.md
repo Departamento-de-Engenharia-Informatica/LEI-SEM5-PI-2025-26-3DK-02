@@ -17,7 +17,7 @@ A sua organização segue os princípios da **Onion Architecture**, mantendo o d
 
 ## 3. Component Diagram – Nível 3
 O **Component Diagram** é o diagrama que aprofunda o conteúdo do **Container Diagram**, mostrando a **modularidade interna** do sistema.  
-Neste nível, são identificados componentes como o `ShippingAgentsController`, o `ShippingAgentService`, e os `Repositories` responsáveis pela persistência (`ShippingAgentRepository`, `ShippingAgentRepresentativeRepository`).  
+Neste nível, são identificados componentes como o `ShippingAgentsController`, o `ShippingAgentService`, e os `Repositories` responsáveis pela persistência (`ShippingAgentRepository`, `ShippingAgentRepository`).  
 Este diagrama é de **nível 3**, porque detalha **as dependências internas e responsabilidades de cada componente**, demonstrando como a lógica se mantém isolada da camada de infraestrutura.
 
 ---

@@ -1,19 +1,30 @@
 @startuml
-title System Sequence Diagram – Register Shipping Agent Organization
+title System Sequence Diagram - Register and Retrieve Shipping Agents (US 2.2.5)
 
-actor Officer
-
+actor Officer as "Port Authority Officer"
 participant "Port Management System" as System
 
+'Register New Shipping Agent
 activate Officer
 Officer -> System: createShippingAgent(CreatingShippingAgentDto)
 activate System
 System --> Officer: success(ShippingAgentDto) / error(validation message)
 deactivate System
+deactivate Officer
 
-Officer -> System: updateShippingAgent(ShippingAgentDto)
+'Retrieve All Shipping Agents 
+activate Officer
+Officer -> System: listAllShippingAgents()
 activate System
-System --> Officer: success(updated ShippingAgentDto) / error(not found or validation message)
+System --> Officer: list(ShippingAgentDto)
 deactivate System
+deactivate Officer
 
+'Retrieve Specific Shipping Agent 
+activate Officer
+Officer -> System: getShippingAgentById(ShippingAgentId)
+activate System
+System --> Officer: ShippingAgentDto / error(not found)
+deactivate System
+deactivate Officer
 @enduml
