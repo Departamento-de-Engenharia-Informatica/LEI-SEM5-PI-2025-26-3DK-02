@@ -16,6 +16,13 @@ namespace DDDSample1.Infrastructure.Vessels
             _context = context;
         }
 
+        public async Task<List<DDDSample1.Domain.Vessels.Vessel>> GetAllAsync()
+{
+    return await _context.Vessels
+        .Include(v => v.Type) // ⚡ Carrega a navegação VesselType
+        .ToListAsync();
+}
+
         public async Task<DDDSample1.Domain.Vessels.Vessel?> GetByIMOAsync(VesselId id)
         {
             return await _context.Vessels

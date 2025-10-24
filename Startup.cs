@@ -31,9 +31,9 @@ using DDDSample1.Infrastructure.ShippingAgentRepresentativeConfiguration;
 using DDDSample1.Domain.StorageArea;
 using DDDSample1.Domain.OperatingStaff;
 using DDDSample1.Infrastructure.OperatingStaff;
+using DDDSample1.Domain.ShippingAgents;
+using DDDSample1.Infrastructure.ShippingAgents;
 
-
-using System;
 using DDDSample1.Domain.PhysicalResources;
 using DDDSample1.Domain.StorageArea;
 using DDDSample1.Infrastructure.PhysicalResources;
@@ -156,6 +156,9 @@ namespace DDDSample1
             
             services.AddTransient<IVesselVisitDecisionLogRepository, VesselVisitDecisionLogRepository>();
             services.AddTransient<VesselVisitDecisionLog>();
+
+            services.AddTransient<IShippingAgentRepository, ShippingAgentRepository>();
+            services.AddTransient<ShippingAgentService>();
         }
     }
 }

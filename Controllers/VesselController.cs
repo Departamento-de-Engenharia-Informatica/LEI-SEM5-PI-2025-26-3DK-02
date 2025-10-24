@@ -19,9 +19,9 @@ namespace DDDSample1.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<List<VesselDto>>> GetAll([FromQuery] string search = null)
+        public async Task<ActionResult<List<VesselDto>>> GetAll()
         {
-            var vessels = await _service.GetAllAsync(search);
+            var vessels = await _service.GetAllAsync();
             return Ok(vessels);
         }
 
@@ -41,7 +41,7 @@ namespace DDDSample1.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<ActionResult<VesselDto>> Update(Guid id, [FromBody] VesselDto dto)
+        public async Task<ActionResult<VesselDto>> Update(string id, [FromBody] VesselDto dto)
         {
             if (id != dto.Id)
                 return BadRequest("ID in URL and body must match.");

@@ -5,6 +5,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using DDDSample1.Domain.Docks;
+using DDDSample1.Domain.Vessels;
+using DDDSample1.Domain.VesselTypes;
 
 namespace DDDSample1.Domain.VesselVisitNotifications
 {
@@ -18,6 +20,10 @@ namespace DDDSample1.Domain.VesselVisitNotifications
         private readonly IShippingAgentRepresentativeRepository _repo_representative;
         private readonly IDockRepository _repo_dock;
 
+        private readonly IVesselRepository _repo_vessel;
+
+        private readonly IVesselTypeRepository _repo_vesselType;
+
         public VesselVisitNotificationService(
             IUnitOfWork unitOfWork,
             IVesselVisitNotificationRepository repo,
@@ -25,7 +31,9 @@ namespace DDDSample1.Domain.VesselVisitNotifications
             ICargoManifestRepository repo_cargo,
             IContainerRepository repo_container,
             IShippingAgentRepresentativeRepository repo_representative,
-            IDockRepository repo_dock)
+            IDockRepository repo_dock,
+            IVesselRepository repo_vessel,
+            IVesselTypeRepository repo_vesselType)
         {
             _unitOfWork = unitOfWork;
             _repo = repo;
@@ -34,6 +42,8 @@ namespace DDDSample1.Domain.VesselVisitNotifications
             _repo_container = repo_container;
             _repo_representative = repo_representative;
             _repo_dock = repo_dock;
+            _repo_vessel = repo_vessel;
+            _repo_vesselType = repo_vesselType;
         }
 
         public async Task<List<VesselVisitNotificationDto>> GetAllAsync()
@@ -76,13 +86,42 @@ namespace DDDSample1.Domain.VesselVisitNotifications
                 {
                     person = new PersonInfo(crewDto.Name, crewDto.CitizenId, crewDto.Nationality);
                     await _repo_person.AddAsync(person);
-                } else if (person.Avaiable == false)
+                }
+                else if (person.Avaiable == false)
                 {
                     throw new BusinessRuleValidationException(
                         $"Crew member with ID '{crewDto}' is already registered in a Vessel Visit Notification.");
                 }
                 crewMembers.Add(person);
             }
+
+            //Vessels
+            if (dto.VesselsDto == null)
+                throw new BusinessRuleValidationException("VesselsDto list is null!");
+
+            var vessels = new List<Vessel>();
+
+
+                
+                foreach (var vesselDto in dto.VesselsDto)
+            {
+                    var vessel = await _repo_vessel.GetByIdAsync(new VesselId(vesselDto.Id));
+                    if (vessel == null)
+                {
+                    var vesselType = await _repo_vesselType.GetByIdAsync(new VesselTypeId(vesselDto.VesselTypeId));
+
+                    if (vesselType == null)
+                    {
+                        throw new BusinessRuleValidationException(
+                            $"VesselType with ID '{vesselDto.VesselTypeId}' not found.");
+                    }
+                            
+                        vessel = new Vessel(vesselDto.IMO, vesselDto.Name, vesselType, vesselDto.OperatorName);
+                        await _repo_vessel.AddAsync(vessel);
+                    }
+                    vessels.Add(vessel);
+                }
+
         
             // Captain
             if (string.IsNullOrWhiteSpace(dto.CaptainId))
@@ -122,7 +161,10 @@ namespace DDDSample1.Domain.VesselVisitNotifications
                 dto.DangerousCargo,
                 dto.SpecialInstructions,
                 crewMembers,
-                representative
+                representative,
+                vessels
+
+
             );
 
             foreach (var cmDto in dto.ContainersInfo)
@@ -182,7 +224,7 @@ namespace DDDSample1.Domain.VesselVisitNotifications
             await _unitOfWork.CommitAsync();
             return ToDTO(vvn);
         }
-        
+
         public async Task<VesselVisitNotificationDto> UpdateSpecialInstructionsAsync(Guid id, string instructions)
         {
             var vvn = await _repo.GetByIdWithIncludesAsync(new VesselVisitNotificationID(id));
@@ -363,6 +405,31 @@ namespace DDDSample1.Domain.VesselVisitNotifications
             return result;
         }
 
+  public async Task<List<VesselVisitNotificationStatusDto>> GetAllStatusByRepresentativeId(Guid representativeId)
+{
+    var listVvn = await _repo.GetAllWithIncludesAsync();
+
+    var filtered = listVvn
+        .Where(vvn => vvn.RepresentativeId != null && vvn.RepresentativeId.AsGuid() == representativeId)
+        .Select(vvn => new VesselVisitNotificationStatusDto
+        {
+            Id = vvn.Id.AsGuid(),
+            Status = vvn.Status
+        })
+        .ToList();
+
+    if (!filtered.Any())
+        throw new BusinessRuleValidationException(
+            $"No VesselVisitNotifications found for Representative ID '{representativeId}'."
+        );
+
+    return filtered;
+}
+
+
+
+
+
 
 
         private VesselVisitNotificationDto ToDTO(VesselVisitNotification vvn)
@@ -383,6 +450,21 @@ namespace DDDSample1.Domain.VesselVisitNotifications
                     Nationality = c?.Nationality ?? string.Empty,
                     Avaiable = c?.Avaiable ?? false
                 }).ToList() ?? new List<PersonInfoDto>(),
+
+                VesselsDto = vvn.vessels?.Select(v => new VesselDto
+                {
+                    
+                    IMO = v?.IMO ?? string.Empty,
+                    Name = v?.Name ?? string.Empty,
+                    VesselTypeId = v?.Type?.Id.AsString() ?? string.Empty,
+                    OperatorName = v?.OperatorName ?? string.Empty
+
+
+                }
+
+                ).ToList() ?? new List<VesselDto>(),
+
+                
 
                 ContainersInfo = vvn.CargoManifests?.Select(cm => new CargoManifestDto
                 {

@@ -20,9 +20,9 @@ namespace DDDSample1.Controllers
 
         // GET: api/VesselTypes?search=container
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<VesselTypeDto>>> GetAll([FromQuery] string search)
+        public async Task<ActionResult<IEnumerable<VesselTypeDto>>> GetAll()
         {
-            return await _service.GetAllAsync(search);
+            return await _service.GetAllAsync();
         }
 
         // GET: api/VesselTypes/5

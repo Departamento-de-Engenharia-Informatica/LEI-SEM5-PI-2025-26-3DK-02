@@ -5,6 +5,7 @@ using DDDSample1.Domain.Families;
 using DDDSample1.Domain.Docks;
 using DDDSample1.Domain.VesselTypes;
 using DDDSample1.Domain.VesselVisitNotifications;
+using DDDSample1.Domain.Vessels;
 using DDDSample1.Infrastructure.Categories;
 using DDDSample1.Infrastructure.Products;
 using DDDSample1.Infrastructure.Families;
@@ -21,6 +22,8 @@ using DDDSample1.Infrastructure.ShippingAgentRepresentativeConfiguration;
 using DDDSample1.Domain.PhysicalResources;
 using DDDSample1.Infrastructure.PhysicalResources;
 using DDDSample1.Domain.ShippingAgents;
+using DDDSample1.Infrastructure.ShippingAgents;
+using DDDSample1.Domain.ShippingAgentRepresentative;
 
 using System.Collections.Generic;
 using System.Linq;
@@ -56,14 +59,17 @@ namespace DDDSample1.Infrastructure
         public DbSet<DDDSample1.Domain.PhysicalResources.PhysicalResource> PhysicalResources { get; set; }
         public DbSet<DDDSample1.Domain.ShippingAgentRepresentative.ShippingAgentRepresentative> ShippingAgentRepresentatives { get; set; }
         public DbSet<DDDSample1.Domain.PhysicalResources.PhysicalResource> PhysicalResource { get; set; }
-        
-        public DbSet<VesselVisitDecisionLog>  VesselVisitDecisionLogs { get; set; }
+
+        public DbSet<VesselVisitDecisionLog> VesselVisitDecisionLogs { get; set; }
+
+        public DbSet<DDDSample1.Domain.ShippingAgents.ShippingAgent> ShippingAgents { get; set; }
+
         public DDDSample1DbContext(DbContextOptions options) : base(options)
         {
 
         }
 
-        public DbSet<ShippingAgent> ShippingAgents { get; set; }
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -85,7 +91,8 @@ namespace DDDSample1.Infrastructure
             modelBuilder.Ignore<DDDSample1.Domain.ShippingAgentRepresentative.ShippingAgentRepresentativeId>();
             modelBuilder.Ignore<DDDSample1.Domain.PhysicalResources.PhysicalResourceId>();
             modelBuilder.Ignore<VesselVisitDecisionLogId>();
-            
+            modelBuilder.Ignore<DDDSample1.Domain.ShippingAgents.ShippingAgentId>();
+
 
             // Configurações existentes
             modelBuilder.ApplyConfiguration(new CategoryEntityTypeConfiguration());
@@ -105,11 +112,12 @@ namespace DDDSample1.Infrastructure
             modelBuilder.ApplyConfiguration(new OperatingStaffEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new PhysicalResourceEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new VesselVisitDecisionLogEntityTypeConfiguration());
-            
+            modelBuilder.ApplyConfiguration(new ShippingAgentEntityTypeConfiguration());
+
             modelBuilder.Entity<VesselVisitNotification>()
                 .Property(v => v.SecurityMembers)
                 .HasConversion(
-                    v => string.Join(';', v),          
+                    v => string.Join(';', v),
                     v => v.Split(';', StringSplitOptions.RemoveEmptyEntries).ToList()
                 );
 
@@ -140,8 +148,29 @@ namespace DDDSample1.Infrastructure
                     j => j.HasOne<VesselVisitNotification>().WithMany().HasForeignKey("VesselVisitNotificationId")
                 );
 
+            modelBuilder.Entity<VesselVisitNotification>()
+                .HasMany(vvn => vvn.vessels)
+                .WithOne()
+                .HasForeignKey("VesselVisitNotificationId") // cria FK na tabela Vessel
+                .OnDelete(DeleteBehavior.Cascade);
+
+
+                modelBuilder.Entity<VesselVisitNotification>()
+                    .Property(v => v.RepresentativeId)
+                    .HasColumnName("RepresentativeId1")
+                    .HasConversion(
+                        vo => vo != null ? vo.AsGuid().ToString() : null,        // VO -> DB
+                        db => !string.IsNullOrEmpty(db)
+                              ? new ShippingAgentRepresentativeId(Guid.Parse(db))
+              : null                                           // DB -> VO
+    );
+
 
         }
 
+        
+
     }
+    
+    
 }

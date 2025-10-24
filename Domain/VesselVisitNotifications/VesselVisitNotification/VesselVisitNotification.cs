@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using DDDSample1.Domain.Shared;
 using System.ComponentModel.DataAnnotations.Schema;
+using DDDSample1.Domain.Vessels;
 
 namespace DDDSample1.Domain.VesselVisitNotifications
 {
@@ -24,6 +25,12 @@ namespace DDDSample1.Domain.VesselVisitNotifications
 
         public List<CargoManifest> CargoManifests { get; private set; } = new List<CargoManifest>();
         public List<VesselVisitDecisionLog> DecisionLogs { get; private set; } = new List<VesselVisitDecisionLog>();
+
+        public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
+
+        public List<Vessel> vessels { get; private set; } = new List<Vessel>();
+
+
         
         public int maxCargoManifests = 2;
 
@@ -34,7 +41,8 @@ namespace DDDSample1.Domain.VesselVisitNotifications
             bool dangerousCargo,
             string specialInstructions,
             List<PersonInfo> crew,
-            ShippingAgentRepresentative.ShippingAgentRepresentative representative)
+            ShippingAgentRepresentative.ShippingAgentRepresentative representative,
+            List<Vessel> vesselsUsed)
         {
             this.Id = new VesselVisitNotificationID(Guid.NewGuid());
             this.ETA = ETA;
@@ -58,7 +66,11 @@ namespace DDDSample1.Domain.VesselVisitNotifications
                 CrewMembers.Add(p);
                 p.CrewAssociated.Add(this);
             }
-            
+
+            foreach (var v in vesselsUsed)
+            {
+                this.vessels.Add(v);
+            }
             this.Representative = representative;
             this.RepresentativeId = representative.Id;
         }

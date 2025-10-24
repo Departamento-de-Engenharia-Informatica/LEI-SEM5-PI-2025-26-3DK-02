@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DDDSample1.Domain.Vessels;
 
 namespace DDDSample1.Domain.VesselVisitNotifications
 {
@@ -17,6 +18,8 @@ namespace DDDSample1.Domain.VesselVisitNotifications
         public string SpecialInstructions { get; set; }
         public string ShippingAgentRepresentativeId { get; set; }
 
+        public List<VesselDto> VesselsDto { get; set; } = new List<VesselDto>();
+
         public VesselVisitNotificationDto() { }
 
         public VesselVisitNotificationDto(
@@ -29,7 +32,8 @@ namespace DDDSample1.Domain.VesselVisitNotifications
             string status,
             bool dangerousCargo,
             string specialInstructions,
-            string shippingAgentRepresentativeId)
+            string shippingAgentRepresentativeId,
+            List<VesselDto> vesselsDto)
         {
             this.ETA = ETA;
             this.ETD = ETD;
@@ -41,6 +45,7 @@ namespace DDDSample1.Domain.VesselVisitNotifications
             this.DangerousCargo = dangerousCargo;
             this.SpecialInstructions = specialInstructions;
             this.ShippingAgentRepresentativeId = shippingAgentRepresentativeId;
+            this.VesselsDto = vesselsDto ?? new List<VesselDto>();
         }
     }
 
@@ -55,5 +60,6 @@ namespace DDDSample1.Domain.VesselVisitNotifications
         public List<CargoManifestDto> ContainersInfo { get; set; } = new List<CargoManifestDto>();
         public string SpecialInstructions { get; set; }
         public string ShippingAgentRepresentativeId { get; set; }
+        public List<VesselDto> VesselsDto { get; set; } = new List<VesselDto>();
     }
 }

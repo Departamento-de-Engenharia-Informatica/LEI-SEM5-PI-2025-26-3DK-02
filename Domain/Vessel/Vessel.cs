@@ -19,7 +19,7 @@ namespace DDDSample1.Domain.Vessels
             if (!IsValidIMO(imo))
                 throw new BusinessRuleValidationException("Invalid IMO number. Must be 7 digits with a valid check digit.");
 
-            Id = new VesselId(Guid.NewGuid()); // Cria Id
+           this.Id = new VesselId(Guid.NewGuid()); 
             IMO = imo;
             Name = name;
             Type = type;

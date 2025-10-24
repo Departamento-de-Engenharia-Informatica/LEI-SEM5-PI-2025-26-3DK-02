@@ -66,14 +66,19 @@ namespace DDDSample1.Domain.Vessels
             return ToDto(vessel);
         }
 
-        private VesselDto ToDto(Vessel vessel) => new VesselDto
-        {
-            Id = vessel.Id.AsGuid(),
-            IMO = vessel.IMO,
-            Name = vessel.Name,
-            VesselTypeId = vessel.Type.Id.AsGuid(),
-            VesselTypeName = vessel.Type.Name,
-            OperatorName = vessel.OperatorName
-        };
+        private VesselDto ToDto(Vessel vessel)
+{
+    if (vessel == null)
+        throw new ArgumentNullException(nameof(vessel));
+
+    return new VesselDto
+    {
+        Id = vessel.Id?.AsString() ?? string.Empty,
+        IMO = vessel.IMO ?? string.Empty,
+        Name = vessel.Name ?? string.Empty,
+        VesselTypeId = vessel.Type != null ? vessel.Type.Id.AsString() : string.Empty,
+        OperatorName = vessel.OperatorName ?? string.Empty
+    };
+}
     }
 }
