@@ -45,20 +45,47 @@ namespace DDDSample1.Controllers
         }
 
         [HttpGet("representative/{representativeId}/status")]
-public async Task<ActionResult<List<VesselVisitNotificationStatusDto>>> GetStatusByRepresentativeId(Guid representativeId)
+        public async Task<ActionResult<List<VesselVisitNotificationStatusDto>>> GetStatusByRepresentativeId(Guid representativeId)
+        {
+            try
+            {
+                var list = await _service.GetAllStatusByRepresentativeId(representativeId);
+                return Ok(list);
+            }
+            catch (BusinessRuleValidationException ex)
+            {
+                return BadRequest(new { Message = ex.Message });
+            }
+        }
+
+[HttpGet("status/all")]
+public async Task<ActionResult<List<VesselVisitNotificationStatusDto>>> GetAllStatuses()
 {
-    try 
-    {
-        var list = await _service.GetAllStatusByRepresentativeId(representativeId);
-        return Ok(list);
-    }
-    catch (BusinessRuleValidationException ex)
-    {
-        return BadRequest(new { Message = ex.Message });
-    }
+    var statuses = await _service.GetAllStatuses();
+    return Ok(statuses);
 }
 
 
+        [HttpGet("vessels/{vesselId}")]
+        public async Task<ActionResult<List<VesselVisitNotificationDto>>> GetByVesselId(Guid vesselId)
+        {
+            var notifications = await _service.GetVesselVisitNotificationsByVesselIdAsync(vesselId);
+            return Ok(notifications);
+        }
+
+        [HttpGet("representatives/{representativeId}")]
+        public async Task<ActionResult<List<VesselVisitNotificationDto>>> GetByRepresentativeId(Guid representativeId)
+        {
+            var notifications = await _service.GetVesselVisitNotificationsByRepresentativeIdAsync(representativeId);
+            return Ok(notifications);
+        }
+
+        [HttpGet("timeframe")]
+        public async Task<ActionResult<List<VesselVisitNotificationDto>>> GetByTimeFrame(DateTime start, DateTime end)
+        {
+            var notifications = await _service.GetVesselVisitNotificationsByTimeFrameAsync(start, end);
+            return Ok(notifications);
+        }
 
         [HttpPost]
         public async Task<ActionResult<VesselVisitNotificationDto>> Create([FromBody] CreatingVesselVisitNotificationDTO dto)

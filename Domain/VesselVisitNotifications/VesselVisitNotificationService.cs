@@ -405,12 +405,35 @@ namespace DDDSample1.Domain.VesselVisitNotifications
             return result;
         }
 
-  public async Task<List<VesselVisitNotificationStatusDto>> GetAllStatusByRepresentativeId(Guid representativeId)
+        public async Task<List<VesselVisitNotificationStatusDto>> GetAllStatusByRepresentativeId(Guid representativeId)
+        {
+            var listVvn = await _repo.GetAllWithIncludesAsync();
+
+            var filtered = listVvn
+                .Where(vvn => vvn.RepresentativeId != null && vvn.RepresentativeId.AsGuid() == representativeId)
+                .Select(vvn => new VesselVisitNotificationStatusDto
+                {
+                    Id = vvn.Id.AsGuid(),
+                    Status = vvn.Status
+                })
+                .ToList();
+
+            if (!filtered.Any())
+                throw new BusinessRuleValidationException(
+                    $"No VesselVisitNotifications found for Representative ID '{representativeId}'."
+                );
+
+            return filtered;
+        }
+
+
+public async Task<List<VesselVisitNotificationStatusDto>> GetAllStatuses()
 {
+    // Busca todas VVNs com includes
     var listVvn = await _repo.GetAllWithIncludesAsync();
 
-    var filtered = listVvn
-        .Where(vvn => vvn.RepresentativeId != null && vvn.RepresentativeId.AsGuid() == representativeId)
+    // Mapeia para DTO apenas com Id e Status
+    var result = listVvn
         .Select(vvn => new VesselVisitNotificationStatusDto
         {
             Id = vvn.Id.AsGuid(),
@@ -418,14 +441,55 @@ namespace DDDSample1.Domain.VesselVisitNotifications
         })
         .ToList();
 
-    if (!filtered.Any())
-        throw new BusinessRuleValidationException(
-            $"No VesselVisitNotifications found for Representative ID '{representativeId}'."
-        );
+    return result;
+}
+
+public async Task<List<VesselVisitNotificationDto>> GetVesselVisitNotificationsByVesselIdAsync(Guid vesselId)
+{
+    
+
+    var listVvn = await _repo.GetAllWithIncludesAsync();
+
+    var filtered = listVvn
+        .Where(vvn => vvn.vessels.Any(v => v.Id.AsGuid() == vesselId))
+        .Select(vvn => ToDTO(vvn))
+        .ToList();
 
     return filtered;
 }
 
+        public async Task<List<VesselVisitNotificationDto>> GetVesselVisitNotificationsByRepresentativeIdAsync(Guid representativeId)
+        {
+            var listVvn = await _repo.GetAllWithIncludesAsync();
+
+            var filtered = listVvn
+                .Where(vvn => vvn.RepresentativeId != null && vvn.RepresentativeId.AsGuid() == representativeId)
+                .Select(vvn => ToDTO(vvn))
+                .ToList();
+
+            return filtered;
+        }
+        
+      public async Task<List<VesselVisitNotificationDto>> GetVesselVisitNotificationsByTimeFrameAsync(DateTime start, DateTime end)
+{
+    var listVvn = await _repo.GetAllWithIncludesAsync();
+
+    var filtered = listVvn
+        .Where(vvn =>
+        {
+            bool validEta = DateTime.TryParse(vvn.ETA, out DateTime eta);
+            bool validEtd = DateTime.TryParse(vvn.ETD, out DateTime etd);
+
+            if (!validEta || !validEtd) return false;
+
+            // VVNs que começam ou terminam dentro do intervalo
+            return eta <= end && etd >= start;
+        })
+        .Select(vvn => ToDTO(vvn))
+        .ToList();
+
+    return filtered;
+}
 
 
 
@@ -453,7 +517,7 @@ namespace DDDSample1.Domain.VesselVisitNotifications
 
                 VesselsDto = vvn.vessels?.Select(v => new VesselDto
                 {
-                    
+
                     IMO = v?.IMO ?? string.Empty,
                     Name = v?.Name ?? string.Empty,
                     VesselTypeId = v?.Type?.Id.AsString() ?? string.Empty,
@@ -464,7 +528,7 @@ namespace DDDSample1.Domain.VesselVisitNotifications
 
                 ).ToList() ?? new List<VesselDto>(),
 
-                
+
 
                 ContainersInfo = vvn.CargoManifests?.Select(cm => new CargoManifestDto
                 {
