@@ -11,7 +11,6 @@ namespace DDDSample1.Domain.ShippingAgentRepresentative
         public string Nationality { get; set; }
         public string Email { get; set; }
         public int PhoneNumber { get; set; }
-        public string ShippingAgentId { get; set; }
         public bool Active { get; set; }
 
         public ShippingAgentRepresentativeDTO() { }
@@ -23,8 +22,7 @@ namespace DDDSample1.Domain.ShippingAgentRepresentative
             string nationality,
             string email, 
             int phoneNumber,
-            bool active, 
-            string shippingAgentId
+            bool active
         )
         {
             Id = id;
@@ -33,7 +31,6 @@ namespace DDDSample1.Domain.ShippingAgentRepresentative
             Nationality = nationality;
             Email = email;
             PhoneNumber = phoneNumber;
-            ShippingAgentId = shippingAgentId;
             Active = active;
         }
     }
@@ -45,7 +42,6 @@ namespace DDDSample1.Domain.ShippingAgentRepresentative
         public string Nationality { get; set; }
         public string Email { get; set; }
         public int PhoneNumber { get; set; }
-        public string ShippingAgentId { get; set; }
         
     }
 

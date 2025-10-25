@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "TCGiFkKQuBA=",
+  "dgSpecHash": "OdEj9muulzA=",
   "success": true,
-  "projectFilePath": "C:\\Users\\ruben\\OneDrive\\Desktop\\Projeto3Ano\\LEI-SEM5-PI-2025-26-3DK-02\\DDDNetCore.csproj",
+  "projectFilePath": "C:\\Users\\ruben\\OneDrive\\Desktop\\Projetodo3ano\\LEI-SEM5-PI-2025-26-3DK-02\\DDDNetCore.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\ruben\\.nuget\\packages\\castle.core\\5.1.1\\castle.core.5.1.1.nupkg.sha512",
     "C:\\Users\\ruben\\.nuget\\packages\\coverlet.collector\\3.0.2\\coverlet.collector.3.0.2.nupkg.sha512",

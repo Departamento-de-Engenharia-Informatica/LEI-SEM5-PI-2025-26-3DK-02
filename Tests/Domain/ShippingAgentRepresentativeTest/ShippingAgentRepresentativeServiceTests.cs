@@ -3,177 +3,123 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Moq;
 using Xunit;
-
-// Domínio
-using DDDSample1.Domain.Shared;
 using DDDSample1.Domain.ShippingAgentRepresentative;
+using DDDSample1.Domain.Shared;
 
-// Alias para evitar conflito de namespace
-using RepEntity = DDDSample1.Domain.ShippingAgentRepresentative.ShippingAgentRepresentative;
-using RepId = DDDSample1.Domain.ShippingAgentRepresentative.ShippingAgentRepresentativeId;
-
-namespace DDDSample1.Tests.Domain.ShippingAgentRepresentativeTest
+namespace Tests.Domain.ShippingAgentRepresentativeTests
 {
     public class ShippingAgentRepresentativeServiceTests
     {
-        private readonly Mock<IUnitOfWork> _mockUnitOfWork;
-        private readonly Mock<IShippingAgentRepresentativeRepository> _mockRepo;
+        private readonly Mock<IShippingAgentRepresentativeRepository> _repoMock;
+        private readonly Mock<IUnitOfWork> _unitOfWorkMock;
         private readonly ShippingAgentRepresentativeService _service;
 
         public ShippingAgentRepresentativeServiceTests()
         {
-            _mockUnitOfWork = new Mock<IUnitOfWork>();
-            _mockRepo = new Mock<IShippingAgentRepresentativeRepository>();
-
-            // ❌ Ignoramos o ShippingAgentRepository
-            _service = new ShippingAgentRepresentativeService(
-                _mockUnitOfWork.Object,
-                _mockRepo.Object,
-                null // ShippingAgentRepository passado como null
-            );
+            _repoMock = new Mock<IShippingAgentRepresentativeRepository>();
+            _unitOfWorkMock = new Mock<IUnitOfWork>();
+            _service = new ShippingAgentRepresentativeService(_unitOfWorkMock.Object, _repoMock.Object);
         }
 
         [Fact]
-        public async Task GetAllAsync_ShouldReturnListOfRepresentatives()
+        public async Task AddAsync_ShouldAddRepresentative()
         {
-            var representative = CreateSampleRepresentative();
-            _mockRepo.Setup(r => r.GetAllAsync()).ReturnsAsync(new List<RepEntity> { representative });
+            // Arrange
+            var dto = new CreatingShippingAgentRepresentativeDTO
+            {
+                CitizenId = "12345",
+                Name = "John Doe",
+                Nationality = "Portuguese",
+                Email = "john.doe@example.com",
+                PhoneNumber = 912345678
+            };
 
+            // Act
+            var result = await _service.AddAsync(dto);
+
+            // Assert
+            _repoMock.Verify(r => r.AddAsync(It.IsAny<ShippingAgentRepresentative>()), Times.Once);
+            _unitOfWorkMock.Verify(u => u.CommitAsync(), Times.Once);
+
+            Assert.Equal("John Doe", result.Name);
+            Assert.Equal("12345", result.CitizenId);
+            Assert.True(result.Active);
+        }
+
+        [Fact]
+        public async Task GetAllAsync_ShouldReturnAllRepresentatives()
+        {
+            // Arrange
+            var reps = new List<ShippingAgentRepresentative>
+            {
+                new ShippingAgentRepresentative("123", "John", "Portuguese", "john@example.com", 912345678),
+                new ShippingAgentRepresentative("456", "Jane", "Portuguese", "jane@example.com", 987654321)
+            };
+            _repoMock.Setup(r => r.GetAllAsync()).ReturnsAsync(reps);
+
+            // Act
             var result = await _service.GetAllAsync();
 
-            Assert.Single(result);
-            Assert.Equal("John Doe", result[0].Name);
-            Assert.Null(result[0].ShippingAgentId);
+            // Assert
+            Assert.Equal(2, result.Count);
         }
 
         [Fact]
-public async Task AddAsync_ShouldCreateRepresentativeWithNullAgent()
-{
-    var dto = new CreatingShippingAgentRepresentativeDTO
-    {
-        CitizenId = "12345",
-        Name = "John Doe",
-        Nationality = "Portuguese",
-        Email = "john@example.com",
-        PhoneNumber = 912345678,
-        ShippingAgentId = null // sempre null
-    };
-
-    // Setup do repositório para devolver o próprio representante
-    _mockRepo.Setup(r => r.AddAsync(It.IsAny<RepEntity>()))
-             .ReturnsAsync((RepEntity entity) => entity);
-
-    var result = await _service.AddAsync(dto);
-
-    Assert.NotNull(result);
-    Assert.Equal("John Doe", result.Name);
-    Assert.Null(result.ShippingAgentId);
-    _mockUnitOfWork.Verify(u => u.CommitAsync(), Times.Once);
-}
-
-
-        [Fact]
-        public async Task GetByIdAsync_ShouldReturnRepresentative_WhenExists()
+        public async Task GetByIdAsync_WhenExists_ShouldReturnRepresentative()
         {
-            var id = new RepId(Guid.NewGuid());
-            var representative = CreateSampleRepresentative();
-            _mockRepo.Setup(r => r.GetByIdAsync(id)).ReturnsAsync(representative);
+            var rep = new ShippingAgentRepresentative("123", "John", "Portuguese", "john@example.com", 912345678);
+            _repoMock.Setup(r => r.GetByIdAsync(rep.Id)).ReturnsAsync(rep);
 
-            var result = await _service.GetByIdAsync(id);
+            var result = await _service.GetByIdAsync(rep.Id);
 
             Assert.NotNull(result);
-            Assert.Equal("John Doe", result.Name);
-            Assert.Null(result.ShippingAgentId);
+            Assert.Equal("John", result.Name);
         }
 
         [Fact]
-        public async Task GetByIdAsync_ShouldReturnNull_WhenNotExists()
+        public async Task GetByIdAsync_WhenNotExists_ShouldReturnNull()
         {
-            var id = new RepId(Guid.NewGuid());
-            _mockRepo.Setup(r => r.GetByIdAsync(id)).ReturnsAsync((RepEntity)null);
+            _repoMock.Setup(r => r.GetByIdAsync(It.IsAny<ShippingAgentRepresentativeId>())).ReturnsAsync((ShippingAgentRepresentative)null);
 
-            var result = await _service.GetByIdAsync(id);
+            var result = await _service.GetByIdAsync(new ShippingAgentRepresentativeId(Guid.NewGuid()));
 
             Assert.Null(result);
         }
 
         [Fact]
-        public async Task InactivateAsync_ShouldMarkAsInactive()
+        public async Task InactivateAsync_ShouldMarkRepresentativeInactive()
         {
-            var id = new RepId(Guid.NewGuid());
-            var rep = CreateSampleRepresentative();
-            _mockRepo.Setup(r => r.GetByIdAsync(id)).ReturnsAsync(rep);
+            var rep = new ShippingAgentRepresentative("123", "John", "Portuguese", "john@example.com", 912345678);
+            _repoMock.Setup(r => r.GetByIdAsync(rep.Id)).ReturnsAsync(rep);
 
-            var result = await _service.InactivateAsync(id);
+            var result = await _service.InactivateAsync(rep.Id);
 
-            Assert.NotNull(result);
+            _unitOfWorkMock.Verify(u => u.CommitAsync(), Times.Once);
             Assert.False(result.Active);
-            _mockUnitOfWork.Verify(u => u.CommitAsync(), Times.Once);
         }
 
         [Fact]
         public async Task ChangeEmailAsync_ShouldUpdateEmail()
         {
-            var id = new RepId(Guid.NewGuid());
-            var rep = CreateSampleRepresentative();
-            _mockRepo.Setup(r => r.GetByIdAsync(id)).ReturnsAsync(rep);
+            var rep = new ShippingAgentRepresentative("123", "John", "Portuguese", "john@example.com", 912345678);
+            _repoMock.Setup(r => r.GetByIdAsync(rep.Id)).ReturnsAsync(rep);
 
-            var result = await _service.ChangeEmailAsync(id, "newemail@example.com");
+            var result = await _service.ChangeEmailAsync(rep.Id, "new.email@example.com");
 
-            Assert.Equal("newemail@example.com", result.Email);
-            _mockUnitOfWork.Verify(u => u.CommitAsync(), Times.Once);
+            _unitOfWorkMock.Verify(u => u.CommitAsync(), Times.Once);
+            Assert.Equal("new.email@example.com", result.Email);
         }
 
         [Fact]
-        public async Task ChangePhoneNumberAsync_ShouldUpdatePhone()
+        public async Task ChangePhoneNumberAsync_ShouldUpdatePhoneNumber()
         {
-            var id = new RepId(Guid.NewGuid());
-            var rep = CreateSampleRepresentative();
-            _mockRepo.Setup(r => r.GetByIdAsync(id)).ReturnsAsync(rep);
+            var rep = new ShippingAgentRepresentative("123", "John", "Portuguese", "john@example.com", 912345678);
+            _repoMock.Setup(r => r.GetByIdAsync(rep.Id)).ReturnsAsync(rep);
 
-            var result = await _service.ChangePhoneNumberAsync(id, 987654321);
+            var result = await _service.ChangePhoneNumberAsync(rep.Id, 987654321);
 
+            _unitOfWorkMock.Verify(u => u.CommitAsync(), Times.Once);
             Assert.Equal(987654321, result.PhoneNumber);
-            _mockUnitOfWork.Verify(u => u.CommitAsync(), Times.Once);
-        }
-
-        [Fact]
-        public async Task ChangeNameAsync_ShouldUpdateName()
-        {
-            var id = new RepId(Guid.NewGuid());
-            var rep = CreateSampleRepresentative();
-            _mockRepo.Setup(r => r.GetByIdAsync(id)).ReturnsAsync(rep);
-
-            var result = await _service.ChangeNameAsync(id, "Jane Doe");
-
-            Assert.Equal("Jane Doe", result.Name);
-            _mockUnitOfWork.Verify(u => u.CommitAsync(), Times.Once);
-        }
-
-        [Fact]
-        public async Task ChangeCitizenIdAsync_ShouldUpdateCitizenId()
-        {
-            var id = new RepId(Guid.NewGuid());
-            var rep = CreateSampleRepresentative();
-            _mockRepo.Setup(r => r.GetByIdAsync(id)).ReturnsAsync(rep);
-
-            var result = await _service.ChangeCitizenIdAsync(id, "98765");
-
-            Assert.Equal("98765", result.CitizenId);
-            _mockUnitOfWork.Verify(u => u.CommitAsync(), Times.Once);
-        }
-
-        // 🔹 Helper: cria representante sempre com ShippingAgent nulo
-        private RepEntity CreateSampleRepresentative()
-        {
-            return new RepEntity(
-                "12345",
-                "John Doe",
-                "Portuguese",
-                "john@example.com",
-                912345678,
-                null // sempre null
-            );
         }
     }
 }

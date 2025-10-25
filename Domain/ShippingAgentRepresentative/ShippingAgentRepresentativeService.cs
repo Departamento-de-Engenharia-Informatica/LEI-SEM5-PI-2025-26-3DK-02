@@ -12,15 +12,13 @@ namespace DDDSample1.Domain.ShippingAgentRepresentative
         private readonly IUnitOfWork _unitOfWork;
         private readonly IShippingAgentRepresentativeRepository _repo;
 
-        private readonly IShippingAgentRepository _shippingAgentRepository;
 
-        public ShippingAgentRepresentativeService(IUnitOfWork unitOfWork, IShippingAgentRepresentativeRepository repo,
-                                                  
-                                                  IShippingAgentRepository shippingAgentRepository)
+
+
+        public ShippingAgentRepresentativeService(IUnitOfWork unitOfWork, IShippingAgentRepresentativeRepository repo)
         {
             this._unitOfWork = unitOfWork;
             this._repo = repo;
-            this._shippingAgentRepository = shippingAgentRepository;
         }
 
 
@@ -38,15 +36,14 @@ namespace DDDSample1.Domain.ShippingAgentRepresentative
         public async Task<ShippingAgentRepresentativeDTO> AddAsync(CreatingShippingAgentRepresentativeDTO dto)
         {
 
-            var shippingAgent = await _shippingAgentRepository.GetByIdAsync(new ShippingAgentId(dto.ShippingAgentId));
+    
 
             var shippingAgentRepresentative = new ShippingAgentRepresentative(
                 dto.CitizenId,
                 dto.Name,
                 dto.Nationality,
                 dto.Email,
-                dto.PhoneNumber,
-                shippingAgent
+                dto.PhoneNumber
             );
 
             await this._repo.AddAsync(shippingAgentRepresentative);
@@ -91,7 +88,6 @@ namespace DDDSample1.Domain.ShippingAgentRepresentative
         Nationality = shippingAgentRepresentative.Nationality,
         Email = shippingAgentRepresentative.Email,
         PhoneNumber = shippingAgentRepresentative.PhoneNumber,
-        ShippingAgentId = shippingAgentRepresentative.ShippingAgentId?.AsString(),
         Active = shippingAgentRepresentative.Active
     };
 }

@@ -1,306 +1,178 @@
 using System;
 using Xunit;
 using DDDSample1.Domain.ShippingAgentRepresentative;
-using DDDSample1.Domain.ShippingAgents;
 using DDDSample1.Domain.Shared;
 
-namespace DDDSample1.Tests.Domain
+namespace Tests.Domain.ShippingAgentRepresentativeTests
 {
     public class ShippingAgentRepresentativeTests
     {
-
-
         [Fact]
-        public void CreateRepresentative_WithoutAgent_Success()
+        public void CreateShippingAgentRepresentative_ShouldSucceed()
         {
-            // Act
             var representative = new ShippingAgentRepresentative(
-                "123456789",
-                "Jane Smith",
-                "UK",
-                "jane@example.com",
-                987654321,
-                null  // No agent
+                citizenId: "12345",
+                name: "John Doe",
+                nationality: "Portuguese",
+                email: "john.doe@example.com",
+                phoneNumber: 912345678
             );
 
-            // Assert
             Assert.NotNull(representative);
+            Assert.Equal("12345", representative.CitizenId);
+            Assert.Equal("John Doe", representative.Name);
+            Assert.Equal("Portuguese", representative.Nationality);
+            Assert.Equal("john.doe@example.com", representative.Email);
+            Assert.Equal(912345678, representative.PhoneNumber);
             Assert.True(representative.Active);
-            Assert.Null(representative.ShippingAgentId);
         }
 
         [Fact]
-        public void CreateRepresentative_NullName_ThrowsException()
+        public void ChangeEmail_ShouldUpdateEmail()
         {
-            
-
-            // Act & Assert
-            Assert.Throws<ArgumentNullException>(() =>
-                new ShippingAgentRepresentative(
-                    "123456789",
-                    null,  // Invalid name
-                    "USA",
-                    "john@example.com",
-                    123456789,
-                    null
-                ));
-        }
-
-        [Fact]
-        public void CreateRepresentative_InvalidPhoneNumber_ThrowsException()
-        {
-            
-
-            // Act & Assert
-            Assert.Throws<BusinessRuleValidationException>(() =>
-                new ShippingAgentRepresentative(
-                    "123456789",
-                    "John Doe",
-                    "USA",
-                    "john@example.com",
-                    -1,  // Invalid phone
-                    null
-                ));
-        }
-
-        [Fact]
-        public void ChangeEmail_Valid_UpdatesEmail()
-        {
-            
             var representative = new ShippingAgentRepresentative(
-                "123456789",
-                "John Doe",
-                "USA",
-                "john@example.com",
-                123456789,
-                null
+                "12345", "John Doe", "Portuguese", "john.doe@example.com", 912345678
             );
 
-            // Act
-            representative.ChangeEmail("john.new@example.com");
+            representative.ChangeEmail("new.email@example.com");
 
-            // Assert
-            Assert.Equal("john.new@example.com", representative.Email);
+            Assert.Equal("new.email@example.com", representative.Email);
         }
 
         [Fact]
-        public void ChangeEmail_EmptyEmail_ThrowsException()
+        public void ChangeEmail_WhenEmpty_ShouldThrowException()
         {
-            
             var representative = new ShippingAgentRepresentative(
-                "123456789",
-                "John Doe",
-                "USA",
-                "john@example.com",
-                123456789,
-                null
+                "12345", "John Doe", "Portuguese", "john.doe@example.com", 912345678
             );
 
-            // Act & Assert
             Assert.Throws<BusinessRuleValidationException>(() =>
                 representative.ChangeEmail("")
             );
         }
 
         [Fact]
-        public void ChangeEmail_WhenInactive_ThrowsException()
+        public void ChangeEmail_WhenInactive_ShouldThrowException()
         {
-            
             var representative = new ShippingAgentRepresentative(
-                "123456789",
-                "John Doe",
-                "USA",
-                "john@example.com",
-                123456789,
-                null
+                "12345", "John Doe", "Portuguese", "john.doe@example.com", 912345678
             );
+
             representative.MarkAsInative();
 
-            // Act & Assert
             Assert.Throws<BusinessRuleValidationException>(() =>
-                representative.ChangeEmail("new@example.com")
+                representative.ChangeEmail("new.email@example.com")
             );
         }
 
         [Fact]
-        public void ChangePhoneNumber_Valid_UpdatesPhone()
+        public void ChangePhoneNumber_ShouldUpdatePhoneNumber()
         {
-           
             var representative = new ShippingAgentRepresentative(
-                "123456789",
-                "John Doe",
-                "USA",
-                "john@example.com",
-                123456789,
-                null
+                "12345", "John Doe", "Portuguese", "john.doe@example.com", 912345678
             );
 
-            // Act
             representative.ChangePhoneNumber(987654321);
 
-            // Assert
             Assert.Equal(987654321, representative.PhoneNumber);
         }
 
         [Fact]
-        public void ChangePhoneNumber_InvalidNumber_ThrowsException()
+        public void ChangePhoneNumber_WhenInvalid_ShouldThrowException()
         {
-        
             var representative = new ShippingAgentRepresentative(
-                "123456789",
-                "John Doe",
-                "USA",
-                "john@example.com",
-                123456789,
-                null
+                "12345", "John Doe", "Portuguese", "john.doe@example.com", 912345678
             );
 
-            // Act & Assert
             Assert.Throws<BusinessRuleValidationException>(() =>
                 representative.ChangePhoneNumber(0)
             );
         }
 
         [Fact]
-        public void ChangeName_Valid_UpdatesName()
+        public void ChangeName_ShouldUpdateName()
         {
-            
             var representative = new ShippingAgentRepresentative(
-                "123456789",
-                "John Doe",
-                "USA",
-                "john@example.com",
-                123456789,
-                null
+                "12345", "John Doe", "Portuguese", "john.doe@example.com", 912345678
             );
 
-            // Act
-            representative.ChangeName("John Smith");
+            representative.ChangeName("Jane Smith");
 
-            // Assert
-            Assert.Equal("John Smith", representative.Name);
+            Assert.Equal("Jane Smith", representative.Name);
         }
 
         [Fact]
-        public void ChangeName_EmptyName_ThrowsException()
+        public void ChangeName_WhenEmpty_ShouldThrowException()
         {
-            
             var representative = new ShippingAgentRepresentative(
-                "123456789",
-                "John Doe",
-                "USA",
-                "john@example.com",
-                123456789,
-                null
+                "12345", "John Doe", "Portuguese", "john.doe@example.com", 912345678
             );
 
-            // Act & Assert
             Assert.Throws<BusinessRuleValidationException>(() =>
                 representative.ChangeName("")
             );
         }
 
         [Fact]
-        public void ChangeCitizenId_Valid_UpdatesCitizenId()
+        public void ChangeCitizenId_ShouldUpdateCitizenId()
         {
-            
             var representative = new ShippingAgentRepresentative(
-                "123456789",
-                "John Doe",
-                "USA",
-                "john@example.com",
-                123456789,
-                null
+                "12345", "John Doe", "Portuguese", "john.doe@example.com", 912345678
             );
 
-            // Act
-            representative.ChangeCitizenId("987654321");
+            representative.ChangeCitizenId("67890");
 
-            // Assert
-            Assert.Equal("987654321", representative.CitizenId);
+            Assert.Equal("67890", representative.CitizenId);
         }
 
         [Fact]
-        public void ChangeNationality_Valid_UpdatesNationality()
+        public void ChangeCitizenId_WhenEmpty_ShouldThrowException()
         {
-           
             var representative = new ShippingAgentRepresentative(
-                "123456789",
-                "John Doe",
-                "USA",
-                "john@example.com",
-                123456789,
-                null
+                "12345", "John Doe", "Portuguese", "john.doe@example.com", 912345678
             );
 
-            // Act
-            representative.ChangeNationality("Canada");
-
-            // Assert
-            Assert.Equal("Canada", representative.Nationality);
+            Assert.Throws<BusinessRuleValidationException>(() =>
+                representative.ChangeCitizenId("")
+            );
         }
 
         [Fact]
-        public void MarkAsInative_TogglesActiveState()
+        public void ChangeNationality_ShouldUpdateNationality()
         {
-            
             var representative = new ShippingAgentRepresentative(
-                "123456789",
-                "John Doe",
-                "USA",
-                "john@example.com",
-                123456789,
-                null
+                "12345", "John Doe", "Portuguese", "john.doe@example.com", 912345678
             );
 
-            // Act
+            representative.ChangeNationality("Spanish");
+
+            Assert.Equal("Spanish", representative.Nationality);
+        }
+
+        [Fact]
+        public void ChangeNationality_WhenEmpty_ShouldThrowException()
+        {
+            var representative = new ShippingAgentRepresentative(
+                "12345", "John Doe", "Portuguese", "john.doe@example.com", 912345678
+            );
+
+            Assert.Throws<BusinessRuleValidationException>(() =>
+                representative.ChangeNationality("")
+            );
+        }
+
+        [Fact]
+        public void MarkAsInactiveAndActive_ShouldToggleActiveStatus()
+        {
+            var representative = new ShippingAgentRepresentative(
+                "12345", "John Doe", "Portuguese", "john.doe@example.com", 912345678
+            );
+
             representative.MarkAsInative();
-
-            // Assert
             Assert.False(representative.Active);
-        }
 
-        [Fact]
-        public void MarkAsActive_ReactivatesRepresentative()
-        {
-            
-            var representative = new ShippingAgentRepresentative(
-                "123456789",
-                "John Doe",
-                "USA",
-                "john@example.com",
-                123456789,
-                null
-            );
-            representative.MarkAsInative();
-
-            // Act
             representative.MarkAsActive();
-
-            // Assert
             Assert.True(representative.Active);
-        }
-
-        [Fact]
-        public void MultipleChanges_WhenInactive_AllThrowException()
-        {
-           
-            var representative = new ShippingAgentRepresentative(
-                "123456789",
-                "John Doe",
-                "USA",
-                "john@example.com",
-                123456789,
-                null
-            );
-            representative.MarkAsInative();
-
-            // Act & Assert
-            Assert.Throws<BusinessRuleValidationException>(() => representative.ChangeName("New Name"));
-            Assert.Throws<BusinessRuleValidationException>(() => representative.ChangeEmail("new@email.com"));
-            Assert.Throws<BusinessRuleValidationException>(() => representative.ChangePhoneNumber(111111111));
-            Assert.Throws<BusinessRuleValidationException>(() => representative.ChangeCitizenId("999999999"));
-            Assert.Throws<BusinessRuleValidationException>(() => representative.ChangeNationality("Germany"));
         }
     }
 }

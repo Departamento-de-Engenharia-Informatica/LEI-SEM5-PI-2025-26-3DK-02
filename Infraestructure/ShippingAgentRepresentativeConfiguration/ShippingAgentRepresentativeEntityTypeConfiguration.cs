@@ -49,15 +49,6 @@ namespace DDDSample1.Infrastructure.ShippingAgentRepresentativeConfiguration
                 .HasColumnName("Active")
                 .IsRequired();
 
-            builder.Property(p => p.ShippingAgentId)
-                .IsRequired(false);  // OPTIONAL - can be null
-
-            builder.HasOne(p => p.ShippingAgent) 
-                .WithMany()  
-                .HasForeignKey(p => p.ShippingAgentId) 
-                .OnDelete(DeleteBehavior.Restrict)  
-                .IsRequired(false);  // OPTIONAL
-
 
         }
     }

@@ -14,10 +14,6 @@ namespace DDDSample1.Domain.ShippingAgentRepresentative
         public string Email { get; private set; }
         public int PhoneNumber { get; private set; }
         
-      
-        public ShippingAgent ShippingAgent { get; private set; }         
-        public ShippingAgentId ShippingAgentId { get; private set; }     
-        
         public bool Active { get; private set; }
 
         private ShippingAgentRepresentative()
@@ -30,8 +26,8 @@ namespace DDDSample1.Domain.ShippingAgentRepresentative
             string name, 
             string nationality,
             string email, 
-            int phoneNumber, 
-            ShippingAgent shippingAgent=null) 
+            int phoneNumber 
+    ) 
         {
             this.Id = new ShippingAgentRepresentativeId(Guid.NewGuid());
             this.CitizenId = citizenId;
@@ -39,8 +35,6 @@ namespace DDDSample1.Domain.ShippingAgentRepresentative
             this.Nationality = nationality;
             this.Email = email;
             this.PhoneNumber = phoneNumber;            
-            this.ShippingAgent = shippingAgent;
-            this.ShippingAgentId = shippingAgent.Id;
             this.Active = true;
         }
 
