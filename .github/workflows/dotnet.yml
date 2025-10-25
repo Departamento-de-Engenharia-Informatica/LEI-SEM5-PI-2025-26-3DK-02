@@ -1,4 +1,4 @@
-name: .NET Build and Test
+name: .NET Github workflow
 
 on:
   push:
@@ -22,7 +22,7 @@ jobs:
       run: dotnet restore
     
     - name: Build
-      run: dotnet build
+      run: dotnet build --no-restore --configuration Release
     
     - name: Tests
-      run: dotnet test
+      run: dotnet test --no-build --verbosity normal
