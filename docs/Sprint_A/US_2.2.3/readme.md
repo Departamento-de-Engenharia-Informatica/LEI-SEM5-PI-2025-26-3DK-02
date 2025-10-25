@@ -85,6 +85,7 @@ On a given dock may berth several vessel types (e.g. Feeder and Panamax).
 
 ### 2.5 System Sequence Diagram (SSD)
 
+![sdUS2.2.3.svg](SystemSequenceDiagram.svg)
 
 ---
 
@@ -159,3 +160,7 @@ To create and update docks, the following must be considered:
 
 - `DockService` and `DockController` depend on abstractions (`IDockRepository`, `IUnitOfWork`), not concrete classes.  
 - `DockController` depends on the `IDockService` abstraction, enabling mocking in tests and easy replacement of service implementations.
+
+## 4.3 Sequence Diagram
+
+(![sdUS2.2.3.svg](SequenceDiagram.svg))
