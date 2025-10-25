@@ -75,12 +75,12 @@ namespace DDDSample1.Domain.StorageArea
         {
             EnsureActive();
 
+            if (newMaxCapacityTEU < 0)
+                throw new BusinessRuleValidationException("Maximum capacity must be non-negative.");
+
             if (newMaxCapacityTEU < this.CurrentOccupancyTEU)
                 throw new BusinessRuleValidationException(
                     "Cannot reduce maximum capacity below current occupancy.");
-
-            if (newMaxCapacityTEU < 0)
-                throw new BusinessRuleValidationException("Maximum capacity must be non-negative.");
 
             this.MaxCapacityTEU = newMaxCapacityTEU;
         }
