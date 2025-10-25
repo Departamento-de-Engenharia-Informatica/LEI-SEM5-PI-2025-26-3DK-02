@@ -51,6 +51,91 @@ namespace DDDSample1.Controllers
             return Ok(shippingAgentRepresentative);
         }
 
+        // PATCH: api/ShippingAgentRepresentative/{id}/name - Update name only
+        [HttpPatch("{id}/name")]
+        public async Task<ActionResult<ShippingAgentRepresentativeDTO>> UpdateName(
+            Guid id,
+            [FromBody] ChangeNameDTO dto)
+        {
+            try
+            {
+                var result = await _service.ChangeNameAsync(new ShippingAgentRepresentativeId(id), dto.NewName);
+                
+                if (result == null)
+                    return NotFound();
+                
+                return Ok(result);
+            }
+            catch (BusinessRuleValidationException ex)
+            {
+                return BadRequest(new { Message = ex.Message });
+            }
+        }
+
+        // PATCH: api/ShippingAgentRepresentative/{id}/citizenid - Update citizen ID only
+        [HttpPatch("{id}/citizenid")]
+        public async Task<ActionResult<ShippingAgentRepresentativeDTO>> UpdateCitizenId(
+            Guid id,
+            [FromBody] ChangeCitizenIdDTO dto)
+        {
+            try
+            {
+                var result = await _service.ChangeCitizenIdAsync(new ShippingAgentRepresentativeId(id), dto.NewCitizenId);
+                
+                if (result == null)
+                    return NotFound();
+                
+                return Ok(result);
+            }
+            catch (BusinessRuleValidationException ex)
+            {
+                return BadRequest(new { Message = ex.Message });
+            }
+        }
+
+        // PATCH: api/ShippingAgentRepresentative/{id}/nationality - Update nationality only
+        [HttpPatch("{id}/nationality")]
+        public async Task<ActionResult<ShippingAgentRepresentativeDTO>> UpdateNationality(
+            Guid id,
+            [FromBody] ChangeNationalityDTO dto)
+        {
+            try
+            {
+                var result = await _service.ChangeCitizenIdAsync(new ShippingAgentRepresentativeId(id), dto.NewNationality);
+
+                if (result == null)
+                    return NotFound();
+
+                return Ok(result);
+            }
+            catch (BusinessRuleValidationException ex)
+            {
+                return BadRequest(new { Message = ex.Message });
+            }
+        }
+
+        // PATCH: api/ShippingAgentRepresentative/{id}/email - Update email only
+        [HttpPatch("{id}/email")]
+        public async Task<ActionResult<ShippingAgentRepresentativeDTO>> UpdateEmail(
+            Guid id,
+            [FromBody] ChangeEmailDTO dto)
+        {
+            try
+            {
+                var result = await _service.ChangeEmailAsync(new ShippingAgentRepresentativeId(id), dto.NewEmail);
+                
+                if (result == null)
+                    return NotFound();
+                
+                return Ok(result);
+            }
+            catch (BusinessRuleValidationException ex)
+            {
+                return BadRequest(new { Message = ex.Message });
+            }
+        }
+    }
+
         
     }
-}
+

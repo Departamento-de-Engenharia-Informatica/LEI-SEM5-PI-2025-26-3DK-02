@@ -1,20 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\PC\\Desktop\\LEI-SEM5-PI-2025-26-3DK-02\\DDDNetCore.csproj": {}
+    "C:\\Users\\ruben\\LEI-SEM-PI-2025-2026-3DK-02\\LEI-SEM5-PI-2025-26-3DK-02\\DDDNetCore.csproj": {}
   },
   "projects": {
-    "C:\\Users\\PC\\Desktop\\LEI-SEM5-PI-2025-26-3DK-02\\DDDNetCore.csproj": {
+    "C:\\Users\\ruben\\LEI-SEM-PI-2025-2026-3DK-02\\LEI-SEM5-PI-2025-26-3DK-02\\DDDNetCore.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\PC\\Desktop\\LEI-SEM5-PI-2025-26-3DK-02\\DDDNetCore.csproj",
+        "projectUniqueName": "C:\\Users\\ruben\\LEI-SEM-PI-2025-2026-3DK-02\\LEI-SEM5-PI-2025-26-3DK-02\\DDDNetCore.csproj",
         "projectName": "DDDNetCore",
-        "projectPath": "C:\\Users\\PC\\Desktop\\LEI-SEM5-PI-2025-26-3DK-02\\DDDNetCore.csproj",
-        "packagesPath": "C:\\Users\\PC\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\PC\\Desktop\\LEI-SEM5-PI-2025-26-3DK-02\\obj\\",
+        "projectPath": "C:\\Users\\ruben\\LEI-SEM-PI-2025-2026-3DK-02\\LEI-SEM5-PI-2025-26-3DK-02\\DDDNetCore.csproj",
+        "packagesPath": "C:\\Users\\ruben\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\ruben\\LEI-SEM-PI-2025-2026-3DK-02\\LEI-SEM5-PI-2025-26-3DK-02\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "C:\\Users\\PC\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\ruben\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "netcoreapp5.0"
@@ -37,8 +37,7 @@
           "enableAudit": "true",
           "auditLevel": "low",
           "auditMode": "direct"
-        },
-        "SdkAnalysisLevel": "10.0.100"
+        }
       },
       "frameworks": {
         "net5.0": {
@@ -141,7 +140,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.100-rc.1.25451.107\\RuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.414\\RuntimeIdentifierGraph.json"
         }
       }
     }

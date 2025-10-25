@@ -287,7 +287,7 @@ namespace DDDNetCore.Migrations
 
                     b.Property<bool>("Active")
                         .HasColumnType("bit")
-                        .HasColumnName("Active1");
+                        .HasColumnName("Active");
 
                     b.Property<string>("CitizenId")
                         .IsRequired()
@@ -314,10 +314,6 @@ namespace DDDNetCore.Migrations
 
                     b.Property<Guid?>("ShippingAgentId1")
                         .HasColumnType("uniqueidentifier");
-
-                    b.Property<bool>("_active")
-                        .HasColumnType("bit")
-                        .HasColumnName("Active");
 
                     b.HasKey("Id");
 
@@ -563,8 +559,9 @@ namespace DDDNetCore.Migrations
                     b.Property<string>("ETD")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("RepresentativeId1")
-                        .HasColumnType("nvarchar(450)");
+                    b.Property<string>("RepresentativeId")
+                        .HasColumnType("nvarchar(450)")
+                        .HasColumnName("RepresentativeId1");
 
                     b.Property<string>("SecurityMembers")
                         .HasColumnType("nvarchar(max)");
@@ -577,7 +574,7 @@ namespace DDDNetCore.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RepresentativeId1");
+                    b.HasIndex("RepresentativeId");
 
                     b.ToTable("VesselVisitNotifications");
                 });
@@ -672,11 +669,14 @@ namespace DDDNetCore.Migrations
                 {
                     b.HasOne("DDDSample1.Domain.ShippingAgents.ShippingAgent", null)
                         .WithMany()
-                        .HasForeignKey("ShippingAgentId");
+                        .HasForeignKey("ShippingAgentId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("DDDSample1.Domain.ShippingAgents.ShippingAgent", null)
+                    b.HasOne("DDDSample1.Domain.ShippingAgents.ShippingAgent", "ShippingAgent")
                         .WithMany("Representatives")
                         .HasForeignKey("ShippingAgentId1");
+
+                    b.Navigation("ShippingAgent");
                 });
 
             modelBuilder.Entity("DDDSample1.Domain.StorageArea.StorageArea", b =>
@@ -730,7 +730,7 @@ namespace DDDNetCore.Migrations
                 {
                     b.HasOne("DDDSample1.Domain.ShippingAgentRepresentative.ShippingAgentRepresentative", "Representative")
                         .WithMany()
-                        .HasForeignKey("RepresentativeId1");
+                        .HasForeignKey("RepresentativeId");
 
                     b.Navigation("Representative");
                 });

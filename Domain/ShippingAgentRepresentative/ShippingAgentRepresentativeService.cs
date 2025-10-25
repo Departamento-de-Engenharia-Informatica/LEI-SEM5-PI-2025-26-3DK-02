@@ -2,6 +2,8 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using DDDSample1.Domain.Shared;
 using DDDSample1.Domain.ShippingAgentRepresentative;
+using DDDSample1.Domain.VesselVisitNotifications;
+using DDDSample1.Domain.ShippingAgents;
 
 namespace DDDSample1.Domain.ShippingAgentRepresentative
 {
@@ -10,10 +12,15 @@ namespace DDDSample1.Domain.ShippingAgentRepresentative
         private readonly IUnitOfWork _unitOfWork;
         private readonly IShippingAgentRepresentativeRepository _repo;
 
-        public ShippingAgentRepresentativeService(IUnitOfWork unitOfWork, IShippingAgentRepresentativeRepository repo)
+        private readonly IShippingAgentRepository _shippingAgentRepository;
+
+        public ShippingAgentRepresentativeService(IUnitOfWork unitOfWork, IShippingAgentRepresentativeRepository repo,
+                                                  
+                                                  IShippingAgentRepository shippingAgentRepository)
         {
             this._unitOfWork = unitOfWork;
             this._repo = repo;
+            this._shippingAgentRepository = shippingAgentRepository;
         }
 
 
@@ -27,16 +34,27 @@ namespace DDDSample1.Domain.ShippingAgentRepresentative
             return listDto;
         }
 
-        /*, dto.ShippingAgentId*/
+        
         public async Task<ShippingAgentRepresentativeDTO> AddAsync(CreatingShippingAgentRepresentativeDTO dto)
         {
-            var shippingAgentRepresentative = new ShippingAgentRepresentative( dto.CitizenId, dto.Name,dto.Nationality, 
-            dto.Email, dto.PhoneNumber);
+
+            var shippingAgent = await _shippingAgentRepository.GetByIdAsync(new ShippingAgentId(dto.ShippingAgentId));
+
+            var shippingAgentRepresentative = new ShippingAgentRepresentative(
+                dto.CitizenId,
+                dto.Name,
+                dto.Nationality,
+                dto.Email,
+                dto.PhoneNumber,
+                shippingAgent
+            );
+
             await this._repo.AddAsync(shippingAgentRepresentative);
             await this._unitOfWork.CommitAsync();
 
             return ToDTO(shippingAgentRepresentative);
         }
+        
         public async Task<ShippingAgentRepresentativeDTO> GetByIdAsync(ShippingAgentRepresentativeId id)
         {
             var cat = await this._repo.GetByIdAsync(id);
@@ -62,20 +80,64 @@ namespace DDDSample1.Domain.ShippingAgentRepresentative
 
             return ToDTO(shippingAgentRepresentative);
         }
+
+         private ShippingAgentRepresentativeDTO ToDTO(ShippingAgentRepresentative shippingAgentRepresentative)
+{
+    return new ShippingAgentRepresentativeDTO
+    {
+        Id = shippingAgentRepresentative.Id.AsGuid(),
+        CitizenId = shippingAgentRepresentative.CitizenId,
+        Name = shippingAgentRepresentative.Name,
+        Nationality = shippingAgentRepresentative.Nationality,
+        Email = shippingAgentRepresentative.Email,
+        PhoneNumber = shippingAgentRepresentative.PhoneNumber,
+        ShippingAgentId = shippingAgentRepresentative.ShippingAgentId?.AsString(),
+        Active = shippingAgentRepresentative.Active
+    };
+}
         
-        private ShippingAgentRepresentativeDTO ToDTO(ShippingAgentRepresentative shippingAgentRepresentative)
+         public async Task<ShippingAgentRepresentativeDTO> ChangeEmailAsync(ShippingAgentRepresentativeId id, string newEmail)
         {
-            return new ShippingAgentRepresentativeDTO
-            {
-                Id = shippingAgentRepresentative.Id.AsGuid(),
-                CitizenId = shippingAgentRepresentative.CitizenId,
-                Name = shippingAgentRepresentative.Name,
-                Nationality = shippingAgentRepresentative.Nationality,
-                Email = shippingAgentRepresentative.Email,
-                PhoneNumber = shippingAgentRepresentative.PhoneNumber,
-                Active = shippingAgentRepresentative.Active
-            };
+            var rep = await this._repo.GetByIdAsync(id);
+            if (rep == null) return null;
+
+            rep.ChangeEmail(newEmail);
+            await this._unitOfWork.CommitAsync();
+
+            return ToDTO(rep);
         }
-        /*ShippingAgentId = shippingAgentId;*/
+
+        public async Task<ShippingAgentRepresentativeDTO> ChangePhoneNumberAsync(ShippingAgentRepresentativeId id, int newPhoneNumber)
+        {
+            var rep = await this._repo.GetByIdAsync(id);
+            if (rep == null) return null;
+
+            rep.ChangePhoneNumber(newPhoneNumber);
+            await this._unitOfWork.CommitAsync();
+
+            return ToDTO(rep);
+        }
+
+        public async Task<ShippingAgentRepresentativeDTO> ChangeNameAsync(ShippingAgentRepresentativeId id, string newName)
+        {
+            var rep = await this._repo.GetByIdAsync(id);
+            if (rep == null) return null;
+
+            rep.ChangeName(newName);
+            await this._unitOfWork.CommitAsync();
+
+            return ToDTO(rep);
+        }
+
+        public async Task<ShippingAgentRepresentativeDTO> ChangeCitizenIdAsync(ShippingAgentRepresentativeId id, string newCitizenId)
+        {
+            var rep = await this._repo.GetByIdAsync(id);
+            if (rep == null) return null;
+
+            rep.ChangeCitizenId(newCitizenId);
+            await this._unitOfWork.CommitAsync();
+
+            return ToDTO(rep);
+        }
     }
 }
