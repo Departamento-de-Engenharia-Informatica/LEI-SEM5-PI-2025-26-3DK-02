@@ -1,6 +1,5 @@
 @startuml
-title SSD - US 2.2.10 View Vessel Visit Notification Statuses (with activate/deactivate, no agentId)
-
+title SD - US 2.2.10 
 actor "Shipping Agent Representative" as Agent
 participant "VesselVisitNotificationController" as Controller
 participant "VesselVisitNotificationService" as Service
