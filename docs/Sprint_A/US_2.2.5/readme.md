@@ -11,7 +11,7 @@ organizations, so that they can operate within the port’s digital system.
 - Implement: #44 
 - Test: #45
 
----
+
 
 ## 2. Requirements
 
@@ -41,51 +41,51 @@ Representatives serve as the interface between the organization and the Port Aut
 
 ### 2.3 Dependencies/References
 
-# Dependes on:
+## Dependes on:
+
 - **US2.2.1** Create and update vessel types
 
-# Referenced by:
-- **US2.2.6** – Register and manage representatives of a shipping agent organization (requires an existing organization).
+## Referenced by:
 
-- **US2.2.8** - 
+- US 2.2.6 – Register and manage representatives of a shipping agent organization.  
 
-- **US2.2.9** - 
-
-- **US2.2.10** - 
+- US 2.2.7 – Review and approve vessel visit notifications.  
 
 
 ### 2.4 Input and Output Data
+#### - Input Data
 
-**Input/Output data**
+*Typed Data*
+| Field | Type | Description |
+|-------|------|-------------|
+| Legal Name | string | Company’s legal name |
+| Alternative Name | string | Trade or short name |
+| Address | string | Company’s address |
+| Tax Number | string | Unique fiscal identifier |
+| Representative Ids | List\<string> | IDs of existing representatives |
 
-*Typed data:*
-- Organization Identifier (String)
-- Legal Name (String)
-- Alternative Name (String)
-- Adress (String)
-- Task Number (int)
-- Name (String)
-- Citizen ID (int)
-- Nationality (String)
-- Email (String)
-- Phone Number (int)
+*Representative (Referenced)*  
+| Field | Type |
+|-------|------|
+| Citizen ID | string |
+| Name | string |
+| Nationality | string |
+| Email | string |
+| Phone Number | int |
 
-*Selected Data*
-- Organization Type (String)
-- Post Authority Officer (String)
+#### - Selected Data
+- Port Authority Officer (system user initiating the action)
 
-**Output Data:**
-- Confirmation of successful or failure registration
+#### - Output Data
+- Confirmation of successful registration (HTTP 201 Created)  
+- Generated unique organization ID  
+- Linked representative(s) retrieved from database  
+- Error messages if validation fails  
 
-- Generated unique organization ID
-
-- Created representative account(s)
-
-- Notification sent to representative (email/SMS)
 
 ### 2.5 System Sequence Diagram (SSD)
 
-[System Sequence Diagram (SSD)](docs/US_2.2.4/svg/SSD.svg)
+[System Sequence Diagram (SSD)](docs/Sprint_A/US_2.2.5/C4_Diagrams/SystemSequenceDiagram.puml)
 
 ## 3. Analysis
 
@@ -101,45 +101,42 @@ To register a new shipping agent organization, the system must ensure:
 
 - Data must be **stored securely** for future audit and authentication. 
 
----
+
 
 ## 4. Design
-
 ### 4.1 Rationale
 
-| Interaction ID | Responsibility Question                             | Responsible Class           | Justification with SOLID Principles                                                |
-|----------------|-----------------------------------------------------|-----------------------------|------------------------------------------------------------------------------------|
-| R1             | Who initiates the registration?         | `Controller`     |                       |
-| R2             | Who coordinates business logic?        | `Service`        |                  |
-| R3             | Who represents the organization?            |` `               |  |
-| R4             | Who represents the representative?         | `Representative`     |    |
-| R5             | Who persists organization data?              | `Repository`             |  |
-| R6             | Who sends confirmation notifications?  | ` `    | |
-| R7             | Who validates data integrity (duplicates, format, etc.)?                | ` `                |   |
+| Interaction ID | Responsibility Question | Responsible Class | Justification |
+|----------------|--------------------------|------------------|----------------|
+| R1 | Who initiates the registration? | `ShippingAgentController` | Receives HTTP POST requests and handles the DTOs. |
+| R2 | Who coordinates business logic? | `ShippingAgentService` | Implements registration workflow and validation. |
+| R3 | Who represents the organization? | `ShippingAgent` | Domain aggregate root encapsulating company data. |
+| R4 | Who represents the representative? | `ShippingAgentRepresentative` | Entity linked to one or more agents. |
+| R5 | Who persists organization data? | `ShippingAgentRepository` | Handles persistence via EF Core. |
+| R6 | Who validates representative existence? | `ShippingAgentRepresentativeRepository` | Used by service to fetch representatives from DB. |
+| R7 | Who ensures transactional consistency? | `UnitOfWork` | Commits both agent and representative links atomically. |
+
 
 ### 4.2 Explanation of SOLID Principles Applied
 
-**Single Responsibility Principle (SRP)**  
--   
+**- SRP (Single Responsibility Principle)**  
+Each layer/class has one responsibility — Controller handles HTTP, Service orchestrates logic, Repository handles data persistence, Domain enforces business rules.
 
-**Open/Closed Principle (OCP)**  
--   
+**- OCP (Open/Closed Principle)**  
+The `ShippingAgentService` can be extended for new validations (e.g., duplicate email check) without modifying existing logic.
 
-**Liskov Substitution Principle (LSP)**  
--   
+**- LSP (Liskov Substitution Principle)**  
+Interfaces (`IRepository<T>`, `IUnitOfWork`) allow different repository implementations (in-memory, EF Core) to substitute seamlessly.
 
-**Interface Segregation Principle (ISP)**  
-- Repositories and services expose only necessary methods (e.g., ).  
+**- ISP (Interface Segregation Principle)**  
+Repositories expose only the methods required (`AddAsync`, `GetByIdAsync`, `GetAllAsync`).
 
-**Dependency Inversion Principle (DIP)**  
-- High-level modules depend on abstractions (interfaces), not concrete classes.  
+**- DIP (Dependency Inversion Principle)**  
+High-level modules (controllers/services) depend on abstractions, not on EF Core implementations, promoting testability (via mocks).
+
 
 ### 4.3 Sequence Diagram (SD)
 
-[Sequence Diagram (SSD)](docs/US_2.2.4/svg/SD.svg)
+[Sequence Diagram (SD)](docs/Sprint_A/US_2.2.5/C4_Diagrams/SequenceDiagram.puml)
 
-### 4.4 Class Diagram (CD)
 
-[Class Diagram (CD)](docs/US_2.2.4/svg/CD.svg)
-
----
