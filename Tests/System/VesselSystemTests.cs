@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using System.IO;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
 using Newtonsoft.Json;
 using Xunit;
 using DDDSample1.Domain.Vessels;
@@ -27,33 +28,19 @@ namespace DDDSample1.Tests.System
         {
             var client = _factory.CreateClient();
 
-            var vesselTypeDto = new
-            {
-                Description = "Cargo Ship Type Test"
-            };
-
-            var typeJson = JsonConvert.SerializeObject(vesselTypeDto);
-            var typeContent = new StringContent(typeJson, Encoding.UTF8, "application/json");
-            var typeResponse = await client.PostAsync("/api/vesselTypes", typeContent);
-            Assert.Equal(HttpStatusCode.Created, typeResponse.StatusCode);
-
-            var typeBody = await typeResponse.Content.ReadAsStringAsync();
-            dynamic createdType = JsonConvert.DeserializeObject(typeBody);
-            string vesselTypeId = createdType.id ?? createdType.Id;
-
            
             var createDto = new CreatingVesselDto
             {
                 IMO = "1234567",
                 Name = "System Vessel Test",
-                VesselTypeId = vesselTypeId,
+                VesselTypeId = "414a6ebe-b2a0-411b-a864-2a359a54ef9b",
                 OperatorName = "Test Operator"
             };
 
             var createJson = JsonConvert.SerializeObject(createDto);
             var createContent = new StringContent(createJson, Encoding.UTF8, "application/json");
-            var createResponse = await client.PostAsync("/api/vessels", createContent);
 
+            var createResponse = await client.PostAsync("/api/vessels", createContent);
             Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);
 
             var createdBody = await createResponse.Content.ReadAsStringAsync();
@@ -70,18 +57,18 @@ namespace DDDSample1.Tests.System
             var got = JsonConvert.DeserializeObject<VesselDto>(getBody);
             Assert.Equal(created.Id, got.Id);
 
-         
+           
             var updateDto = new VesselDto
             {
                 Id = created.Id,
-                IMO = created.IMO,
                 Name = "Updated Vessel Name",
                 OperatorName = "Updated Operator",
-                VesselTypeId = vesselTypeId
+                VesselTypeId = created.VesselTypeId
             };
 
             var updateJson = JsonConvert.SerializeObject(updateDto);
             var updateContent = new StringContent(updateJson, Encoding.UTF8, "application/json");
+
             var updateResponse = await client.PutAsync($"/api/vessels/{created.Id}", updateContent);
             Assert.Equal(HttpStatusCode.OK, updateResponse.StatusCode);
 
@@ -90,16 +77,31 @@ namespace DDDSample1.Tests.System
             Assert.Equal(updateDto.Name, updated.Name);
             Assert.Equal(updateDto.OperatorName, updated.OperatorName);
 
-          
+           
             var allResponse = await client.GetAsync("/api/vessels");
             Assert.Equal(HttpStatusCode.OK, allResponse.StatusCode);
 
             var allBody = await allResponse.Content.ReadAsStringAsync();
             var all = JsonConvert.DeserializeObject<VesselDto[]>(allBody);
             Assert.Contains(all, v => v.Id == created.Id);
+
+           
+           
+           
+            var badUpdateDto = new VesselDto
+            {
+                Id = Guid.NewGuid().ToString(),
+                Name = "Invalid Update",
+                OperatorName = "Bad Operator",
+                VesselTypeId = created.VesselTypeId
+            };
+            var badUpdateJson = JsonConvert.SerializeObject(badUpdateDto);
+            var badUpdateContent = new StringContent(badUpdateJson, Encoding.UTF8, "application/json");
+
+            var badResponse = await client.PutAsync($"/api/vessels/{created.Id}", badUpdateContent);
+            Assert.Equal(HttpStatusCode.BadRequest, badResponse.StatusCode);
         }
 
-        
         private class TestApplicationFactory : WebApplicationFactory<DDDSample1.Program>
         {
             protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -114,6 +116,11 @@ namespace DDDSample1.Tests.System
                 }
 
                 builder.UseContentRoot(root);
+
+                builder.ConfigureServices(services =>
+                {
+                   
+                });
             }
         }
     }
