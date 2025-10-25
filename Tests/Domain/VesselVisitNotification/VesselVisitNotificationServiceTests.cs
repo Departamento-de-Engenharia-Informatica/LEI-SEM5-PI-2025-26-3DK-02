@@ -225,5 +225,117 @@ namespace DDDNetCore.Tests.Application.VesselVisitNotifications
             Assert.Single(result);
             Assert.Equal("2025-10-25T10:00Z", result[0].ETA);
         }
+
+        // Factory: Creates a VVN in progress WITH one LOADING manifest already added
+        private VesselVisitNotification CreateVVN_WithLoadingManifest()
+        {
+            var crew = new List<PersonInfo>
+        {
+            new PersonInfo("John", "PT12345678", "PT") { Avaiable = true },
+            new PersonInfo("Maria", "PT87654321", "ES") { Avaiable = true }
+    };
+
+            // base VVN
+            var vvn = new VesselVisitNotification(
+                "2025-10-25T10:00Z",
+                "2025-10-28T10:00Z",
+                crew.First().Id.AsString(),
+                new List<string>(),
+                false,
+                "initial instructions",
+                crew,
+                _representative,
+                new List<Vessel> { _vessel }
+            );
+
+            // cargo to insert in loading manifest
+            var containers = new List<Container>
+            {
+                new Container("MSCU1234567", CargoType.General, "Steel Parts", 1,1,1)
+            };
+
+            // create manifest
+            var loadingManifest = new CargoManifest(ManifestType.Loading, containers, vvn);
+
+            // add manifest to VVN domain object
+            vvn.AddCargoManifest(loadingManifest);
+
+            return vvn;
+        }
+
+        // Factory: Creates a VVN in progress with NO cargo manifests and crew available
+        private VesselVisitNotification CreateVVN_WithNoManifests()
+        {
+            var crew = new List<PersonInfo>
+            {
+                new PersonInfo("John", "PT12345678", "PT") { Avaiable = true },
+                new PersonInfo("Maria", "PT87654321", "ES") { Avaiable = true }
+            };
+
+            var vvn = new VesselVisitNotification(
+                "2025-10-25T10:00Z",
+                "2025-10-28T10:00Z",
+                crew.First().Id.AsString(),
+                new List<string>(),          // no security
+                false,                       // no dangerous cargo
+                "initial instructions",
+                crew,
+                _representative,
+                new List<Vessel> { _vessel }
+            );
+
+            return vvn;
+        }
+
+
+        [Fact]
+        public async Task UpdateSpecialInstructionsAsync_ShouldUpdateInstructions_WhenStatusInProgress()
+        {
+        // ARRANGE
+            var vvn = CreateVVN_WithNoManifests();
+                _mockRepo.Setup(r => r.GetByIdWithIncludesAsync(It.IsAny<VesselVisitNotificationID>()))
+                         .ReturnsAsync(vvn);
+
+            string newInstructions = "Updated safety note";
+
+        // ACT
+            var dto = await _service.UpdateSpecialInstructionsAsync(vvn.Id.AsGuid(), newInstructions);
+
+        // ASSERT
+             Assert.Equal(newInstructions, dto.SpecialInstructions);
+        }
+
+
+        [Fact]
+        public async Task RemoveCargoManifestAsync_ShouldRemoveLoadingManifest_WhenInProgress()
+        {
+        // ARRANGE
+            var vvn = CreateVVN_WithLoadingManifest();
+                _mockRepo.Setup(r => r.GetByIdWithIncludesAsync(It.IsAny<VesselVisitNotificationID>()))
+                         .ReturnsAsync(vvn);
+
+        // ACT
+            var dto = await _service.RemoveCargoManifestAsync(vvn.Id.AsGuid(), "Loading");
+
+        // ASSERT
+            Assert.DoesNotContain(dto.ContainersInfo, cm => cm.Type == ManifestType.Loading);
+        }
+
+
+        [Fact]
+        public async Task SubmitVesselVisitAsync_ShouldSetStatusToSubmited_WhenCrewAvailable()
+        {
+            // ARRANGE
+            var vvn = CreateVVN_WithNoManifests();
+            _mockRepo.Setup(r => r.GetByIdWithIncludesAsync(It.IsAny<VesselVisitNotificationID>()))
+                     .ReturnsAsync(vvn);
+
+            // ACT
+            var dto = await _service.SubmitVesselVisitAsync(vvn.Id.AsGuid());
+
+            // ASSERT
+            Assert.Equal("Submitted", dto.Status);
+        }
+
     }
 }
