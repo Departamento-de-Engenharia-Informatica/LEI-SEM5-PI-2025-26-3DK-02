@@ -64,6 +64,10 @@ As a Port Authority Officer, I want to review pending Vessel Visit Notifications
 - Triggered scheduling workflow for Logistics Operator
 
 
+### 2.5 System Sequence Diagram (SSD)
+
+![sdUS2.2.7.svg](SystemSequenceDiagram.svg)
+
 ---
 
 ## 3. Analysis
@@ -105,3 +109,7 @@ To review and approve/reject Vessel Visit Notifications, the following must be c
 **Open/Closed Principle (OCP)**
 - `VesselVisit` can evolve with new attributes.
 - `VisitReviewService` can be extended with new decision rules.
+
+## 4.3 Sequence Diagram
+
+(![sdUS2.2.7.svg](SequenceDiagram.svg))

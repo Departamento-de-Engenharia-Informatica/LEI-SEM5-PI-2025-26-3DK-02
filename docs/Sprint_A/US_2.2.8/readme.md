@@ -65,6 +65,9 @@ As a Shipping Agent Representative, I want to create/submit a Vessel Visit Notif
 - Validation errors (e.g., invalid container ID)
 - Notification status update
 
+### 2.5 System Sequence Diagram (SSD)
+
+![sdUS2.2.8.svg](SystemSequenceDiagram.svg)
 ---
 
 ## 3. Analysis
@@ -121,3 +124,7 @@ To create and submit Vessel Visit Notifications, the following must be considere
 **Dependency Inversion Principle (DIP)**  
 
 - Services depend on abstractions (`IVesselVisitNotificationRepository`, `IVesselVisitNotificationRepository`) instead of concrete classes.  
+
+## 4.3 Sequence Diagram
+
+(![sdUS2.2.8.svg](SequenceDiagram.svg))

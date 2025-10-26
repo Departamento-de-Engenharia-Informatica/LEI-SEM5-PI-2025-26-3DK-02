@@ -1,5 +1,5 @@
 @startuml
-title System Sequence Diagram – US_2.2.8
+title Sequence Diagram – US_2.2.8
 actor "Shipping Agent Representative" as Agent
 
 participant "VesselVisitNotificationsController" as Controller

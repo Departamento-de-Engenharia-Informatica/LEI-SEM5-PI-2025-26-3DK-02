@@ -1,5 +1,5 @@
 @startuml
-title System Sequence Diagram – US_2.2.7 (with explicit verifications)
+title Sequence Diagram – US_2.2.7 (with explicit verifications)
 actor "Port Authority Officer" as Officer
 
 participant "VesselVisitNotificationsController" as Controller
