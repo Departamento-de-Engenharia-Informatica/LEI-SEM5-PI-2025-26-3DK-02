@@ -123,6 +123,14 @@ namespace DDDSample1.Tests.System
             var invalidId = Guid.NewGuid();
             var badGet = await client.GetAsync($"/api/dock/{invalidId}");
             Assert.Equal(HttpStatusCode.NotFound, badGet.StatusCode);
+            
+            // === DELETE ===
+            var deleteResponse = await client.DeleteAsync($"/api/dock/{created.Id}");
+            Assert.Equal(HttpStatusCode.OK, deleteResponse.StatusCode);
+
+            var deleteBody = await deleteResponse.Content.ReadAsStringAsync();
+            var deletedDock = JsonConvert.DeserializeObject<DockDTO>(deleteBody);
+            Assert.Equal(created.Id, deletedDock.Id);
         }
 
         private class TestApplicationFactory : WebApplicationFactory<DDDSample1.Program>

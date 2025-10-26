@@ -109,6 +109,15 @@ namespace DDDSample1.Controllers
             if (dock == null) return NotFound();
             return Ok(dock);
         }
+        
+        // DELETE: api/Docks/5
+        [HttpDelete("{id}")]
+        public async Task<ActionResult<VesselTypeDto>> Inactivate(Guid id)
+        {
+            var vt = await _service.DeleteAsync(new DockId(id));
+            if (vt == null) return NotFound();
+            return Ok(vt);
+        }
     }
 
     public class DimensionsDTO

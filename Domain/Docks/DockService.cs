@@ -177,6 +177,22 @@ namespace DDDSample1.Domain.Docks
             return toDTO(dock);
         }
         
+        public async Task<DockDTO> DeleteAsync(DockId id)
+        {
+            var dock = await this._repo.GetByIdAsync(id); 
+
+            if (dock == null)
+                return null;   
+
+            if (dock.Active)
+                throw new BusinessRuleValidationException("It is not possible to delete an active category.");
+            
+            this._repo.Remove(dock);
+            await this._unitOfWork.CommitAsync();
+
+            return toDTO(dock);
+        }
+        
         private DockDTO toDTO(Dock dock)
         {
             return new DockDTO
