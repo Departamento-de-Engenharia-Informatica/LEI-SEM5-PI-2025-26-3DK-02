@@ -1,10 +1,12 @@
-/*using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
+using DDDSample1.Domain.ShippingAgentRepresentative;
+using DDDSample1.Domain.ShippingAgents;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,6 +14,7 @@ using Newtonsoft.Json;
 using Xunit;
 using DDDSample1.Domain.VesselVisitNotifications;
 using DDDSample1.Domain.Vessels;
+
 
 namespace DDDSample1.Tests.System
 {
@@ -25,68 +28,27 @@ namespace DDDSample1.Tests.System
         }
 
         [Fact]
-        public async Task VesselVisitNotification_Full_Workflow_via_HttpApi()
+        public async Task VesselVisitNotification_Full_Workflow_via_HttpApi() 
         {
             var client = _factory.CreateClient();
 
             // ---------- CREATE ----------
             var createDto = new CreatingVesselVisitNotificationDTO
             {
-                ETA = "2025-10-25T10:00Z",
-                ETD = "2025-10-28T10:00Z",
-                CaptainId = "PT32345679",
+                ETA = "Test",
+                ETD = "Test",
+                CaptainId = "PT32345679", //Essencial pertencer a um existente
                 DangerousCargo = false,
-                SpecialInstructions = "Handle with care",
-                CrewDto = new List<PersonInfoDto>()
-                {
-                    new PersonInfoDto { Name = "John Doe", CitizenId = "PT32345679", Nationality = "PT", Avaiable = true },
-                    new PersonInfoDto { Name = "Maria Silva", CitizenId = "PT37654563", Nationality = "BR", Avaiable = true }
-                },
-                VesselsDto = new List<VesselDto>()
-                {
-                    new VesselDto
-                    {
-                        Id = "2d776d58-0c9b-495a-bec8-01689dd49214",
-                        IMO = "1234567",
-                        Name = "Evergreen",
-                        VesselTypeId = "5afa123c-009e-401c-a90e-005bb9b5f8ae",
-                        OperatorName = "MSC"
-                    }
-                },
-                ShippingAgentRepresentativeId = "5ff04548-7a24-47d5-a286-806baf447011",
-                ContainersInfo = new List<CargoManifestDto>()
-                {
-                    new CargoManifestDto
-                    {
-                        Type = ManifestType.Loading,
-                        Containers = new List<ContainerDto>()
-                        {
-                            new ContainerDto
-                            {
-                                ContainerId = "MSCU1234567",
-                                CargoType = CargoType.General,
-                                Contents = "Steel Parts",
-                                Bay = 1,
-                                Row = 1,
-                                Tier = 1
-                            }
-                        }
-                    }
-                }
+                SpecialInstructions = "Test",
+
+
+                ShippingAgentRepresentativeId = "5ff04548-7a24-47d5-a286-806baf447011", //Essencial pertencer a um existente
             };
 
             var createJson = JsonConvert.SerializeObject(createDto);
             var createContent = new StringContent(createJson, Encoding.UTF8, "application/json");
 
             var createResponse = await client.PostAsync("/api/vesselvisitnotifications", createContent);
-            
-            // Se não for Created, imprime a mensagem de erro
-            if (createResponse.StatusCode != HttpStatusCode.Created)
-            {
-                var errorBody = await createResponse.Content.ReadAsStringAsync();
-                Console.WriteLine("Erro ao criar VesselVisitNotification:");
-                Console.WriteLine(errorBody);
-            }
             
             Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);
 
@@ -136,6 +98,10 @@ namespace DDDSample1.Tests.System
             // ---------- ERROR CASE ----------
             var invalidResponse = await client.GetAsync($"/api/vesselvisitnotifications/{Guid.NewGuid()}");
             Assert.Equal(HttpStatusCode.NotFound, invalidResponse.StatusCode);
+            
+            // ---------- DELETE ----------
+            var deleteResponse = await client.DeleteAsync($"/api/vesselvisitnotifications/{created.Id}");
+            Assert.Equal(HttpStatusCode.OK, deleteResponse.StatusCode);
         }
 
         // ---- WebApplicationFactory Configuration ----
@@ -159,4 +125,3 @@ namespace DDDSample1.Tests.System
         }
     }
 }
-*/

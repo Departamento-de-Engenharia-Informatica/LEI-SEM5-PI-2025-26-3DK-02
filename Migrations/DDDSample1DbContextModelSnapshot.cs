@@ -669,14 +669,11 @@ namespace DDDNetCore.Migrations
                 {
                     b.HasOne("DDDSample1.Domain.ShippingAgents.ShippingAgent", null)
                         .WithMany()
-                        .HasForeignKey("ShippingAgentId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .HasForeignKey("ShippingAgentId");
 
-                    b.HasOne("DDDSample1.Domain.ShippingAgents.ShippingAgent", "ShippingAgent")
+                    b.HasOne("DDDSample1.Domain.ShippingAgents.ShippingAgent", null)
                         .WithMany("Representatives")
                         .HasForeignKey("ShippingAgentId1");
-
-                    b.Navigation("ShippingAgent");
                 });
 
             modelBuilder.Entity("DDDSample1.Domain.StorageArea.StorageArea", b =>
@@ -713,7 +710,8 @@ namespace DDDNetCore.Migrations
                 {
                     b.HasOne("DDDSample1.Domain.VesselVisitNotifications.VesselVisitNotification", "Vvn")
                         .WithMany("CargoManifests")
-                        .HasForeignKey("VvnId");
+                        .HasForeignKey("VvnId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("Vvn");
                 });

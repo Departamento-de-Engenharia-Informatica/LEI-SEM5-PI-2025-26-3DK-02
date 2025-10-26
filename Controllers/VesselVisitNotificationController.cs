@@ -237,6 +237,15 @@ public async Task<ActionResult<List<VesselVisitNotificationStatusDto>>> GetAllSt
                 return BadRequest(new { Message = ex.Message });
             }
         }
+        
+        // DELETE: api/Docks/5
+        [HttpDelete("{id}")]
+        public async Task<ActionResult<VesselVisitNotificationDto>> Inactivate(Guid id)
+        {
+            var vt = await _service.DeleteAsync(new VesselVisitNotificationID(id));
+            if (vt == null) return NotFound();
+            return Ok(vt);
+        }
     }
     
     public class UpdateETAETDDTO

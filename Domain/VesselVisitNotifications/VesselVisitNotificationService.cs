@@ -435,36 +435,36 @@ namespace DDDSample1.Domain.VesselVisitNotifications
         }
 
 
-public async Task<List<VesselVisitNotificationStatusDto>> GetAllStatuses()
-{
-    // Busca todas VVNs com includes
-    var listVvn = await _repo.GetAllWithIncludesAsync();
-
-    // Mapeia para DTO apenas com Id e Status
-    var result = listVvn
-        .Select(vvn => new VesselVisitNotificationStatusDto
+        public async Task<List<VesselVisitNotificationStatusDto>> GetAllStatuses()
         {
-            Id = vvn.Id.AsGuid(),
-            Status = vvn.Status
-        })
-        .ToList();
+            // Busca todas VVNs com includes
+            var listVvn = await _repo.GetAllWithIncludesAsync();
 
-    return result;
-}
+            // Mapeia para DTO apenas com Id e Status
+            var result = listVvn
+                .Select(vvn => new VesselVisitNotificationStatusDto
+                {
+                    Id = vvn.Id.AsGuid(),
+                    Status = vvn.Status
+                })
+                .ToList();
 
-public async Task<List<VesselVisitNotificationDto>> GetVesselVisitNotificationsByVesselIdAsync(Guid vesselId)
-{
-    
+            return result;
+        }
 
-    var listVvn = await _repo.GetAllWithIncludesAsync();
+        public async Task<List<VesselVisitNotificationDto>> GetVesselVisitNotificationsByVesselIdAsync(Guid vesselId)
+        {
+            
 
-    var filtered = listVvn
-        .Where(vvn => vvn.vessels.Any(v => v.Id.AsGuid() == vesselId))
-        .Select(vvn => ToDTO(vvn))
-        .ToList();
+            var listVvn = await _repo.GetAllWithIncludesAsync();
 
-    return filtered;
-}
+            var filtered = listVvn
+                .Where(vvn => vvn.vessels.Any(v => v.Id.AsGuid() == vesselId))
+                .Select(vvn => ToDTO(vvn))
+                .ToList();
+
+            return filtered;
+        }
 
         public async Task<List<VesselVisitNotificationDto>> GetVesselVisitNotificationsByRepresentativeIdAsync(Guid representativeId)
         {
@@ -478,32 +478,40 @@ public async Task<List<VesselVisitNotificationDto>> GetVesselVisitNotificationsB
             return filtered;
         }
         
-      public async Task<List<VesselVisitNotificationDto>> GetVesselVisitNotificationsByTimeFrameAsync(DateTime start, DateTime end)
-{
-    var listVvn = await _repo.GetAllWithIncludesAsync();
-
-    var filtered = listVvn
-        .Where(vvn =>
+        public async Task<List<VesselVisitNotificationDto>> GetVesselVisitNotificationsByTimeFrameAsync(DateTime start, DateTime end)
         {
-            bool validEta = DateTime.TryParse(vvn.ETA, out DateTime eta);
-            bool validEtd = DateTime.TryParse(vvn.ETD, out DateTime etd);
+            var listVvn = await _repo.GetAllWithIncludesAsync();
 
-            if (!validEta || !validEtd) return false;
+            var filtered = listVvn
+                .Where(vvn =>
+                {
+                    bool validEta = DateTime.TryParse(vvn.ETA, out DateTime eta);
+                    bool validEtd = DateTime.TryParse(vvn.ETD, out DateTime etd);
 
-            // VVNs que começam ou terminam dentro do intervalo
-            return eta <= end && etd >= start;
-        })
-        .Select(vvn => ToDTO(vvn))
-        .ToList();
+                    if (!validEta || !validEtd) return false;
 
-    return filtered;
-}
+                    // VVNs que começam ou terminam dentro do intervalo
+                    return eta <= end && etd >= start;
+                })
+                .Select(vvn => ToDTO(vvn))
+                .ToList();
 
+            return filtered;
+        }
+        
+        public async Task<VesselVisitNotificationDto> DeleteAsync(VesselVisitNotificationID id)
+        {
+            var vvn = await this._repo.GetByIdAsync(id); 
 
+            if (vvn == null)
+                return null;   
+            
+            this._repo.Remove(vvn);
+            await this._unitOfWork.CommitAsync();
 
-
-
-
+            return ToDTO(vvn);
+        }
+        
         private VesselVisitNotificationDto ToDTO(VesselVisitNotification vvn)
         {
             return new VesselVisitNotificationDto

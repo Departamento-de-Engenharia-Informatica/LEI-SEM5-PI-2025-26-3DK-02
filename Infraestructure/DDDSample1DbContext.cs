@@ -128,7 +128,7 @@ namespace DDDSample1.Infrastructure
                 .UsingEntity<Dictionary<string, object>>(
                     "DockVesselType",
                     j => j.HasOne<VesselType>().WithMany().HasForeignKey("VesselTypeId"),
-                    j => j.HasOne<Dock>().WithMany().HasForeignKey("DockId")
+                    j => j.HasOne<Dock>().WithMany().HasForeignKey("DockId").OnDelete(DeleteBehavior.Cascade)
                 );
 
             modelBuilder.Entity<CargoManifest>()
@@ -137,7 +137,7 @@ namespace DDDSample1.Infrastructure
                 .UsingEntity<Dictionary<string, object>>(
                     "CargoManifestContainer",
                     j => j.HasOne<Container>().WithMany().HasForeignKey("ContainerId"),
-                    j => j.HasOne<CargoManifest>().WithMany().HasForeignKey("CargoManifestId")
+                    j => j.HasOne<CargoManifest>().WithMany().HasForeignKey("CargoManifestId").OnDelete(DeleteBehavior.Cascade)
                 );
             modelBuilder.Entity<VesselVisitNotification>()
                 .HasMany(v => v.CrewMembers)
@@ -145,7 +145,7 @@ namespace DDDSample1.Infrastructure
                 .UsingEntity<Dictionary<string, object>>(
                     "VesselVisitNotificationPersonInfo",
                     j => j.HasOne<PersonInfo>().WithMany().HasForeignKey("PersonInfoId"),
-                    j => j.HasOne<VesselVisitNotification>().WithMany().HasForeignKey("VesselVisitNotificationId")
+                    j => j.HasOne<VesselVisitNotification>().WithMany().HasForeignKey("VesselVisitNotificationId").OnDelete(DeleteBehavior.Cascade)
                 );
 
             modelBuilder.Entity<VesselVisitNotification>()
@@ -161,9 +161,13 @@ namespace DDDSample1.Infrastructure
                     .HasConversion(
                         vo => vo != null ? vo.AsGuid().ToString() : null,        // VO -> DB
                         db => !string.IsNullOrEmpty(db)
-                              ? new ShippingAgentRepresentativeId(Guid.Parse(db))
-              : null                                           // DB -> VO
-    );
+                              ? new ShippingAgentRepresentativeId(Guid.Parse(db)): null);
+                
+                modelBuilder.Entity<VesselVisitNotification>()
+                    .HasMany(vvn => vvn.CargoManifests)
+                    .WithOne(cm => cm.Vvn)
+                    .HasForeignKey("VvnId") 
+                    .OnDelete(DeleteBehavior.Cascade);
 
 
         }
