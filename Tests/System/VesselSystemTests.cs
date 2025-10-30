@@ -33,7 +33,7 @@ namespace DDDSample1.Tests.System
             {
                 IMO = "1234567",
                 Name = "System Vessel Test",
-                VesselTypeId = "414a6ebe-b2a0-411b-a864-2a359a54ef9b",
+                VesselTypeId = "01268cc8-d2fd-49c6-a427-84d1d340fb93",
                 OperatorName = "Test Operator"
             };
 

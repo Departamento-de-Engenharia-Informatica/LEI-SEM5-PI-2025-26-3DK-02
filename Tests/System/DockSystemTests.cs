@@ -38,7 +38,7 @@ namespace DDDSample1.Tests.System
                 STSCranes = 3,
                 VesselTypes = new List<Guid>()
                 { 
-                    Guid.Parse("414a6ebe-b2a0-411b-a864-2a359a54ef9b")
+                    Guid.Parse("01268cc8-d2fd-49c6-a427-84d1d340fb93")
                 }
             };
 

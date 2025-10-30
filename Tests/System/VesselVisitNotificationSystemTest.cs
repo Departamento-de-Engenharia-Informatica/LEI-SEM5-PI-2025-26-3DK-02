@@ -37,12 +37,12 @@ namespace DDDSample1.Tests.System
             {
                 ETA = "Test",
                 ETD = "Test",
-                CaptainId = "PT32345679", //Essencial pertencer a um existente
+                CaptainId = "PT12345678", //Essencial pertencer a um existente
                 DangerousCargo = false,
                 SpecialInstructions = "Test",
 
 
-                ShippingAgentRepresentativeId = "5ff04548-7a24-47d5-a286-806baf447011", //Essencial pertencer a um existente
+                ShippingAgentRepresentativeId = "6bafb4cb-5dd0-4f92-9070-cdbadf5aabdd", //Essencial pertencer a um existente
             };
 
             var createJson = JsonConvert.SerializeObject(createDto);
