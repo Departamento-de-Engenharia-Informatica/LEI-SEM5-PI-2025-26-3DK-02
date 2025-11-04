@@ -5,7 +5,6 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/backend/IartiAPI/Startup.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -106,7 +105,7 @@
       <workItem from="1762180391048" duration="609000" />
       <workItem from="1762196507756" duration="6920000" />
       <workItem from="1762244252976" duration="421000" />
-      <workItem from="1762269643728" duration="955000" />
+      <workItem from="1762269643728" duration="1443000" />
     </task>
     <task id="LOCAL-00001" summary="sgrai setup done #102">
       <option name="closed" value="true" />
@@ -132,7 +131,15 @@
       <option name="project" value="LOCAL" />
       <updated>1762269682293</updated>
     </task>
-    <option name="localTasksCounter" value="4" />
+    <task id="LOCAL-00004" summary="Startup.cs de iarti feito #108">
+      <option name="closed" value="true" />
+      <created>1762270628271</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1762270628271</updated>
+    </task>
+    <option name="localTasksCounter" value="5" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -145,7 +152,8 @@
     <MESSAGE value="sgrai setup done #102" />
     <MESSAGE value="iarti first setup us 3.4.1 #108" />
     <MESSAGE value="small mistakes corrected #108" />
-    <option name="LAST_COMMIT_MESSAGE" value="small mistakes corrected #108" />
+    <MESSAGE value="Startup.cs de iarti feito #108" />
+    <option name="LAST_COMMIT_MESSAGE" value="Startup.cs de iarti feito #108" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
