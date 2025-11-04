@@ -1,4 +1,4 @@
-$choice = Read-Host "Queres correr 'frontend', 'backend'?"
+$choice = Read-Host "Queres correr 'frontend', 'backend' ou 'iarti'?"
 
 switch ($choice.ToLower()) {
     "backend" {
