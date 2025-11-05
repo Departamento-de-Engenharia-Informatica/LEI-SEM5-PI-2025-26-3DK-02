@@ -1,230 +1,288 @@
 /* ========================
-   1. VARIÁVEIS E FONTES
+   1. VARIÁVEIS E MIXINS
 ======================== */
 @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
 
-:root {
-  --azul-escuro: #0b1f3a;
-  --vermelho: #d62828;
-  --branco: #ffffff;
-  --transicao: 0.3s;
+$azul-escuro: #0b1f3a;
+$vermelho: #d62828;
+$branco: #ffffff;
+$transicao: 0.3s;
+
+$shadow: 0 2px 5px rgba(0,0,0,0.1);
+$shadow-strong: 0 8px 30px rgba(0,0,0,0.4);
+
+@mixin center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+@mixin transition {
+  transition: all $transicao ease;
 }
 
 /* ========================
-    2. REGRAS GLOBAIS
+   2. ESTILOS GLOBAIS
 ======================== */
+* {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
 html, body {
   height: 100%;
   margin: 0;
   font-family: 'Roboto', sans-serif;
-  background-color: var(--branco);
-  color: var(--azul-escuro);
+  color: $azul-escuro !important;
   display: flex;
   flex-direction: column;
+  overflow-x: hidden;
+  background-color: $branco;
 }
 
 /* ========================
-    3. HEADER / NAVBAR FIXO
+   3. HEADER
 ======================== */
 .main-header {
   width: 100%;
   padding: 15px 40px;
-  background-color: var(--branco) !important;
+  background-color: $branco;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  box-shadow: $shadow;
   position: sticky;
   top: 0;
   z-index: 1000;
-}
 
-.cabecalho-nav {
-  display: flex;
-  gap: 25px;
-  justify-content: center;
-}
+  .cabecalho-nav {
+    display: flex;
+    gap: 25px;
+    justify-content: center;
 
-.cabecalho-nav a {
-  text-decoration: none;
-  font-size: 1rem;
-  font-weight: 500;
-  color: var(--azul-escuro) !important;
-  transition: color var(--transicao), transform var(--transicao);
-}
+    a {
+      text-decoration: none;
+      font-size: 1rem;
+      font-weight: 500;
+      color: $azul-escuro;
+      @include transition;
 
-.cabecalho-nav a:hover {
-  color: var(--vermelho) !important;
-  transform: translateY(-2px);
-}
+      &:hover {
+        color: $vermelho;
+        transform: translateY(-2px);
+      }
+    }
+  }
 
-.cabecalho-nav a:focus {
-  color: var(--vermelho) !important;
-}
+  .logo img {
+    height: 55px;
+  }
 
-/* Logo centrado */
-.logo {
-  display: flex;
-  justify-content: center;
-}
+  .lang-switch {
+    @include center;
+    gap: 5px;
 
-.logo img {
-  height: 55px;
-  width: auto;
-}
+    .lang-btn {
+      background: none;
+      border: none;
+      font-size: 0.9rem;
+      cursor: pointer;
+      color: $azul-escuro;
+      @include transition;
 
-/* ========================
-   4. SWITCH DE IDIOMA
-======================== */
-.lang-switch {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
+      &:hover {
+        color: $vermelho;
+        transform: scale(1.05);
+      }
 
-.lang-btn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: var(--azul-escuro);
-  transition: color var(--transicao), transform 0.2s;
-}
-
-.lang-btn:hover {
-  color: var(--vermelho);
-  transform: scale(1.05);
-}
-
-.lang-btn.active {
-  color: var(--vermelho);
-  font-weight: 700;
+      &.active {
+        color: $vermelho;
+        font-weight: 700;
+      }
+    }
+  }
 }
 
 /* ========================
-    5. MAIN / HERO SECTION
+   4. HERO / HOME SECTION
 ======================== */
 .main-content {
   flex: 1;
   width: 100%;
   height: 100vh;
-  background: linear-gradient(rgba(11,31,58,0.3), rgba(11,31,58,0.3)),
-  url('/porto.jpg') center/cover no-repeat;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  background: linear-gradient(rgba(11,31,58,0.3), rgba(11,31,58,0.3)), url('/porto.jpg') center/cover no-repeat;
+  @include center;
   text-align: center;
-  color: var(--branco);
-}
+  color: $branco;
 
-.main-inner {
-  max-width: 800px;
-  padding: 0 20px;
-}
+  .main-inner {
+    max-width: 800px;
+    padding: 0 20px;
+    margin-left: 1000px;
+    margin-bottom: 750px;
 
-.main-inner h1 {
-  font-size: 2.5rem;
-  margin-bottom: 15px;
-  font-weight: 700;
-}
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 15px;
+      font-weight: 700;
+    }
 
-.main-inner p {
-  font-size: 1.1rem;
-  font-weight: 300;
+    p {
+      font-size: 1.1rem;
+      font-weight: 300;
+    }
+  }
 }
 
 /* ========================
-    6. FOOTER
+   5. ABOUT SECTION
+======================== */
+.about-section {
+  padding: 80px 20px;
+  text-align: center;
+  background-color: $branco;
+
+  .section-inner {
+    max-width: 900px;
+    margin: 0 auto;
+
+    h2 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      position: relative;
+
+      &::after {
+        content: "";
+        display: block;
+        width: 60px;
+        height: 3px;
+        background-color: $vermelho;
+        margin: 10px auto 0;
+      }
+    }
+
+    p {
+      font-size: 1rem;
+      line-height: 1.6;
+      margin-bottom: 15px;
+    }
+  }
+}
+
+/* ========================
+   6. CONTACT SECTION
+======================== */
+.team-section {
+  padding: 80px 20px;
+  background-color: #f6f6f6;
+
+  .section-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    text-align: center;
+
+    h2 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 30px;
+    }
+
+    .team-info {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr); // 5 colunas fixas
+      gap: 30px;
+
+      .team-item {
+        background: $branco;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: $shadow;
+        @include transition;
+
+        &:hover {
+          transform: translateY(-5px);
+          box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+        }
+
+        h3 {
+          font-size: 1.2rem;
+          font-weight: 600;
+          color: $vermelho;
+          margin-bottom: 10px;
+        }
+
+        p {
+          margin: 0;
+          font-size: 1rem;
+          line-height: 1.5;
+        }
+      }
+    }
+  }
+}
+
+
+/* ========================
+   7. FOOTER
 ======================== */
 .main-footer {
-  text-align: center;
+  width: 100%;
   padding: 15px 0;
-  background-color: var(--branco);
-  border-top: 2px solid var(--vermelho);
-  color: var(--azul-escuro);
-  font-size: 0.9rem;
-}
+  background-color: $branco;
+  border-top: 2px solid $vermelho;
 
-.footer-inner {
+  .footer-inner {
+    display: flex;
+    justify-content: center; /* Se quiser tudo no centro */
+    gap: 20px;
+    align-items: center;
+    font-size: 0.9rem;
+  }
+
+  .privacy-link {
+    text-decoration: none;
+    font-weight: 500;
+    color: $azul-escuro;
+    @include transition;
+
+    &:hover {
+      color: $vermelho;
+    }
+  }
+}
+/* ========================
+   8. MODAL
+======================== */
+.modal {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 15px;
-}
-
-.privacy-link {
-  text-decoration: none;
-  font-weight: 500;
-  color: var(--azul-escuro);
-  transition: color var(--transicao);
-}
-
-.privacy-link:hover {
-  color: var(--vermelho);
-}
-
-
-/* ========================
-   7. MODAL PRIVACY POLICY
-======================== */
-
-.modal {
-  display: none;
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0;
   background-color: rgba(255, 255, 255, 0.8);
-  justify-content: center;
-  align-items: center;
   z-index: 2000;
 }
 
 .modal-content {
-  background-color: var(--branco);
+  background: #fff;
   padding: 35px;
   border-radius: 8px;
   width: 60%;
   max-width: 600px;
-  box-shadow: 0 8px 30px rgba(0,0,0,0.4);
-  animation: fadeIn 0.4s ease;
   position: relative;
-  border-top: 4px solid var(--vermelho);
-}
-
-.modal-content h2 {
-  color: var(--azul-escuro);
-  margin-top: 0;
-  margin-bottom: 20px;
-  font-weight: 700;
-  font-size: 1.8rem;
-}
-
-.modal-content p {
-  color: var(--azul-escuro);
-  line-height: 1.7;
-  font-size: 1rem;
-  margin: 0;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+  border-top: 4px solid #d62828;
 }
 
 .close-btn {
   position: absolute;
   top: 15px;
   right: 20px;
-  font-size: 2rem;
-  font-weight: bold;
   cursor: pointer;
-  color: var(--azul-escuro);
-  line-height: 1;
-  transition: color var(--transicao), transform 0.2s;
+  font-size: 2rem;
 }
 
-.close-btn:hover {
-  color: var(--vermelho);
-  transform: rotate(90deg);
-}
 
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(-20px); }
@@ -232,52 +290,20 @@ html, body {
 }
 
 /* ========================
-    8. RESPONSIVO
+   9. RESPONSIVO
 ======================== */
 @media (max-width: 768px) {
-  .main-header { grid-template-columns: 1fr; text-align: center; gap: 10px; }
-  .cabecalho-nav { gap: 15px; }
-  .logo img { height: 45px; }
-  .main-inner h1 { font-size: 1.8rem; }
-  .main-inner p { font-size: 1rem; }
-  .footer-inner { flex-direction: column; gap: 5px; }
-}
+  .main-header {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
 
+  .main-content .main-inner {
+    margin: 0;
+  }
 
-/* ========================
-    9. SOBREPOSIÇÃO DE ESTILOS
-======================== */
-header.main-header {
-  background: #ffffff !important;
-  opacity: 1 !important;
-}
-
-.main-header .cabecalho-nav a,
-.main-header .cabecalho-nav a:visited {
-  color: #0b1f3a !important;
-}
-
-.main-header .cabecalho-nav a:hover,
-.main-header .cabecalho-nav a:focus {
-  color: #d62828 !important;
-}
-
-* button.lang-btn,
-* .lang-btn {
-  color: #0b1f3a !important;
-}
-
-* button.lang-btn:hover,
-* .lang-btn:hover {
-  color: #d62828 !important;
-}
-
-* footer a,
-* .privacy-link {
-  color: #0b1f3a !important;
-}
-
-* footer a:hover,
-* .privacy-link:hover {
-  color: #d62828 !important;
+  .footer-inner {
+    flex-direction: column;
+    gap: 5px;
+  }
 }

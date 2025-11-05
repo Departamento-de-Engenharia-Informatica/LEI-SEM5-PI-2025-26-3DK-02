@@ -1,7 +1,8 @@
+<!-- HEADER -->
 <header class="main-header">
   <nav class="cabecalho-nav left-menu">
-    <a href="#">HOME</a>
-    <a href="app/three-scene/three-scene.html">3D</a>
+    <a href="#home">HOME</a>
+    <a href="#about">ABOUT</a>
   </nav>
 
   <div class="logo">
@@ -9,39 +10,91 @@
   </div>
 
   <nav class="cabecalho-nav right-menu">
-    <a href="#">ABOUT</a>
-    <a href="#">CONTACT</a>
+    <a href="#team">TEAM</a>
 
-    <!-- Seletor de Idioma -->
     <div class="lang-switch">
       <button class="lang-btn">PT</button>
       <span>|</span>
       <button class="lang-btn active">EN</button>
     </div>
+
+    <a href="#" class="login-btn">LOGIN</a>
   </nav>
 </header>
 
-<main class="main-content">
+<!-- MAIN CONTENT -->
+<main id="home" class="main-content">
   <div class="main-inner">
+    <h1>WELCOME TO PORT OF ABERDEEN</h1>
+    <p>Scotland's Largest Berthage Port</p>
   </div>
 </main>
 
+<!-- ABOUT -->
+<section id="about" class="section-slide about-section">
+  <div class="section-inner">
+    <h2>About the Project</h2>
+    <p>
+      This project focuses on developing a prototype system to support intelligent and sustainable port logistics.
+      The platform is designed to optimize vessel scheduling, cargo operations, and resource allocation within a modern port environment.
+    </p>
+    <p>
+      The solution integrates RESTful backend services, a web interface built with Angular (SPA) featuring role-based access control,
+      and a real-time 3D visualization of port operations. The 3D module allows users to monitor vessel movements, terminal activity,
+      and port resources using simulated or live operational data.
+    </p>
+    <p>
+      The project is currently in its second development sprint, with a strong focus on user authentication,
+      refinement of the 3D visualization layer, and the first functional iteration of the scheduling and allocation engine.
+    </p>
+  </div>
+</section>
+
+
+<!-- TEAM -->
+<section id="team" class="section-slide team-section">
+  <div class="section-inner">
+    <h2>Team</h2>
+    <div class="team-info">
+      <div class="team-item">
+        <h3>Vicente Martins</h3>
+        <p>1230693</p>
+      </div>
+      <div class="team-item">
+        <h3>Henrique Monteiro</h3>
+        <p>1230686</p>
+      </div>
+      <div class="team-item">
+        <h3>Lara Soares</h3>
+        <p>1231158</p>
+      </div>
+      <div class="team-item">
+        <h3>José Teixeira</h3>
+        <p>1230688</p>
+      </div>
+      <div class="team-item">
+        <h3>Ruben Silva</h3>
+        <p>1200546</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
 <footer class="main-footer">
   <div class="footer-inner">
-    <p>© Group 61 - LAPR5</p>
-    <a href="#" class="privacy-link" (click)="abrirModal(); $event.preventDefault()">Privacy Policy</a>
+    <p>© LEI-SEM5-PI-2025-26-3DK-02</p>
+    <a href="" class="privacy-link" (click)="abrirModal($event)">Privacy Policy</a>
   </div>
 </footer>
 
-<!-- Modal -->
-<div id="privacy-modal" class="modal" [style.display]="mostrarModal ? 'flex' : 'none'" (click)="fecharModalFora($event)">
+<!-- MODAL -->
+<div class="modal" *ngIf="mostrarModal" (click)="fecharModalFora($event)">
   <div class="modal-content" (click)="$event.stopPropagation()">
     <span class="close-btn" (click)="fecharModal()">&times;</span>
     <h2>Privacy Policy</h2>
     <p>
-      This website collects and processes user data only for functionality and improvement purposes.
-      No personal information is stored without consent.
-      By using this platform, you agree to this policy.
+      This website does not collects anything.
     </p>
   </div>
 </div>
