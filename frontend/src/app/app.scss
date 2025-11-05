@@ -22,22 +22,23 @@ $shadow-strong: 0 8px 30px rgba(0,0,0,0.4);
 }
 
 /* ========================
-   2. ESTILOS GLOBAIS
+   2. GLOBAL STYLES
 ======================== */
 * {
   box-sizing: border-box;
-  max-width: 100%;
 }
 
 html, body {
-  height: 100%;
   margin: 0;
+  padding: 0;
   font-family: 'Roboto', sans-serif;
-  color: $azul-escuro !important;
+  color: $azul-escuro;
+  background-color: $branco;
+  width: 100%;
+  height: 100%;
   display: flex;
   flex-direction: column;
   overflow-x: hidden;
-  background-color: $branco;
 }
 
 /* ========================
@@ -46,10 +47,10 @@ html, body {
 .main-header {
   width: 100%;
   padding: 15px 40px;
-  background-color: $branco;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
+  background: $branco;
   box-shadow: $shadow;
   position: sticky;
   top: 0;
@@ -104,22 +105,23 @@ html, body {
 }
 
 /* ========================
-   4. HERO / HOME SECTION
+   4. HERO SECTION
 ======================== */
 .main-content {
   flex: 1;
   width: 100%;
-  height: 100vh;
+  min-height: 100vh;
   background: linear-gradient(rgba(11,31,58,0.3), rgba(11,31,58,0.3)), url('/porto.jpg') center/cover no-repeat;
   @include center;
   text-align: center;
   color: $branco;
+  padding: 0 20px;
 
   .main-inner {
     max-width: 800px;
-    padding: 0 20px;
-    margin-left: 1000px;
-    margin-bottom: 750px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 40px 0;
 
     h1 {
       font-size: 2.5rem;
@@ -140,7 +142,7 @@ html, body {
 .about-section {
   padding: 80px 20px;
   text-align: center;
-  background-color: $branco;
+  background: $branco;
 
   .section-inner {
     max-width: 900px;
@@ -171,11 +173,11 @@ html, body {
 }
 
 /* ========================
-   6. CONTACT SECTION
+   6. TEAM SECTION
 ======================== */
 .team-section {
   padding: 80px 20px;
-  background-color: #f6f6f6;
+  background: #f6f6f6;
 
   .section-inner {
     max-width: 1100px;
@@ -189,15 +191,19 @@ html, body {
     }
 
     .team-info {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr); // 5 colunas fixas
+      display: flex;
+      flex-wrap: wrap;
       gap: 30px;
+      justify-content: center;
 
       .team-item {
         background: $branco;
         padding: 20px;
         border-radius: 8px;
         box-shadow: $shadow;
+        max-width: 220px;
+        text-align: center;
+        flex: 1 1 200px;
         @include transition;
 
         &:hover {
@@ -215,13 +221,11 @@ html, body {
         p {
           margin: 0;
           font-size: 1rem;
-          line-height: 1.5;
         }
       }
     }
   }
 }
-
 
 /* ========================
    7. FOOTER
@@ -231,10 +235,11 @@ html, body {
   padding: 15px 0;
   background-color: $branco;
   border-top: 2px solid $vermelho;
+  margin-top: auto;
 
   .footer-inner {
     display: flex;
-    justify-content: center; /* Se quiser tudo no centro */
+    justify-content: center;
     gap: 20px;
     align-items: center;
     font-size: 0.9rem;
@@ -251,13 +256,12 @@ html, body {
     }
   }
 }
+
 /* ========================
    8. MODAL
 ======================== */
 .modal {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  @include center;
   position: fixed;
   inset: 0;
   background-color: rgba(255, 255, 255, 0.8);
@@ -265,14 +269,14 @@ html, body {
 }
 
 .modal-content {
-  background: #fff;
+  background: $branco;
   padding: 35px;
   border-radius: 8px;
   width: 60%;
   max-width: 600px;
   position: relative;
-  box-shadow: 0 8px 30px rgba(0,0,0,0.4);
-  border-top: 4px solid #d62828;
+  box-shadow: $shadow-strong;
+  border-top: 4px solid $vermelho;
 }
 
 .close-btn {
@@ -283,27 +287,61 @@ html, body {
   font-size: 2rem;
 }
 
+/* ========================
+   9. RESPONSIVE DESIGN
+======================== */
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(-20px); }
-  to   { opacity: 1; transform: translateY(0); }
+/* Mobile ≤ 600px */
+@media (max-width: 600px) {
+
+  .main-header {
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 0;
+    box-shadow: $shadow;
+    gap: 8px;
+  }
+
+  .logo {
+    order: 1;
+    img {
+      height: 40px;
+    }
+  }
+
+  .cabecalho-nav,
+  .right-menu {
+    order: 2;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .cabecalho-nav a,
+  .login-btn {
+    font-size: 0.9rem;
+  }
+
+  .lang-switch {
+    display: flex;
+    flex-direction: row;
+    gap: 5px;
+    font-size: 0.85rem;
+  }
 }
 
-/* ========================
-   9. RESPONSIVO
-======================== */
-@media (max-width: 768px) {
+
+/* Tablet ≤ 1024px */
+@media (max-width: 1024px) {
   .main-header {
-    grid-template-columns: 1fr;
-    text-align: center;
+    padding: 10px 20px;
   }
 
-  .main-content .main-inner {
-    margin: 0;
-  }
-
-  .footer-inner {
-    flex-direction: column;
-    gap: 5px;
+  .main-content h1 {
+    font-size: 2.2rem;
   }
 }
