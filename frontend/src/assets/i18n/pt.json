@@ -1,0 +1,30 @@
+{
+  "HEADER": {
+    "HOME": "INÍCIO",
+    "ABOUT": "SOBRE",
+    "TEAM": "EQUIPA",
+    "LOGIN": "ENTRAR"
+  },
+  "MAIN": {
+    "TITLE": "BEM-VINDO AO PORTO DE ABERDEEN",
+    "SUBTITLE": "Maior Porto de Atracação da Escócia"
+  },
+  "ABOUT_SECTION": {
+    "TITLE": "Sobre o Projeto",
+    "P1": "Este projeto foca-se no desenvolvimento de um protótipo de sistema para apoiar a logística portuária inteligente e sustentável.",
+    "P2": "A plataforma é desenhada para otimizar o agendamento de navios, operações de carga e alocação de recursos num ambiente portuário moderno.",
+    "P3": "A solução integra serviços backend RESTful, uma interface web em Angular (SPA) com controlo de acesso por função, e uma visualização 3D em tempo real das operações portuárias.",
+    "P4": "O projeto encontra-se atualmente no segundo sprint de desenvolvimento, com foco na autenticação de utilizadores, melhoria da visualização 3D e a primeira iteração funcional do motor de agendamento e alocação."
+  },
+  "TEAM_SECTION": {
+    "TITLE": "Equipa"
+  },
+  "FOOTER": {
+    "COPYRIGHT": "© LEI-SEM5-PI-2025-26-3DK-02",
+    "PRIVACY": "Política de Privacidade"
+  },
+  "MODAL": {
+    "TITLE": "Política de Privacidade",
+    "TEXT": "Este website não recolhe quaisquer dados."
+  }
+}

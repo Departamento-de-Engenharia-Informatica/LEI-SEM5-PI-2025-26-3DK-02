@@ -3,13 +3,16 @@ import { RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ThreeSceneComponent } from './three-scene/three-scene';
 
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+
 @Component({
   selector: 'app-root',
   standalone: true,
   imports: [
-    CommonModule,    // ✅ Permite usar *ngIf e *ngFor
+    CommonModule,
     RouterOutlet,
-    ThreeSceneComponent
+    ThreeSceneComponent,
+    TranslateModule
   ],
   templateUrl: './app.html',
   styleUrls: ['./app.scss']
@@ -18,6 +21,16 @@ export class App {
   protected readonly title = signal('frontend');
 
   mostrarModal = false;
+
+  constructor(private translate: TranslateService) {
+    translate.addLangs(['en', 'pt']);
+    translate.setDefaultLang('en');
+    translate.use('en'); // ou 'pt'
+  }
+
+  changeLanguage(lang: string) {
+    this.translate.use(lang);
+  }
 
   abrirModal(event?: Event) {
     event?.preventDefault();

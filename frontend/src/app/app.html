@@ -1,8 +1,8 @@
 <!-- HEADER -->
 <header class="main-header">
   <nav class="cabecalho-nav left-menu">
-    <a href="#home">HOME</a>
-    <a href="#about">ABOUT</a>
+    <a href="#home">{{ 'HEADER.HOME' | translate }}</a>
+    <a href="#about">{{ 'HEADER.ABOUT' | translate }}</a>
   </nav>
 
   <div class="logo">
@@ -10,72 +10,47 @@
   </div>
 
   <nav class="cabecalho-nav right-menu">
-    <a href="#team">TEAM</a>
+    <a href="#team">{{ 'HEADER.TEAM' | translate }}</a>
 
     <div class="lang-switch">
-      <button class="lang-btn">PT</button>
+      <button class="lang-btn" (click)="changeLanguage('pt')">PT</button>
       <span>|</span>
-      <button class="lang-btn active">EN</button>
+      <button class="lang-btn" (click)="changeLanguage('en')">EN</button>
     </div>
 
-    <a href="#" class="login-btn">LOGIN</a>
+    <a href="#" class="login-btn">{{ 'HEADER.LOGIN' | translate }}</a>
   </nav>
 </header>
 
 <!-- MAIN CONTENT -->
 <main id="home" class="main-content">
   <div class="main-inner">
-    <h1>WELCOME TO PORT OF ABERDEEN</h1>
-    <p>Scotland's Largest Berthage Port</p>
+    <h1>{{ 'MAIN.TITLE' | translate }}</h1>
+    <p>{{ 'MAIN.SUBTITLE' | translate }}</p>
   </div>
 </main>
 
 <!-- ABOUT -->
 <section id="about" class="section-slide about-section">
   <div class="section-inner">
-    <h2>About the Project</h2>
-    <p>
-      This project focuses on developing a prototype system to support intelligent and sustainable port logistics.
-      The platform is designed to optimize vessel scheduling, cargo operations, and resource allocation within a modern port environment.
-    </p>
-    <p>
-      The solution integrates RESTful backend services, a web interface built with Angular (SPA) featuring role-based access control,
-      and a real-time 3D visualization of port operations. The 3D module allows users to monitor vessel movements, terminal activity,
-      and port resources using simulated or live operational data.
-    </p>
-    <p>
-      The project is currently in its second development sprint, with a strong focus on user authentication,
-      refinement of the 3D visualization layer, and the first functional iteration of the scheduling and allocation engine.
-    </p>
+    <h2>{{ 'ABOUT_SECTION.TITLE' | translate }}</h2>
+    <p>{{ 'ABOUT_SECTION.P1' | translate }}</p>
+    <p>{{ 'ABOUT_SECTION.P2' | translate }}</p>
+    <p>{{ 'ABOUT_SECTION.P3' | translate }}</p>
+    <p>{{ 'ABOUT_SECTION.P4' | translate }}</p>
   </div>
 </section>
-
 
 <!-- TEAM -->
 <section id="team" class="section-slide team-section">
   <div class="section-inner">
-    <h2>Team</h2>
+    <h2>{{ 'TEAM_SECTION.TITLE' | translate }}</h2>
     <div class="team-info">
-      <div class="team-item">
-        <h3>Vicente Martins</h3>
-        <p>1230693</p>
-      </div>
-      <div class="team-item">
-        <h3>Henrique Monteiro</h3>
-        <p>1230686</p>
-      </div>
-      <div class="team-item">
-        <h3>Lara Soares</h3>
-        <p>1231158</p>
-      </div>
-      <div class="team-item">
-        <h3>José Teixeira</h3>
-        <p>1230688</p>
-      </div>
-      <div class="team-item">
-        <h3>Ruben Silva</h3>
-        <p>1200546</p>
-      </div>
+      <div class="team-item"><h3>Vicente Martins</h3><p>1230693</p></div>
+      <div class="team-item"><h3>Henrique Monteiro</h3><p>1230686</p></div>
+      <div class="team-item"><h3>Lara Soares</h3><p>1231158</p></div>
+      <div class="team-item"><h3>José Teixeira</h3><p>1230688</p></div>
+      <div class="team-item"><h3>Ruben Silva</h3><p>1200546</p></div>
     </div>
   </div>
 </section>
@@ -83,8 +58,10 @@
 <!-- FOOTER -->
 <footer class="main-footer">
   <div class="footer-inner">
-    <p>© LEI-SEM5-PI-2025-26-3DK-02</p>
-    <a href="" class="privacy-link" (click)="abrirModal($event)">Privacy Policy</a>
+    <p>{{ 'FOOTER.COPYRIGHT' | translate }}</p>
+    <a href="" class="privacy-link" (click)="abrirModal($event)">
+      {{ 'FOOTER.PRIVACY' | translate }}
+    </a>
   </div>
 </footer>
 
@@ -92,9 +69,7 @@
 <div class="modal" *ngIf="mostrarModal" (click)="fecharModalFora($event)">
   <div class="modal-content" (click)="$event.stopPropagation()">
     <span class="close-btn" (click)="fecharModal()">&times;</span>
-    <h2>Privacy Policy</h2>
-    <p>
-      This website does not collects anything.
-    </p>
+    <h2>{{ 'MODAL.TITLE' | translate }}</h2>
+    <p>{{ 'MODAL.TEXT' | translate }}</p>
   </div>
 </div>

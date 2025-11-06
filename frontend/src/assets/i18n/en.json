@@ -1,0 +1,30 @@
+{
+  "HEADER": {
+    "HOME": "HOME",
+    "ABOUT": "ABOUT",
+    "TEAM": "TEAM",
+    "LOGIN": "LOGIN"
+  },
+  "MAIN": {
+    "TITLE": "WELCOME TO PORT OF ABERDEEN",
+    "SUBTITLE": "Scotland's Largest Berthage Port"
+  },
+  "ABOUT_SECTION": {
+    "TITLE": "About the Project",
+    "P1": "This project focuses on developing a prototype system to support intelligent and sustainable port logistics.",
+    "P2": "The platform is designed to optimize vessel scheduling, cargo operations, and resource allocation within a modern port environment.",
+    "P3": "The solution integrates RESTful backend services, a web interface built with Angular (SPA) featuring role-based access control, and a real-time 3D visualization of port operations.",
+    "P4": "The project is currently in its second development sprint, with a strong focus on user authentication, refinement of the 3D visualization layer, and the first functional iteration of the scheduling and allocation engine."
+  },
+  "TEAM_SECTION": {
+    "TITLE": "Team"
+  },
+  "FOOTER": {
+    "COPYRIGHT": "© LEI-SEM5-PI-2025-26-3DK-02",
+    "PRIVACY": "Privacy Policy"
+  },
+  "MODAL": {
+    "TITLE": "Privacy Policy",
+    "TEXT": "This website does not collect anything."
+  }
+}
