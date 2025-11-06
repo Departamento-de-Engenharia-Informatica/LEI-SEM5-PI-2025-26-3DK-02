@@ -9,11 +9,54 @@ package DomainModel {
   package PhysicalResources {
 
     class Docks {
-      +capacity
-      +numberOfSTSCranes
+      +name
+      +location
       +length
+      +depth
+      +maxDraft
+      +CRANES
+      +VESSELTYPESIDS
+      +DOCKHISTORY
     }
 
+    class DockHistory {
++PreviousData 
++CurrentData
+ +PreviousVesselTypes
+ +CurrentVesselType
+ 
+ }
+ 
+ class OperatingStaff {
+ +mecanographicNumber
+    +name
+    +email
+    +phoneNumber
+    +QUALIFICATIONS
+    +operationalWindows
+    +STAFFSTATUS
+    +STAFFACTIVITY
+ 
+ }
+ 
+ class PhysicalResources {
+ 
+ +resourceName
+  }
+ 
+ enum ResourcesType {
+ 
+ CRANES
+ TRUCKS}
+ EQUIPMENT
+ OTHERS}
+ 
+ enum ResourcesStatus {
+ ACTIVE
+    INACTIVE
+    UNDERMAINTENANCE
+ 
+ }
     class Yards {
     }
 
