@@ -1,18 +1,20 @@
 <!-- HEADER -->
 <header class="main-header">
   <nav class="cabecalho-nav left-menu">
-    <a href="#home">{{ 'HEADER.HOME' | translate }}</a>
-    <a href="#about">{{ 'HEADER.ABOUT' | translate }}</a>
+    <a (click)="scrollToSection('home')">{{ 'HEADER.HOME' | translate }}</a>
+    <a (click)="scrollToSection('about')">{{ 'HEADER.ABOUT' | translate }}</a>
   </nav>
 
   <div class="logo">
-    <img src="logo.svg" alt="Logo">
+    <a (click)="scrollToSection('home')">
+      <img src="logo.svg" alt="Logo">
+    </a>
   </div>
 
   <nav class="cabecalho-nav right-menu">
-    <a href="#team">{{ 'HEADER.TEAM' | translate }}</a>
+    <a (click)="scrollToSection('team')">{{ 'HEADER.TEAM' | translate }}</a>
 
-    <div class="lang-switch">
+  <div class="lang-switch">
       <button class="lang-btn" (click)="changeLanguage('pt')">PT</button>
       <span>|</span>
       <button class="lang-btn" (click)="changeLanguage('en')">EN</button>
