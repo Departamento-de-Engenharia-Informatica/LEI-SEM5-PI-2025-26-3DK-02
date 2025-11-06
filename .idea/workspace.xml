@@ -5,8 +5,11 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/backend/IartiAPI/Controllers/prologController.cs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/IartiAPI/Domain/prolog_connection.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Domain_Model.puml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/docs/Domain_Model.puml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/IartiAPI/Domain/x" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/IartiAPI/Startup.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/IartiAPI/Startup.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -37,13 +40,18 @@
 }</component>
   <component name="HighlightingSettingsPerFile">
     <setting file="file://$PROJECT_DIR$/Migrations/20251030083529_InitialCreate.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/backend/IartiAPI/Program.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/IartiAPI/Controllers/prologController.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/IartiAPI/Domain/prolog_connection.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/IartiAPI/Program.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/IartiAPI/Startup.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/PhysicalResourceController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Docks/Dock.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Docks/History/DockHistory.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/OperatingStaff/OperatingStaff.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/PhysicalResources/PhysicalResource.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Migrations/20251022075444_AddLocationToStorageArea.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Program.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Startup.cs" root0="SKIP_HIGHLIGHTING" />
   </component>
   <component name="MetaFilesCheckinStateConfiguration" checkMetaFiles="true" />
   <component name="ProjectColorInfo">{
@@ -113,7 +121,8 @@
       <workItem from="1762271132653" duration="337000" />
       <workItem from="1762375863186" duration="3374000" />
       <workItem from="1762422076474" duration="131000" />
-      <workItem from="1762422326035" duration="1431000" />
+      <workItem from="1762422326035" duration="2408000" />
+      <workItem from="1762425506363" duration="3627000" />
     </task>
     <task id="LOCAL-00001" summary="sgrai setup done #102">
       <option name="closed" value="true" />
@@ -155,7 +164,15 @@
       <option name="project" value="LOCAL" />
       <updated>1762271159984</updated>
     </task>
-    <option name="localTasksCounter" value="6" />
+    <task id="LOCAL-00006" summary="domain model first update">
+      <option name="closed" value="true" />
+      <created>1762423778896</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1762423778896</updated>
+    </task>
+    <option name="localTasksCounter" value="7" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -170,7 +187,8 @@
     <MESSAGE value="small mistakes corrected #108" />
     <MESSAGE value="Startup.cs de iarti feito #108" />
     <MESSAGE value="small mistake fixed #108" />
-    <option name="LAST_COMMIT_MESSAGE" value="small mistake fixed #108" />
+    <MESSAGE value="domain model first update" />
+    <option name="LAST_COMMIT_MESSAGE" value="domain model first update" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

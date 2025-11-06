@@ -62,7 +62,7 @@ namespace IartiAPI
 
         public void ConfigureMyServices(IServiceCollection services)
         {
-            // Regista os teus serviços de planeamento aqui
+            services.AddHttpClient<Domain.prolog_connection>();
         }
     }
 }
