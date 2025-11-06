@@ -8,6 +8,8 @@ import { provideClientHydration, withEventReplay } from '@angular/platform-brows
 import { HttpClientModule } from '@angular/common/http';
 import { TranslateModule } from '@ngx-translate/core';
 import { translateHttpLoaderProviders } from './i18n';
+import { OAuthModule } from 'angular-oauth2-oidc';
+
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -18,7 +20,8 @@ export const appConfig: ApplicationConfig = {
     // Importa o HttpClientModule e o TranslateModule (forRoot) para browser + server
     importProvidersFrom(
       HttpClientModule,
-      TranslateModule.forRoot()
+      TranslateModule.forRoot(),
+      OAuthModule.forRoot()
     ),
     // Providers do http-loader do ngx-translate (prefix/suffix)
     ...translateHttpLoaderProviders

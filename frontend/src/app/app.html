@@ -20,8 +20,15 @@
       <button class="lang-btn" (click)="changeLanguage('en')">EN</button>
     </div>
 
-    <a href="#" class="login-btn">{{ 'HEADER.LOGIN' | translate }}</a>
-  </nav>
+    <a *ngIf="!isLoggedIn" class="login-btn" (click)="login()">
+      {{ 'HEADER.LOGIN' | translate }}
+    </a>
+
+    <a *ngIf="isLoggedIn" class="login-btn" (click)="logout()">
+      {{ 'HEADER.LOGOUT' | translate }}
+    </a>
+
+    <span *ngIf="isLoggedIn">Olá, {{ userName }}</span>  </nav>
 </header>
 
 <!-- MAIN CONTENT -->
