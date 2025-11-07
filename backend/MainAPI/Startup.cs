@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Builder;
+﻿using DDDSample1.Domain.Authentication;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -67,6 +68,16 @@ namespace DDDSample1
                     Version = "v1"
                 });
             });
+            
+            services.AddCors(options =>
+            {
+                options.AddDefaultPolicy(builder =>
+                {
+                    builder.WithOrigins("http://localhost:4200") 
+                        .AllowAnyHeader()
+                        .AllowAnyMethod();
+                });
+            });
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -92,17 +103,16 @@ namespace DDDSample1
             app.UseHttpsRedirection();
 
             app.UseRouting();
-
+            
+            app.UseCors();
             app.UseAuthorization();
 
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();
             });
-
-
-
-
+            
+            
         }
 
         public void ConfigureMyServices(IServiceCollection services)
@@ -159,6 +169,9 @@ namespace DDDSample1
 
             services.AddTransient<IShippingAgentRepository, ShippingAgentRepository>();
             services.AddTransient<ShippingAgentService>();
+            
+            services.AddSingleton<GoogleAuthService>();
+
         }
     }
 }

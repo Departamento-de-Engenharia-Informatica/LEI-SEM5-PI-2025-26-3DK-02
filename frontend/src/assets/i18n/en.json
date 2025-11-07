@@ -3,7 +3,8 @@
     "HOME": "HOME",
     "ABOUT": "ABOUT",
     "TEAM": "TEAM",
-    "LOGIN": "LOGIN"
+    "LOGIN": "LOGIN",
+    "LOGOUT": "LOGOUT"
   },
   "MAIN": {
     "TITLE": "WELCOME TO PORT OF ABERDEEN",

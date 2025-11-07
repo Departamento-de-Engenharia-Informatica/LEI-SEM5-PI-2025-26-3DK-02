@@ -1,48 +1,29 @@
-import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
-import { OAuthService, AuthConfig } from 'angular-oauth2-oidc';
+import {Injectable, signal} from '@angular/core';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private isBrowser: boolean;
+  private _token = signal<string | null>(null);
+  private _userName = signal<string | null>(null);
 
-  constructor(
-    private oauthService: OAuthService,
-    @Inject(PLATFORM_ID) private platformId: Object
-  ) {
-    this.isBrowser = isPlatformBrowser(this.platformId);
-  }
-
-  initOAuth(): void {
-    if (!this.isBrowser) return;
-
-    const authConfig: AuthConfig = {
-      issuer: 'https://accounts.google.com',
-      redirectUri: window.location.origin + '/',
-      clientId: '641993645473-k6qpngjvtk45tf7ias69pjav4enehd8c.apps.googleusercontent.com',
-      responseType: 'code',
-      scope: 'openid profile email',
-      showDebugInformation: true,
-      strictDiscoveryDocumentValidation: false,
-    };
-
-    this.oauthService.configure(authConfig);
-    this.oauthService.loadDiscoveryDocumentAndTryLogin();
-  }
-
-  login(): void {
-    if (this.isBrowser) this.oauthService.initCodeFlow();
-  }
-
-  logout(): void {
-    if (this.isBrowser) this.oauthService.logOut();
+  setToken(token: string, userName: string | null) {
+    this._token.set(token);
+    this._userName.set(userName);
   }
 
   get token(): string | null {
-    return this.isBrowser ? this.oauthService.getAccessToken() : null;
+    return this._token();
   }
 
   get isLoggedIn(): boolean {
-    return this.isBrowser ? this.oauthService.hasValidAccessToken() : false;
+    return !!this._token();
+  }
+
+  get userName(): string | null {
+    return this._userName();
+  }
+
+  logout() {
+    this._token.set(null);
+    this._userName.set(null);
   }
 }

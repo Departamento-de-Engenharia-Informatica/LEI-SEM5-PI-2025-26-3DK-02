@@ -19,33 +19,69 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 })
 export class App {
   protected readonly title = signal('frontend');
-
   mostrarModal = false;
 
-  constructor(private translate: TranslateService, private AuthService: AuthService) {
+  constructor(private translate: TranslateService, private authService: AuthService) {
     translate.addLangs(['en', 'pt']);
     translate.setDefaultLang('en');
-    translate.use('en'); // ou 'pt'
+    translate.use('en');
+
+    // Detecta retorno do Google
     if (typeof window !== 'undefined') {
-      this.AuthService.initOAuth();
+      this.handleGoogleCallback();
     }
   }
-  
+
   login() {
-    this.AuthService.login();
+    const clientId = '641993645473-k6qpngjvtk45tf7ias69pjav4enehd8c.apps.googleusercontent.com';
+    const redirectUri = 'http://localhost:4200/';
+    const scope = 'openid profile email';
+    const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?response_type=code&client_id=${clientId}&redirect_uri=${redirectUri}&scope=${scope}&prompt=consent`;
+    window.location.href = authUrl;
   }
 
   logout() {
-    this.AuthService.logout();
+    this.authService.logout();
   }
 
   get isLoggedIn(): boolean {
-    return this.AuthService.isLoggedIn;
+    return this.authService.isLoggedIn;
   }
 
   get userName(): string | null {
-    const claims = this.AuthService['oauthService']?.getIdentityClaims() as any;
-    return claims ? claims.name : null;
+    return this.authService.userName;
+  }
+
+  async handleGoogleCallback() {
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('code');
+    if (code) {
+      try {
+        const res = await fetch('https://localhost:5001/auth/google', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code })
+        });
+        const data = await res.json();
+
+        const idToken = data.idToken || '';
+        const userName = this.parseUserNameFromIdToken(idToken);
+
+        this.authService.setToken(idToken, userName);
+
+        window.history.replaceState({}, document.title, '/');
+
+        console.log('Login feito com sucesso:', userName);
+      } catch (err) {
+        console.error('Erro ao trocar code por token', err);
+      }
+    }
+  }
+
+  parseUserNameFromIdToken(idToken: string): string | null {
+    if (!idToken) return null;
+    const payload = JSON.parse(atob(idToken.split('.')[1]));
+    return payload.name || null;
   }
 
   changeLanguage(lang: string) {
@@ -66,8 +102,9 @@ export class App {
       this.fecharModal();
     }
   }
-    scrollToSection(sectionId: string) {
-      const element = document.getElementById(sectionId);
-      element?.scrollIntoView({ behavior: 'smooth' });
-    }
+
+  scrollToSection(sectionId: string) {
+    const element = document.getElementById(sectionId);
+    element?.scrollIntoView({ behavior: 'smooth' });
+  }
 }
