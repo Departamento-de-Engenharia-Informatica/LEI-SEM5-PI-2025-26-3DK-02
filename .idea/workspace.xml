@@ -4,13 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/backend/IartiAPI/Controllers/prologController.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/IartiAPI/Domain/prolog_connection.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/IartiAPI/Domain/x" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/IartiAPI/Startup.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/IartiAPI/Startup.cs" afterDir="false" />
-    </list>
+    <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -122,7 +116,7 @@
       <workItem from="1762375863186" duration="3374000" />
       <workItem from="1762422076474" duration="131000" />
       <workItem from="1762422326035" duration="2408000" />
-      <workItem from="1762425506363" duration="3627000" />
+      <workItem from="1762425506363" duration="4267000" />
     </task>
     <task id="LOCAL-00001" summary="sgrai setup done #102">
       <option name="closed" value="true" />
@@ -172,7 +166,15 @@
       <option name="project" value="LOCAL" />
       <updated>1762423778896</updated>
     </task>
-    <option name="localTasksCounter" value="7" />
+    <task id="LOCAL-00007" summary="iarti some updates">
+      <option name="closed" value="true" />
+      <created>1762444182102</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1762444182102</updated>
+    </task>
+    <option name="localTasksCounter" value="8" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -188,7 +190,8 @@
     <MESSAGE value="Startup.cs de iarti feito #108" />
     <MESSAGE value="small mistake fixed #108" />
     <MESSAGE value="domain model first update" />
-    <option name="LAST_COMMIT_MESSAGE" value="domain model first update" />
+    <MESSAGE value="iarti some updates" />
+    <option name="LAST_COMMIT_MESSAGE" value="iarti some updates" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
