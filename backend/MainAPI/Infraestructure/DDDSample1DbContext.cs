@@ -24,10 +24,12 @@ using DDDSample1.Infrastructure.PhysicalResources;
 using DDDSample1.Domain.ShippingAgents;
 using DDDSample1.Infrastructure.ShippingAgents;
 using DDDSample1.Domain.ShippingAgentRepresentative;
+using DDDSample1.Domain.Authentication;
 
 using System.Collections.Generic;
 using System.Linq;
 using System;
+using DDDSample1.Infrastructure.Authentication;
 
 namespace DDDSample1.Infrastructure
 {
@@ -63,6 +65,8 @@ namespace DDDSample1.Infrastructure
         public DbSet<VesselVisitDecisionLog> VesselVisitDecisionLogs { get; set; }
 
         public DbSet<DDDSample1.Domain.ShippingAgents.ShippingAgent> ShippingAgents { get; set; }
+        
+        public DbSet<AppUser> Users { get; set; }
 
         public DDDSample1DbContext(DbContextOptions options) : base(options)
         {
@@ -92,6 +96,7 @@ namespace DDDSample1.Infrastructure
             modelBuilder.Ignore<DDDSample1.Domain.PhysicalResources.PhysicalResourceId>();
             modelBuilder.Ignore<VesselVisitDecisionLogId>();
             modelBuilder.Ignore<DDDSample1.Domain.ShippingAgents.ShippingAgentId>();
+            modelBuilder.Ignore<AppUser>();
 
 
             // Configurações existentes
@@ -113,6 +118,7 @@ namespace DDDSample1.Infrastructure
             modelBuilder.ApplyConfiguration(new PhysicalResourceEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new VesselVisitDecisionLogEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new ShippingAgentEntityTypeConfiguration());
+            modelBuilder.ApplyConfiguration(new AppUserEntityTypeConfiguration());
 
             modelBuilder.Entity<VesselVisitNotification>()
                 .Property(v => v.SecurityMembers)

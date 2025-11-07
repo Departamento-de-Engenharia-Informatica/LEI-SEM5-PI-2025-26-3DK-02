@@ -17,5 +17,13 @@
       <jdbc-url>Server=vsgate-s1.dei.isep.ipp.pt,10850;Database=DDDSample1DB;User Id=sa;Password=UJyQunq44w==Xm0a5;TrustServerCertificate=True;MultipleActiveResultSets=true;</jdbc-url>
       <working-dir>$ProjectFileDir$</working-dir>
     </data-source>
+    <data-source source="LOCAL" name="Microsoft SQL Server (JetBrains) [2]" uuid="82c4c0ad-65fd-4931-938d-854a3aa1dd8a">
+      <driver-ref>sqlserver.jb</driver-ref>
+      <synchronize>true</synchronize>
+      <configured-by-url>true</configured-by-url>
+      <jdbc-driver>com.jetbrains.jdbc.sqlserver.SqlServerDriver</jdbc-driver>
+      <jdbc-url>Server=vsgate-s1.dei.isep.ipp.pt,10850;Database=DDDSample1DB_v3;User Id=sa;Password=Gd0uwpplTw==Xm0a5;TrustServerCertificate=True;MultipleActiveResultSets=true;</jdbc-url>
+      <working-dir>$ProjectFileDir$</working-dir>
+    </data-source>
   </component>
 </project>

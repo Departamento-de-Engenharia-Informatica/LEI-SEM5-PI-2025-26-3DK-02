@@ -34,6 +34,7 @@ using DDDSample1.Domain.OperatingStaff;
 using DDDSample1.Infrastructure.OperatingStaff;
 using DDDSample1.Domain.ShippingAgents;
 using DDDSample1.Infrastructure.ShippingAgents;
+using DDDSample1.Infrastructure.Authentication;
 
 using DDDSample1.Domain.PhysicalResources;
 using DDDSample1.Domain.StorageArea;
@@ -170,8 +171,8 @@ namespace DDDSample1
             services.AddTransient<IShippingAgentRepository, ShippingAgentRepository>();
             services.AddTransient<ShippingAgentService>();
             
-            services.AddSingleton<GoogleAuthService>();
-
+            services.AddTransient<IAppUserRepository, AppUserRepository>();
+            services.AddTransient<GoogleAuthService>();
         }
     }
 }

@@ -34,6 +34,25 @@ namespace DDDNetCore.Migrations
                     b.ToTable("CargoManifestContainer");
                 });
 
+            modelBuilder.Entity("DDDSample1.Domain.Authentication.AppUser", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Foto")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Role")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Users");
+                });
+
             modelBuilder.Entity("DDDSample1.Domain.Categories.Category", b =>
                 {
                     b.Property<Guid>("Id")
