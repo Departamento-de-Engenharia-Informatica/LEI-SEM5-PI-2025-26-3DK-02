@@ -19,7 +19,7 @@ export class AuthService {
     const authConfig: AuthConfig = {
       issuer: 'https://accounts.google.com',
       redirectUri: window.location.origin + '/',
-      clientId: '641993645473-hlnms5i6arotb9i71suj8ahpfr3fri4n.apps.googleusercontent.com',
+      clientId: '641993645473-k6qpngjvtk45tf7ias69pjav4enehd8c.apps.googleusercontent.com',
       responseType: 'code',
       scope: 'openid profile email',
       showDebugInformation: true,
