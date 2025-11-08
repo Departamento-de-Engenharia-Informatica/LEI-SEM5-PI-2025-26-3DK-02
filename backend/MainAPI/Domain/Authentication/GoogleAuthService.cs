@@ -46,7 +46,7 @@ namespace DDDSample1.Domain.Authentication
             var json = await response.Content.ReadAsStringAsync();
             return JsonSerializer.Deserialize<TokenResponse>(json);
         }
-        public async Task<AppUser> CreateUser(TokenResponse tokenResponse)
+        public async Task<AppUser> GetUser(TokenResponse tokenResponse)
         {
             // Ler o IdToken como JWT
             var handler = new JwtSecurityTokenHandler();
@@ -54,8 +54,6 @@ namespace DDDSample1.Domain.Authentication
          
             // Extrair claims importantes
             var email = jwt.Claims.FirstOrDefault(c => c.Type == "email")?.Value;
-            var name = jwt.Claims.FirstOrDefault(c => c.Type == "name")?.Value;
-            var picture = jwt.Claims.FirstOrDefault(c => c.Type == "picture")?.Value;
          
             if (string.IsNullOrEmpty(email))
                 throw new Exception("Impossible to obtain an email from token");
