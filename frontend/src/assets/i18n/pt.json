@@ -4,7 +4,8 @@
     "ABOUT": "SOBRE",
     "TEAM": "EQUIPA",
     "LOGIN": "ENTRAR",
-    "LOGOUT": "SAIR"
+    "LOGOUT": "SAIR",
+    "USER_INFO": "UTILIZADOR"
   },
   "MAIN": {
     "TITLE": "BEM-VINDO AO PORTO DE ABERDEEN",
@@ -27,5 +28,12 @@
   "MODAL": {
     "TITLE": "Política de Privacidade",
     "TEXT": "Este website não recolhe quaisquer dados."
+  },
+
+  "USER_SECTION": {
+    "TITLE": "UTILIZADOR",
+    "NAME": "Nome",
+    "EMAIL": "Email",
+    "ROLE": "Função"
   }
 }

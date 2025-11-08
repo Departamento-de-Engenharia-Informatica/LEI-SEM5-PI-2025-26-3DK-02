@@ -3,6 +3,9 @@
   <nav class="cabecalho-nav left-menu">
     <a (click)="scrollToSection('home')">{{ 'HEADER.HOME' | translate }}</a>
     <a (click)="scrollToSection('about')">{{ 'HEADER.ABOUT' | translate }}</a>
+    <a *ngIf="isLoggedIn" (click)="scrollToSection('user-info')">
+      {{ 'HEADER.USER_INFO' | translate }}
+    </a>
   </nav>
 
   <div class="logo">
@@ -27,8 +30,7 @@
     <a *ngIf="isLoggedIn" class="login-btn" (click)="logout()">
       {{ 'HEADER.LOGOUT' | translate }}
     </a>
-
-    <span *ngIf="isLoggedIn">Olá, {{ userName }}</span>  </nav>
+  </nav>
 </header>
 
 <!-- MAIN CONTENT -->
@@ -61,6 +63,17 @@
       <div class="team-item"><h3>José Teixeira</h3><p>1230688</p></div>
       <div class="team-item"><h3>Ruben Silva</h3><p>1200546</p></div>
     </div>
+  </div>
+</section>
+
+<!-- USER INFO DEPOIS TROCAR PARA ABRIR MENU DO USER-->
+<section id="user-info" class="section-slide user-section" *ngIf="isLoggedIn">
+  <div class="section-inner">
+    <h2>{{ 'USER_SECTION.TITLE' | translate }}</h2>
+    <p><strong>{{ 'USER_SECTION.NAME' | translate }}:</strong> {{ userName }}</p>
+    <p><strong>{{ 'USER_SECTION.EMAIL' | translate }}:</strong> {{ email }}</p>
+    <p><strong>{{ 'USER_SECTION.ROLE' | translate }}:</strong> {{ role }}</p>
+    <img *ngIf="foto" [src]="foto" alt="User Foto" class="user-foto">
   </div>
 </section>
 

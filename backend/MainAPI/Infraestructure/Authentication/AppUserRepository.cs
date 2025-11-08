@@ -18,8 +18,10 @@ namespace DDDSample1.Infrastructure.Authentication
         }
         public async Task<AppUser> GetByEmailAsync(string email)
         {
+            var emailConverted = new AppUserId(email);
+            
             return await _context.Users
-                .Where(r => r.Id.AsString() == email)
+                .Where(r => r.Id == emailConverted)
                 .FirstOrDefaultAsync();
         }
     }

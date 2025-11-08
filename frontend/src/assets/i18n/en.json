@@ -4,7 +4,8 @@
     "ABOUT": "ABOUT",
     "TEAM": "TEAM",
     "LOGIN": "LOGIN",
-    "LOGOUT": "LOGOUT"
+    "LOGOUT": "LOGOUT",
+    "USER_INFO": "USER"
   },
   "MAIN": {
     "TITLE": "WELCOME TO PORT OF ABERDEEN",
@@ -27,5 +28,12 @@
   "MODAL": {
     "TITLE": "Privacy Policy",
     "TEXT": "This website does not collect anything."
+  },
+
+  "USER_SECTION": {
+    "TITLE": "USER",
+    "NAME": "Name",
+    "EMAIL": "Email",
+    "ROLE": "Role"
   }
 }

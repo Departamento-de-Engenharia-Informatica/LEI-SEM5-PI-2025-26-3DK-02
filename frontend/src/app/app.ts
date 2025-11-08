@@ -52,6 +52,18 @@ export class App {
     return this.authService.userName;
   }
 
+  get email(): string | null {
+    return this.authService.email;
+  }
+
+  get foto(): string | null{
+    return this.authService.foto;
+  }
+
+  get role(): string | null {
+    return this.authService.role;
+  }
+
   async handleGoogleCallback() {
     const params = new URLSearchParams(window.location.search);
     const code = params.get('code');
@@ -63,15 +75,21 @@ export class App {
           body: JSON.stringify({ code })
         });
         const data = await res.json();
-
         const idToken = data.idToken || '';
-        const userName = this.parseUserNameFromIdToken(idToken);
 
-        this.authService.setToken(idToken, userName);
+        const userRes = await fetch('https://localhost:5001/auth/google/user', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idToken })
+        });
+
+        const user = await userRes.json();
+
+        this.authService.setToken(idToken, user.name, user.email, user.foto, user.role);
 
         window.history.replaceState({}, document.title, '/');
 
-        console.log('Login feito com sucesso:', userName);
+        console.log('Login feito com sucesso:', user.name);
       } catch (err) {
         console.error('Erro ao trocar code por token', err);
       }
@@ -83,7 +101,6 @@ export class App {
     const payload = JSON.parse(atob(idToken.split('.')[1]));
     return payload.name || null;
   }
-
   changeLanguage(lang: string) {
     this.translate.use(lang);
   }
