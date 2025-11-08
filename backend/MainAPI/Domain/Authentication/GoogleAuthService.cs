@@ -1,8 +1,13 @@
+using System;
 using System.Collections.Generic;
+using System.IdentityModel.Tokens.Jwt;
+using System.Linq;
 using System.Net.Http;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
+using DDDSample1.Domain.Shared;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 
 namespace DDDSample1.Domain.Authentication
@@ -10,10 +15,16 @@ namespace DDDSample1.Domain.Authentication
     public class GoogleAuthService
     {
         private readonly IConfiguration _configuration;
+        private readonly IAppUserRepository _repo;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public GoogleAuthService(IConfiguration configuration)
+
+
+        public GoogleAuthService(IConfiguration configuration, IAppUserRepository context, IUnitOfWork unitOfWork)
         {
             _configuration = configuration;
+            _repo = context;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<TokenResponse> ExchangeCodeForToken(string code)
@@ -37,14 +48,44 @@ namespace DDDSample1.Domain.Authentication
             var json = await response.Content.ReadAsStringAsync();
             return JsonSerializer.Deserialize<TokenResponse>(json);
         }
+        public async Task<AppUser> GetOrCreateUser(TokenResponse tokenResponse)
+        {
+            // Ler o IdToken como JWT
+            var handler = new JwtSecurityTokenHandler();
+            var jwt = handler.ReadJwtToken(tokenResponse.IdToken);
+         
+            // Extrair claims importantes
+            var email = jwt.Claims.FirstOrDefault(c => c.Type == "email")?.Value;
+            var name = jwt.Claims.FirstOrDefault(c => c.Type == "name")?.Value;
+            var picture = jwt.Claims.FirstOrDefault(c => c.Type == "picture")?.Value;
+         
+            if (string.IsNullOrEmpty(email))
+                throw new Exception("Não foi possível obter o email do token.");
+         
+            // Verificar se já existe na base de dados
+            var user = await _repo.GetByEmailAsync(email);
+         
+            // Se não existir, criar com role Unknown
+            if (user == null)
+            {
+                user = new AppUser(email, name, picture ?? "", Roles.Admin);
+                _repo.AddAsync(user);
+                await _unitOfWork.CommitAsync();
+            }
+         
+            return user;
+        }
     }
+    
+    
+}
 
-    public class TokenResponse
-    {
-        [JsonPropertyName("id_token")]
-        public string IdToken { get; set; }
 
-        [JsonPropertyName("access_token")]
-        public string AccessToken { get; set; }
-    }
+public class TokenResponse
+{
+    [JsonPropertyName("id_token")]
+    public string IdToken { get; set; }
+
+    [JsonPropertyName("access_token")]
+    public string AccessToken { get; set; }
 }
