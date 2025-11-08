@@ -83,6 +83,12 @@ export class App {
           body: JSON.stringify({ idToken })
         });
 
+        if (!userRes.ok) {
+          const errorData = await userRes.json();
+          alert(errorData.error);
+          return;
+        }
+
         const user = await userRes.json();
 
         this.authService.setToken(idToken, user.name, user.email, user.foto, user.role);

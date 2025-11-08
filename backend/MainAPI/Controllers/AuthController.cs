@@ -59,7 +59,7 @@ namespace DDDSample1.Controllers
             }
             catch (System.Exception ex)
             {
-                return StatusCode(500, new { error = "Error fetching user", detail = ex.Message });
+                return NotFound(new { error = "User not found" });
             }
         }
     }
