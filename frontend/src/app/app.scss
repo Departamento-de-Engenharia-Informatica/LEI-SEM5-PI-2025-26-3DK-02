@@ -56,6 +56,7 @@ html, body {
   top: 0;
   z-index: 1000;
 
+  /* Menus da esquerda e direita */
   .cabecalho-nav {
     display: flex;
     gap: 25px;
@@ -75,10 +76,12 @@ html, body {
     }
   }
 
+  /* Logo ao centro */
   .logo img {
     height: 55px;
   }
 
+  /* Switch de idioma */
   .lang-switch {
     @include center;
     gap: 5px;
@@ -102,7 +105,31 @@ html, body {
       }
     }
   }
+
+  /* Informações do utilizador (avatar + nome) */
+  .user-header-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer; /* opcional */
+  }
+
+  .user-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid $azul-escuro;
+  }
+
+  .username {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: $azul-escuro;
+    white-space: nowrap; /* evita quebrar texto em 2 linhas */
+  }
 }
+
 
 /* ========================
    4. HERO SECTION
@@ -318,7 +345,7 @@ html, body {
     flex-direction: row;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 20px;
   }
 
   .cabecalho-nav a,

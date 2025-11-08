@@ -3,9 +3,7 @@
   <nav class="cabecalho-nav left-menu">
     <a (click)="scrollToSection('home')">{{ 'HEADER.HOME' | translate }}</a>
     <a (click)="scrollToSection('about')">{{ 'HEADER.ABOUT' | translate }}</a>
-    <a *ngIf="isLoggedIn" (click)="scrollToSection('user-info')">
-      {{ 'HEADER.USER_INFO' | translate }}
-    </a>
+    <a (click)="scrollToSection('team')">{{ 'HEADER.TEAM' | translate }}</a>
   </nav>
 
   <div class="logo">
@@ -15,22 +13,25 @@
   </div>
 
   <nav class="cabecalho-nav right-menu">
-    <a (click)="scrollToSection('team')">{{ 'HEADER.TEAM' | translate }}</a>
 
-  <div class="lang-switch">
+    <div class="lang-switch">
       <button class="lang-btn" (click)="changeLanguage('pt')">PT</button>
       <span>|</span>
       <button class="lang-btn" (click)="changeLanguage('en')">EN</button>
     </div>
 
+    <!-- Avatar + Nome (sem Logout) -->
+    <div *ngIf="isLoggedIn" class="user-header-box">
+      <img *ngIf="foto" [src]="foto" alt="Avatar" class="user-avatar">
+      <span class="username">{{ userName }}</span>
+    </div>
+
+    <!-- Botão de Login só aparece se NÃO estiver logado -->
     <a *ngIf="!isLoggedIn" class="login-btn" (click)="login()">
       {{ 'HEADER.LOGIN' | translate }}
     </a>
-
-    <a *ngIf="isLoggedIn" class="login-btn" (click)="logout()">
-      {{ 'HEADER.LOGOUT' | translate }}
-    </a>
   </nav>
+
 </header>
 
 <!-- MAIN CONTENT -->
@@ -63,17 +64,6 @@
       <div class="team-item"><h3>José Teixeira</h3><p>1230688</p></div>
       <div class="team-item"><h3>Ruben Silva</h3><p>1200546</p></div>
     </div>
-  </div>
-</section>
-
-<!-- USER INFO DEPOIS TROCAR PARA ABRIR MENU DO USER-->
-<section id="user-info" class="section-slide user-section" *ngIf="isLoggedIn">
-  <div class="section-inner">
-    <h2>{{ 'USER_SECTION.TITLE' | translate }}</h2>
-    <p><strong>{{ 'USER_SECTION.NAME' | translate }}:</strong> {{ userName }}</p>
-    <p><strong>{{ 'USER_SECTION.EMAIL' | translate }}:</strong> {{ email }}</p>
-    <p><strong>{{ 'USER_SECTION.ROLE' | translate }}:</strong> {{ role }}</p>
-    <img *ngIf="foto" [src]="foto" alt="User Foto" class="user-foto">
   </div>
 </section>
 
