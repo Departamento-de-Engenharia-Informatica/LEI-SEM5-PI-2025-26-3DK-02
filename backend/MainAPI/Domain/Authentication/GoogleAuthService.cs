@@ -16,15 +16,13 @@ namespace DDDSample1.Domain.Authentication
     {
         private readonly IConfiguration _configuration;
         private readonly IAppUserRepository _repo;
-        private readonly IUnitOfWork _unitOfWork;
 
 
 
-        public GoogleAuthService(IConfiguration configuration, IAppUserRepository context, IUnitOfWork unitOfWork)
+        public GoogleAuthService(IConfiguration configuration, IAppUserRepository context)
         {
             _configuration = configuration;
             _repo = context;
-            _unitOfWork = unitOfWork;
         }
 
         public async Task<TokenResponse> ExchangeCodeForToken(string code)
@@ -48,7 +46,7 @@ namespace DDDSample1.Domain.Authentication
             var json = await response.Content.ReadAsStringAsync();
             return JsonSerializer.Deserialize<TokenResponse>(json);
         }
-        public async Task<AppUser> GetOrCreateUser(TokenResponse tokenResponse)
+        public async Task<AppUser> CreateUser(TokenResponse tokenResponse)
         {
             // Ler o IdToken como JWT
             var handler = new JwtSecurityTokenHandler();
@@ -60,26 +58,21 @@ namespace DDDSample1.Domain.Authentication
             var picture = jwt.Claims.FirstOrDefault(c => c.Type == "picture")?.Value;
          
             if (string.IsNullOrEmpty(email))
-                throw new Exception("Não foi possível obter o email do token.");
+                throw new Exception("Impossible to obtain an email from token");
          
             // Verificar se já existe na base de dados
             var user = await _repo.GetByEmailAsync(email);
          
-            // Se não existir, criar com role Unknown
+            // Se não existir, erro
             if (user == null)
             {
-                user = new AppUser(email, name, picture ?? "", Roles.Admin);
-                _repo.AddAsync(user);
-                await _unitOfWork.CommitAsync();
+                throw new Exception("User not found");
             }
          
             return user;
         }
     }
-    
-    
 }
-
 
 public class TokenResponse
 {
