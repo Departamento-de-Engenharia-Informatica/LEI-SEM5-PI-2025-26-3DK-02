@@ -7,7 +7,6 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using DDDSample1.Domain.Shared;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 
@@ -17,14 +16,13 @@ namespace DDDSample1.Domain.Authentication
     {
         private readonly IConfiguration _configuration;
         private readonly IAppUserRepository _repo;
-        private readonly IUnitOfWork _unitOfWork;
 
 
-        public GoogleAuthService(IConfiguration configuration, IAppUserRepository context, IUnitOfWork unitOfWork)
+
+        public GoogleAuthService(IConfiguration configuration, IAppUserRepository context)
         {
             _configuration = configuration;
             _repo = context;
-            _unitOfWork = unitOfWork;
         }
 
         public async Task<TokenResponse> ExchangeCodeForToken(string code)
@@ -56,8 +54,6 @@ namespace DDDSample1.Domain.Authentication
          
             // Extrair claims importantes
             var email = jwt.Claims.FirstOrDefault(c => c.Type == "email")?.Value;
-            var foto = jwt.Claims.FirstOrDefault(c => c.Type == "foto")?.Value;
-            var name = jwt.Claims.FirstOrDefault(c => c.Type == "name")?.Value;
          
             if (string.IsNullOrEmpty(email))
                 throw new Exception("Impossible to obtain an email from token");
@@ -68,11 +64,9 @@ namespace DDDSample1.Domain.Authentication
             // Se não existir, erro
             if (user == null)
             {
-                user = new AppUser(email, name, foto, Roles.Admin);
-                await this._repo.AddAsync(user);
-                await this._unitOfWork.CommitAsync();
+                throw new Exception("User not found");
             }
-            
+         
             return user;
         }
     }
