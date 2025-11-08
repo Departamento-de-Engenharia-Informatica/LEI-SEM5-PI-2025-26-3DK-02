@@ -20,11 +20,18 @@
       <button class="lang-btn" (click)="changeLanguage('en')">EN</button>
     </div>
 
-    <!-- Avatar + Nome (sem Logout) -->
-    <div *ngIf="isLoggedIn" class="user-header-box">
+    <div *ngIf="isLoggedIn" class="user-header-box" (click)="toggleUserMenu()">
       <img *ngIf="foto" [src]="foto" alt="Avatar" class="user-avatar">
       <span class="username">{{ userName }}</span>
+      <span class="arrow" [class.open]="menuAberto">▼</span>
+
+      <!-- Dropdown -->
+      <div class="user-dropdown" *ngIf="menuAberto" (click)="$event.stopPropagation()">
+        <a (click)="irParaPainel()">{{ 'HEADER.CONTROL_PANEL' | translate }}</a>
+        <a (click)="logout()">{{ 'HEADER.LOGOUT' | translate }}</a>
+      </div>
     </div>
+
 
     <!-- Botão de Login só aparece se NÃO estiver logado -->
     <a *ngIf="!isLoggedIn" class="login-btn" (click)="login()">

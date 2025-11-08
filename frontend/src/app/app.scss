@@ -42,7 +42,7 @@ html, body {
 }
 
 /* ========================
-   3. HEADER
+   HEADER (parte relevante)
 ======================== */
 .main-header {
   width: 100%;
@@ -56,7 +56,6 @@ html, body {
   top: 0;
   z-index: 1000;
 
-  /* Menus da esquerda e direita */
   .cabecalho-nav {
     display: flex;
     gap: 25px;
@@ -76,42 +75,50 @@ html, body {
     }
   }
 
-  /* Logo ao centro */
   .logo img {
     height: 55px;
   }
 
-  /* Switch de idioma */
+  /* Switch de idioma com estilo original */
   .lang-switch {
-    @include center;
+    display: flex;
+    align-items: center;
     gap: 5px;
+    font-weight: 500;
 
     .lang-btn {
       background: none;
       border: none;
-      font-size: 0.9rem;
       cursor: pointer;
       color: $azul-escuro;
+      font-size: 0.9rem;
       @include transition;
 
       &:hover {
         color: $vermelho;
-        transform: scale(1.05);
       }
+    }
 
-      &.active {
-        color: $vermelho;
-        font-weight: 700;
-      }
+    span {
+      color: $azul-escuro;
+      font-weight: 400;
     }
   }
 
-  /* Informações do utilizador (avatar + nome) */
+  /* USER INFO (avatar + nome) estilizado */
   .user-header-box {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 8px;
-    cursor: pointer; /* opcional */
+    padding: 5px 8px;
+    cursor: pointer;
+    border-radius: 20px;
+    @include transition;
+
+    &:hover {
+      background-color: rgba(0, 0, 0, 0.05);
+    }
   }
 
   .user-avatar {
@@ -119,17 +126,45 @@ html, body {
     height: 28px;
     border-radius: 50%;
     object-fit: cover;
-    border: 2px solid $azul-escuro;
+    border: 1px solid rgba(0, 0, 0, 0.2);
   }
 
   .username {
     font-size: 0.95rem;
     font-weight: 500;
     color: $azul-escuro;
-    white-space: nowrap; /* evita quebrar texto em 2 linhas */
+    white-space: nowrap;
   }
 }
 
+/* ========== DROPDOWN DO USER (melhorado) ========== */
+.user-dropdown {
+  position: absolute;
+  top: 40px;
+  right: 0;
+  background: $branco;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  border-radius: 8px;
+  min-width: 170px;
+  padding: 6px 0;
+  display: flex;
+  flex-direction: column;
+  z-index: 2000;
+
+  a {
+    padding: 10px 15px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: $azul-escuro;
+    text-decoration: none;
+    transition: background 0.2s, color 0.2s;
+
+    &:hover {
+      background-color: rgba(0, 0, 0, 0.05);
+      color: $vermelho;
+    }
+  }
+}
 
 /* ========================
    4. HERO SECTION

@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import {Component, HostListener, signal} from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ThreeSceneComponent } from './three-scene/three-scene';
@@ -130,4 +130,18 @@ export class App {
     const element = document.getElementById(sectionId);
     element?.scrollIntoView({ behavior: 'smooth' });
   }
+
+  menuAberto = false;
+
+  toggleUserMenu() {
+    this.menuAberto = !this.menuAberto;
+  }
+
+  irParaPainel() {
+    // Aqui fazes a navegação
+    this.scrollToSection('user-info'); // ou router.navigate(['/painel'])
+    this.menuAberto = false;
+  }
+
+
 }

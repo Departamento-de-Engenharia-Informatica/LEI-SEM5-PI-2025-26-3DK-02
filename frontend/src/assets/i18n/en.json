@@ -5,7 +5,8 @@
     "TEAM": "TEAM",
     "LOGIN": "LOGIN",
     "LOGOUT": "LOGOUT",
-    "USER_INFO": "USER"
+    "USER_INFO": "USER",
+    "CONTROL_PANEL": "CONTROL PANEL"
   },
   "MAIN": {
     "TITLE": "WELCOME TO PORT OF ABERDEEN",
