@@ -1,0 +1,25 @@
+.docks-container {
+  padding: 16px;
+
+  .actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 12px;
+
+    .search {
+      flex: 1;
+      max-width: 420px;
+    }
+  }
+
+  table {
+    width: 100%;
+  }
+
+  .empty {
+    margin-top: 24px;
+    text-align: center;
+    color: rgba(0,0,0,0.6);
+  }
+}

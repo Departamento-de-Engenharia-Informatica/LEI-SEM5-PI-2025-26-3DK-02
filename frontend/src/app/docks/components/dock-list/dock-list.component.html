@@ -1,0 +1,79 @@
+<div class="docks-container">
+  <div class="actions">
+    <button mat-flat-button color="primary" (click)="goCreate()">+ Nova Doca</button>
+
+    <mat-form-field appearance="outline" class="search">
+      <mat-label>Pesquisar</mat-label>
+      <input
+        matInput
+        [value]="filter()"
+        (input)="filter.set($event.target.value ?? '')"
+        placeholder="Pesquisar..."
+      />
+      <button mat-icon-button matSuffix *ngIf="filter()" (click)="filter.set('')">
+        <mat-icon>close</mat-icon>
+      </button>
+    </mat-form-field>
+  </div>
+
+  <mat-progress-spinner *ngIf="loading()" mode="indeterminate"></mat-progress-spinner>
+
+  <table mat-table [dataSource]="applyFilter()" class="mat-elevation-z2" *ngIf="!loading()">
+    <ng-container matColumnDef="name">
+      <th mat-header-cell *matHeaderCellDef> Nome </th>
+      <td mat-cell *matCellDef="let d"> {{ d.name }} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="location">
+      <th mat-header-cell *matHeaderCellDef> Localização </th>
+      <td mat-cell *matCellDef="let d"> {{ d.location }} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="length">
+      <th mat-header-cell *matHeaderCellDef> Compr. </th>
+      <td mat-cell *matCellDef="let d"> {{ d.length }} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="depth">
+      <th mat-header-cell *matHeaderCellDef> Prof. </th>
+      <td mat-cell *matCellDef="let d"> {{ d.depth }} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="maxDraft">
+      <th mat-header-cell *matHeaderCellDef> MaxDraft </th>
+      <td mat-cell *matCellDef="let d"> {{ d.maxDraft }} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="STSCranes">
+      <th mat-header-cell *matHeaderCellDef> STS </th>
+      <td mat-cell *matCellDef="let d"> {{ d.STSCranes }} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="active">
+      <th mat-header-cell *matHeaderCellDef> Ativa </th>
+      <td mat-cell *matCellDef="let d"> {{ d.active ? 'Sim' : 'Não' }} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef> Ações </th>
+      <td mat-cell *matCellDef="let d">
+        <button mat-icon-button (click)="goDetails(d.id)" matTooltip="Ver detalhes">
+          <mat-icon>visibility</mat-icon>
+        </button>
+        <button mat-icon-button (click)="goEdit(d.id)" matTooltip="Editar">
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button mat-icon-button (click)="toggleStatus(d.id)" [matTooltip]="d.active ? 'Desativar' : 'Ativar'">
+          <mat-icon>{{ d.active ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+  </table>
+
+  <div *ngIf="!loading() && docks.length === 0" class="empty">
+    <p>Sem docas registadas.</p>
+  </div>
+</div>

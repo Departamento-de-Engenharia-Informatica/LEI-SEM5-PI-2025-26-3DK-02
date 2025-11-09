@@ -1,0 +1,20 @@
+<mat-card class="details-card" *ngIf="dock">
+  <mat-card-title>Detalhes da Doca</mat-card-title>
+
+  <mat-list>
+    <mat-list-item><strong>Nome:</strong>&nbsp; {{ dock.name }}</mat-list-item>
+    <mat-list-item><strong>Localização:</strong>&nbsp; {{ dock.location }}</mat-list-item>
+    <mat-list-item><strong>Comprimento:</strong>&nbsp; {{ dock.length }}</mat-list-item>
+    <mat-list-item><strong>Profundidade:</strong>&nbsp; {{ dock.depth }}</mat-list-item>
+    <mat-list-item><strong>MaxDraft:</strong>&nbsp; {{ dock.maxDraft }}</mat-list-item>
+    <mat-list-item><strong>STS Cranes:</strong>&nbsp; {{ dock.STSCranes }}</mat-list-item>
+    <mat-list-item><strong>Ativa:</strong>&nbsp; {{ dock.active ? 'Sim' : 'Não' }}</mat-list-item>
+    <mat-list-item><strong>Vessel Types:</strong>&nbsp; <span *ngFor="let vt of dock.vesselTypes; let i=index">{{vt}}{{ i < (dock.vesselTypes.length-1) ? ', ' : ''}}</span></mat-list-item>
+  </mat-list>
+
+  <div class="actions">
+    <button mat-flat-button color="primary" (click)="goEdit()">Editar</button>
+    <button mat-stroked-button color="warn" (click)="deleteDock()">Eliminar</button>
+    <button mat-button (click)="router.navigate(['/docks'])">Voltar</button>
+  </div>
+</mat-card>

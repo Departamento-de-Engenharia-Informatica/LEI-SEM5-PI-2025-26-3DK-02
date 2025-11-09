@@ -1,0 +1,9 @@
+.dock-card {
+  padding: 16px;
+  max-width: 800px;
+  margin: 16px auto;
+
+  .full { width: 100%; }
+  .row { display: flex; gap: 12px; }
+  .actions { display:flex; gap:12px; align-items:center; margin-top:12px; }
+}
