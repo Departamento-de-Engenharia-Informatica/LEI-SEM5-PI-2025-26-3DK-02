@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8" />
+  <title>Port 3D</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; connect-src 'self' http://localhost:* ws://localhost:* https://unpkg.com; font-src 'self' https://fonts.gstatic.com;" />
+  <link rel="stylesheet" href="./styles.scss" />
+</head>
+<body>
+
+  <header class="main-header">
+    <nav class="cabecalho-nav left-menu">
+      <a href="#home">HOME</a>
+      <a href="#about">ABOUT</a>
+    </nav>
+
+    <div class="logo">
+      <a href="#home">
+        <img src="logo.svg" alt="Logo">
+      </a>
+    </div>
+
+    <nav class="cabecalho-nav right-menu">
+      <a href="#team">TEAM</a>
+    </nav>
+  </header>
+
+  <!-- A TUA CENA 3D FICA AQUI -->
+  <main id="viewport"></main>
+  <footer class="help">Rato: arrastar = orbitar • roda = zoom</footer>
+
+  <!-- THREE.js CDN -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.165.0/build/three.module.js",
+      "three/": "https://unpkg.com/three@0.165.0/"
+    }
+  }
+  </script>
+
+  <!-- Módulos da app -->
+  <script type="module" src="./app.js"></script>
+
+</body>
+</html>

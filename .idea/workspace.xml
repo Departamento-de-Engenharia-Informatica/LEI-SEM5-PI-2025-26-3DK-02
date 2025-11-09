@@ -4,7 +4,25 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="" />
+    <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/frontend/src/assets/Port3D/app.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/assets/Port3D/camera.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/assets/Port3D/constants.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/assets/Port3D/data.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/assets/Port3D/dock.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/assets/Port3D/ground.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/assets/Port3D/index.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/assets/Port3D/layout.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/assets/Port3D/logo.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/assets/Port3D/scene.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/assets/Port3D/styles.scss" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/assets/Port3D/warehouse.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/assets/Port3D/yard.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/app.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/app.ts" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -26,12 +44,12 @@
     &quot;assignee&quot;: &quot;vicentemartins2804&quot;
   }
 }</component>
-  <component name="GithubPullRequestsUISettings">{
-  &quot;selectedUrlAndAccountId&quot;: {
-    &quot;url&quot;: &quot;https://github.com/Departamento-de-Engenharia-Informatica/LEI-SEM5-PI-2025-26-3DK-02.git&quot;,
-    &quot;accountId&quot;: &quot;a8c76ecc-0469-4112-92a9-f22cb702020d&quot;
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/Departamento-de-Engenharia-Informatica/LEI-SEM5-PI-2025-26-3DK-02.git",
+    "accountId": "ac4841da-afff-44b8-8b80-cac2fe1b5bac"
   }
-}</component>
+}]]></component>
   <component name="HighlightingSettingsPerFile">
     <setting file="file://$PROJECT_DIR$/Migrations/20251030083529_InitialCreate.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/IartiAPI/Controllers/prologController.cs" root0="SKIP_HIGHLIGHTING" />
@@ -76,7 +94,7 @@
     &quot;settings.editor.selected.configurable&quot;: &quot;com.github.copilot.settings.completions.CompletionsConfigurable&quot;,
     &quot;show.migrate.to.gradle.popup&quot;: &quot;false&quot;,
     &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;,
-    &quot;ts.external.directory.path&quot;: &quot;C:\\Users\\henri\\Desktop\\LEI-SEM5-PI-2025-26-3DK-02\\frontend\\node_modules\\typescript\\lib&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;C:\\Users\\PC\\Desktop\\LEI-SEM5-PI-2025-26-3DK-02\\frontend\\node_modules\\typescript\\lib&quot;,
     &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
 }</component>
@@ -117,6 +135,7 @@
       <workItem from="1762422076474" duration="131000" />
       <workItem from="1762422326035" duration="2408000" />
       <workItem from="1762425506363" duration="4267000" />
+      <workItem from="1762719240357" duration="4022000" />
     </task>
     <task id="LOCAL-00001" summary="sgrai setup done #102">
       <option name="closed" value="true" />
