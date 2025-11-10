@@ -8,29 +8,9 @@
   <link rel="stylesheet" href="./styles.scss" />
 </head>
 <body>
-
-  <header class="main-header">
-    <nav class="cabecalho-nav left-menu">
-      <a href="#home">HOME</a>
-      <a href="#about">ABOUT</a>
-    </nav>
-
-    <div class="logo">
-      <a href="#home">
-        <img src="logo.svg" alt="Logo">
-      </a>
-    </div>
-
-    <nav class="cabecalho-nav right-menu">
-      <a href="#team">TEAM</a>
-    </nav>
-  </header>
-
-  <!-- A TUA CENA 3D FICA AQUI -->
   <main id="viewport"></main>
-  <footer class="help">Rato: arrastar = orbitar • roda = zoom</footer>
 
-  <!-- THREE.js CDN -->
+  <!-- THREE.js -->
   <script type="importmap">
   {
     "imports": {
@@ -40,7 +20,6 @@
   }
   </script>
 
-  <!-- Módulos da app -->
   <script type="module" src="./app.js"></script>
 
 </body>

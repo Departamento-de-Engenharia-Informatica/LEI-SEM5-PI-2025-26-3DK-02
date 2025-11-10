@@ -22,6 +22,9 @@
   "TEAM_SECTION": {
     "TITLE": "Team"
   },
+  "PORT3D_SECTION": {
+    "TITLE": "Port 3D Visualization"
+  },
   "FOOTER": {
     "COPYRIGHT": "© LEI-SEM5-PI-2025-26-3DK-02",
     "PRIVACY": "Privacy Policy"

@@ -1,7 +1,7 @@
 import {Component, HostListener, signal} from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { ThreeSceneComponent } from './three-scene/three-scene';
+import { Port3DComponent } from './port3d/port3d.component';
 import { AuthService } from './auth.service';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
@@ -11,7 +11,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
   imports: [
     CommonModule,
     RouterOutlet,
-    ThreeSceneComponent,
+    Port3DComponent,
     TranslateModule
   ],
   templateUrl: './app.html',

@@ -174,16 +174,21 @@ html, body {
   width: 100%;
   min-height: 100vh;
   background: linear-gradient(rgba(11,31,58,0.3), rgba(11,31,58,0.3)), url('/porto.jpg') center/cover no-repeat;
-  @include center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
   text-align: center;
   color: $branco;
-  padding: 0 20px;
+  padding: 20px;
+  position: relative;
 
   .main-inner {
     max-width: 800px;
     width: 100%;
     margin: 0 auto;
     padding: 40px 0;
+    z-index: 1;
 
     h1 {
       font-size: 2.5rem;
@@ -197,6 +202,7 @@ html, body {
     }
   }
 }
+
 
 /* ========================
    5. ABOUT SECTION
@@ -285,6 +291,48 @@ html, body {
           font-size: 1rem;
         }
       }
+    }
+  }
+}
+
+/* ========================
+   6.5 PORT 3D SECTION
+======================== */
+.port3d-section {
+  padding: 80px 20px;
+  background: $branco;
+
+  .section-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    text-align: center;
+
+    h2 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 40px;
+      color: $azul-escuro;
+      
+      &::after {
+        content: "";
+        display: block;
+        width: 60px;
+        height: 3px;
+        background-color: $vermelho;
+        margin: 10px auto 0;
+      }
+    }
+
+    .port3d-wrapper {
+      width: 100%;
+      max-width: 1200px;
+      height: 600px;
+      margin: 0 auto;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: $shadow-strong;
+      background: rgba(0, 0, 0, 0.05);
+      border: 2px solid rgba(11, 31, 58, 0.1);
     }
   }
 }

@@ -5,20 +5,18 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/frontend/src/app/auth.interceptor.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Controllers/AuthController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Controllers/AuthController.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/MainAPI/DDDNetCore.csproj" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/DDDNetCore.csproj" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/AppUser.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/AppUser.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/GoogleAuthService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/GoogleAuthService.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/IAppUserRepository.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/IAppUserRepository.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Infraestructure/Authentication/AppUserRepository.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Infraestructure/Authentication/AppUserRepository.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Migrations/DDDSample1DbContextModelSnapshot.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Migrations/DDDSample1DbContextModelSnapshot.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/MainAPI/appsettings.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/appsettings.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/app.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/app.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/app.scss" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/app.scss" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/frontend/src/app/app.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/app.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/auth.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/auth.service.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/main.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/main.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/three-scene/three-scene.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/three-scene/three-scene.scss" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/three-scene/three-scene.spec.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/three-scene/three-scene.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/assets/Port3D/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/assets/Port3D/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/assets/i18n/en.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/assets/i18n/en.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/assets/i18n/pt.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/assets/i18n/pt.json" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -77,6 +75,7 @@
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Infraestructure/Authentication/AppUserRepository.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Program.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Startup.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="mock://C:/Users/PC/Desktop/LEI-SEM5-PI-2025-26-3DK-02/frontend/src/assets/i18n/en.json" root0="FORCE_HIGHLIGHTING" />
   </component>
   <component name="MetaFilesCheckinStateConfiguration" checkMetaFiles="true" />
   <component name="ProjectColorInfo">{
@@ -107,7 +106,7 @@
     "settings.editor.selected.configurable": "com.github.copilot.settings.completions.CompletionsConfigurable",
     "show.migrate.to.gradle.popup": "false",
     "to.speed.mode.migration.done": "true",
-    "ts.external.directory.path": "C:\\Users\\henri\\Desktop\\LEI-SEM5-PI-2025-26-3DK-02\\frontend\\node_modules\\typescript\\lib",
+    "ts.external.directory.path": "C:\\Users\\PC\\Desktop\\LEI-SEM5-PI-2025-26-3DK-02\\frontend\\node_modules\\typescript\\lib",
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
