@@ -188,7 +188,15 @@
       <option name="project" value="LOCAL" />
       <updated>1762444182102</updated>
     </task>
-    <option name="localTasksCounter" value="8" />
+    <task id="LOCAL-00008" summary="Domain model second update nor finished">
+      <option name="closed" value="true" />
+      <created>1762782763377</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1762782763377</updated>
+    </task>
+    <option name="localTasksCounter" value="9" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -205,7 +213,8 @@
     <MESSAGE value="small mistake fixed #108" />
     <MESSAGE value="domain model first update" />
     <MESSAGE value="iarti some updates" />
-    <option name="LAST_COMMIT_MESSAGE" value="iarti some updates" />
+    <MESSAGE value="Domain model second update nor finished" />
+    <option name="LAST_COMMIT_MESSAGE" value="Domain model second update nor finished" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
