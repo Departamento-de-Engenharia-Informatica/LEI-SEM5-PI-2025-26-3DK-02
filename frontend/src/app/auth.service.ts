@@ -1,23 +1,84 @@
-import {Injectable, signal} from '@angular/core';
+import { Injectable, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { lastValueFrom } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
+  // Tokens
   private _token = signal<string | null>(null);
+  private _refreshToken = signal<string | null>(null);
+
+  // Dados do usuário
   private _userName = signal<string | null>(null);
   private _email = signal<string | null>(null);
   private _foto = signal<string | null>(null);
   private _role = signal<string | null>(null);
 
-  setToken(token: string, userName: string | null, email: string | null, foto: string | null, role: string | null) {
+  constructor(private http: HttpClient) {
+    if (typeof window !== 'undefined') {
+      this.loadFromStorage();
+      if (this._refreshToken()) {
+        this.refreshAccessToken().catch(() => this.logout());
+      }
+    }
+  }
+
+  // Setar tokens e dados do usuário
+  setToken(
+    token: string,
+    refreshToken: string,
+    userName: string | null,
+    email: string | null,
+    foto: string | null,
+    role: string | null
+  ) {
     this._token.set(token);
+    this._refreshToken.set(refreshToken);
     this._userName.set(userName);
     this._email.set(email);
     this._foto.set(foto);
     this._role.set(role);
+
+    // Persistência
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('accessToken', token);
+      localStorage.setItem('refreshToken', refreshToken);
+      localStorage.setItem('userName', userName || '');
+      localStorage.setItem('email', email || '');
+      localStorage.setItem('foto', foto || '');
+      localStorage.setItem('role', role || '');
+    }
   }
 
+
+  // Carrega dados do localStorage
+  loadFromStorage() {
+    if (typeof window === 'undefined') return; // só roda no browser
+
+    const token = localStorage.getItem('accessToken');
+    const refreshToken = localStorage.getItem('refreshToken');
+    const userName = localStorage.getItem('userName');
+    const email = localStorage.getItem('email');
+    const foto = localStorage.getItem('foto');
+    const role = localStorage.getItem('role');
+
+    if (token && refreshToken) {
+      this._token.set(token);
+      this._refreshToken.set(refreshToken);
+      this._userName.set(userName || null);
+      this._email.set(email || null);
+      this._foto.set(foto || null);
+      this._role.set(role || null);
+    }
+  }
+
+  // Getters
   get token(): string | null {
     return this._token();
+  }
+
+  get refreshToken(): string | null {
+    return this._refreshToken();
   }
 
   get isLoggedIn(): boolean {
@@ -28,20 +89,84 @@ export class AuthService {
     return this._userName();
   }
 
-  logout() {
-    this._token.set(null);
-    this._userName.set(null);
-  }
-
-  get email(): string | null{
+  get email(): string | null {
     return this._email();
   }
 
-  get foto(): string | null{
+  get foto(): string | null {
     return this._foto();
   }
 
-  get role(): string | null{
+  get role(): string | null {
     return this._role();
+  }
+
+  // Logout
+  logout() {
+    this._token.set(null);
+    this._refreshToken.set(null);
+    this._userName.set(null);
+    this._email.set(null);
+    this._foto.set(null);
+    this._role.set(null);
+
+    if (typeof window !== 'undefined') {
+      localStorage.clear();
+      window.location.href = '/login';
+    }
+  }
+
+  // Silent refresh do access token
+  async refreshAccessToken(): Promise<void> {
+    const token = this._refreshToken();
+    if (!token) return;
+
+    try {
+      const response: any = await lastValueFrom(
+        this.http.post('/auth/google/refresh', { refreshToken: token })
+      );
+
+      this.setToken(
+        response.access_token,
+        response.refresh_token,
+        this._userName(),
+        this._email(),
+        this._foto(),
+        this._role()
+      );
+    } catch (err) {
+      this.logout(); // força logout se refresh falhar
+    }
+  }
+
+  // Login via Google
+  async loginWithGoogle(code: string) {
+    const result: any = await lastValueFrom(
+      this.http.post('/auth/google', { code })
+    );
+
+    this.setToken(
+      result.access_token,
+      result.refresh_token,
+      result.name,
+      result.email,
+      result.foto,
+      result.role
+    );
+
+    return result;
+  }
+
+  // Executa requisição com refresh automático se necessário
+  async callWithRefresh<T>(request: () => Promise<T>): Promise<T> {
+    try {
+      return await request();
+    } catch (err: any) {
+      if (err.status === 401) { // access token expirou
+        await this.refreshAccessToken();
+        return request(); // tenta novamente
+      }
+      throw err;
+    }
   }
 }

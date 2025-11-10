@@ -9,6 +9,9 @@ using System.Threading.Tasks;
 using DDDSample1.Domain.Shared;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using System.Text;
+using System.Security.Claims;
+using Microsoft.IdentityModel.Tokens;
 
 namespace DDDSample1.Domain.Authentication
 {
@@ -40,12 +43,32 @@ namespace DDDSample1.Domain.Authentication
                 { "redirect_uri", redirectUri },
                 { "grant_type", "authorization_code" }
             };
+
             var content = new FormUrlEncodedContent(values);
-            var response = await client.PostAsync("https://oauth2.googleapis.com/token", content);
-            response.EnsureSuccessStatusCode();
-            var json = await response.Content.ReadAsStringAsync();
-            return JsonSerializer.Deserialize<TokenResponse>(json);
+            HttpResponseMessage response;
+
+            try
+            {
+                response = await client.PostAsync("https://oauth2.googleapis.com/token", content);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Erro ao chamar Google API: " + ex);
+                throw;
+            }
+
+            var responseContent = await response.Content.ReadAsStringAsync();
+
+            if (!response.IsSuccessStatusCode)
+            {
+                Console.WriteLine("Google token exchange failed: " + responseContent);
+                throw new Exception("Google token exchange failed: " + responseContent);
+            }
+
+            // Se chegou aqui, a resposta foi 200
+            return JsonSerializer.Deserialize<TokenResponse>(responseContent);
         }
+
         public async Task<AppUser> GetUser(TokenResponse tokenResponse)
         {
             // Ler o IdToken como JWT
@@ -69,7 +92,52 @@ namespace DDDSample1.Domain.Authentication
          
             return user;
         }
+        
+        public string GenerateAccessToken(AppUser user)
+        {
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]));
+            var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+
+            var claims = new[]
+            {
+                new Claim(ClaimTypes.Email, user.GetEmail().AsString()),
+                new Claim(ClaimTypes.Name, user.GetName()),
+                new Claim(ClaimTypes.Role, user.GetRole().ToString())
+            };
+
+            var token = new JwtSecurityToken(
+                issuer: _configuration["Jwt:Issuer"],
+                audience: _configuration["Jwt:Audience"],
+                claims: claims,
+                expires: DateTime.UtcNow.AddMinutes(15),
+                signingCredentials: creds
+            );
+
+            return new JwtSecurityTokenHandler().WriteToken(token);
+        }
+        
+        public string GenerateRefreshToken()
+        {
+            var randomBytes = new byte[64];
+            using var rng = System.Security.Cryptography.RandomNumberGenerator.Create();
+            rng.GetBytes(randomBytes);
+            return Convert.ToBase64String(randomBytes);
+        }
+        
+        public async Task UpdateUserAsync(AppUser user)
+        {
+            await _repo.UpdateAsync(user);
+        }
+
+        public async Task<AppUser?> GetUserByRefreshTokenAsync(string refreshToken)
+        {
+            return await _repo.GetByRefreshTokenAsync(refreshToken);
+        }
+
     }
+    
+    
+
 }
 
 public class TokenResponse
@@ -80,3 +148,6 @@ public class TokenResponse
     [JsonPropertyName("access_token")]
     public string AccessToken { get; set; }
 }
+
+
+

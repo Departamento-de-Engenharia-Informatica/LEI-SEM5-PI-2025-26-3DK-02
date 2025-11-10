@@ -5,7 +5,20 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Domain_Model.puml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/docs/Domain_Model.puml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/app/auth.interceptor.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Controllers/AuthController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Controllers/AuthController.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/DDDNetCore.csproj" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/DDDNetCore.csproj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/AppUser.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/AppUser.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/GoogleAuthService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/GoogleAuthService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/IAppUserRepository.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/IAppUserRepository.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Infraestructure/Authentication/AppUserRepository.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Infraestructure/Authentication/AppUserRepository.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Migrations/DDDSample1DbContextModelSnapshot.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Migrations/DDDSample1DbContextModelSnapshot.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/appsettings.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/appsettings.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/app.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/app.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/auth.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/auth.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/main.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/main.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -40,7 +53,12 @@
     <setting file="file://$PROJECT_DIR$/backend/IartiAPI/Domain/prolog_connection.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/IartiAPI/Program.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/IartiAPI/Startup.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/AuthController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/PhysicalResourceController.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/AppUser.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/AppUserId.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/GoogleAuthService.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/IAppUserRepository.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Docks/Dock.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Docks/History/DockHistory.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/OperatingStaff/OperatingStaff.cs" root0="SKIP_HIGHLIGHTING" />
@@ -56,6 +74,7 @@
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/VesselVisitNotifications/DecisionLog/VesselVsisitDecisionLog.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/VesselVisitNotifications/PersonInfo/PersonInfo.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/VesselVisitNotifications/VesselVisitNotification/VesselVisitNotification.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Infraestructure/Authentication/AppUserRepository.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Program.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Startup.cs" root0="FORCE_HIGHLIGHTING" />
   </component>
@@ -68,30 +87,30 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultAutoModeForALLUsers.v1&quot;: &quot;true&quot;,
-    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
-    &quot;dart.analysis.tool.window.visible&quot;: &quot;false&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
-    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/Users/PC/Desktop/LEI-SEM5-PI-2025-26-3DK-02&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;com.github.copilot.settings.completions.CompletionsConfigurable&quot;,
-    &quot;show.migrate.to.gradle.popup&quot;: &quot;false&quot;,
-    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;,
-    &quot;ts.external.directory.path&quot;: &quot;C:\\Users\\PC\\Desktop\\LEI-SEM5-PI-2025-26-3DK-02\\frontend\\node_modules\\typescript\\lib&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultAutoModeForALLUsers.v1": "true",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
+    "dart.analysis.tool.window.visible": "false",
+    "git-widget-placeholder": "main",
+    "junie.onboarding.icon.badge.shown": "true",
+    "last_opened_file_path": "C:/Users/PC/Desktop/LEI-SEM5-PI-2025-26-3DK-02",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "com.github.copilot.settings.completions.CompletionsConfigurable",
+    "show.migrate.to.gradle.popup": "false",
+    "to.speed.mode.migration.done": "true",
+    "ts.external.directory.path": "C:\\Users\\henri\\Desktop\\LEI-SEM5-PI-2025-26-3DK-02\\frontend\\node_modules\\typescript\\lib",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
       <recent name="C:\Users\PC\Desktop\LEI-SEM5-PI-2025-26-3DK-02" />
@@ -203,7 +222,15 @@
       <option name="project" value="LOCAL" />
       <updated>1762791418693</updated>
     </task>
-    <option name="localTasksCounter" value="10" />
+    <task id="LOCAL-00010" summary="final domainmodel">
+      <option name="closed" value="true" />
+      <created>1762791562545</created>
+      <option name="number" value="00010" />
+      <option name="presentableId" value="LOCAL-00010" />
+      <option name="project" value="LOCAL" />
+      <updated>1762791562545</updated>
+    </task>
+    <option name="localTasksCounter" value="11" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -222,7 +249,8 @@
     <MESSAGE value="iarti some updates" />
     <MESSAGE value="Domain model second update nor finished" />
     <MESSAGE value="Domain model clean and updated" />
-    <option name="LAST_COMMIT_MESSAGE" value="Domain model clean and updated" />
+    <MESSAGE value="final domainmodel" />
+    <option name="LAST_COMMIT_MESSAGE" value="final domainmodel" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

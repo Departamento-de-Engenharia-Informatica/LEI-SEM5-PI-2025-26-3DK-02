@@ -1,4 +1,5 @@
 using DDDSample1.Domain.Shared;
+using System;
 
 namespace DDDSample1.Domain.Authentication
 {
@@ -7,14 +8,19 @@ namespace DDDSample1.Domain.Authentication
         public string Name { get; private set; }
         public string Foto { get; private set; }
         public Roles Role { get; set; }
+        public string? RefreshToken { get; set; }
+        public DateTime? RefreshTokenExpiry { get; set; }
         
-        public AppUser(string email, string name, string foto, Roles role) 
+        public AppUser(string email, string name, string foto, Roles role, string refreshToken, DateTime refreshTokenExpiry) 
         {
             this.Id = new AppUserId(email);
             this.Name = name;
             this.Foto = foto;
             this.Role = role;
+            this.RefreshToken = refreshToken;
+            this.RefreshTokenExpiry = refreshTokenExpiry;
         }
+      
         
         public AppUser(string email, string name, string foto) 
         {

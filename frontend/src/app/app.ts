@@ -67,38 +67,39 @@ export class App {
   async handleGoogleCallback() {
     const params = new URLSearchParams(window.location.search);
     const code = params.get('code');
-    if (code) {
-      try {
-        const res = await fetch('https://localhost:5001/auth/google', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ code })
-        });
-        const data = await res.json();
-        const idToken = data.idToken || '';
+    if (!code) return;
 
-        const userRes = await fetch('https://localhost:5001/auth/google/user', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ idToken })
-        });
+    try {
+      // Chama apenas o endpoint principal que já faz toda a troca
+      const res = await fetch('https://localhost:5001/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code })
+      });
 
-        if (!userRes.ok) {
-          const errorData = await userRes.json();
-          alert(errorData.error);
-          return;
-        }
+      const data = await res.json();
 
-        const user = await userRes.json();
-
-        this.authService.setToken(idToken, user.name, user.email, user.foto, user.role);
-
-        window.history.replaceState({}, document.title, '/');
-
-        console.log('Login feito com sucesso:', user.name);
-      } catch (err) {
-        console.error('Erro ao trocar code por token', err);
+      if (!res.ok) {
+        alert(data.error);
+        return;
       }
+
+      // Usa o retorno do backend (já contém user info)
+      this.authService.setToken(
+        data.access_token,    // token interno
+        data.refresh_token,   // refresh token interno
+        data.name,
+        data.email,
+        data.foto,
+        data.role
+      );
+
+      // Limpa query string do URL
+      window.history.replaceState({}, document.title, '/');
+
+      console.log('Login feito com sucesso:', data.name);
+    } catch (err) {
+      console.error('Erro ao trocar code por token', err);
     }
   }
 

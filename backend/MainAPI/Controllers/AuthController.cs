@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using DDDSample1.Domain.Authentication;
 using Microsoft.AspNetCore.Mvc;
+using System;
 
 namespace DDDSample1.Controllers
 {
@@ -24,15 +25,49 @@ namespace DDDSample1.Controllers
 
             try
             {
-                // Chama o serviço que troca o code pelo token
+                // Troca code do Google por tokens
                 var tokenData = await _googleAuthService.ExchangeCodeForToken(request.Code);
-                return Ok(tokenData);
+
+                if (tokenData == null || string.IsNullOrEmpty(tokenData.IdToken))
+                    return BadRequest(new { error = "Failed to get IdToken from Google" });
+
+                // Obtém o utilizador na base de dados
+                var user = await _googleAuthService.GetUser(tokenData);
+                if (user == null)
+                    return NotFound(new { error = "User not found" });
+
+                // Gera access e refresh tokens internos
+                var accessToken = _googleAuthService.GenerateAccessToken(user);
+                var refreshToken = _googleAuthService.GenerateRefreshToken();
+
+                // Guarda refresh token no utilizador
+                user.RefreshToken = refreshToken;
+                user.RefreshTokenExpiry = DateTime.UtcNow.AddDays(7);
+                await _googleAuthService.UpdateUserAsync(user);
+
+                // Retorna tokens e info do user
+                return Ok(new
+                {
+                    idToken = tokenData.IdToken,      // <-- necessário para frontend
+                    access_token = accessToken,
+                    refresh_token = refreshToken,
+                    email = user.GetEmail().AsString(),
+                    name = user.GetName(),
+                    role = user.GetRole().ToString(),
+                    foto = user.GetFoto()
+                });
             }
-            catch
+            catch (Exception ex)
             {
-                return StatusCode(500, new { error = "Error changing code to token" });
+                // Mostra o erro completo no console do backend
+                Console.WriteLine("ExchangeCode error: " + ex.ToString());
+
+                // Retorna também no response para debug
+                return StatusCode(500, new { error = "Error exchanging code for token", details = ex.Message });
+            
             }
         }
+
         
         [HttpPost("user")]
         public async Task<IActionResult> GetUser([FromBody] TokenRequest request)
@@ -62,6 +97,33 @@ namespace DDDSample1.Controllers
                 return NotFound(new { error = "User not found" });
             }
         }
+        
+        [HttpPost("refresh")]
+        public async Task<IActionResult> Refresh([FromBody] RefreshRequest request)
+        {
+            if (string.IsNullOrEmpty(request.RefreshToken))
+                return BadRequest(new { error = "Refresh token is required" });
+
+            var user = await _googleAuthService.GetUserByRefreshTokenAsync(request.RefreshToken);
+
+            if (user == null || user.RefreshTokenExpiry < DateTime.UtcNow)
+                return Unauthorized();
+
+            var newAccessToken = _googleAuthService.GenerateAccessToken(user);
+            var newRefreshToken = _googleAuthService.GenerateRefreshToken();
+
+            user.RefreshToken = newRefreshToken;
+            user.RefreshTokenExpiry = DateTime.UtcNow.AddDays(7);
+            await _googleAuthService.UpdateUserAsync(user);
+
+            return Ok(new
+            {
+                access_token = newAccessToken,
+                refresh_token = newRefreshToken
+            });
+        }
+        
+        
     }
 
     public class AuthCodeRequest
@@ -72,5 +134,10 @@ namespace DDDSample1.Controllers
     public class TokenRequest
     {
         public string IdToken { get; set; } = "";
+    }
+    
+    public class RefreshRequest
+    {
+        public string RefreshToken { get; set; } = "";
     }
 }
