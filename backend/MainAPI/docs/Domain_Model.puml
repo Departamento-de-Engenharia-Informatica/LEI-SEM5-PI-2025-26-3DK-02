@@ -14,10 +14,11 @@ package DomainModel {
       +length
       +depth
       +maxDraft
-      +CRANES
-      +VESSELTYPESIDS
-      +DOCKHISTORY
+      +cranes
+      
+      
     }
+    
 
     class DockHistory {
 +PreviousData 
@@ -32,14 +33,13 @@ package DomainModel {
     +name
     +email
     +phoneNumber
-    +QUALIFICATIONS
+    
     +operationalWindows
-    +STAFFSTATUS
-    +STAFFACTIVITY
+    
  
  }
  
- class PhysicalResources {
+ class PhysicalResource {
  
  +resourceName
   }
@@ -47,91 +47,71 @@ package DomainModel {
  enum ResourcesType {
  
  CRANES
- TRUCKS}
+ TRUCKS
  EQUIPMENT
- OTHERS}
+ OTHERS
+ }
  
  enum ResourcesStatus {
+ 
  ACTIVE
     INACTIVE
     UNDERMAINTENANCE
  
  }
-    class Yards {
-    }
-
+ 
+ class Qualifications {
+ +name 
+ +status
+ }
+ 
+ 
     class Containers {
-      +containerID
+      
+      +contents
+      +bay
+        +row
+        +tier
+       
     }
 
-    class Warehouses {
+enum CargoType
+    {
+    REEFERS
+    HAZMAT
+    GENERAL
+    OVERSIZE
+    ELECTRONICS
     }
-
-    class Cranes {
-    }
+  
 
     class CraneTypes {
       +STSCranes
       +YardGantryCranes
     }
 
-    class Trucks {
-    }
-
-    class PlateNumber {
-      +number
-      +country
-    }
-
-    class TerminalTractors {
-    }
-
+  
     class Vessels {
-      
+    +imo
+    +name
+    
     }
   }
 
-  class TEUCapacity {
-    +bays
-    +rows
-    +tiers
-  }
 
   class VesselType {
-    +imo
+    +name
     +description
-      +size
-      +type
-      +cargo capacity
-      +number of sts cranes
-      +volume of containers
+    +capacity
+    +maxRows
+    +maxTiers
+    +maxBays
+    +status
+   
+    
   }
 
-  ' =======================
-  ' HUMAN RESOURCES
-  ' =======================
-  package HumanResources {
-
-    class Staff {
-      +mecanographicNumber
-      +name
-      +email
-      +phoneNumber
-      +role
-    }
-
-    class PortAuthorityOfficer {
-    }
-
-    class LogisticsOperator {
-    }
-  }
-
-  class PortAuthority {
-      }
-
-  class AuthorizationRequest{
-  }
+ 
 
   enum RequestStatus{
     +approved
@@ -140,10 +120,39 @@ package DomainModel {
   }
 
   class ShippingAgent {
+  +legalName
+  +AlternativeName
+  +address
+  +taxNumber
+ 
   }
 
   class ShippingAgentRepresentative {
+  
+  +citizenId
+    +name
+    +nationality
+    +email
+    +phoneNumber
+    +status
   }
+
+
+class StorageArea {
++code
++description
++location
++MaxCapacityTEU
++CurrentOccupancyTEU
++PortScope
++status
+
+}
+
+
+class StorageAreasType {
++typeName
+}
 
 
 
@@ -155,8 +164,7 @@ package DomainModel {
     UNLOADING
   }
 
-  class VesselVisit {
-  }
+
 
   class VesselVisitStatus {
     APPROVED
@@ -166,14 +174,13 @@ package DomainModel {
   class VesselVisitNotification {
     +ETA
     +ETD
-    +volume
-    +specialHandlingRequirements
+    +dangerousCargoDetails
+    +specialInstructions
+    +dateOfCreation
+   
   }
 
-  class CrewInformation {
-    +captainsName
-    +numberOfCrewMembers
-  }
+  
 
   class OperationalWindow {
     +weekDays
@@ -181,8 +188,7 @@ package DomainModel {
     +endTime
   }
 
-  class OperationalCapacity {
-  }
+  
 
   enum CurrentAvailabilityStatus {
     AVAILABLE
@@ -194,8 +200,7 @@ package DomainModel {
     +qualifications
   }
 
-  class SetupTime {
-  }
+
 
   enum StaffStatus {
     AVAILABLE
@@ -205,17 +210,7 @@ package DomainModel {
     TRAINING
   }
 
-  class Cargo {
-  }
-
-  enum CargoType {
-    REEFERS
-    HAZARDOUS
-    GENERAL
-    OVERSIZE
-    ELECTRONICS
-    OTHER
-  }
+ 
 
   enum OperationalTasks {
     UNLOADING CONTAINER
@@ -224,45 +219,53 @@ package DomainModel {
     ALLOCATING TRUCKS
   }
 
-  class OperationalConditions {
-  }
+
 
   class CargoManifest {
-    +nrOfContainers
-    +containersPosition
+    +totalContainers
   }
 
   enum ManifestType {
     LOADING
     UNLOADING
   }
+  
+ class VesselVisitDecisionLog {
+ +officer
+    +decision
+    +reason
+    +timestamp
+ }
+
+class Crew {
++captains
++securityMembers
+}
+
+class Person {
++name
++nationality
++citizenId
++email
++crewAssociated
+}
 
   ' =======================
   ' RELATIONSHIPS
   ' =======================
 
-  ' Authorities & Agents
-  PortAuthority "1" -- "0..*" PortAuthorityOfficer
-  PortAuthority "1" -- "1" AuthorizationRequest: validates
-  PortAuthority "1" -- "1" VesselVisitNotification: validates
 
-  AuthorizationRequest "1" -- "1" RequestStatus
-  ShippingAgent "1" -- "1" AuthorizationRequest: submits
+
+
   ShippingAgent "1" -- "1..*" ShippingAgentRepresentative
-  ShippingAgent "1" -- "1" VesselVisitNotification: submits
-  ShippingAgent "1" -- "1" Vessels: represent
+ 
 
   ' Vessel & Visits
   Vessels ---|> VesselType
-  Vessels "1" -- "0..*" VesselVisit
-  VesselType ---|> TEUCapacity
-  VesselVisitNotification --|> CrewInformation
-  VesselVisitNotification "1" -- "1" VesselVisit
-  VesselVisitNotification "1" -- "1" RequestStatus
+  Vessels "1" -- "0..*" VesselVisitNotification: has >
+Vessels "1" -- "0..*" Crew : has an operator >
+  
 
-  VesselVisit "1" -- "1" VesselVisitStatus
-  VesselVisit "1" -- "0..2" CargoManifest
-  VesselVisit -- "0..1" Docks : assigned to >
 
   ' Operational Tasks & Conditions
   LogisticsOperator "1" -- "1..*" OperationalTasks: define and schedule
@@ -275,34 +278,42 @@ package DomainModel {
   Cargo "1" -- "1" CargoType : is of type >
   CargoManifest "1" -- "1" ManifestType : is of type >
 
-  ' Equipment
-  Cranes "1" -- "1" CraneTypes : is of type >
-  Cranes "1" -- "1" CurrentAvailabilityStatus : has status >
-  Cranes "1" -- "0..*" OperationalWindow : works in >
-  Cranes "1" -- "1" SetupTime : requires >
-  Cranes "1" --- "1" OperationalCapacity : has >
+ 
 
-  Trucks "1" -- "1" CurrentAvailabilityStatus : has status >
-  Trucks "1" -- "0..*" OperationalWindow : works in >
-  Trucks "1" -- "1" PlateNumber : has >
-  Trucks "1" -- "1" SetupTime : requires >
-  Trucks "1" --- "1" OperationalCapacity : has >
 
-  TerminalTractors "1" -- "1" CurrentAvailabilityStatus : has status >
 
-  Yards "1" -- "0..*" Containers : stores >
-  Warehouses "1" -- "0..*" Containers : stores >
+' Docks
+Docks "1" -- "1" DockHistory : has >
+Docks "1" -- "0..*" VesselType : services >
 
-  Docks "1" -- "0..*" Trucks
-  Docks "1" -- "0..*" Warehouses
-  Docks "1" -- "0..*" Yards
-  Docks "1" -- "0..*" Cranes
-  Docks "1" -- "0..*" TerminalTractors
+  ' Operating Staff
+OperatingStaff "1" -- "0..*" Qualifications : possesses >
+OperatingStaff "1" -- "0..*" OperationalWindow : works in >
+OperatingStaff "1" -- "1" StaffStatus : has status >
 
-  ' Staff
-  Staff "1" -- "1" StaffStatus : has status >
-  Staff "1" -- "0..*" OperationalWindow : works in >
-  Staff "1" -- "0..*" OperatingStaffRequirements : has >
+' Physical Resources
+PhysicalResource "1" -- "1" ResourcesType : is of type >
+PhysicalResource "1" -- "1" ResourcesStatus : has status >
+PhysicalResource "1" -- "0..*" Qualifications : requires >
+PhysicalResource "1" -- "1" StorageArea : assigned to >
+
+' Containers
+Containers "1" -- "1" CargoType : is of type >
+Containers "1" -- "1" CargoManifest : listed in >
+
+' Storage Areas
+StorageArea "1" -- "1" StorageAreasType : is of type >
+  
+  ' VesselVisitNotification Relationships
+  VesselVisitNotification "1" -- "1" VesselVisitStatus : has status >
+    VesselVisitNotification "1" -- "1..*" Crew : includes >
+    VesselVisitNotification "1" -- "1" CargoManifest : has >
+    VesselVisitNotification "1" -- "0..*" VesselVisitDecisionLog : has >
+    VesselVisitNotification "1" -- "1" ShippingAgentRepresentative : submitted by >
+    
+    'Crew 
+    Crew "1" -- "1..*" Person : consists of >
+    
 }
 
 @enduml
