@@ -1,256 +1,241 @@
 @startuml
-'https://plantuml.com/class-diagram
+'https://plantuml.com/sequence-diagram
 
-title Domain Model 
+package DomainModel {
 
-' ==========================================================
-' AGGREGATE: DOCKS
-' ==========================================================
-package "Aggregate: Docks" {
+  ' =======================
+  ' PHYSICAL RESOURCES
+  ' =======================
 
-  class Docks {
-    +name
-    +location
-    +length
-    +depth
-    +maxDraft
-    +cranes
+  package "Aggregate: Docks" {
+    class Docks {
+      +name
+      +location
+      +length
+      +depth
+      +maxDraft
+      +cranes
+    }
+
+    class DockHistory {
+      +PreviousData 
+      +CurrentData
+      +PreviousVesselTypes
+      +CurrentVesselType
+    }
   }
 
-  class DockHistory {
-    +PreviousData 
-    +CurrentData
-    +PreviousVesselTypes
-    +CurrentVesselType
+  package "Aggregate: OperatingStaff" {
+    class OperatingStaff {
+      +mecanographicNumber
+      +name
+      +email
+      +phoneNumber
+      +operationalWindows
+    }
+
+    class Qualifications {
+      +name 
+      +status
+    }
+
+    class OperationalWindow {
+      +weekDays
+      +startTime
+      +endTime
+    }
+
+    enum StaffStatus {
+      AVAILABLE
+      UNAVAILABLE
+      REASSIGNED
+      ON LEAVE
+      TRAINING
+    }
   }
 
-  Docks "1" -- "1" DockHistory : has history >
-}
+  package "Aggregate: PhysicalResource" {
+    class PhysicalResource {
+      +resourceName
+    }
 
-' ==========================================================
-' AGGREGATE: VESSELS
-' ==========================================================
-package "Aggregate: Vessels" {
+    enum ResourcesType {
+      CRANES
+      TRUCKS
+      EQUIPMENT
+      OTHERS
+    }
 
-  class Vessels {
-    +imo
-    +name
+    enum ResourcesStatus {
+      ACTIVE
+      INACTIVE
+      UNDERMAINTENANCE
+    }
   }
 
-  class VesselType {
-    +name
-    +description
-    +capacity
-    +maxRows
-    +maxTiers
-    +maxBays
-    +status
+  package "Aggregate: Containers" {
+    class Containers {
+      +contents
+      +bay
+      +row
+      +tier
+    }
+
+    enum CargoType {
+      REEFERS
+      HAZMAT
+      GENERAL
+      OVERSIZE
+      ELECTRONICS
+    }
   }
 
-  class Crew {
-    +captains
-    +securityMembers
+  package "Aggregate: Vessels" {
+    class Vessels {
+      +imo
+      +name
+    }
+
+    class VesselType {
+      +name
+      +description
+      +capacity
+      +maxRows
+      +maxTiers
+      +maxBays
+      +status
+    }
+
+    class Crew {
+      +captains
+      +securityMembers
+    }
+
+    class Person {
+      +name
+      +nationality
+      +citizenId
+      +email
+      +crewAssociated
+    }
   }
 
-  class Person {
-    +name
-    +nationality
-    +citizenId
-    +email
-    +crewAssociated
+  package "Aggregate: ShippingAgent" {
+    class ShippingAgent {
+      +legalName
+      +AlternativeName
+      +address
+      +taxNumber
+    }
+
+    class ShippingAgentRepresentative {
+      +citizenId
+      +name
+      +nationality
+      +email
+      +phoneNumber
+      +status
+    }
   }
 
+  package "Aggregate: StorageArea" {
+    class StorageArea {
+      +code
+      +description
+      +location
+      +MaxCapacityTEU
+      +CurrentOccupancyTEU
+      +PortScope
+      +status
+    }
+
+    class StorageAreasType {
+      +typeName
+    }
+  }
+
+  ' =======================
+  ' OPERATIONAL ENTITIES
+  ' =======================
+
+  package "Aggregate: VesselVisit" {
+    class VesselVisitStatus {
+      APPROVED
+      REJECTED
+    }
+
+    class VesselVisitNotification {
+      +ETA
+      +ETD
+      +dangerousCargoDetails
+      +specialInstructions
+      +dateOfCreation
+    }
+
+    class VesselVisitDecisionLog {
+      +officer
+      +decision
+      +reason
+      +timestamp
+    }
+  }
+
+  package "Aggregate: CargoManifest" {
+    class CargoManifest {
+      +totalContainers
+    }
+
+    enum ManifestType {
+      LOADING
+      UNLOADING
+    }
+  }
+
+  ' =======================
+  ' RELATIONSHIPS
+  ' =======================
+
+  ShippingAgent "1" -- "1..*" ShippingAgentRepresentative
+
+  ' Vessel & Visits
   Vessels ---|> VesselType
-  Vessels "1" -- "0..*" Crew : has >
-  Crew "1" -- "1..*" Person : consists of >
-}
+  Vessels "1" -- "0..*" VesselVisitNotification : has >
+  Vessels "1" -- "0..*" Crew : has an operator >
 
-' ==========================================================
-' AGGREGATE: CARGO / MANIFEST
-' ==========================================================
-package "Aggregate: CargoManifest" {
-
-  class CargoManifest {
-    +totalContainers
-  }
-
-  class Containers {
-    +contents
-    +bay
-    +row
-    +tier
-  }
-
-  enum CargoType {
-    REEFERS
-    HAZMAT
-    GENERAL
-    OVERSIZE
-    ELECTRONICS
-  }
-
-  enum ManifestType {
-    LOADING
-    UNLOADING
-  }
-
-  Containers "1" -- "1" CargoType : is of type >
-  Containers "1" -- "1" CargoManifest : listed in >
+  ' Cargo & Manifests
   CargoManifest "1" -- "1" ManifestType : is of type >
-}
 
-' ==========================================================
-' AGGREGATE: OPERATING STAFF
-' ==========================================================
-package "Aggregate: OperatingStaff" {
+  ' Docks
+  Docks "1" -- "1" DockHistory : has >
+  Docks "1" -- "0..*" VesselType : services >
 
-  class OperatingStaff {
-    +mecanographicNumber
-    +name
-    +email
-    +phoneNumber
-    +operationalWindows
-  }
-
-  class Qualifications {
-    +name 
-    +status
-  }
-
-  class OperationalWindow {
-    +weekDays
-    +startTime
-    +endTime
-  }
-
-  enum StaffStatus {
-    AVAILABLE
-    UNAVAILABLE
-    REASSIGNED
-    ON_LEAVE
-    TRAINING
-  }
-
+  ' Operating Staff
   OperatingStaff "1" -- "0..*" Qualifications : possesses >
   OperatingStaff "1" -- "0..*" OperationalWindow : works in >
   OperatingStaff "1" -- "1" StaffStatus : has status >
-}
 
-' ==========================================================
-' AGGREGATE: PHYSICAL RESOURCES
-' ==========================================================
-package "Aggregate: PhysicalResource" {
-
-  class PhysicalResource {
-    +resourceName
-  }
-
-  enum ResourcesType {
-    CRANES
-    TRUCKS
-    EQUIPMENT
-    OTHERS
-  }
-
-  enum ResourcesStatus {
-    ACTIVE
-    INACTIVE
-    UNDERMAINTENANCE
-  }
-
+  ' Physical Resources
   PhysicalResource "1" -- "1" ResourcesType : is of type >
   PhysicalResource "1" -- "1" ResourcesStatus : has status >
-}
+  PhysicalResource "1" -- "0..*" Qualifications : requires >
+  PhysicalResource "1" -- "1" StorageArea : assigned to >
 
-' ==========================================================
-' AGGREGATE: STORAGE AREAS
-' ==========================================================
-package "Aggregate: StorageArea" {
+  ' Containers
+  Containers "1" -- "1" CargoType : is of type >
+  Containers "1" -- "1" CargoManifest : listed in >
 
-  class StorageArea {
-    +code
-    +description
-    +location
-    +MaxCapacityTEU
-    +CurrentOccupancyTEU
-    +PortScope
-    +status
-  }
-
-  class StorageAreasType {
-    +typeName
-  }
-
+  ' Storage Areas
   StorageArea "1" -- "1" StorageAreasType : is of type >
-}
 
-' ==========================================================
-' AGGREGATE: VESSEL VISIT
-' ==========================================================
-package "Aggregate: VesselVisitNotification" {
-
-  class VesselVisitNotification {
-    +ETA
-    +ETD
-    +dangerousCargoDetails
-    +specialInstructions
-    +dateOfCreation
-  }
-
-  class VesselVisitDecisionLog {
-    +officer
-    +decision
-    +reason
-    +timestamp
-  }
-
-  enum VesselVisitStatus {
-    APPROVED
-    REJECTED
-  }
-
+  ' VesselVisitNotification Relationships
   VesselVisitNotification "1" -- "1" VesselVisitStatus : has status >
+  VesselVisitNotification "1" -- "1..*" Crew : includes >
+  VesselVisitNotification "1" -- "1" CargoManifest : has >
   VesselVisitNotification "1" -- "0..*" VesselVisitDecisionLog : has >
+  VesselVisitNotification "1" -- "1" ShippingAgentRepresentative : submitted by >
+
+  ' Crew
+  Crew "1" -- "1..*" Person : consists of >
 }
-
-' ==========================================================
-' AGGREGATE: SHIPPING AGENT
-' ==========================================================
-package "Aggregate: ShippingAgent" {
-
-  class ShippingAgent {
-    +legalName
-    +AlternativeName
-    +address
-    +taxNumber
-  }
-
-  class ShippingAgentRepresentative {
-    +citizenId
-    +name
-    +nationality
-    +email
-    +phoneNumber
-    +status
-  }
-
-  ShippingAgent "1" -- "1..*" ShippingAgentRepresentative : has >
-}
-
-' ==========================================================
-' INTER-AGGREGATE RELATIONSHIPS
-' ==========================================================
-
-' Docks services vessel types
-Docks "1" -- "0..*" VesselType : services >
-
-' Physical resource assigned to a storage area
-PhysicalResource "1" -- "1" StorageArea : assigned to >
-
-' Vessel visit includes crew and cargo manifest, and is submitted by shipping agent rep
-VesselVisitNotification "1" -- "1..*" Crew : includes >
-VesselVisitNotification "1" -- "1" CargoManifest : has >
-VesselVisitNotification "1" -- "1" ShippingAgentRepresentative : submitted by >
-VesselVisitNotification "1" -- "1" Vessels : for vessel >
 
 @enduml

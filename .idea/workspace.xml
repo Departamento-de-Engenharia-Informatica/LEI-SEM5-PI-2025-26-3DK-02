@@ -5,7 +5,6 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Domain_Model.puml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/docs/Domain_Model.puml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -196,7 +195,15 @@
       <option name="project" value="LOCAL" />
       <updated>1762782763377</updated>
     </task>
-    <option name="localTasksCounter" value="9" />
+    <task id="LOCAL-00009" summary="Domain model clean and updated">
+      <option name="closed" value="true" />
+      <created>1762791418693</created>
+      <option name="number" value="00009" />
+      <option name="presentableId" value="LOCAL-00009" />
+      <option name="project" value="LOCAL" />
+      <updated>1762791418693</updated>
+    </task>
+    <option name="localTasksCounter" value="10" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -214,7 +221,8 @@
     <MESSAGE value="domain model first update" />
     <MESSAGE value="iarti some updates" />
     <MESSAGE value="Domain model second update nor finished" />
-    <option name="LAST_COMMIT_MESSAGE" value="Domain model second update nor finished" />
+    <MESSAGE value="Domain model clean and updated" />
+    <option name="LAST_COMMIT_MESSAGE" value="Domain model clean and updated" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
