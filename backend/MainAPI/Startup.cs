@@ -35,6 +35,8 @@ using DDDSample1.Infrastructure.OperatingStaff;
 using DDDSample1.Domain.ShippingAgents;
 using DDDSample1.Infrastructure.ShippingAgents;
 using DDDSample1.Infrastructure.Authentication;
+using Microsoft.Extensions.FileProviders;
+using System.IO;
 
 using DDDSample1.Domain.PhysicalResources;
 using DDDSample1.Domain.StorageArea;
@@ -111,6 +113,7 @@ namespace DDDSample1
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();
+                endpoints.MapFallbackToFile("index.html");
             });
             
             

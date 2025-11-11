@@ -5,64 +5,71 @@ import {
   writeResponseToNodeResponse,
 } from '@angular/ssr/node';
 import express from 'express';
-import { join } from 'node:path';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const browserDistFolder = join(import.meta.dirname, '../browser');
+// Corrige __dirname em módulos ES
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+// Aponta para a pasta de build Angular
+const browserDistFolder = join(__dirname, '../frontend/src');
 
 const app = express();
 const angularApp = new AngularNodeAppEngine();
 
 /**
- * Example Express Rest API endpoints can be defined here.
- * Uncomment and define endpoints as necessary.
- *
- * Example:
- * ```ts
- * app.get('/api/{*splat}', (req, res) => {
- *   // Handle API request
- * });
- * ```
- */
-
-/**
- * Serve static files from /browser
+ * Serve arquivos estáticos da build Angular
  */
 app.use(
   express.static(browserDistFolder, {
     maxAge: '1y',
     index: false,
     redirect: false,
-  }),
+  })
 );
 
 /**
- * Handle all other requests by rendering the Angular application.
+ * Rotas API podem ser definidas aqui
+ * Exemplo: app.get('/api/test', (req, res) => res.json({ ok: true }));
  */
-app.use((req, res, next) => {
-  angularApp
-    .handle(req)
-    .then((response) =>
-      response ? writeResponseToNodeResponse(response, res) : next(),
-    )
-    .catch(next);
+
+/**
+ * SPA catch-all e SSR
+ * - Qualquer rota que não seja /api ou /assets vai ser tratada pelo Angular
+ */
+app.use(async (req, res, next) => {
+  try {
+    // Deixa passar rotas de API ou assets
+    if (req.url.startsWith('/api') || req.url.startsWith('/assets')) {
+      return next();
+    }
+
+    // Tenta renderizar via SSR
+    const response = await angularApp.handle(req);
+    if (response) {
+      return writeResponseToNodeResponse(response, res);
+    }
+
+    // Se não houver SSR, retorna index.html para SPA
+    res.sendFile(join(browserDistFolder, 'index.html'));
+  } catch (err) {
+    next(err);
+  }
 });
 
 /**
- * Start the server if this module is the main entry point, or it is ran via PM2.
- * The server listens on the port defined by the `PORT` environment variable, or defaults to 4000.
+ * Start do servidor
  */
 if (isMainModule(import.meta.url) || process.env['pm_id']) {
   const port = process.env['PORT'] || 4000;
-  app.listen(port, (error) => {
-    if (error) {
-      throw error;
-    }
-
-    console.log(`Node Express server listening on http://localhost:${port}`);
+  app.listen(port, (err) => {
+    if (err) throw err;
+    console.log(`Servidor Node Express rodando em http://localhost:${port}`);
   });
 }
 
 /**
- * Request handler used by the Angular CLI (for dev-server and during build) or Firebase Cloud Functions.
+ * Request handler usado pelo Angular CLI ou Firebase Cloud Functions
  */
 export const reqHandler = createNodeRequestHandler(app);
