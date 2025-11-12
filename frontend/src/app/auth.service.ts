@@ -1,10 +1,12 @@
-import { Injectable, signal } from '@angular/core';
+import {Inject, Injectable, PLATFORM_ID, signal} from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { lastValueFrom } from 'rxjs';
+import {isPlatformBrowser} from '@angular/common';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private API_BASE = 'http://localhost:5001';
+  private isBrowser: boolean;
   // Tokens
   private _token = signal<string | null>(null);
   private _refreshToken = signal<string | null>(null);
@@ -15,13 +17,29 @@ export class AuthService {
   private _foto = signal<string | null>(null);
   private _role = signal<string | null>(null);
 
-  constructor(private http: HttpClient) {
-    if (typeof window !== 'undefined') {
-      this.loadFromStorage();
-      if (this._refreshToken()) {
-        this.refreshAccessToken().catch(() => this.logout());
-      }
+  constructor(@Inject(PLATFORM_ID) platformId: Object,private http: HttpClient) {
+    this.isBrowser = isPlatformBrowser(platformId);
+
+    if (this.isBrowser) {
+
+      const token = localStorage.getItem('accessToken');
+      const refreshToken = localStorage.getItem('refreshToken');
+      const userName = localStorage.getItem('userName');
+      const email = localStorage.getItem('email');
+      const foto = localStorage.getItem('foto');
+      const role = localStorage.getItem('role');
+
+
+      this._token.set(token);
+      this._refreshToken.set(refreshToken);
+      this._userName.set(userName || null);
+      this._email.set(email || null);
+      this._foto.set(foto || null);
+      this._role.set(role || null);
+
+
     }
+
   }
 
   // Setar tokens e dados do usuário
@@ -41,7 +59,7 @@ export class AuthService {
     this._role.set(role);
 
     // Persistência
-    if (typeof window !== 'undefined') {
+    if (this.isBrowser) {
       localStorage.setItem('accessToken', token);
       localStorage.setItem('refreshToken', refreshToken);
       localStorage.setItem('userName', userName || '');
@@ -53,25 +71,6 @@ export class AuthService {
 
 
   // Carrega dados do localStorage
-  loadFromStorage() {
-    if (typeof window === 'undefined') return; // só roda no browser
-
-    const token = localStorage.getItem('accessToken');
-    const refreshToken = localStorage.getItem('refreshToken');
-    const userName = localStorage.getItem('userName');
-    const email = localStorage.getItem('email');
-    const foto = localStorage.getItem('foto');
-    const role = localStorage.getItem('role');
-
-    if (token && refreshToken) {
-      this._token.set(token);
-      this._refreshToken.set(refreshToken);
-      this._userName.set(userName || null);
-      this._email.set(email || null);
-      this._foto.set(foto || null);
-      this._role.set(role || null);
-    }
-  }
 
   // Getters
   get token(): string | null {
