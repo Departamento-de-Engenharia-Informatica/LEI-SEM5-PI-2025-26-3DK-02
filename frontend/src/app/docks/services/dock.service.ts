@@ -9,7 +9,7 @@ export interface DockDTO {
   length: number;
   depth: number;
   maxDraft: number;
-  STSCranes: number;
+  stsCranes: number;
   active: boolean;
   vesselTypes: string[];
 }
@@ -20,14 +20,14 @@ export interface CreatingDockDTO {
   length: number;
   depth: number;
   maxDraft: number;
-  STSCranes: number;
+  stsCranes: number;
   vesselTypes: string[];
 }
 
 @Injectable({ providedIn: 'root' })
 export class DockService {
-  // 👇 Hardcoded API base URL
-  private baseUrl = 'https://localhost:5001/api/Dock';
+  // ✅ Use HTTP instead of HTTPS to avoid the self-signed certificate issue
+  private baseUrl = 'http://localhost:5000/api/Dock';
 
   constructor(private http: HttpClient) {}
 
@@ -56,11 +56,19 @@ export class DockService {
   }
 
   updateName(id: string, name: string): Observable<DockDTO> {
-    return this.http.patch<DockDTO>(`${this.baseUrl}/${id}/Name`, name);
+    return this.http.patch<DockDTO>(
+      `${this.baseUrl}/${id}/Name`,
+      JSON.stringify(name),
+      { headers: { 'Content-Type': 'application/json' } }
+    );
   }
-
+  
   updateLocation(id: string, location: string): Observable<DockDTO> {
-    return this.http.patch<DockDTO>(`${this.baseUrl}/${id}/Location`, location);
+    return this.http.patch<DockDTO>(
+      `${this.baseUrl}/${id}/Location`,
+      JSON.stringify(location),
+      { headers: { 'Content-Type': 'application/json' } }
+    );
   }
 
   updateDimensions(id: string, length: number, depth: number, maxDraft: number): Observable<DockDTO> {
@@ -68,7 +76,7 @@ export class DockService {
   }
 
   updateSTSCranes(id: string, number: number): Observable<DockDTO> {
-    return this.http.patch<DockDTO>(`${this.baseUrl}/${id}/STSCranes`, { number });
+    return this.http.patch<DockDTO>(`${this.baseUrl}/${id}/stsCranes`, { number });
   }
 
   changeStatus(id: string): Observable<DockDTO> {

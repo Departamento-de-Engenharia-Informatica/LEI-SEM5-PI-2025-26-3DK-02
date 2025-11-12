@@ -2,13 +2,23 @@
   <div class="actions">
     <button mat-flat-button color="primary" (click)="goCreate()">+ Nova Doca</button>
 
+    <mat-form-field appearance="outline" class="filter-type">
+      <mat-label>Filtrar por</mat-label>
+      <mat-select [value]="filterType()" (selectionChange)="filterType.set($event.value)">
+        <mat-option value="all">Todos</mat-option>
+        <mat-option value="name">Nome</mat-option>
+        <mat-option value="location">Localização</mat-option>
+        <mat-option value="vesselType">Tipo de Navio</mat-option>
+      </mat-select>
+    </mat-form-field>
+
     <mat-form-field appearance="outline" class="search">
       <mat-label>Pesquisar</mat-label>
       <input
         matInput
         [value]="filter()"
-        (input)="filter.set($event.target.value ?? '')"
-        placeholder="Pesquisar..."
+        (input)="filter.set($event.target.value || '')"
+        placeholder="Digite para pesquisar..."
       />
       <button mat-icon-button matSuffix *ngIf="filter()" (click)="filter.set('')">
         <mat-icon>close</mat-icon>
@@ -18,7 +28,7 @@
 
   <mat-progress-spinner *ngIf="loading()" mode="indeterminate"></mat-progress-spinner>
 
-  <table mat-table [dataSource]="applyFilter()" class="mat-elevation-z2" *ngIf="!loading()">
+  <table mat-table [dataSource]="filteredDocks()" class="mat-elevation-z2" *ngIf="!loading()">
     <ng-container matColumnDef="name">
       <th mat-header-cell *matHeaderCellDef> Nome </th>
       <td mat-cell *matCellDef="let d"> {{ d.name }} </td>
@@ -44,9 +54,14 @@
       <td mat-cell *matCellDef="let d"> {{ d.maxDraft }} </td>
     </ng-container>
 
-    <ng-container matColumnDef="STSCranes">
+    <ng-container matColumnDef="vesselTypes">
+      <th mat-header-cell *matHeaderCellDef> Tipos de Navio </th>
+      <td mat-cell *matCellDef="let d"> {{ getVesselTypeNames(d) }} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="stsCranes">
       <th mat-header-cell *matHeaderCellDef> STS </th>
-      <td mat-cell *matCellDef="let d"> {{ d.STSCranes }} </td>
+      <td mat-cell *matCellDef="let d"> {{ d.stsCranes }} </td>
     </ng-container>
 
     <ng-container matColumnDef="active">
@@ -57,14 +72,14 @@
     <ng-container matColumnDef="actions">
       <th mat-header-cell *matHeaderCellDef> Ações </th>
       <td mat-cell *matCellDef="let d">
-        <button mat-icon-button (click)="goDetails(d.id)" matTooltip="Ver detalhes">
-          <mat-icon>visibility</mat-icon>
-        </button>
         <button mat-icon-button (click)="goEdit(d.id)" matTooltip="Editar">
           <mat-icon>edit</mat-icon>
         </button>
         <button mat-icon-button (click)="toggleStatus(d.id)" [matTooltip]="d.active ? 'Desativar' : 'Ativar'">
           <mat-icon>{{ d.active ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+        </button>
+        <button mat-icon-button color="warn" (click)="deleteDock(d.id, d.name)" matTooltip="Eliminar">
+          <mat-icon>delete</mat-icon>
         </button>
       </td>
     </ng-container>
@@ -73,7 +88,7 @@
     <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
   </table>
 
-  <div *ngIf="!loading() && docks.length === 0" class="empty">
-    <p>Sem docas registadas.</p>
+  <div *ngIf="!loading() && filteredDocks().length === 0" class="empty">
+    <p>Nenhuma doca corresponde à pesquisa.</p>
   </div>
 </div>

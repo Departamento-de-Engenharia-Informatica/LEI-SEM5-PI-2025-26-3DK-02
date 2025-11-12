@@ -20,11 +20,5 @@ export const DOCKS_ROUTES: Routes = [
     loadComponent: () =>
       import('../docks//components/dock-edit/dock-edit.component').then(m => m.DockEditComponent),
     data: { roles: ['PortAuthorityOfficer'] }
-  }/*,
-  {
-    path: ':id',
-    loadComponent: () =>
-      import('../docks//components/dock-details/dock-details.component').then(m => m.DockDetailsComponent),
-    data: { roles: ['PortAuthorityOfficer'] }
-  }*/
+  }
 ];
