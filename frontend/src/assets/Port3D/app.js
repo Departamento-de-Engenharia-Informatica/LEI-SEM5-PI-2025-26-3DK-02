@@ -5,7 +5,8 @@ import { applyCameraLimits, autoCenterCamera } from './camera.js';
 import { addDock } from './dock.js';
 import { addWarehouse } from './warehouse.js';
 import { addYard } from './yard.js';
-import { addWater, addAsphalt } from './ground.js'; // ✅ Novo import
+import { addWater, addAsphalt } from './ground.js';
+import { setupLighting } from './lighting.js';
 
 const container = document.getElementById('viewport');
 const ctx = createScene(container);
@@ -34,3 +35,6 @@ autoCenterCamera(ctx, layout);
 
 // 7) Render
 ctx.start();
+
+// 8) Iluminação
+setupLighting(ctx.scene, layout);
