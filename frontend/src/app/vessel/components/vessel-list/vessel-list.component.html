@@ -1,0 +1,70 @@
+<div class="vessel-list-container">
+  <!-- Header Row -->
+  <div class="header-row">
+    <div class="left-actions">
+      <button mat-flat-button color="primary" class="add-btn" routerLink="/vessels/create">
+        + Add Vessel
+      </button>
+
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>Filter by</mat-label>
+        <mat-select [(value)]="filterType">
+          <mat-option value="all">All</mat-option>
+          <mat-option value="imo">IMO</mat-option>
+          <mat-option value="name">Name</mat-option>
+          <mat-option value="operatorName">Operator</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Search</mat-label>
+        <input
+          matInput
+          [(ngModel)]="searchQuery"
+          placeholder="Search vessels..."
+          (keyup)="applyFilter()"
+        />
+      </mat-form-field>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <table mat-table [dataSource]="filteredVessels" class="mat-elevation-z1">
+    <!-- IMO -->
+    <ng-container matColumnDef="imo">
+      <th mat-header-cell *matHeaderCellDef> IMO </th>
+      <td mat-cell *matCellDef="let v"> {{ v.imo }} </td>
+    </ng-container>
+
+    <!-- Name -->
+    <ng-container matColumnDef="name">
+      <th mat-header-cell *matHeaderCellDef> Name </th>
+      <td mat-cell *matCellDef="let v"> {{ v.name }} </td>
+    </ng-container>
+
+    <!-- Type -->
+    <ng-container matColumnDef="vesselType">
+      <th mat-header-cell *matHeaderCellDef> Type </th>
+      <td mat-cell *matCellDef="let v"> {{ v.vesselTypeName }} </td>
+    </ng-container>
+
+    <!-- Operator -->
+    <ng-container matColumnDef="operatorName">
+      <th mat-header-cell *matHeaderCellDef> Operator </th>
+      <td mat-cell *matCellDef="let v"> {{ v.operatorName }} </td>
+    </ng-container>
+
+    <!-- Actions -->
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef> Actions </th>
+      <td mat-cell *matCellDef="let v">
+        <button mat-icon-button color="primary" [routerLink]="['/vessels/edit', v.id]" matTooltip="Edit">
+          <mat-icon>edit</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+  </table>
+</div>

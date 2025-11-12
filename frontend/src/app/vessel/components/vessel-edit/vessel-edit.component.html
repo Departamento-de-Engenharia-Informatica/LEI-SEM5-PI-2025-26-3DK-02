@@ -1,0 +1,50 @@
+<mat-card class="vessel-card">
+  <mat-card-title>Editar Navio</mat-card-title>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <!-- IMO -->
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>IMO</mat-label>
+      <input matInput formControlName="imo" placeholder="Ex: 1234567" />
+      <mat-error *ngIf="getError('imo')">{{ getError('imo') }}</mat-error>
+    </mat-form-field>
+
+    <!-- Nome -->
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Nome</mat-label>
+      <input matInput formControlName="name" />
+      <mat-error *ngIf="getError('name')">{{ getError('name') }}</mat-error>
+    </mat-form-field>
+
+    <!-- Tipo de Navio -->
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Tipo de Navio</mat-label>
+      <mat-select formControlName="vesselTypeId">
+        <mat-option *ngFor="let vt of vesselTypes" [value]="vt.id">
+          {{ vt.name }} (Capacidade: {{ vt.capacity }} TEU)
+        </mat-option>
+      </mat-select>
+      <mat-error *ngIf="getError('vesselTypeId')">{{ getError('vesselTypeId') }}</mat-error>
+    </mat-form-field>
+
+    <!-- Operador -->
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Operador</mat-label>
+      <input matInput formControlName="operatorName" />
+      <mat-error *ngIf="getError('operatorName')">{{ getError('operatorName') }}</mat-error>
+    </mat-form-field>
+
+    <!-- Actions -->
+    <div class="actions">
+      <button mat-flat-button color="primary" type="submit" [disabled]="loading">
+        Guardar
+      </button>
+      <button mat-stroked-button type="button" (click)="goBack()">Cancelar</button>
+      <mat-progress-spinner
+        *ngIf="loading"
+        mode="indeterminate"
+        diameter="24"
+      ></mat-progress-spinner>
+    </div>
+  </form>
+</mat-card>
