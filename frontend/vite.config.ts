@@ -6,6 +6,6 @@ export default defineConfig({
   server: {
     port: 4200,
     open: true,
-    historyApiFallback: true, // garante que o F5/reload em /login funciona
+    historyApiFallback: true,
   },
 });

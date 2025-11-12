@@ -4,6 +4,7 @@ import { lastValueFrom } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
+  private API_BASE = 'http://localhost:5001';
   // Tokens
   private _token = signal<string | null>(null);
   private _refreshToken = signal<string | null>(null);
@@ -123,7 +124,7 @@ export class AuthService {
 
     try {
       const response: any = await lastValueFrom(
-        this.http.post('/auth/google/refresh', { refreshToken: token })
+        this.http.post(`${this.API_BASE}/auth/google/refresh`, { refreshToken: token })
       );
 
       this.setToken(
@@ -142,7 +143,7 @@ export class AuthService {
   // Login via Google
   async loginWithGoogle(code: string) {
     const result: any = await lastValueFrom(
-      this.http.post('/auth/google', { code })
+      this.http.post(`${this.API_BASE}/auth/google`, { code })
     );
 
     this.setToken(
