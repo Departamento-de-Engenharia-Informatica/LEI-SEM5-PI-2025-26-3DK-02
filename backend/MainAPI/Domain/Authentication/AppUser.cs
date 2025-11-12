@@ -62,5 +62,7 @@ namespace DDDSample1.Domain.Authentication
 public enum Roles
 {
     Unknown,
-    Admin
+    Admin,
+    PortAuthorityOfficer,
+    ShippingAgentRepresentative
 }
