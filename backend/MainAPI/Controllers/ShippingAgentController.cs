@@ -19,8 +19,7 @@ namespace DDDSample1.Controllers
             _service = service;
         }
 
-
-        // GET all Shipping Agents
+        // ✅ GET all Shipping Agents
         [HttpGet]
         public async Task<ActionResult<IEnumerable<ShippingAgentDto>>> GetAll()
         {
@@ -35,7 +34,7 @@ namespace DDDSample1.Controllers
             }
         }
 
-        // GET Shipping Agent by ID
+        // ✅ GET Shipping Agent by ID
         [HttpGet("{id}")]
         public async Task<ActionResult<ShippingAgentDto>> GetById(Guid id)
         {
@@ -54,8 +53,7 @@ namespace DDDSample1.Controllers
             }
         }
 
-
-        // POST - Register a new Shipping Agent
+        // ✅ POST - Register new Shipping Agent
         [HttpPost("register")]
         public async Task<ActionResult<ShippingAgentDto>> RegisterShippingAgent([FromBody] CreatingShippingAgentDto dto)
         {
@@ -77,7 +75,5 @@ namespace DDDSample1.Controllers
                 return StatusCode(500, new { Message = ex.Message });
             }
         }
-
-        
     }
 }

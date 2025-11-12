@@ -28,13 +28,14 @@ namespace DDDSample1.Domain.ShippingAgents
             if (dto == null)
                 throw new BusinessRuleValidationException("Invalid request data.");
 
-            // Ir buscar os representantes à base de dados
             var representatives = new List<SARep>();
+
+            // ✅ Fetch existing representatives from DB
             foreach (var repId in dto.RepresentativeIds)
             {
                 var rep = await _repRepo.GetByIdAsync(new ShippingAgentRepresentativeId(repId));
                 if (rep == null)
-                    throw new BusinessRuleValidationException($"Invalid representative ID: {repId}");
+                    throw new BusinessRuleValidationException($"Representative ID not found: {repId}");
 
                 representatives.Add(rep);
             }
@@ -73,7 +74,8 @@ namespace DDDSample1.Domain.ShippingAgents
                 agent.AlternativeName,
                 agent.Address,
                 agent.TaxNumber,
-                agent.Representatives.Select(r => r.Email).ToList()
+                agent.Representatives.Select(r => r.Email).ToList(), // assumes Email VO
+                agent.Active
             );
         }
     }
