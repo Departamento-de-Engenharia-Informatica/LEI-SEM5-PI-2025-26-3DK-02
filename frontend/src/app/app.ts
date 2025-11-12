@@ -71,7 +71,7 @@ export class App {
 
     try {
       // Chama apenas o endpoint principal que já faz toda a troca
-      const res = await fetch('https://localhost:5001/auth/google', {
+      const res = await fetch('http://localhost:5001/auth/google', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code })
