@@ -21,6 +21,7 @@ export function setupLighting(scene, layout) {
     scene.add(sun);
     scene.add(sun.target);
 
+    // Descomentar para ver ângulo da luz
     /*const helper = new THREE.DirectionalLightHelper(sun);
     scene.add(helper);*/
 
@@ -37,6 +38,7 @@ export function setupLighting(scene, layout) {
     sun.shadow.camera.bottom = -300;
 
 
+    // Descomentar para ver a box das sombras
   /*const cameraHelper =
     new THREE.CameraHelper(sun.shadow.camera);
   scene.add(cameraHelper);
