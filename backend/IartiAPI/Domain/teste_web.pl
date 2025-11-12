@@ -9,6 +9,7 @@
 % =========================================================
 %  Associação entre URLs e predicados
 % =========================================================
+:- http_handler('/', responde_ola, []).
 :- http_handler('/lapr5', responde_ola, []).
 :- http_handler('/register_user', register_user, []).
 :- http_handler('/send_file_post', send_file_post, []).

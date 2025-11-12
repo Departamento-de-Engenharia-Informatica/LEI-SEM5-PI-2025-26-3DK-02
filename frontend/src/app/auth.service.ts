@@ -110,10 +110,17 @@ export class AuthService {
     this._foto.set(null);
     this._role.set(null);
 
-    if (typeof window !== 'undefined') {
-      localStorage.clear();
-      window.location.href = '/login';
+    if (this.isBrowser) {
+      localStorage.removeItem('accessToken');
+      localStorage.removeItem('refreshToken');
+      localStorage.removeItem('userName');
+      localStorage.removeItem('email');
+      localStorage.removeItem('foto');
+      localStorage.removeItem('role');
     }
+
+
+
   }
 
   // Silent refresh do access token

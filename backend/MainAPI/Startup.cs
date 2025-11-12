@@ -105,18 +105,7 @@ namespace DDDSample1
 
             app.UseHttpsRedirection();
 
- var frontendDistPath = Path.Combine(env.ContentRootPath, "..", "..", "frontend", "dist", "frontend");
-    if (!Directory.Exists(frontendDistPath))
-    {
-        throw new DirectoryNotFoundException($"Angular build folder not found: {frontendDistPath}");
-    }
-
-    app.UseDefaultFiles(); // index.html
-    app.UseStaticFiles(new StaticFileOptions
-    {
-        FileProvider = new PhysicalFileProvider(frontendDistPath),
-        RequestPath = ""
-    });
+ 
             app.UseRouting();
             
             app.UseCors();
