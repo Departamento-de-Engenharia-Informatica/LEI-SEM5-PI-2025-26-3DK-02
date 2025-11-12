@@ -6,17 +6,10 @@
   <component name="ChangeListManager">
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/package.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/app.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/app.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/app.scss" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/app.scss" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/app.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/app.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/three-scene/three-scene.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/three-scene/three-scene.scss" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/three-scene/three-scene.spec.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/three-scene/three-scene.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/assets/Port3D/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/assets/Port3D/index.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/assets/i18n/en.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/assets/i18n/en.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/assets/i18n/pt.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/assets/i18n/pt.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/IartiAPI/Domain/teste_web.pl" beforeDir="false" afterPath="$PROJECT_DIR$/backend/IartiAPI/Domain/teste_web.pl" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Startup.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Startup.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/auth.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/auth.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/server.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/server.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -42,7 +35,7 @@
   <component name="GithubPullRequestsUISettings">{
   &quot;selectedUrlAndAccountId&quot;: {
     &quot;url&quot;: &quot;https://github.com/Departamento-de-Engenharia-Informatica/LEI-SEM5-PI-2025-26-3DK-02.git&quot;,
-    &quot;accountId&quot;: &quot;ac4841da-afff-44b8-8b80-cac2fe1b5bac&quot;
+    &quot;accountId&quot;: &quot;a8c76ecc-0469-4112-92a9-f22cb702020d&quot;
   }
 }</component>
   <component name="HighlightingSettingsPerFile">
@@ -51,11 +44,11 @@
     <setting file="file://$PROJECT_DIR$/backend/IartiAPI/Domain/prolog_connection.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/IartiAPI/Program.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/IartiAPI/Startup.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/AuthController.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/AuthController.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/PhysicalResourceController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/AppUser.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/AppUserId.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/GoogleAuthService.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/GoogleAuthService.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/IAppUserRepository.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Docks/Dock.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Docks/History/DockHistory.cs" root0="SKIP_HIGHLIGHTING" />
@@ -73,9 +66,10 @@
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/VesselVisitNotifications/PersonInfo/PersonInfo.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/VesselVisitNotifications/VesselVisitNotification/VesselVisitNotification.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Infraestructure/Authentication/AppUserRepository.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Program.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Migrations/20251110200953_AddRefreshTokenColumns.Designer.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Migrations/20251110200953_AddRefreshTokenColumns.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Program.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Startup.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="mock://C:/Users/PC/Desktop/LEI-SEM5-PI-2025-26-3DK-02/frontend/src/assets/i18n/en.json" root0="FORCE_HIGHLIGHTING" />
   </component>
   <component name="MetaFilesCheckinStateConfiguration" checkMetaFiles="true" />
   <component name="ProjectColorInfo">{
@@ -86,30 +80,30 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultAutoModeForALLUsers.v1": "true",
-    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
-    "dart.analysis.tool.window.visible": "false",
-    "git-widget-placeholder": "main",
-    "junie.onboarding.icon.badge.shown": "true",
-    "last_opened_file_path": "C:/Users/PC/Desktop/LEI-SEM5-PI-2025-26-3DK-02",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "settings.editor.selected.configurable": "com.github.copilot.settings.completions.CompletionsConfigurable",
-    "show.migrate.to.gradle.popup": "false",
-    "to.speed.mode.migration.done": "true",
-    "ts.external.directory.path": "C:\\Users\\PC\\Desktop\\LEI-SEM5-PI-2025-26-3DK-02\\frontend\\node_modules\\typescript\\lib",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultAutoModeForALLUsers.v1&quot;: &quot;true&quot;,
+    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
+    &quot;dart.analysis.tool.window.visible&quot;: &quot;false&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/PC/Desktop/LEI-SEM5-PI-2025-26-3DK-02&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;com.github.copilot.settings.completions.CompletionsConfigurable&quot;,
+    &quot;show.migrate.to.gradle.popup&quot;: &quot;false&quot;,
+    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;C:\\Users\\henri\\Desktop\\LEI-SEM5-PI-2025-26-3DK-02\\frontend\\node_modules\\typescript\\lib&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
       <recent name="C:\Users\PC\Desktop\LEI-SEM5-PI-2025-26-3DK-02" />
@@ -148,6 +142,8 @@
       <workItem from="1762422326035" duration="2408000" />
       <workItem from="1762425506363" duration="4267000" />
       <workItem from="1762719240357" duration="4022000" />
+      <workItem from="1762939956780" duration="1299000" />
+      <workItem from="1762946387055" duration="2466000" />
     </task>
     <task id="LOCAL-00001" summary="sgrai setup done #102">
       <option name="closed" value="true" />
@@ -229,7 +225,23 @@
       <option name="project" value="LOCAL" />
       <updated>1762791562545</updated>
     </task>
-    <option name="localTasksCounter" value="11" />
+    <task id="LOCAL-00011" summary="tryed to fixe reload problem still not working #98">
+      <option name="closed" value="true" />
+      <created>1762882852254</created>
+      <option name="number" value="00011" />
+      <option name="presentableId" value="LOCAL-00011" />
+      <option name="project" value="LOCAL" />
+      <updated>1762882852254</updated>
+    </task>
+    <task id="LOCAL-00012" summary="finally us 3.2.3 done #98">
+      <option name="closed" value="true" />
+      <created>1762940964117</created>
+      <option name="number" value="00012" />
+      <option name="presentableId" value="LOCAL-00012" />
+      <option name="project" value="LOCAL" />
+      <updated>1762940964117</updated>
+    </task>
+    <option name="localTasksCounter" value="13" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -237,6 +249,34 @@
   </component>
   <component name="UnityCheckinConfiguration" checkUnsavedScenes="true" />
   <component name="UnityProjectConfiguration" hasMinimizedUI="false" />
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="RECENT_FILTERS">
+      <map>
+        <entry key="Branch">
+          <value>
+            <list>
+              <RecentGroup>
+                <option name="FILTER_VALUES">
+                  <option value="origin/main" />
+                </option>
+              </RecentGroup>
+            </list>
+          </value>
+        </entry>
+        <entry key="User">
+          <value>
+            <list>
+              <RecentGroup>
+                <option name="FILTER_VALUES">
+                  <option value="*" />
+                </option>
+              </RecentGroup>
+            </list>
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
     <MESSAGE value="sgrai setup done #102" />
@@ -249,7 +289,9 @@
     <MESSAGE value="Domain model second update nor finished" />
     <MESSAGE value="Domain model clean and updated" />
     <MESSAGE value="final domainmodel" />
-    <option name="LAST_COMMIT_MESSAGE" value="final domainmodel" />
+    <MESSAGE value="tryed to fixe reload problem still not working #98" />
+    <MESSAGE value="finally us 3.2.3 done #98" />
+    <option name="LAST_COMMIT_MESSAGE" value="finally us 3.2.3 done #98" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
