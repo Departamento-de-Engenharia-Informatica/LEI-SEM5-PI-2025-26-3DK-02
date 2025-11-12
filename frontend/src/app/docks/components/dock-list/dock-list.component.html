@@ -64,25 +64,44 @@
       <td mat-cell *matCellDef="let d"> {{ d.stsCranes }} </td>
     </ng-container>
 
-    <ng-container matColumnDef="active">
-      <th mat-header-cell *matHeaderCellDef> Ativa </th>
-      <td mat-cell *matCellDef="let d"> {{ d.active ? 'Sim' : 'Não' }} </td>
-    </ng-container>
+    <!-- Ativa Column -->
+<ng-container matColumnDef="active">
+  <th mat-header-cell *matHeaderCellDef> Ativa </th>
+  <td mat-cell *matCellDef="let d">
+    <span
+      class="status-badge"
+      [ngClass]="{
+        active: d.active,
+        inactive: !d.active
+      }"
+    >
+      {{ d.active ? 'Sim' : 'Não' }}
+    </span>
+  </td>
+</ng-container>
 
-    <ng-container matColumnDef="actions">
-      <th mat-header-cell *matHeaderCellDef> Ações </th>
-      <td mat-cell *matCellDef="let d">
-        <button mat-icon-button (click)="goEdit(d.id)" matTooltip="Editar">
-          <mat-icon>edit</mat-icon>
-        </button>
-        <button mat-icon-button (click)="toggleStatus(d.id)" [matTooltip]="d.active ? 'Desativar' : 'Ativar'">
-          <mat-icon>{{ d.active ? 'toggle_on' : 'toggle_off' }}</mat-icon>
-        </button>
-        <button mat-icon-button color="warn" (click)="deleteDock(d.id, d.name)" matTooltip="Eliminar">
-          <mat-icon>delete</mat-icon>
-        </button>
-      </td>
-    </ng-container>
+<!-- Actions -->
+<ng-container matColumnDef="actions">
+  <th mat-header-cell *matHeaderCellDef> Ações </th>
+  <td mat-cell *matCellDef="let d">
+    <button mat-icon-button class="edit-btn" (click)="goEdit(d.id)" matTooltip="Editar">
+      <mat-icon>edit</mat-icon>
+    </button>
+    <button
+      mat-icon-button
+      class="toggle-btn"
+      [ngClass]="{ off: !d.active }"
+      (click)="toggleStatus(d.id)"
+      [matTooltip]="d.active ? 'Desativar' : 'Ativar'"
+    >
+      <mat-icon>{{ d.active ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+    </button>
+    <button mat-icon-button class="delete-btn" color="warn" (click)="deleteDock(d.id, d.name)" matTooltip="Eliminar">
+      <mat-icon>delete</mat-icon>
+    </button>
+  </td>
+</ng-container>
+
 
     <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
     <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
