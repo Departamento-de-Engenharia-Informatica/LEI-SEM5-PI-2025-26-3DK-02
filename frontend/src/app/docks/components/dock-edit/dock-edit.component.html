@@ -2,19 +2,21 @@
   <mat-card-title>Editar Doca</mat-card-title>
 
   <form [formGroup]="form" (ngSubmit)="submit()">
-    <!-- Reutiliza os mesmos campos do create -->
+    <!-- Nome -->
     <mat-form-field appearance="outline" class="full">
       <mat-label>Nome</mat-label>
       <input matInput formControlName="name" />
       <mat-error *ngIf="getError('name')">{{ getError('name') }}</mat-error>
     </mat-form-field>
 
+    <!-- Localização -->
     <mat-form-field appearance="outline" class="full">
       <mat-label>Localização</mat-label>
       <input matInput formControlName="location" />
       <mat-error *ngIf="getError('location')">{{ getError('location') }}</mat-error>
     </mat-form-field>
 
+    <!-- Dimensões -->
     <div class="row">
       <mat-form-field appearance="outline">
         <mat-label>Comprimento</mat-label>
@@ -35,16 +37,40 @@
       </mat-form-field>
     </div>
 
+    <!-- STS Cranes -->
     <mat-form-field appearance="outline" class="full">
       <mat-label>STS Cranes</mat-label>
-      <input matInput type="number" formControlName="STSCranes" />
-      <mat-error *ngIf="getError('STSCranes')">{{ getError('STSCranes') }}</mat-error>
+      <input matInput type="number" formControlName="stsCranes" />
+      <mat-error *ngIf="getError('stsCranes')">{{ getError('stsCranes') }}</mat-error>
     </mat-form-field>
 
+    <!-- Tipos de Navio -->
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Tipos de Navio</mat-label>
+      <mat-select formControlName="vesselTypes" multiple>
+        <mat-option *ngFor="let vt of vesselTypes" [value]="vt.id">
+          {{ vt.name }} ({{ vt.capacity }} TEU)
+        </mat-option>
+      </mat-select>
+      <mat-hint>Selecione um ou mais tipos de navio</mat-hint>
+    </mat-form-field>
+
+    <!-- Chips (selecionados) -->
+    <div class="chips-container" *ngIf="form.get('vesselTypes')?.value?.length">
+      <mat-chip-listbox>
+        <mat-chip-option
+          *ngFor="let id of form.get('vesselTypes')?.value"
+          [removable]="true"
+          (removed)="removeVesselType(id)">
+          {{ getVesselTypeName(id) }}
+          <mat-icon matChipRemove>cancel</mat-icon>
+        </mat-chip-option>
+      </mat-chip-listbox>
+    </div>
+
+    <!-- Ações -->
     <div class="actions">
       <button mat-flat-button color="primary" type="submit" [disabled]="loading">Guardar</button>
       <button mat-stroked-button (click)="goBack()" type="button">Cancelar</button>
       <mat-progress-spinner *ngIf="loading" mode="indeterminate" diameter="24"></mat-progress-spinner>
     </div>
-  </form>
-</mat-card>

@@ -7,3 +7,16 @@
   .row { display: flex; gap: 12px; }
   .actions { display:flex; gap:12px; align-items:center; margin-top:12px; }
 }
+
+.chips-container {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+mat-chip {
+  background: #e3f2fd;
+  color: #0d47a1;
+}
+
