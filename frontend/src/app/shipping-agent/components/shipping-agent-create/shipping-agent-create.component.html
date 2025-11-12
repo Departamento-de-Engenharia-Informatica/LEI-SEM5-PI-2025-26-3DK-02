@@ -1,0 +1,58 @@
+<mat-card class="agent-card">
+  <mat-card-title>Register New Shipping Agent</mat-card-title>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Legal Name</mat-label>
+      <input matInput formControlName="legalName" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Alternative Name</mat-label>
+      <input matInput formControlName="alternativeName" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Address</mat-label>
+      <input matInput formControlName="address" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Tax Number</mat-label>
+      <input matInput formControlName="taxNumber" />
+    </mat-form-field>
+
+    <div formArrayName="representativeIds">
+      <h3>Representatives</h3>
+
+      <div *ngFor="let control of representativeIds.controls; let i = index" class="rep-row">
+        <mat-form-field appearance="outline" class="full">
+          <mat-label>Select Representative by Citizen ID</mat-label>
+          <mat-select [formControlName]="i">
+            <mat-option *ngFor="let rep of representatives" [value]="rep.id">
+              {{ rep.citizenId }} — {{ rep.name }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <button
+          mat-icon-button
+          color="warn"
+          type="button"
+          *ngIf="representativeIds.length > 1"
+          (click)="removeRepresentativeField(i)">
+          <mat-icon>remove_circle</mat-icon>
+        </button>
+      </div>
+
+      <button mat-stroked-button color="accent" type="button" (click)="addRepresentativeField()">
+        <mat-icon>add</mat-icon> Add Representative
+      </button>
+    </div>
+
+    <div class="actions">
+      <button mat-flat-button color="primary" type="submit">Register</button>
+      <button mat-stroked-button type="button" (click)="goBack()">Cancel</button>
+    </div>
+  </form>
+</mat-card>
