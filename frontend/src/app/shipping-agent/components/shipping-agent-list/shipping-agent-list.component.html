@@ -1,78 +1,81 @@
-<div class="shipping-agent-list-container">
-  <!-- Header Row -->
-  <div class="header-row">
-    <div class="left-group">
-      <button mat-flat-button color="primary" class="add-btn" routerLink="/shipping-agents/create">
-        + Register Shipping Agent
+<div class="agents-container">
+  <div class="actions">
+    <button mat-flat-button color="primary" (click)="goCreate()">+ Novo Agente</button>
+
+    <mat-form-field appearance="outline" class="filter-type">
+      <mat-label>Filtrar por</mat-label>
+      <mat-select [value]="filterType()" (selectionChange)="filterType.set($event.value)">
+        <mat-option value="all">Todos</mat-option>
+        <mat-option value="legalName">Nome Legal</mat-option>
+        <mat-option value="alternativeName">Nome Alternativo</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="search">
+      <mat-label>Pesquisar</mat-label>
+      <input
+        matInput
+        [value]="filter()"
+        (input)="filter.set($event.target.value || '')"
+        placeholder="Digite para pesquisar..."
+      />
+      <button mat-icon-button matSuffix *ngIf="filter()" (click)="filter.set('')">
+        <mat-icon>close</mat-icon>
       </button>
-
-      <!-- Filters beside the button -->
-      <div class="filters">
-        <mat-form-field appearance="outline" class="filter-field">
-          <mat-label>Filter by</mat-label>
-          <mat-select [(value)]="filterType" (selectionChange)="applyFilter()">
-            <mat-option value="all">All</mat-option>
-            <mat-option value="legalName">Legal Name</mat-option>
-            <mat-option value="alternativeName">Alternative Name</mat-option>
-            <mat-option value="taxNumber">Tax Number</mat-option>
-            <mat-option value="representative">Representative Email</mat-option>
-          </mat-select>
-        </mat-form-field>
-
-        <mat-form-field appearance="outline" class="search-field">
-          <mat-label>Search</mat-label>
-          <input
-            matInput
-            [(ngModel)]="searchQuery"
-            placeholder="Search agents..."
-            (keyup)="applyFilter()" />
-        </mat-form-field>
-      </div>
-    </div>
+    </mat-form-field>
   </div>
 
-  <!-- Table -->
-  <table mat-table [dataSource]="filteredAgents" class="mat-elevation-z1">
-    <!-- Legal Name -->
+  <mat-progress-spinner *ngIf="loading()" mode="indeterminate"></mat-progress-spinner>
+
+  <table mat-table [dataSource]="filteredAgents()" class="mat-elevation-z2" *ngIf="!loading()">
     <ng-container matColumnDef="legalName">
-      <th mat-header-cell *matHeaderCellDef> Legal Name </th>
+      <th mat-header-cell *matHeaderCellDef> Nome Legal </th>
       <td mat-cell *matCellDef="let a"> {{ a.legalName }} </td>
     </ng-container>
 
-    <!-- Alternative Name -->
     <ng-container matColumnDef="alternativeName">
-      <th mat-header-cell *matHeaderCellDef> Alternative Name </th>
-      <td mat-cell *matCellDef="let a"> {{ a.alternativeName }} </td>
+      <th mat-header-cell *matHeaderCellDef> Nome Alternativo </th>
+      <td mat-cell *matCellDef="let a"> {{ a.alternativeName || '-' }} </td>
     </ng-container>
 
-    <!-- Address -->
     <ng-container matColumnDef="address">
-      <th mat-header-cell *matHeaderCellDef> Address </th>
+      <th mat-header-cell *matHeaderCellDef> Endereço </th>
       <td mat-cell *matCellDef="let a"> {{ a.address }} </td>
     </ng-container>
 
-    <!-- Tax Number -->
     <ng-container matColumnDef="taxNumber">
-      <th mat-header-cell *matHeaderCellDef> Tax Number </th>
+      <th mat-header-cell *matHeaderCellDef> NIF </th>
       <td mat-cell *matCellDef="let a"> {{ a.taxNumber }} </td>
     </ng-container>
 
-    <!-- Representatives Column -->
-    <ng-container matColumnDef="representatives">
-      <th mat-header-cell *matHeaderCellDef> Representative Emails </th>
+    <ng-container matColumnDef="emails">
+      <th mat-header-cell *matHeaderCellDef> Emails Representantes </th>
       <td mat-cell *matCellDef="let a">
-        <div *ngIf="getEmails(a).length; else noReps">
-          <div *ngFor="let email of getEmails(a)" class="rep-badge">
+        <ng-container *ngIf="a.representativeEmails?.length > 0; else noEmails">
+          <div class="email-chip" *ngFor="let email of a.representativeEmails">
             {{ email }}
           </div>
-        </div>
-        <ng-template #noReps>
-          <span class="no-reps">— None —</span>
+        </ng-container>
+        <ng-template #noEmails>
+          <span class="no-email">—</span>
         </ng-template>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="active">
+      <th mat-header-cell *matHeaderCellDef> Ativo </th>
+      <td mat-cell *matCellDef="let a">
+        <span class="status-badge" [ngClass]="{ active: a.active, inactive: !a.active }">
+          {{ a.active ? 'Sim' : 'Não' }}
+        </span>
       </td>
     </ng-container>
 
     <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
     <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
   </table>
+
+  <div *ngIf="!loading() && filteredAgents().length === 0" class="empty">
+    <p>Nenhum agente encontrado.</p>
+  </div>
 </div>

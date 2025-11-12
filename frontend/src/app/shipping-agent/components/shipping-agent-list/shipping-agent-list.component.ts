@@ -1,84 +1,72 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatTableModule } from '@angular/material/table';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
-import { MatInputModule } from '@angular/material/input';
+import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
+import { MaterialModule } from '../../../../shared/material.module';
+import { FeedbackService } from '../../../../shared/services/feedback.service';
+import { ConfirmDialogComponent } from '../../../../shared/confirm-dialog/confirm-dialog.component';
 import { ShippingAgentService, ShippingAgentDto } from '../../services/shippingg-agent.service';
-import { ShippingAgentRepresentativeService, ShippingAgentRepresentativeDto } from '../../../shipping-agent-representaive/shipping-agent-representative.service';
 
 @Component({
   selector: 'app-shipping-agent-list',
   standalone: true,
-  imports: [
-    CommonModule,
-    RouterModule,
-    MatTableModule,
-    MatButtonModule,
-    MatIconModule,
-    MatFormFieldModule,
-    MatSelectModule,
-    MatInputModule,
-    FormsModule
-  ],
+  imports: [CommonModule, FormsModule, MaterialModule],
   templateUrl: './shipping-agent-list.component.html',
   styleUrls: ['./shipping-agent-list.component.scss']
 })
 export class ShippingAgentListComponent implements OnInit {
+  displayedColumns = ['legalName', 'alternativeName', 'address', 'taxNumber', 'emails', 'active'];
   agents: ShippingAgentDto[] = [];
-  filteredAgents: ShippingAgentDto[] = [];
-  representatives: ShippingAgentRepresentativeDto[] = [];
-  displayedColumns = ['legalName', 'alternativeName', 'address', 'taxNumber', 'representatives'];
-  filterType = 'all';
-  searchQuery = '';
 
-  constructor(
-    private agentService: ShippingAgentService,
-    private repService: ShippingAgentRepresentativeService
-  ) {}
+  loading = signal(false);
+  filter = signal('');
+  filterType = signal<'all' | 'legalName' | 'alternativeName'>('all');
+
+  private service = inject(ShippingAgentService);
+  private feedback = inject(FeedbackService);
+  private router = inject(Router);
+  private dialog = inject(MatDialog);
 
   ngOnInit(): void {
-    this.agentService.getAll().subscribe({
-      next: (agents) => {
-        this.agents = agents;
+    this.load();
+  }
 
-        this.repService.getAll().subscribe({
-          next: (reps) => {
-            this.representatives = reps;
-            this.filteredAgents = this.agents;
-          },
-          error: (err) => console.error('Error loading representatives:', err)
-        });
+  load(): void {
+    this.loading.set(true);
+    this.service.getAll().subscribe({
+      next: (res) => {
+        this.agents = res;
+        this.loading.set(false);
       },
-      error: (err) => console.error('Error loading agents:', err)
-    });
-  }
-
-  getEmails(agent: ShippingAgentDto): string[] {
-    return this.representatives
-      .filter(r => agent.representativeIds?.includes(r.id || ''))
-      .map(r => r.email);
-  }
-
-  applyFilter(): void {
-    const q = this.searchQuery.toLowerCase();
-    this.filteredAgents = this.agents.filter(a => {
-      if (this.filterType === 'legalName') return a.legalName?.toLowerCase().includes(q);
-      if (this.filterType === 'alternativeName') return a.alternativeName?.toLowerCase().includes(q);
-      if (this.filterType === 'taxNumber') return a.taxNumber?.toLowerCase().includes(q);
-      if (this.filterType === 'representative') {
-        const emails = this.getEmails(a).join(' ').toLowerCase();
-        return emails.includes(q);
+      error: (err) => {
+        this.feedback.showError(err, 'Erro ao carregar agentes.');
+        this.loading.set(false);
       }
-      return (
-        a.legalName?.toLowerCase().includes(q) ||
-        a.alternativeName?.toLowerCase().includes(q) ||
-        a.taxNumber?.toLowerCase().includes(q)
-      );
     });
   }
+
+  filteredAgents(): ShippingAgentDto[] {
+    const q = this.filter().trim().toLowerCase();
+    if (!q) return this.agents;
+
+    switch (this.filterType()) {
+      case 'legalName':
+        return this.agents.filter(a => a.legalName.toLowerCase().includes(q));
+      case 'alternativeName':
+        return this.agents.filter(a => a.alternativeName.toLowerCase().includes(q));
+      default:
+        return this.agents.filter(a =>
+          a.legalName.toLowerCase().includes(q) ||
+          a.alternativeName.toLowerCase().includes(q) ||
+          a.taxNumber.toLowerCase().includes(q)
+        );
+    }
+  }
+
+  goCreate() {
+    this.router.navigate(['/shipping-agents/create']);
+  }
+
+
 }
