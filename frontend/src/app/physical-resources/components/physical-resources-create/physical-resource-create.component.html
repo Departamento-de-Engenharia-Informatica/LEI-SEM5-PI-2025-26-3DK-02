@@ -1,0 +1,58 @@
+<mat-card class="resource-card">
+  <mat-card-title>Register New Physical Resource</mat-card-title>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Code</mat-label>
+      <input matInput formControlName="code" placeholder="e.g. CRN001" />
+      <mat-error *ngIf="form.get('code')?.hasError('required')">Code is required.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Description</mat-label>
+      <input matInput formControlName="description" />
+      <mat-error *ngIf="form.get('description')?.hasError('required')">Description is required.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Type</mat-label>
+          <mat-select formControlName="type">
+            <mat-option *ngFor="let t of resourceTypes" [value]="t.value">{{ t.label }}</mat-option>
+          </mat-select>
+      <mat-error *ngIf="form.get('type')?.hasError('required')">Select a resource type.</mat-error>
+    </mat-form-field>
+
+
+
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Operational Capacity</mat-label>
+      <input matInput type="number" formControlName="operationalCapacity" />
+      <mat-error *ngIf="form.get('operationalCapacity')?.hasError('required')">
+        Capacity is required.
+      </mat-error>
+      <mat-error *ngIf="form.get('operationalCapacity')?.hasError('min')">
+        Must be greater than zero.
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Assigned Area</mat-label>
+      <input matInput formControlName="assignedAreaId" placeholder="e.g. Dock A, Yard B" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Setup Time (minutes)</mat-label>
+      <input matInput type="number" formControlName="setupTimeMinutes" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Qualification Requirements</mat-label>
+      <input matInput formControlName="requiredQualifications" placeholder="Separate with commas" />
+    </mat-form-field>
+
+    <div class="actions">
+      <button mat-flat-button color="primary" type="submit">Register</button>
+      <button mat-stroked-button type="button" (click)="cancel()">Cancel</button>
+    </div>
+  </form>
+</mat-card>

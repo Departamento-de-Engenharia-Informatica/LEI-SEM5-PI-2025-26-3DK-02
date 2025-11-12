@@ -1,0 +1,34 @@
+.resources-container {
+  padding: 1rem;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.filter-type,
+.search {
+  min-width: 220px;
+}
+
+.empty {
+  text-align: center;
+  color: #777;
+  font-style: italic;
+}
+
+.status-active {
+  color: #2e7d32;
+  font-weight: 600;
+}
+.status-inactive {
+  color: #c62828;
+  font-weight: 600;
+}
+.status-maintenance {
+  color: #f9a825;
+  font-weight: 600;
+}
