@@ -64,6 +64,10 @@ export class App {
     return this.authService.role;
   }
 
+  get status(): string | null {
+    return this.authService.status;
+  }
+
   async handleGoogleCallback() {
     const params = new URLSearchParams(window.location.search);
     const code = params.get('code');
@@ -91,7 +95,8 @@ export class App {
         data.name,
         data.email,
         data.foto,
-        data.role
+        data.role,
+        data.status
       );
 
       // Limpa query string do URL
