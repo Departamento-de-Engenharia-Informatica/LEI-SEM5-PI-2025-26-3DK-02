@@ -66,7 +66,7 @@ namespace DDDSample1.Controllers
             }
         }
 
-        // 🔹 Listar todos os utilizadores
+        //  Listar todos os utilizadores
         [HttpGet("users")]
         public async Task<IActionResult> GetAllUsers()
         {
@@ -80,7 +80,7 @@ namespace DDDSample1.Controllers
             }));
         }
 
-        // 🔹 Atualizar papel (role)
+        // Atualizar papel (role)
         [HttpPut("users/{email}/role")]
         public async Task<IActionResult> UpdateRole(string email, [FromBody] UpdateRoleDTO dto)
         {
@@ -94,7 +94,7 @@ namespace DDDSample1.Controllers
             return Ok(new { message = $"Role updated to {dto.Role} for {email}" });
         }
 
-        // 🔹 Ativar utilizador
+        // Ativar utilizador
         [HttpPut("users/{email}/activate")]
         public async Task<IActionResult> ActivateUser(string email)
         {
@@ -108,7 +108,7 @@ namespace DDDSample1.Controllers
             return Ok(new { message = $"User {email} activated." });
         }
 
-        // 🔹 Obter dados do utilizador (manténs este)
+        // Obter dados do utilizador (manténs este)
         [HttpPost("user")]
         public async Task<IActionResult> GetUser([FromBody] TokenRequest request)
         {
@@ -135,7 +135,7 @@ namespace DDDSample1.Controllers
             }
         }
 
-        // 🔹 Refresh dos tokens
+        // Refresh dos tokens
         [HttpPost("refresh")]
         public async Task<IActionResult> Refresh([FromBody] RefreshRequest request)
         {

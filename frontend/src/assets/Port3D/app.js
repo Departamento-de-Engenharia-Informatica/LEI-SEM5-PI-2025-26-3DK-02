@@ -7,6 +7,7 @@ import { addWarehouse } from './warehouse.js';
 import { addYard } from './yard.js';
 import { addWater, addAsphalt } from './ground.js';
 import { setupLighting } from './lighting.js';
+import { addVessel } from './vessel.js';
 
 const container = document.getElementById('viewport');
 const ctx = createScene(container);
@@ -38,3 +39,6 @@ ctx.start();
 
 // 8) Iluminação
 setupLighting(ctx.scene, layout);
+
+// 9) Vessels
+layout.vessels.forEach(v => addVessel(ctx.scene, v));
