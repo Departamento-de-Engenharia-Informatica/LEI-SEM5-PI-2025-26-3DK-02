@@ -1,0 +1,23 @@
+<header class="main-header">
+  <nav class="cabecalho-nav left-menu">
+    <a routerLink="/home">INÍCIO</a>
+    <a routerLink="/about">SOBRE</a>
+    <a routerLink="/team">EQUIPA</a>
+  </nav>
+
+  <div class="lang-switch">
+    <span>PT | EN</span>
+  </div>
+
+  <div *ngIf="name" class="user-header-box" (click)="toggleDropdown()">
+    <img [src]="foto || 'assets/default-user.png'" alt="user" class="avatar">
+    <span>{{ name }}</span>
+    <span class="arrow">▼</span>
+
+    <div *ngIf="dropdownOpen" class="dropdown">
+      <p class="role">{{ role }}</p>
+      <a (click)="goToDashboard()">PAINEL DE CONTROLO</a>
+      <a (click)="logout()">SAIR</a>
+    </div>
+  </div>
+</header>
