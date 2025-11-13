@@ -1,0 +1,25 @@
+<div class="dashboard">
+  <h2>Painel de Controlo</h2>
+
+  <div *ngIf="role === 'PortAuthorityOfficer'">
+    <h3>Gestão Portuária</h3>
+    <p>• Aprovar/rejeitar notificações de visita</p>
+    <p>• Gerir docks e áreas de armazenamento</p>
+  </div>
+
+  <div *ngIf="role === 'ShippingAgentRepresentative'">
+    <h3>Agente de Navio</h3>
+    <p>• Criar/submeter notificações de visita</p>
+    <p>• Consultar estado das notificações</p>
+  </div>
+
+  <div *ngIf="role === 'LogisticsOperator'">
+    <h3>Operações Logísticas</h3>
+    <p>• Gerir recursos físicos e qualificações</p>
+  </div>
+
+  <div *ngIf="role === 'Admin'">
+    <h3>Administração</h3>
+    <p>• Gestão global do sistema e utilizadores</p>
+  </div>
+</div>
