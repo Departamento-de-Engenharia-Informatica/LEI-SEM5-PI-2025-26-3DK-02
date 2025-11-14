@@ -1,18 +1,22 @@
 using Microsoft.AspNetCore.Mvc;
 using IartiAPI.Domain;
+using System.Net.Http;
 using System.Text.Json;
-using System.Threading.Tasks; 
+using System.Threading.Tasks;
 
 namespace IartiAPI.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class prologController : ControllerBase
+    public class PrologController : ControllerBase
     {
         private readonly prolog_connection _prologConnection;
-        public prologController(prolog_connection prologConnection)
+        private readonly HttpClient _httpClient;
+
+        public PrologController(prolog_connection prologConnection, IHttpClientFactory httpClientFactory)
         {
             _prologConnection = prologConnection;
+            _httpClient = httpClientFactory.CreateClient();
         }
 
         [HttpPost("compute")]
@@ -20,6 +24,32 @@ namespace IartiAPI.Controllers
         {
             var result = await _prologConnection.ProcessJsonAsync(userNumber);
             return Ok(result.RootElement);
+        }
+        
+        [HttpGet("shortest_delay")]
+        public async Task<IActionResult> GetShortestDelay([FromQuery] string date)
+        {
+            if (string.IsNullOrWhiteSpace(date))
+                return BadRequest(new { error = "O parâmetro 'date' é obrigatório" });
+
+            string prologUrl = $"http://localhost:5208/shortest_delay?date={date}&format=json";
+
+            try
+            {
+                var response = await _httpClient.GetAsync(prologUrl);
+
+                if (!response.IsSuccessStatusCode)
+                    return StatusCode((int)response.StatusCode, new { error = "Falha ao contactar Prolog" });
+
+                var jsonString = await response.Content.ReadAsStringAsync();
+                var jsonDoc = JsonDocument.Parse(jsonString);
+
+                return Ok(jsonDoc.RootElement);
+            }
+            catch (HttpRequestException e)
+            {
+                return StatusCode(500, new { error = $"Erro ao contactar Prolog: {e.Message}" });
+            }
         }
     }
 }

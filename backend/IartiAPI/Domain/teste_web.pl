@@ -104,7 +104,7 @@ shortest_delay_endpoint(Request) :-
     ;
         % Se houver vessels, continua o cálculo normal
         retractall(vessel(_,_,_,_,_)),
-        maplist(assertz, Vessels),
+        assert_all_vessels(Vessels),
         obtain_seq_shortest(SeqBetter, Delay),
         ( Format = json ->
             build_json_response(Date, Delay, SeqBetter, JsonResp),
@@ -116,11 +116,22 @@ shortest_delay_endpoint(Request) :-
         )
     ).
 
+assert_all_vessels([]).
+assert_all_vessels([V|Vs]) :-
+    assertz(V),
+    assert_all_vessels(Vs).
+    
 % =========================================================
 % JSON / conversão
 % =========================================================
 build_json_response(Date, TotalDelay, SeqTriplets, json([date=Date, totalDelay=TotalDelay, schedule=Schedule])) :-
-    maplist(triplet_to_json, SeqTriplets, Schedule).
+    triplets_to_json_list(SeqTriplets, Schedule).
+    
+% Converte lista de triplets para lista JSON
+triplets_to_json_list([], []).
+triplets_to_json_list([(V, TIn, TEnd)|Rest], [J|JsonRest]) :-
+    triplet_to_json((V,TIn,TEnd), J),
+    triplets_to_json_list(Rest, JsonRest).
 
 triplet_to_json((V, TIn, TEnd), json([vessel=V, startTime=TIn, endTime=TEnd])).
 
@@ -134,10 +145,15 @@ get_approved_vessels(DateStr, Vessels) :-
         Vessels = []   % Se a API retornar vazio, devolve lista vazia
     ;
         include(is_for_date(DateStr), JsonList, Filtered),
-        maplist(dict_to_vessels, Filtered, VesselLists),
+        dicts_to_vessels(Filtered, VesselLists),
         flatten(VesselLists, Vessels)
     ).
 
+dicts_to_vessels([], []).
+dicts_to_vessels([Dict|Rest], [Vessels|RestVessels]) :-
+    dict_to_vessels(Dict, Vessels),
+    dicts_to_vessels(Rest, RestVessels).
+    
 is_for_date(DateStr, Dict) :-
     get_dict(eta, Dict, Arrival),
     sub_atom(Arrival, 0, 10, _, ArrivalDate),
@@ -148,23 +164,46 @@ dict_to_vessels(Dict, Vessels) :-
     get_dict(etd, Dict, ETDAtom),
     % AT = hora do ETA
     sub_string(ETAAtom, 11, 2, _, ATs), atom_number(ATs, AT),
-    % DT = diferença em horas entre ETA e ETD
+    % DT = tempo em horas desde o início do dia
     parse_datetime_to_hours(ETAAtom, ETDAtom, DT),
     % UT e LT
     get_dict(containersInfo, Dict, Containers),
-    ( member(C, Containers), get_dict(type, C, 1) -> get_dict(time, C, UT) ; UT = 1 ),
-    ( member(C2, Containers), get_dict(type, C2, 0) -> get_dict(time, C2, LT) ; LT = 1 ),
+    ( member(C, Containers), get_dict(type, C, 1) -> get_dict(time, C, UT) ; UT = 0 ),
+    ( member(C2, Containers), get_dict(type, C2, 0) -> get_dict(time, C2, LT) ; LT = 0 ),
     % VesselsDto
     get_dict(vesselsDto, Dict, VList),
-    maplist(vessel_from_vesselDto(AT, DT, UT, LT), VList, Vessels).
-
-vessel_from_vesselDto(AT, DT, UT, LT, VesselDto, vessel(Name, AT, DT, UT, LT)) :-
+    vesselsdto_to_vessels(AT, DT, UT, LT, VList, Vessels).
+    
+vesselsdto_to_vessels(_, _, _, _, [], []).
+vesselsdto_to_vessels(AT, DT, UT, LT, [VDto|Rest], [vessel(Name, AT, DT, UT, LT)|VesselsRest]) :-
+    vessel_from_vesselDto(AT, DT, UT, LT, VDto, Name),
+    vesselsdto_to_vessels(AT, DT, UT, LT, Rest, VesselsRest).
+    
+vessel_from_vesselDto(_, _, _, _, VesselDto, Name) :-
     get_dict(name, VesselDto, N),
-    (N \= '' -> Name = N ; Name = 'Unknown').
+    ( N = '' -> Name = 'Unknown' ; Name = N ).
 
 % Calcula diferença entre ETA e ETD em horas
-parse_datetime_to_hours(ETAAtom, ETDAtom, Hours) :-
-    parse_time(ETAAtom, _, ETADate),
-    parse_time(ETDAtom, _, ETDDate),
-    Diff is ETDDate - ETADate,
-    Hours is round(Diff / 3600). 
+parse_datetime_to_hours(ETAAtom, ETDAtom, DT) :-
+    % Extrair ano, mês e dia do ETA
+    sub_string(ETAAtom, 0, 4, _, ETA_YearS), atom_number(ETA_YearS, ETA_Year),
+    sub_string(ETAAtom, 5, 2, _, ETA_MonthS), atom_number(ETA_MonthS, ETA_Month),
+    sub_string(ETAAtom, 8, 2, _, ETA_DayS), atom_number(ETA_DayS, ETA_Day),
+    
+    % Extrair ano, mês, dia e hora do ETD
+    sub_string(ETDAtom, 0, 4, _, ETD_YearS), atom_number(ETD_YearS, ETD_Year),
+    sub_string(ETDAtom, 5, 2, _, ETD_MonthS), atom_number(ETD_MonthS, ETD_Month),
+    sub_string(ETDAtom, 8, 2, _, ETD_DayS), atom_number(ETD_DayS, ETD_Day),
+    sub_string(ETDAtom, 11, 2, _, ETD_HourS), atom_number(ETD_HourS, ETD_Hour),
+    
+    % Converter datas para dias absolutos desde ano 0 (aproximado)
+    date_to_days(ETA_Year, ETA_Month, ETA_Day, ETA_Days),
+    date_to_days(ETD_Year, ETD_Month, ETD_Day, ETD_Days),
+    
+    % DT = diferença em horas desde meia noite do dia de saida
+    DaysDiff is ETD_Days - ETA_Days,
+    DT is DaysDiff * 24 + ETD_Hour.
+    
+% Converte uma data para número aproximado de dias desde ano 0
+date_to_days(Year, Month, Day, Days) :-
+    Days is Year * 365 + Month * 30 + Day. 

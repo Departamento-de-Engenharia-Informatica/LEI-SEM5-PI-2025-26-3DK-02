@@ -569,6 +569,9 @@ namespace DDDSample1.Domain.VesselVisitNotifications
         
         private VesselVisitNotificationDto ToDTO(VesselVisitNotification vvn)
         {
+            var approvedDockId = vvn.DecisionLogs
+                .FirstOrDefault(dl => dl.Decision == "Approved")?.Reason ?? "Dock não definido";
+            
             return new VesselVisitNotificationDto
             {
                 Id = vvn.Id?.AsString() ?? string.Empty,
@@ -620,7 +623,8 @@ namespace DDDSample1.Domain.VesselVisitNotifications
                 ShippingAgentRepresentativeId = vvn.Representative?.Id?.AsString() ?? string.Empty,
                 DangerousCargo = vvn.DangerousCargo,
                 SpecialInstructions = vvn.SpecialInstructions ?? string.Empty,
-                Status = vvn.Status ?? string.Empty
+                Status = vvn.Status ?? string.Empty,
+                AssignedDockId = vvn.Status == "Approved" ? approvedDockId : string.Empty
             };
         }
     }

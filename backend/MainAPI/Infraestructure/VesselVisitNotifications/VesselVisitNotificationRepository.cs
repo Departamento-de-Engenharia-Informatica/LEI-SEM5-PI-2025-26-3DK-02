@@ -26,6 +26,7 @@ namespace DDDSample1.Infrastructure.VesselVisitNotifications
                 .Include(vvn => vvn.vessels)
                 .ThenInclude(v => v.Type)
                 .ThenInclude(t => t.AllowDocks)
+                .Include(v => v.DecisionLogs)
                 
                 .ToListAsync();
         }
@@ -39,6 +40,7 @@ namespace DDDSample1.Infrastructure.VesselVisitNotifications
                 .Include(v => v.Representative)
                 .Include(v => v.vessels)
                 .ThenInclude(v => v.Type)
+                .Include(v => v.DecisionLogs)
                 .FirstOrDefaultAsync(v => v.Id == id);
         }
     }

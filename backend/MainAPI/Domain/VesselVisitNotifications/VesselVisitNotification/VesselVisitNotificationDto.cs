@@ -19,6 +19,7 @@ namespace DDDSample1.Domain.VesselVisitNotifications
         public string ShippingAgentRepresentativeId { get; set; }
 
         public List<VesselDto> VesselsDto { get; set; } = new List<VesselDto>();
+        public string AssignedDockId { get; set; }
 
         public VesselVisitNotificationDto() { }
 
@@ -33,7 +34,7 @@ namespace DDDSample1.Domain.VesselVisitNotifications
             bool dangerousCargo,
             string specialInstructions,
             string shippingAgentRepresentativeId,
-            List<VesselDto> vesselsDto)
+            List<VesselDto> vesselsDto, string assignedDockId)
         {
             this.ETA = ETA;
             this.ETD = ETD;
@@ -46,6 +47,7 @@ namespace DDDSample1.Domain.VesselVisitNotifications
             this.SpecialInstructions = specialInstructions;
             this.ShippingAgentRepresentativeId = shippingAgentRepresentativeId;
             this.VesselsDto = vesselsDto ?? new List<VesselDto>();
+            this.AssignedDockId = assignedDockId;
         }
     }
 
@@ -61,5 +63,6 @@ namespace DDDSample1.Domain.VesselVisitNotifications
         public string SpecialInstructions { get; set; }
         public string ShippingAgentRepresentativeId { get; set; }
         public List<VesselDto> VesselsDto { get; set; } = new List<VesselDto>();
+        public string AssignedDockId { get; set; }
     }
 }

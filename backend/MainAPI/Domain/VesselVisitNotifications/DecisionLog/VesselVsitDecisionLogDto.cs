@@ -7,12 +7,13 @@ namespace DDDSample1.Domain.VesselVisitNotifications
         public string OfficerId { get; set; }
         public string AssignedDock { get; set; }
         
-        public string Decision => "Approved";
+        public string Decision { get; set; } 
         
         public ApproveVesselVisitNotificationDTO(string officerId, string assignedDock)
         {
             OfficerId = officerId;
             AssignedDock = assignedDock;
+            Decision = "Approved";
         }
     }
 
@@ -22,12 +23,13 @@ namespace DDDSample1.Domain.VesselVisitNotifications
         public string OfficerId { get; set; }
         public string Reason { get; set; }
         
-        public string Decision => "Rejected";
+        public string Decision { get; set; }
 
         public RejectVesselVisitNotificationDTO(string officerId, string reason)
         {
             OfficerId = officerId;
             Reason = reason;
+            Decision = "Rejected";
         }
     }
 }
