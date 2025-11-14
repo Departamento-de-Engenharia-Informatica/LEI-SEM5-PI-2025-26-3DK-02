@@ -7,6 +7,7 @@
 :- use_module(library(http/http_json)).
 :- use_module(library(http/http_client)).
 :- use_module(library(http/json)).
+:- use_module(library(http/http_cors)).
 
 % =========================================================
 %  Consultar 
@@ -26,7 +27,7 @@
 :- http_handler('/register_user', register_user, []).
 :- http_handler('/send_file_post', send_file_post, []).
 :- http_handler('/processa_json', processa_json, []).
-:- http_handler('/shortest_delay', shortest_delay_handler, [method(get)]).
+:- http_handler('/shortest_delay', shortest_delay_endpoint, [method(get)]).
 
 % =========================================================
 %  Inicialização do servidor HTTP
@@ -86,34 +87,23 @@ processa_json(Request) :-
 % Endpoint shortest delay
 % =========================================================
 shortest_delay_endpoint(Request) :-
+    cors_enable(Request, [methods([get])]),
     % Ler query parameter "date" (YYYY-MM-DD)
     http_parameters(Request,
-        [ date(Date, [optional(true), default('2025-11-14')]),
-          format(Format, [optional(true), default(text), oneof([json,text])])
-        ]),
+         [ date(Date, [optional(true), default('2025-11-14')])
+         ]),
     % Buscar vessels aprovados
     get_approved_vessels(Date, Vessels),
     ( Vessels = [] ->
         % Se não houver vessels, responder com mensagem de erro
-        ( Format = json ->
-            reply_json(_{error: 'No approved vessels for the requested date'}, [json_object(dict)])
-        ;
-            format('Content-type: text/plain~n~n'),
-            format('No approved vessels for the requested date (~w).~n', [Date])
-        )
+        reply_json(_{error: 'No approved vessels for the requested date'}, [json_object(dict)])
     ;
         % Se houver vessels, continua o cálculo normal
         retractall(vessel(_,_,_,_,_)),
         assert_all_vessels(Vessels),
         obtain_seq_shortest(SeqBetter, Delay),
-        ( Format = json ->
-            build_json_response(Date, Delay, SeqBetter, JsonResp),
-            reply_json(JsonResp, [json_object(dict)])
-        ;
-            format('Content-type: text/plain~n~n'),
-            format('Target Date: ~w~nTotal Delay: ~w~n', [Date, Delay]),
-            print_summary_table(SeqBetter)
-        )
+        build_json_response(Date, Delay, SeqBetter, JsonResp),
+        reply_json(JsonResp, [json_object(dict)])
     ).
 
 assert_all_vessels([]).
@@ -140,14 +130,16 @@ triplet_to_json((V, TIn, TEnd), json([vessel=V, startTime=TIn, endTime=TEnd])).
 % =========================================================
 get_approved_vessels(DateStr, Vessels) :-
     API_URL = 'http://localhost:5000/api/VesselVisitNotifications/status/Approved',
-    http_get(API_URL, JsonList, [json_object(dict)]),
-    ( JsonList = [] ->
-        Vessels = []   % Se a API retornar vazio, devolve lista vazia
-    ;
-        include(is_for_date(DateStr), JsonList, Filtered),
-        dicts_to_vessels(Filtered, VesselLists),
-        flatten(VesselLists, Vessels)
-    ).
+        catch(
+            http_get(API_URL, JsonResp, [json_object(dict)]),
+            _E,
+            JsonResp = _{}),
+        (   is_list(JsonResp) 
+        ->  include(is_for_date(DateStr), JsonResp, Filtered),
+            dicts_to_vessels(Filtered, VesselLists),
+            flatten(VesselLists, Vessels)
+        ;   Vessels = []
+        ).
 
 dicts_to_vessels([], []).
 dicts_to_vessels([Dict|Rest], [Vessels|RestVessels]) :-
