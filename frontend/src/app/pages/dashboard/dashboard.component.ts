@@ -1,5 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { AuthService } from '../../services/auth.service';
+import { CommonModule } from '@angular/common';
+import { RouterModule, RouterOutlet } from '@angular/router';
 
 interface MenuItem {
   label: string;
@@ -8,6 +10,8 @@ interface MenuItem {
 }
 
 @Component({
+  standalone: true,
+  imports: [CommonModule,RouterOutlet,RouterModule],
   selector: 'app-dashboard',
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss']
