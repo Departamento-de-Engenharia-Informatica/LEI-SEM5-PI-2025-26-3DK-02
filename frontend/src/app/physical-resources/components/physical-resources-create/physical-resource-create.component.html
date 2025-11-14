@@ -36,9 +36,14 @@
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="full">
-      <mat-label>Assigned Area</mat-label>
-      <input matInput formControlName="assignedAreaId" placeholder="e.g. Dock A, Yard B" />
-    </mat-form-field>
+      <mat-label>Assigned Storage Area</mat-label>
+      <mat-select formControlName="assignedAreaId">
+      <mat-option value="">No Area Assigned</mat-option>
+      <mat-option *ngFor="let area of storageAreas" [value]="area.id">
+      {{ area.code }} — {{ area.description }}
+      </mat-option>
+      </mat-select>
+      </mat-form-field>
 
     <mat-form-field appearance="outline" class="full">
       <mat-label>Setup Time (minutes)</mat-label>

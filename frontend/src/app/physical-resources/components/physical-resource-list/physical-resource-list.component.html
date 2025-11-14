@@ -30,72 +30,92 @@
   <mat-progress-spinner *ngIf="loading()" mode="indeterminate"></mat-progress-spinner>
 
   <table mat-table [dataSource]="filteredResources()" class="mat-elevation-z2" *ngIf="!loading()">
-    <!-- Code -->
-    <ng-container matColumnDef="code">
-      <th mat-header-cell *matHeaderCellDef> Código </th>
-      <td mat-cell *matCellDef="let r">{{ r.code }}</td>
-    </ng-container>
 
-    <!-- Description -->
-    <ng-container matColumnDef="description">
-      <th mat-header-cell *matHeaderCellDef> Descrição </th>
-      <td mat-cell *matCellDef="let r">{{ r.description }}</td>
-    </ng-container>
+  <!-- Code -->
+  <ng-container matColumnDef="code">
+    <th mat-header-cell *matHeaderCellDef> Código </th>
+    <td mat-cell *matCellDef="let r">{{ r.code }}</td>
+  </ng-container>
 
-    <!-- Type -->
-    <ng-container matColumnDef="type">
-      <th mat-header-cell *matHeaderCellDef> Tipo </th>
-      <td mat-cell *matCellDef="let r">{{ r.type }}</td>
-    </ng-container>
+  <!-- Description -->
+  <ng-container matColumnDef="description">
+    <th mat-header-cell *matHeaderCellDef> Descrição </th>
+    <td mat-cell *matCellDef="let r">{{ r.description }}</td>
+  </ng-container>
 
-    <!-- Capacity -->
-    <ng-container matColumnDef="operationalCapacity">
-      <th mat-header-cell *matHeaderCellDef> Capacidade </th>
-      <td mat-cell *matCellDef="let r">{{ r.operationalCapacity }}</td>
-    </ng-container>
+  <!-- Type -->
+  <ng-container matColumnDef="type">
+    <th mat-header-cell *matHeaderCellDef> Tipo </th>
+    <td mat-cell *matCellDef="let r">{{ r.type }}</td>
+  </ng-container>
 
-    <!-- Status -->
-    <ng-container matColumnDef="status">
-      <th mat-header-cell *matHeaderCellDef> Estado </th>
-      <td mat-cell *matCellDef="let r">
-        <span [ngClass]="{
-            'status-active': r.status === 'Active',
-            'status-inactive': r.status === 'Inactive',
-            'status-maintenance': r.status === 'UnderMaintenance'
-          }">
-          {{ r.status === 'Active' ? 'Ativo' : r.status === 'Inactive' ? 'Inativo' : 'Em Manutenção' }}
+  <!-- Capacity -->
+  <ng-container matColumnDef="operationalCapacity">
+    <th mat-header-cell *matHeaderCellDef> Capacidade </th>
+    <td mat-cell *matCellDef="let r">{{ r.operationalCapacity }}</td>
+  </ng-container>
+
+  <!-- Setup Time -->
+  <ng-container matColumnDef="setupTimeMinutes">
+    <th mat-header-cell *matHeaderCellDef> Setup (min) </th>
+    <td mat-cell *matCellDef="let r">
+      {{ r.setupTimeMinutes ?? '—' }}
+    </td>
+  </ng-container>
+
+  <!-- Required Qualifications -->
+  <ng-container matColumnDef="requiredQualifications">
+    <th mat-header-cell *matHeaderCellDef> Qualificações </th>
+    <td mat-cell *matCellDef="let r">
+      <ng-container *ngIf="r.requiredQualifications?.length; else noQuals">
+        <span *ngFor="let q of r.requiredQualifications; let i = index">
+          {{ q }}<span *ngIf="i < r.requiredQualifications.length - 1">, </span>
         </span>
-      </td>
-    </ng-container>
+      </ng-container>
 
-    <!-- Assigned Area -->
-    <ng-container matColumnDef="assignedAreaId">
-      <th mat-header-cell *matHeaderCellDef> Área </th>
-      <td mat-cell *matCellDef="let r">{{ r.assignedAreaId || '—' }}</td>
-    </ng-container>
+      <ng-template #noQuals>
+        —
+      </ng-template>
+    </td>
+  </ng-container>
 
-    <!-- Actions -->
-    <ng-container matColumnDef="actions">
-      <th mat-header-cell *matHeaderCellDef> Ações </th>
-      <td mat-cell *matCellDef="let r">
-        <button mat-icon-button (click)="goEdit(r.id)" matTooltip="Editar">
-          <mat-icon>edit</mat-icon>
-        </button>
+  <!-- Status -->
+  <ng-container matColumnDef="status">
+    <th mat-header-cell *matHeaderCellDef> Estado </th>
+    <td mat-cell *matCellDef="let r">
+      <span [ngClass]="{
+          'status-active': r.status === 'Active',
+          'status-inactive': r.status === 'Inactive',
+          'status-maintenance': r.status === 'UnderMaintenance'
+        }">
+        {{ r.status === 'Active' ? 'Ativo' : r.status === 'Inactive' ? 'Inativo' : 'Em Manutenção' }}
+      </span>
+    </td>
+  </ng-container>
 
-        <button
-          mat-icon-button
-          (click)="toggleStatus(r)"
-          [matTooltip]="r.status === 'Active' ? 'Desativar' : 'Ativar'">
-          <mat-icon>{{ r.status === 'Active' ? 'toggle_on' : 'toggle_off' }}</mat-icon>
-        </button>
-      </td>
-    </ng-container>
+  <!-- Assigned Area -->
+  <ng-container matColumnDef="assignedAreaId">
+    <th mat-header-cell *matHeaderCellDef> Área </th>
+    <td mat-cell *matCellDef="let r">{{ r.assignedAreaId || '—' }}</td>
+  </ng-container>
 
-    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-  </table>
+  <!-- Actions -->
+  <ng-container matColumnDef="actions">
+    <th mat-header-cell *matHeaderCellDef> Ações </th>
+    <td mat-cell *matCellDef="let r">
+      <button mat-icon-button (click)="goEdit(r.id)" matTooltip="Editar">
+        <mat-icon>edit</mat-icon>
+      </button>
 
-  <div *ngIf="!loading() && filteredResources().length === 0" class="empty">
-    <p>Nenhum recurso corresponde à pesquisa.</p>
-  </div>
-</div>
+      <button
+        mat-icon-button
+        (click)="toggleStatus(r)"
+        [matTooltip]="r.status === 'Active' ? 'Desativar' : 'Ativar'">
+        <mat-icon>{{ r.status === 'Active' ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+      </button>
+    </td>
+  </ng-container>
+
+  <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+  <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+</table>

@@ -9,6 +9,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { PhysicalResourceService, CreatingPhysicalResourceDto } from '../../services/physical-resources.services';
+import { StorageAreaService, StorageAreaDTO } from '../../../storage-area/services/storage-area.service';
+
 
 @Component({
   selector: 'app-physical-resource-create',
@@ -27,6 +29,7 @@ import { PhysicalResourceService, CreatingPhysicalResourceDto } from '../../serv
   styleUrls: ['./physical-resource-create.component.scss']
 })
 export class PhysicalResourceCreateComponent {
+  storageAreas: StorageAreaDTO[] = [];
   form: FormGroup;
   resourceTypes = [
   { label: 'Crane (Fixed)', value: 'Crane' },
@@ -39,7 +42,8 @@ export class PhysicalResourceCreateComponent {
     private fb: FormBuilder,
     private service: PhysicalResourceService,
     private router: Router,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private storageService: StorageAreaService,
   ) {
     this.form = this.fb.group({
       code: ['', [Validators.required, Validators.pattern(/^[A-Za-z0-9-]+$/)]],
@@ -86,4 +90,11 @@ export class PhysicalResourceCreateComponent {
   cancel(): void {
     this.router.navigate(['/physical-resources']);
   }
+
+  ngOnInit(): void {
+  this.storageService.getAll().subscribe({
+    next: (res) => (this.storageAreas = res),
+    error: (err) => console.error('Failed to load storage areas', err)
+  });
+}
 }

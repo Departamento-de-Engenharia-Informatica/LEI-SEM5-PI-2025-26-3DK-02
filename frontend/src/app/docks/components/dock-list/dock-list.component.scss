@@ -40,4 +40,13 @@
     color: rgba(0, 0, 0, 0.6);
     font-style: italic;
   }
+
+  .status-active {
+    color: #2e7d32;
+    font-weight: 600;
+  }
+  .status-inactive {
+    color: #c62828;
+    font-weight: 600;
+  }
 }

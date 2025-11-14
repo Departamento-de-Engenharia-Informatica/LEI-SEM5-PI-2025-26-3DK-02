@@ -6,7 +6,9 @@ import { MatDialog } from '@angular/material/dialog';
 import { MaterialModule } from '../../../shared/material.module';
 import { FeedbackService } from '../../../shared/services/feedback.service';
 import { ConfirmDialogComponent } from '../../../shared/confirm-dialog/confirm-dialog.component';
+
 import { StorageAreaService, StorageAreaDTO } from '../services/storage-area.service';
+import { DockService, DockDTO } from '../../docks/services/dock.service'; 
 
 @Component({
   selector: 'app-storage-area-list',
@@ -16,6 +18,10 @@ import { StorageAreaService, StorageAreaDTO } from '../services/storage-area.ser
   styleUrls: ['./storage-area-list.component.scss']
 })
 export class StorageAreaListComponent implements OnInit {
+
+  docks: DockDTO[] = [];
+  areas: StorageAreaDTO[] = [];
+
   displayedColumns = [
     'code',
     'description',
@@ -24,11 +30,10 @@ export class StorageAreaListComponent implements OnInit {
     'maxCapacityTEU',
     'currentOccupancyTEU',
     'portScope',
+    'servedDocks',
     'active',
     'actions'
   ];
-
-  areas: StorageAreaDTO[] = [];
 
   loading = signal(false);
   filter = signal('');
@@ -38,12 +43,25 @@ export class StorageAreaListComponent implements OnInit {
   private feedback = inject(FeedbackService);
   private router = inject(Router);
   private dialog = inject(MatDialog);
+  private dockService = inject(DockService);
 
   ngOnInit(): void {
-    this.load();
+    this.loadDocks(() => this.loadAreas());
   }
 
-  load(): void {
+  /** Load docks first (needed to display dock names) */
+  loadDocks(onComplete?: () => void): void {
+    this.dockService.getAll().subscribe({
+      next: (res) => {
+        this.docks = res;
+        if (onComplete) onComplete();
+      },
+      error: (err) => console.error('Failed to load docks', err)
+    });
+  }
+
+  /** Load storage areas after docks */
+  loadAreas(): void {
     this.loading.set(true);
     this.storageService.getAll().subscribe({
       next: (res) => {
@@ -57,6 +75,7 @@ export class StorageAreaListComponent implements OnInit {
     });
   }
 
+  /** Filtering logic */
   filteredAreas(): StorageAreaDTO[] {
     const q = this.filter().trim().toLowerCase();
     if (!q) return this.areas;
@@ -77,19 +96,25 @@ export class StorageAreaListComponent implements OnInit {
     }
   }
 
+  /** Convert dockId → dockName for display */
+  getDockName(id: string): string {
+    const d = this.docks.find(x => x.id === id);
+    return d ? d.name : id;
+  }
+
   goCreate() {
     this.router.navigate(['/storage-areas/create']);
   }
 
   goEdit(id: string) {
-    this.router.navigate(['/storage-areas/edit', id]);
+    this.router.navigate(['/storage-areas/edit', id ]);
   }
 
   toggleActive(id: string) {
     this.storageService.inactivate(id).subscribe({
       next: () => {
         this.feedback.showSuccess('Estado da área alterado com sucesso.');
-        this.load();
+        this.loadAreas();
       },
       error: (err) => this.feedback.showError(err, 'Erro ao alterar o estado da área.')
     });
@@ -106,10 +131,11 @@ export class StorageAreaListComponent implements OnInit {
 
     dialogRef.afterClosed().subscribe(result => {
       if (!result) return;
+
       this.storageService.delete(id).subscribe({
         next: () => {
           this.feedback.showSuccess(`Área "${code}" eliminada com sucesso.`);
-          this.load();
+          this.loadAreas();
         },
         error: (err) => this.feedback.showError(err, 'Erro ao eliminar a área.')
       });

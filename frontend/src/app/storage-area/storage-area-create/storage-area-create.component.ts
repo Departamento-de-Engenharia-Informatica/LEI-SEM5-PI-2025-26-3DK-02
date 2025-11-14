@@ -7,6 +7,7 @@ import { FeedbackService } from '../../../shared/services/feedback.service';
 import { DockService, DockDTO } from '../../docks/services/dock.service';
 import { StorageAreaService, CreatingStorageAreaDTO } from '../services/storage-area.service';
 
+
 @Component({
   selector: 'app-storage-area-create',
   standalone: true,

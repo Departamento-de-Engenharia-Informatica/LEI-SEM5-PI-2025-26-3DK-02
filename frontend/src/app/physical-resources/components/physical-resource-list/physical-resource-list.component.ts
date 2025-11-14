@@ -7,6 +7,8 @@ import { MaterialModule } from '../../../../shared/material.module';
 import { PhysicalResourceService, PhysicalResourceDto } from '../../services/physical-resources.services';
 import { FeedbackService } from '../../../../shared/services/feedback.service';
 import { ConfirmDialogComponent } from '../../../../../src/shared/confirm-dialog/confirm-dialog.component';
+import { StorageAreaService, StorageAreaDTO } from '../../../storage-area/services/storage-area.service';
+
 
 @Component({
   selector: 'app-physical-resource-list',
@@ -16,15 +18,19 @@ import { ConfirmDialogComponent } from '../../../../../src/shared/confirm-dialog
   styleUrls: ['./physical-resource-list.component.scss']
 })
 export class PhysicalResourceListComponent implements OnInit {
+  storageAreas: StorageAreaDTO[] = [];
   displayedColumns = [
-    'code',
-    'description',
-    'type',
-    'operationalCapacity',
-    'status',
-    'assignedAreaId',
-    'actions'
-  ];
+  'code',
+  'description',
+  'type',
+  'operationalCapacity',
+  'setupTimeMinutes',
+  'requiredQualifications',
+  'status',
+  'assignedAreaId',
+  'actions'
+];
+
 
   resources: PhysicalResourceDto[] = [];
   loading = signal(false);
@@ -35,25 +41,48 @@ export class PhysicalResourceListComponent implements OnInit {
   private feedback = inject(FeedbackService);
   private router = inject(Router);
   private dialog = inject(MatDialog);
+  private storageService = inject(StorageAreaService);
+
 
   ngOnInit(): void {
-    this.load();
-  }
+  this.loading.set(true);
 
-  /** Load all physical resources */
+  // Load storage areas first
+  this.storageService.getAll().subscribe({
+    next: (areas) => {
+      this.storageAreas = areas;
+      this.load(); // Now load resources
+    },
+    error: (err) => {
+      console.error(err);
+      this.feedback.showError(err, 'Erro ao carregar áreas de armazenamento.');
+      this.loading.set(false);
+    }
+  });
+}
+
+
   load(): void {
-    this.loading.set(true);
-    this.service.getAll().subscribe({
-      next: (res) => {
-        this.resources = res;
-        this.loading.set(false);
-      },
-      error: (err) => {
-        this.feedback.showError(err, 'Erro ao carregar recursos físicos.');
-        this.loading.set(false);
-      }
-    });
-  }
+  this.service.getAll().subscribe({
+    next: (res) => {
+      // Convert assignedAreaId (ID) → code
+      this.resources = res.map(r => {
+        const area = this.storageAreas.find(a => a.id === r.assignedAreaId);
+        return {
+          ...r,
+          assignedAreaId: area ? area.code : ''   // Replace value
+        };
+      });
+
+      this.loading.set(false);
+    },
+    error: (err) => {
+      this.feedback.showError(err, 'Erro ao carregar recursos físicos.');
+      this.loading.set(false);
+    }
+  });
+}
+
 
   /** Filtered resources for display */
   filteredResources(): PhysicalResourceDto[] {

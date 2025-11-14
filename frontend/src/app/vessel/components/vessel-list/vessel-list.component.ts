@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, NgZone, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { VesselService, VesselDto } from '../../services/vessel.service';
 import { RouterModule } from '@angular/router';
@@ -33,38 +33,54 @@ export class VesselListComponent implements OnInit {
   vessels: VesselDto[] = [];
   filteredVessels: VesselDto[] = [];
   vesselTypes: VesselTypeDTO[] = [];
-  
+
   displayedColumns = ['imo', 'name', 'vesselType', 'operatorName', 'actions'];
   filterType = 'all';
   searchQuery = '';
 
   constructor(
     private vesselService: VesselService,
-    private vesselTypeService: VesselTypeService
+    private vesselTypeService: VesselTypeService,
+    private zone: NgZone,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
-  combineLatest([
-    this.vesselTypeService.getAll(),
-    this.vesselService.getAll()
-  ]).subscribe({
-    next: ([types, vessels]) => {
-      this.vesselTypes = types;
-      this.vessels = vessels.map(v => ({
-        ...v,
-        vesselTypeName: types.find(t => t.id === v.vesselTypeId)?.name || 'Unknown'
-      }));
-    }
-  });
-}
+    combineLatest([
+      this.vesselTypeService.getAll(),
+      this.vesselService.getAll()
+    ]).subscribe({
+      next: ([types, vessels]) => {
+        this.vesselTypes = types;
+
+        const mapped = vessels.map(v => ({
+          ...v,
+          vesselTypeName: types.find(t => t.id === v.vesselTypeId)?.name || 'Unknown'
+        }));
+
+        // FIX: prevent ExpressionChangedAfterItHasBeenCheckedError
+        this.zone.run(() => {
+          this.vessels = mapped;
+          this.applyFilter();
+          this.cdr.detectChanges();
+        });
+      }
+    });
+  }
 
   applyFilter(): void {
-    const q = this.searchQuery.toLowerCase();
+    const q = this.searchQuery.toLowerCase().trim();
+
+    if (!q) {
+      this.filteredVessels = [...this.vessels];
+      return;
+    }
 
     this.filteredVessels = this.vessels.filter(v => {
       if (this.filterType === 'imo') return v.imo?.toLowerCase().includes(q);
       if (this.filterType === 'name') return v.name?.toLowerCase().includes(q);
       if (this.filterType === 'operatorName') return v.operatorName?.toLowerCase().includes(q);
+
       return (
         v.imo?.toLowerCase().includes(q) ||
         v.name?.toLowerCase().includes(q) ||
