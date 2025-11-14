@@ -16,6 +16,7 @@ export class AuthService {
   private _email = signal<string | null>(null);
   private _foto = signal<string | null>(null);
   private _role = signal<string | null>(null);
+  private _status = signal<string | null>(null);
 
   constructor(@Inject(PLATFORM_ID) platformId: Object,private http: HttpClient) {
     this.isBrowser = isPlatformBrowser(platformId);
@@ -28,6 +29,7 @@ export class AuthService {
       const email = localStorage.getItem('email');
       const foto = localStorage.getItem('foto');
       const role = localStorage.getItem('role');
+      const status = localStorage.getItem('status');
 
 
       this._token.set(token);
@@ -36,6 +38,7 @@ export class AuthService {
       this._email.set(email || null);
       this._foto.set(foto || null);
       this._role.set(role || null);
+      this._status.set(status || null);
 
 
     }
@@ -49,7 +52,8 @@ export class AuthService {
     userName: string | null,
     email: string | null,
     foto: string | null,
-    role: string | null
+    role: string | null,
+    status: string | null
   ) {
     this._token.set(token);
     this._refreshToken.set(refreshToken);
@@ -57,6 +61,7 @@ export class AuthService {
     this._email.set(email);
     this._foto.set(foto);
     this._role.set(role);
+    this._status.set(status);
 
     // Persistência
     if (this.isBrowser) {
@@ -66,6 +71,7 @@ export class AuthService {
       localStorage.setItem('email', email || '');
       localStorage.setItem('foto', foto || '');
       localStorage.setItem('role', role || '');
+      localStorage.setItem('status', status || '');
     }
   }
 
@@ -101,6 +107,10 @@ export class AuthService {
     return this._role();
   }
 
+  get status(): string | null {
+    return this._status();
+  }
+
   // Logout
   logout() {
     this._token.set(null);
@@ -109,6 +119,7 @@ export class AuthService {
     this._email.set(null);
     this._foto.set(null);
     this._role.set(null);
+    this._status.set(null);
 
     if (this.isBrowser) {
       localStorage.removeItem('accessToken');
@@ -117,6 +128,7 @@ export class AuthService {
       localStorage.removeItem('email');
       localStorage.removeItem('foto');
       localStorage.removeItem('role');
+      localStorage.removeItem('status');
     }
 
 
@@ -139,7 +151,9 @@ export class AuthService {
         this._userName(),
         this._email(),
         this._foto(),
-        this._role()
+        this._role(),
+        this._status()
+
       );
     } catch (err) {
       this.logout(); // força logout se refresh falhar
@@ -158,7 +172,8 @@ export class AuthService {
       result.name,
       result.email,
       result.foto,
-      result.role
+      result.role,
+      result.status
     );
 
     return result;

@@ -1,8 +1,8 @@
-// Controllers/AuthController.cs
-using System.Threading.Tasks;
-using DDDSample1.Domain.Authentication;
-using Microsoft.AspNetCore.Mvc;
 using System;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
+using DDDSample1.Domain.Authentication;
 
 namespace DDDSample1.Controllers
 {
@@ -11,10 +11,12 @@ namespace DDDSample1.Controllers
     public class AuthController : ControllerBase
     {
         private readonly GoogleAuthService _googleAuthService;
+        private readonly IAppUserRepository _userRepository;
 
-        public AuthController(GoogleAuthService googleAuthService)
+        public AuthController(GoogleAuthService googleAuthService, IAppUserRepository userRepository)
         {
             _googleAuthService = googleAuthService;
+            _userRepository = userRepository;
         }
 
         [HttpPost]
@@ -25,50 +27,88 @@ namespace DDDSample1.Controllers
 
             try
             {
-                // Troca code do Google por tokens
                 var tokenData = await _googleAuthService.ExchangeCodeForToken(request.Code);
-
                 if (tokenData == null || string.IsNullOrEmpty(tokenData.IdToken))
                     return BadRequest(new { error = "Failed to get IdToken from Google" });
 
-                // Obtém o utilizador na base de dados
                 var user = await _googleAuthService.GetUser(tokenData);
                 if (user == null)
                     return NotFound(new { error = "User not found" });
 
-                // Gera access e refresh tokens internos
+                // Se o utilizador ainda estiver desativado, não deixar entrar
+                if (user.status == "deactivated")
+                    return Unauthorized(new { error = "Account is deactivated. Please contact admin." });
+
+                // Gera tokens internos
                 var accessToken = _googleAuthService.GenerateAccessToken(user);
                 var refreshToken = _googleAuthService.GenerateRefreshToken();
 
-                // Guarda refresh token no utilizador
                 user.RefreshToken = refreshToken;
                 user.RefreshTokenExpiry = DateTime.UtcNow.AddDays(7);
                 await _googleAuthService.UpdateUserAsync(user);
 
-                // Retorna tokens e info do user
                 return Ok(new
                 {
-                    idToken = tokenData.IdToken,      // <-- necessário para frontend
+                    idToken = tokenData.IdToken,
                     access_token = accessToken,
                     refresh_token = refreshToken,
                     email = user.GetEmail().AsString(),
                     name = user.GetName(),
                     role = user.GetRole().ToString(),
-                    foto = user.GetFoto()
+                    foto = user.GetFoto(),
+                    status = user.status
                 });
             }
             catch (Exception ex)
             {
-                // Mostra o erro completo no console do backend
                 Console.WriteLine("ExchangeCode error: " + ex.ToString());
-
-                // Retorna também no response para debug
                 return StatusCode(500, new { error = "Error exchanging code for token", details = ex.Message });
-            
             }
         }
 
-        
+        //  Listar todos os utilizadores
+        [HttpGet("users")]
+        public async Task<IActionResult> GetAllUsers()
+        {
+            var users = await _userRepository.GetAllAsync();
+            return Ok(users.Select(u => new
+            {
+                email = u.GetEmail().AsString(),
+                name = u.GetName(),
+                role = u.GetRole().ToString(),
+                status = u.status
+            }));
+        }
+
+        // Atualizar papel (role)
+        [HttpPut("users/{email}/role")]
+        public async Task<IActionResult> UpdateRole(string email, [FromBody] UpdateRoleDTO dto)
+        {
+            var user = await _userRepository.GetByIdAsync(new AppUserId(email));
+            if (user == null)
+                return NotFound(new { error = "User not found" });
+
+            user.SetRole(dto.Role);
+            await _userRepository.UpdateAsync(user);
+
+            return Ok(new { message = $"Role updated to {dto.Role} for {email}" });
+        }
+
+        // Ativar utilizador
+        [HttpPut("users/{email}/activate")]
+        public async Task<IActionResult> ActivateUser(string email)
+        {
+            var user = await _userRepository.GetByIdAsync(new AppUserId(email));
+            if (user == null)
+                return NotFound(new { error = "User not found" });
+
+            user.Activate();
+            await _userRepository.UpdateAsync(user);
+
+            return Ok(new { message = $"User {email} activated." });
+        }
+
+        // Obter dados do utilizador (manténs este)
         [HttpPost("user")]
         public async Task<IActionResult> GetUser([FromBody] TokenRequest request)
         {
@@ -77,11 +117,7 @@ namespace DDDSample1.Controllers
 
             try
             {
-                var tokenResponse = new TokenResponse
-                {
-                    IdToken = request.IdToken
-                };
-
+                var tokenResponse = new TokenResponse { IdToken = request.IdToken };
                 var user = await _googleAuthService.GetUser(tokenResponse);
 
                 return Ok(new
@@ -89,15 +125,17 @@ namespace DDDSample1.Controllers
                     email = user.GetEmail().AsString(),
                     name = user.GetName(),
                     foto = user.GetFoto(),
-                    role = user.GetRole().ToString()
+                    role = user.GetRole().ToString(),
+                    status = user.status
                 });
             }
-            catch (System.Exception ex)
+            catch
             {
                 return NotFound(new { error = "User not found" });
             }
         }
-        
+
+        // Refresh dos tokens
         [HttpPost("refresh")]
         public async Task<IActionResult> Refresh([FromBody] RefreshRequest request)
         {
@@ -122,22 +160,26 @@ namespace DDDSample1.Controllers
                 refresh_token = newRefreshToken
             });
         }
-        
-        
     }
 
+    // DTOs auxiliares
     public class AuthCodeRequest
     {
         public string Code { get; set; } = "";
     }
-    
+
     public class TokenRequest
     {
         public string IdToken { get; set; } = "";
     }
-    
+
     public class RefreshRequest
     {
         public string RefreshToken { get; set; } = "";
+    }
+
+    public class UpdateRoleDTO
+    {
+        public Roles Role { get; set; }
     }
 }

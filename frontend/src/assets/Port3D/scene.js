@@ -12,17 +12,11 @@ export function createScene(dom) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setSize(dom.clientWidth, dom.clientHeight);
+  renderer.shadowMap.enabled = true;
   dom.appendChild(renderer.domElement);
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
-
-  // Luzes
-  scene.add(new THREE.AmbientLight(0xffffff, 0.6));
-  const dir = new THREE.DirectionalLight(0xffffff, 1);
-  dir.position.set(80, 100, 40);
-  dir.castShadow = true;
-  scene.add(dir);
 
   const onResize = () => {
     camera.aspect = dom.clientWidth / dom.clientHeight;

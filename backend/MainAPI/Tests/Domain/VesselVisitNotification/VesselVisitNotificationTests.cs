@@ -56,7 +56,7 @@ namespace DDDNetCore.Tests.Domain.VesselVisitNotifications
                 new Container("TGHU7654321", CargoType.Reefer, "Frozen Fish", 2, 4, 5)
             };
 
-            return new CargoManifest(type, containers, vvn);
+            return new CargoManifest(type, containers, vvn, 0);
         }
 
         // === TESTS ===

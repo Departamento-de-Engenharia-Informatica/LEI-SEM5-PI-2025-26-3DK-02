@@ -1,0 +1,13 @@
+<div class="dashboard">
+  <!-- Top Menu -->
+  <nav class="top-menu">
+    <a *ngFor="let item of visibleMenu" [routerLink]="item.route" routerLinkActive="active">
+      {{ item.label }}
+    </a>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="dashboard-content">
+    <router-outlet></router-outlet>
+  </div>
+</div>

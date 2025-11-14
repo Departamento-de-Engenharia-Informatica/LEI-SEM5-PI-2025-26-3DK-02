@@ -64,6 +64,10 @@ export class App {
     return this.authService.role;
   }
 
+  get status(): string | null {
+    return this.authService.status;
+  }
+
   async handleGoogleCallback() {
     const params = new URLSearchParams(window.location.search);
     const code = params.get('code');
@@ -71,7 +75,7 @@ export class App {
 
     try {
       // Chama apenas o endpoint principal que já faz toda a troca
-      const res = await fetch('https://localhost:5001/auth/google', {
+      const res = await fetch('http://localhost:5001/auth/google', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code })
@@ -91,7 +95,8 @@ export class App {
         data.name,
         data.email,
         data.foto,
-        data.role
+        data.role,
+        data.status
       );
 
       // Limpa query string do URL

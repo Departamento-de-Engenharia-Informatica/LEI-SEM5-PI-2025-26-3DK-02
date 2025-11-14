@@ -35,5 +35,8 @@ function makeContainer() {
   const colors = [0xe5a50a, 0xef476f, 0x06d6a0, 0x118ab2, 0xffa69e];
   const mat = new THREE.MeshStandardMaterial({ color: colors[Math.floor(Math.random() * colors.length)] });
   const geo = new THREE.BoxGeometry(CONTAINER.L, CONTAINER.H, CONTAINER.W);
-  return new THREE.Mesh(geo, mat);
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
 }

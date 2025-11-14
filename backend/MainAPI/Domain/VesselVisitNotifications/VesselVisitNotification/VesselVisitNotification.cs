@@ -29,8 +29,6 @@ namespace DDDSample1.Domain.VesselVisitNotifications
         public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
 
         public List<Vessel> vessels { get; private set; } = new List<Vessel>();
-
-
         
         public int maxCargoManifests = 2;
 

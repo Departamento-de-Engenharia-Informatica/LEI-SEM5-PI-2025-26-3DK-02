@@ -1,0 +1,103 @@
+using Microsoft.AspNetCore.Mvc;
+using DDDSample1.Infrastructure.Vessels;
+using DDDSample1.Infrastructure.Docks;
+using DDDSample1.Infrastructure.StorageAreas;
+using DDDSample1.Infrastructure.VesselTypes;
+using DDDSample1.Infrastructure.VesselVisitNotifications;
+using DDDSample1.Domain.Vessels;
+using DDDSample1.Domain.Docks;
+using DDDSample1.Domain.StorageArea;
+using DDDSample1.Domain.VesselTypes;
+using DDDSample1.Domain.VesselVisitNotifications;
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+
+[ApiController]
+[Route("api/[controller]")]
+public class Port3DController : ControllerBase
+{
+    private readonly IVesselVisitNotificationRepository _vesselRepo;
+    private readonly IDockRepository _dockRepo;
+    private readonly IStorageAreaRepository _storageRepo;
+    private readonly IVesselTypeRepository _vesselTypeRepo;
+
+    public Port3DController(
+        IVesselVisitNotificationRepository vesselRepo,
+        IDockRepository dockRepo,
+        IStorageAreaRepository storageRepo,
+        IVesselTypeRepository vesselTypeRepo)
+    {
+        _vesselRepo = vesselRepo;
+        _dockRepo = dockRepo;
+        _storageRepo = storageRepo;
+        _vesselTypeRepo = vesselTypeRepo;
+    }
+
+    // GET api/port3d/vessels/approved
+    [HttpGet("vessels/approved")]
+    public async Task<IActionResult> GetApprovedVessels()
+    {
+        var visits = await _vesselRepo.GetAllWithIncludesAsync();
+
+        var approvedVessels = visits
+            .Where(vv => vv.Status == "Approved")
+            .SelectMany(vv => vv.vessels)
+            .Select(v => new
+            {
+                id = v.Id.AsGuid(),
+                name = v.Name,
+                operatorName = v.OperatorName,
+                vesselType = v.Type != null
+                    ? new {
+                        name = v.Type.Name,
+                        maxRows = v.Type.MaxRows,
+                        maxBays = v.Type.MaxBays,
+                        maxTiers = v.Type.MaxTiers,
+                        allowDocks = v.Type.AllowDocks.Select(d => new {
+                            name = d.Name,
+                            length = d.Length,
+                            maxDraft = d.MaxDraft
+                        }).ToList()
+                    }
+                    : null
+
+            })
+            .ToList();
+
+        return Ok(approvedVessels);
+    }
+
+    // GET api/port3d/docks
+    [HttpGet("docks")]
+    public async Task<IActionResult> GetDocks()
+    {
+        var docksData = await _dockRepo.GetAllAsync(); 
+        var docks = docksData.Select(d => new
+        {
+            id = d.Id.AsGuid(),
+            name = d.Name,
+            length = d.Length,
+            depth = d.Depth,
+            maxDraft = d.MaxDraft
+        }).ToList();
+
+        return Ok(docks);
+    }
+
+    // GET api/port3d/storageareas
+    [HttpGet("storageareas")]
+    public async Task<IActionResult> GetStorageAreas()
+    {
+        var areasData = await _storageRepo.GetAllAsync();
+        var areas = areasData.Select(a => new
+        {
+            code = a.Code,
+            description = a.Description,
+            type = a.Type.ToString(),
+            maxCapacityTEU = a.MaxCapacityTEU
+        }).ToList();
+        
+        return Ok(areas);
+    }
+}

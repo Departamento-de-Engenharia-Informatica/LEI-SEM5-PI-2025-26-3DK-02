@@ -25,6 +25,7 @@ namespace DDDSample1.Infrastructure.VesselVisitNotifications
                  
                 .Include(vvn => vvn.vessels)
                 .ThenInclude(v => v.Type)
+                .ThenInclude(t => t.AllowDocks)
                 
                 .ToListAsync();
         }

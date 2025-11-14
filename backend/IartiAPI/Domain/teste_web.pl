@@ -5,6 +5,18 @@
 :- use_module(library(http/http_dispatch)).
 :- use_module(library(http/http_parameters)).
 :- use_module(library(http/http_json)).
+:- use_module(library(http/http_client)).
+:- use_module(library(http/json)).
+
+% =========================================================
+%  Consultar 
+% =========================================================
+:- consult('schedule_by_minime_delay.pl').
+
+% ---------------------------------------------------------
+% Factos dinâmicos
+% ---------------------------------------------------------
+:- dynamic vessel/5.
 
 % =========================================================
 %  Associação entre URLs e predicados
@@ -14,6 +26,7 @@
 :- http_handler('/register_user', register_user, []).
 :- http_handler('/send_file_post', send_file_post, []).
 :- http_handler('/processa_json', processa_json, []).
+:- http_handler('/shortest_delay', shortest_delay_handler, [method(get)]).
 
 % =========================================================
 %  Inicialização do servidor HTTP
@@ -68,3 +81,90 @@ processa_json(Request) :-
 
     % Responder em JSON
     reply_json(JsonOut, [json_object(dict)]).
+
+% =========================================================
+% Endpoint shortest delay
+% =========================================================
+shortest_delay_endpoint(Request) :-
+    % Ler query parameter "date" (YYYY-MM-DD)
+    http_parameters(Request,
+        [ date(Date, [optional(true), default('2025-11-14')]),
+          format(Format, [optional(true), default(text), oneof([json,text])])
+        ]),
+    % Buscar vessels aprovados
+    get_approved_vessels(Date, Vessels),
+    ( Vessels = [] ->
+        % Se não houver vessels, responder com mensagem de erro
+        ( Format = json ->
+            reply_json(_{error: 'No approved vessels for the requested date'}, [json_object(dict)])
+        ;
+            format('Content-type: text/plain~n~n'),
+            format('No approved vessels for the requested date (~w).~n', [Date])
+        )
+    ;
+        % Se houver vessels, continua o cálculo normal
+        retractall(vessel(_,_,_,_,_)),
+        maplist(assertz, Vessels),
+        obtain_seq_shortest(SeqBetter, Delay),
+        ( Format = json ->
+            build_json_response(Date, Delay, SeqBetter, JsonResp),
+            reply_json(JsonResp, [json_object(dict)])
+        ;
+            format('Content-type: text/plain~n~n'),
+            format('Target Date: ~w~nTotal Delay: ~w~n', [Date, Delay]),
+            print_summary_table(SeqBetter)
+        )
+    ).
+
+% =========================================================
+% JSON / conversão
+% =========================================================
+build_json_response(Date, TotalDelay, SeqTriplets, json([date=Date, totalDelay=TotalDelay, schedule=Schedule])) :-
+    maplist(triplet_to_json, SeqTriplets, Schedule).
+
+triplet_to_json((V, TIn, TEnd), json([vessel=V, startTime=TIn, endTime=TEnd])).
+
+% =========================================================
+% Buscar dados reais da API ASP.NET Core
+% =========================================================
+get_approved_vessels(DateStr, Vessels) :-
+    API_URL = 'http://localhost:5000/api/VesselVisitNotifications/status/Approved',
+    http_get(API_URL, JsonList, [json_object(dict)]),
+    ( JsonList = [] ->
+        Vessels = []   % Se a API retornar vazio, devolve lista vazia
+    ;
+        include(is_for_date(DateStr), JsonList, Filtered),
+        maplist(dict_to_vessels, Filtered, VesselLists),
+        flatten(VesselLists, Vessels)
+    ).
+
+is_for_date(DateStr, Dict) :-
+    get_dict(eta, Dict, Arrival),
+    sub_atom(Arrival, 0, 10, _, ArrivalDate),
+    ArrivalDate = DateStr.
+
+dict_to_vessels(Dict, Vessels) :-
+    get_dict(eta, Dict, ETAAtom),
+    get_dict(etd, Dict, ETDAtom),
+    % AT = hora do ETA
+    sub_string(ETAAtom, 11, 2, _, ATs), atom_number(ATs, AT),
+    % DT = diferença em horas entre ETA e ETD
+    parse_datetime_to_hours(ETAAtom, ETDAtom, DT),
+    % UT e LT
+    get_dict(containersInfo, Dict, Containers),
+    ( member(C, Containers), get_dict(type, C, 1) -> get_dict(time, C, UT) ; UT = 1 ),
+    ( member(C2, Containers), get_dict(type, C2, 0) -> get_dict(time, C2, LT) ; LT = 1 ),
+    % VesselsDto
+    get_dict(vesselsDto, Dict, VList),
+    maplist(vessel_from_vesselDto(AT, DT, UT, LT), VList, Vessels).
+
+vessel_from_vesselDto(AT, DT, UT, LT, VesselDto, vessel(Name, AT, DT, UT, LT)) :-
+    get_dict(name, VesselDto, N),
+    (N \= '' -> Name = N ; Name = 'Unknown').
+
+% Calcula diferença entre ETA e ETD em horas
+parse_datetime_to_hours(ETAAtom, ETDAtom, Hours) :-
+    parse_time(ETAAtom, _, ETADate),
+    parse_time(ETDAtom, _, ETDDate),
+    Diff is ETDDate - ETADate,
+    Hours is round(Diff / 3600). 

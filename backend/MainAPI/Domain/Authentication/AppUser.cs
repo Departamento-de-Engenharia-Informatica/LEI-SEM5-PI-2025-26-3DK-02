@@ -10,6 +10,7 @@ namespace DDDSample1.Domain.Authentication
         public Roles Role { get; set; }
         public string? RefreshToken { get; set; }
         public DateTime? RefreshTokenExpiry { get; set; }
+		public string status { get; set; }
         
         public AppUser(string email, string name, string foto, Roles role, string refreshToken, DateTime refreshTokenExpiry) 
         {
@@ -19,6 +20,7 @@ namespace DDDSample1.Domain.Authentication
             this.Role = role;
             this.RefreshToken = refreshToken;
             this.RefreshTokenExpiry = refreshTokenExpiry;
+			this.status = "deactivated";
         }
       
         
@@ -56,6 +58,14 @@ namespace DDDSample1.Domain.Authentication
         {
             this.Role = role;
         }
+
+		public void Activate()
+		{
+			this.status = "active";
+		}
+
+
+		
     }
 }
 

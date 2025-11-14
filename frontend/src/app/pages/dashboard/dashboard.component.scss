@@ -1,0 +1,42 @@
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: #fff;
+}
+
+/* ===== TOP MENU ===== */
+.top-menu {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  padding: 1rem 0;
+  background: #8b0000; /* vermelho escuro */
+  border-bottom: 3px solid #ffb3b3;
+}
+
+.top-menu a {
+  color: #fff;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  text-decoration: none;
+  transition: color 0.3s;
+}
+
+.top-menu a:hover {
+  color: #ffcccc;
+}
+
+.top-menu a.active {
+  color: #ffd6d6;
+  border-bottom: 2px solid #ffd6d6;
+  padding-bottom: 4px;
+}
+
+/* ===== CONTEÚDO ===== */
+.dashboard-content {
+  flex: 1;
+  padding: 2rem;
+  background-color: #fafafa;
+}
