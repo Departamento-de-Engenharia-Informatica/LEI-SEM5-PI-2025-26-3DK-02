@@ -58,12 +58,12 @@ namespace DDDSample1.Controllers
             }
         }
 
-[HttpGet("status/all")]
-public async Task<ActionResult<List<VesselVisitNotificationStatusDto>>> GetAllStatuses()
-{
-    var statuses = await _service.GetAllStatuses();
-    return Ok(statuses);
-}
+        [HttpGet("status/all")]
+        public async Task<ActionResult<List<VesselVisitNotificationStatusDto>>> GetAllStatuses()
+        {
+            var statuses = await _service.GetAllStatuses();
+            return Ok(statuses);
+        }
 
 
         [HttpGet("vessels/{vesselId}")]
@@ -246,7 +246,18 @@ public async Task<ActionResult<List<VesselVisitNotificationStatusDto>>> GetAllSt
             if (vt == null) return NotFound();
             return Ok(vt);
         }
-    }
+        
+        [HttpGet("prolog")]
+        public async Task<ActionResult> GetVesselsToSchedule([FromQuery] DateTime start, [FromQuery] DateTime end)
+        {
+            // Chama o método do service que retorna fatos Prolog + warnings
+            var result = await _service.GetVesselsForPrologWithWarningsAsync(start, end);
+
+            // Retorna JSON apenas para testar visualmente
+            return Ok(result);
+        }
+            
+    }    
     
     public class UpdateETAETDDTO
     {

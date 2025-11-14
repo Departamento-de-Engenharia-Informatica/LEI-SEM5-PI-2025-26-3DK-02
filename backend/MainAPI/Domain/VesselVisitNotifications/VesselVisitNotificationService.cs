@@ -197,7 +197,7 @@ namespace DDDSample1.Domain.VesselVisitNotifications
                     containers.Add(container);
                 }
             
-                var cargoManifest = new CargoManifest(cmDto.Type, containers, vvn);
+                var cargoManifest = new CargoManifest(cmDto.Type, containers, vvn, cmDto.time);
                 vvn.AddCargoManifest(cargoManifest);
                 await _repo_cargo.AddAsync(cargoManifest);
             }
@@ -282,7 +282,7 @@ namespace DDDSample1.Domain.VesselVisitNotifications
                 containers.Add(container);
             }
 
-            var manifest = new CargoManifest(cmDto.Type, containers, vvn);
+            var manifest = new CargoManifest(cmDto.Type, containers, vvn, cmDto.time);
             vvn.AddCargoManifest(manifest);
             await _repo_cargo.AddAsync(manifest);
 
@@ -512,6 +512,61 @@ namespace DDDSample1.Domain.VesselVisitNotifications
             return ToDTO(vvn);
         }
         
+        public class PrologVesselResult
+        {
+            public List<string> Facts { get; set; } = new List<string>();
+            public List<string> Warnings { get; set; } = new List<string>();
+        }
+
+        public async Task<PrologVesselResult> GetVesselsForPrologWithWarningsAsync(DateTime start, DateTime end)
+        {
+            int loadTime = 0, unloadTime = 0, limitVessels = 1;
+            var listVvn = await GetVesselVisitNotificationsByTimeFrameAsync(start, end);
+
+            var result = new PrologVesselResult();
+
+            foreach (var vvnDto in listVvn)
+            {
+                var vvn = await _repo.GetByIdWithIncludesAsync(new VesselVisitNotificationID(vvnDto.Id));
+                if (!DateTime.TryParse(vvn.ETA, out DateTime eta) ||
+                    !DateTime.TryParse(vvn.ETD, out DateTime etd))
+                    continue;
+
+                if (eta > end || etd < start)
+                    continue;
+
+                if (vvn.vessels.Count > limitVessels)
+                {
+                    result.Warnings.Add(
+                        $"Attention: Insufficient operational workers and cranes to deal with {vvn.vessels.Count} vessels between {eta:HH:mm}–{etd:HH:mm}."
+                    );
+                }
+
+                if (vvn.CargoManifests != null)
+                {
+                    foreach (var manifest in vvn.CargoManifests)
+                    {
+                        if (manifest.Type == ManifestType.Loading)
+                            loadTime = manifest.time;
+                        if  (manifest.Type == ManifestType.Unloading)
+                            unloadTime = manifest.time;
+                    }
+                }
+
+                foreach (var vessel in vvn.vessels)
+                {
+                    int etaHours = eta.Hour + eta.Day * 24;
+                    int etdHours = etd.Hour + etd.Day * 24;
+
+
+                    string fact = $"vessel({vessel.Name}, {etaHours}, {etdHours}, {unloadTime}, {loadTime}).";
+                    result.Facts.Add(fact);
+                }
+            }
+
+            return result;
+        }
+        
         private VesselVisitNotificationDto ToDTO(VesselVisitNotification vvn)
         {
             return new VesselVisitNotificationDto
@@ -558,7 +613,8 @@ namespace DDDSample1.Domain.VesselVisitNotifications
                         Row = c?.Row ?? 0,
                         Tier = c?.Tier ?? 0
                     }).ToList() ?? new List<ContainerDto>(),
-                    TotalContainers = cm?.TotalContainers ?? 0
+                    TotalContainers = cm?.TotalContainers ?? 0,
+                    time = cm?.time ?? 0
                 }).ToList() ?? new List<CargoManifestDto>(),
 
                 ShippingAgentRepresentativeId = vvn.Representative?.Id?.AsString() ?? string.Empty,

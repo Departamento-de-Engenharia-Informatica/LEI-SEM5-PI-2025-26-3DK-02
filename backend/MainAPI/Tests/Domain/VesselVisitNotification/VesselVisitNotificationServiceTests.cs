@@ -255,7 +255,7 @@ namespace DDDNetCore.Tests.Application.VesselVisitNotifications
             };
 
             // create manifest
-            var loadingManifest = new CargoManifest(ManifestType.Loading, containers, vvn);
+            var loadingManifest = new CargoManifest(ManifestType.Loading, containers, vvn, 0);
 
             // add manifest to VVN domain object
             vvn.AddCargoManifest(loadingManifest);
