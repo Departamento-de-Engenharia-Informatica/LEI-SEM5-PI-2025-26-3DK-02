@@ -5,7 +5,7 @@ import * as THREE from 'three';
 export function addVessel(scene, vessel) {
   const group = new THREE.Group();
 
-  // === CASCO (Hull) ===
+
   const halfX = vessel.size.x / 2;
   const halfZ = vessel.size.z / 2;
 
@@ -53,7 +53,7 @@ export function addVessel(scene, vessel) {
   const funnelGeo = new THREE.CylinderGeometry(0.12, 0.12, vessel.size.y * 0.3, 16);
   const funnelMat = new THREE.MeshStandardMaterial({ color: 0x222222 });
   const funnel = new THREE.Mesh(funnelGeo, funnelMat);
-  funnel.position.set(0, vessel.size.y * 0.85, vessel.size.z * 0.25);
+  funnel.position.set(0, vessel.size.y * 0.5, vessel.size.z * 0.25);
   funnel.castShadow = true;
   group.add(funnel);
 
