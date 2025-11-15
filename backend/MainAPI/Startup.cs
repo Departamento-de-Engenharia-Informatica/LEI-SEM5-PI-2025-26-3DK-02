@@ -22,7 +22,6 @@ using DDDSample1.Domain.Families;
 using DDDSample1.Domain.VesselTypes;
 using DDDSample1.Domain.Vessels;
 using DDDSample1.Domain.Docks;
-using DDDSample1.Infrastructure.Docks;
 using DDDSample1.Domain.Qualifications;
 using DDDSample1.Infrastructure.Qualifications;
 using DDDSample1.Domain.VesselVisitNotifications;
@@ -39,7 +38,6 @@ using Microsoft.Extensions.FileProviders;
 using System.IO;
 
 using DDDSample1.Domain.PhysicalResources;
-using DDDSample1.Domain.StorageArea;
 using DDDSample1.Infrastructure.PhysicalResources;
 
 namespace DDDSample1

@@ -1,5 +1,5 @@
-import {Component, HostListener, signal} from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import {Component, signal} from '@angular/core';
+import {Router, RouterLink, RouterOutlet} from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { Port3DComponent } from './port3d/port3d.component';
 import { AuthService } from './auth.service';
@@ -12,7 +12,8 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
     CommonModule,
     RouterOutlet,
     Port3DComponent,
-    TranslateModule
+    TranslateModule,
+    RouterLink
   ],
   templateUrl: './app.html',
   styleUrls: ['./app.scss']
@@ -21,7 +22,7 @@ export class App {
   protected readonly title = signal('frontend');
   mostrarModal = false;
 
-  constructor(private translate: TranslateService, private authService: AuthService) {
+  constructor(private translate: TranslateService, private authService: AuthService, private router: Router) {
     translate.addLangs(['en', 'pt']);
     translate.setDefaultLang('en');
     translate.use('en');
@@ -30,7 +31,7 @@ export class App {
     if (typeof window !== 'undefined') {
       this.handleGoogleCallback();
     }
-  }
+   }
 
   login() {
     const clientId = '641993645473-k6qpngjvtk45tf7ias69pjav4enehd8c.apps.googleusercontent.com';
@@ -99,20 +100,22 @@ export class App {
         data.status
       );
 
-      // Limpa query string do URL
-      window.history.replaceState({}, document.title, '/');
-
       console.log('Login feito com sucesso:', data.name);
+
+      const returnUrl = localStorage.getItem('returnUrl');
+      if (returnUrl) {
+        localStorage.removeItem('returnUrl');
+        setTimeout(() => {
+          this.router.navigate([returnUrl]);
+        }, 100);
+      } else {
+        window.history.replaceState({}, document.title, '/');
+      }
     } catch (err) {
       console.error('Erro ao trocar code por token', err);
     }
   }
 
-  parseUserNameFromIdToken(idToken: string): string | null {
-    if (!idToken) return null;
-    const payload = JSON.parse(atob(idToken.split('.')[1]));
-    return payload.name || null;
-  }
   changeLanguage(lang: string) {
     this.translate.use(lang);
   }
@@ -133,21 +136,62 @@ export class App {
   }
 
   scrollToSection(sectionId: string) {
-    const element = document.getElementById(sectionId);
-    element?.scrollIntoView({ behavior: 'smooth' });
+    const current = this.router.url.split('?')[0].split('#')[0];
+    const isOnHome = current === '/' || current === '' || current.startsWith('/home');
+
+    if (!isOnHome) {
+      this.router.navigate(['/']).then(() => {
+        setTimeout(() => {
+          this.waitForAndScroll(sectionId, 5000);
+        }, 200);
+      });
+      return;
+    }
+
+    setTimeout(() => {
+      const el = document.getElementById(sectionId);
+      if (el) {
+        this.scrollElementIntoViewWithOffset(el);
+      } else {
+        this.waitForAndScroll(sectionId, 5000);
+      }
+    }, 100);
   }
 
-  menuAberto = false;
-
-  toggleUserMenu() {
-    this.menuAberto = !this.menuAberto;
+   private waitForAndScroll(sectionId: string, timeoutMs = 3000, intervalMs = 100) {
+    const start = Date.now();
+    const tryFind = () => {
+      const el = document.getElementById(sectionId);
+      if (el) {
+        this.scrollElementIntoViewWithOffset(el);
+        return;
+      }
+      if (Date.now() - start > timeoutMs) return;
+      setTimeout(tryFind, intervalMs);
+    };
+    tryFind();
   }
 
-  irParaPainel() {
+   private scrollElementIntoViewWithOffset(el: HTMLElement) {
+     try {
+       const header = document.querySelector('.main-header') as HTMLElement | null;
+       const headerHeight = header ? header.offsetHeight : 0;
 
-    this.scrollToSection('user-info'); // ou router.navigate(['/painel'])
-    this.menuAberto = false;
-  }
+       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
+       setTimeout(() => {
+         const currentScroll = window.pageYOffset;
+         const targetScroll = Math.max(0, currentScroll - headerHeight - 20);
+         window.scrollTo({ top: targetScroll, behavior: 'smooth' });
+       }, 50);
+     } catch (e) {
+       el.scrollIntoView({ behavior: 'auto', block: 'start' });
+     }
+   }
 
+   menuAberto = false;
+
+   toggleUserMenu() {
+     this.menuAberto = !this.menuAberto;
+   }
 }

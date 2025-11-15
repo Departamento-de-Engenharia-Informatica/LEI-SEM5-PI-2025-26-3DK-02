@@ -1,8 +1,8 @@
 <header class="main-header">
   <nav class="cabecalho-nav left-menu">
-    <a routerLink="/home">INÍCIO</a>
-    <a routerLink="/about">SOBRE</a>
-    <a routerLink="/team">EQUIPA</a>
+    <a href="#" data-scroll-target="home" (click)="navigateToFragment('home', $event)">INÍCIO</a>
+    <a href="#" data-scroll-target="about" (click)="navigateToFragment('about', $event)">SOBRE</a>
+    <a href="#" data-scroll-target="team" (click)="navigateToFragment('team', $event)">EQUIPA</a>
   </nav>
 
   <div class="lang-switch">

@@ -5,10 +5,10 @@ import { AccessDeniedComponent } from './pages/access_denied/access_denied.compo
 import { RoleGuard } from './guards/role.guard';
 
 const routes: Routes = [
-  { path: '', redirectTo: '/home', pathMatch: 'full' },
+  { path: '', redirectTo: '', pathMatch: 'full' },
   { path: 'dashboard', component: DashboardComponent, canActivate: [RoleGuard] },
   { path: 'access-denied', component: AccessDeniedComponent },
-  { path: '**', redirectTo: 'home' }
+  { path: '**', redirectTo: '' }
 ];
 
 @NgModule({

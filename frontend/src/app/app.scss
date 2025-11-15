@@ -35,10 +35,41 @@ html, body {
   color: $azul-escuro;
   background-color: $branco;
   width: 100%;
-  height: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+body {
   display: flex;
   flex-direction: column;
-  overflow-x: hidden;
+}
+
+app-root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100vh;
+}
+
+.main-header {
+  flex-shrink: 0;
+}
+
+router-outlet {
+  display: contents;
+}
+
+app-home {
+  display: block;
+  width: 100%;
+  flex: 1 0 auto;
+  padding-top: 91px;
+}
+
+.main-footer {
+  flex-shrink: 0;
+  margin-top: auto;
 }
 
 /* ========================
@@ -52,8 +83,10 @@ html, body {
   align-items: center;
   background: $branco;
   box-shadow: $shadow;
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 1000;
 
   .cabecalho-nav {
@@ -79,7 +112,6 @@ html, body {
     height: 55px;
   }
 
-  /* Switch de idioma com estilo original */
   .lang-switch {
     display: flex;
     align-items: center;
@@ -105,7 +137,6 @@ html, body {
     }
   }
 
-  /* USER INFO (avatar + nome) estilizado */
   .user-header-box {
     position: relative;
     display: flex;
@@ -137,7 +168,6 @@ html, body {
   }
 }
 
-/* ========== DROPDOWN DO USER (melhorado) ========== */
 .user-dropdown {
   position: absolute;
   top: 40px;
@@ -312,7 +342,7 @@ html, body {
       font-weight: 700;
       margin-bottom: 40px;
       color: $azul-escuro;
-      
+
       &::after {
         content: "";
         display: block;
@@ -345,7 +375,6 @@ html, body {
   padding: 15px 0;
   background-color: $branco;
   border-top: 2px solid $vermelho;
-  margin-top: auto;
 
   .footer-inner {
     display: flex;
