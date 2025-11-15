@@ -92,27 +92,47 @@ processa_json(Request) :-
 shortest_delay_endpoint(Request) :-
     cors_enable(Request, [origin('*'), methods([get])]),
     % Ler query parameter "date" (YYYY-MM-DD)
-    http_parameters(Request,
-         [ date(Date, [optional(true), default('2025-11-14')])
-         ]),
-    % Buscar vessels aprovados
-    get_approved_vessels(Date, Vessels),
-    ( Vessels = [] ->
-        % Se não houver vessels, responder com mensagem de erro
-        reply_json(_{error: 'No approved vessels for the requested date'}, [json_object(dict)])
-    ;
-        % Se houver vessels, continua o cálculo normal
-        retractall(vessel(_,_,_,_,_)),
-        assert_all_vessels(Vessels),
-        obtain_seq_shortest(SeqBetter, Delay),
-        build_json_response(Date, Delay, SeqBetter, JsonResp),
-        reply_json(JsonResp, [json_object(dict)])
-    ).
+    http_parameters(Request,[date(Date, [optional(true), default('2025-11-14')])]),
+         
+    % Verificar se é hoje ou futuro
+    ( is_future_or_today(Date) ->
+        % Buscar vessels aprovados
+        get_approved_vessels(Date, Vessels),
+        ( Vessels = [] ->
+            % Se não houver vessels, responder com mensagem de erro
+            reply_json(_{error: 'No approved vessels for the requested date'}, [json_object(dict)])
+        ;
+            % Se houver vessels, continua o cálculo normal
+            retractall(vessel(_,_,_,_,_)),
+            assert_all_vessels(Vessels),
+            obtain_seq_shortest(SeqBetter, Delay),
+            build_json_response(Date, Delay, SeqBetter, JsonResp),
+            reply_json(JsonResp, [json_object(dict)])
+        )
+        ;   reply_json(_{error: 'Date cannot be in the past'}, [json_object(dict)]), !).
+    
+    
 
 assert_all_vessels([]).
 assert_all_vessels([V|Vs]) :-
     assertz(V),
     assert_all_vessels(Vs).
+    
+is_future_or_today(DateString) :-
+    % Separar YYYY-MM-DD
+    split_string(DateString, "-", "", [YStr, MStr, DStr]),
+    number_string(Y, YStr),
+    number_string(M, MStr),
+    number_string(D, DStr),
+
+    % Converter a data recebida para timestamp
+    date_time_stamp(date(Y, M, D, 0, 0, 0, 0, -, -), DateStamp),
+
+    % Obter timestamp atual
+    get_time(Now),
+
+    % Verificar se a data é >= hoje
+    DateStamp >= Now.
     
     % =========================================================
     % Endpoint multi-crane automático
