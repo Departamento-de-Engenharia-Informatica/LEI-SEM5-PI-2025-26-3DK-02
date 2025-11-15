@@ -1,29 +1,79 @@
 <div class="control-panel-container">
   <h1>Control Panel</h1>
-  
-  <div class="panel-content">
-    <p>Bem-vindo ao painel de controlo. Use as opções do menu para navegar pelas diferentes funcionalidades do sistema.</p>
-    
+
+  <!-- Personal Information Section -->
+  <div class="panel-section user-info-section">
+    <h2><i class="fas fa-user-circle"></i> Informações Pessoais</h2>
+    <div class="user-card" *ngIf="userInfo">
+      <div class="user-avatar">
+        <img [src]="authService.getFoto() || 'assets/default-avatar.png'" [alt]="userInfo.name">
+      </div>
+      <div class="user-details">
+        <div class="user-detail-item">
+          <span class="label">Nome:</span>
+          <span class="value">{{ userInfo.name }}</span>
+        </div>
+        <div class="user-detail-item">
+          <span class="label">Email:</span>
+          <span class="value">{{ userInfo.email }}</span>
+        </div>
+        <div class="user-detail-item">
+          <span class="label">Role:</span>
+          <span class="value role-badge" [class]="'role-' + userInfo.role.toLowerCase()">
+            {{ getRoleDisplayName(userInfo.role) }}
+          </span>
+        </div>
+        <div class="user-detail-item">
+          <span class="label">Último Acesso:</span>
+          <span class="value">{{ userInfo.lastLogin }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D Visualization  -->
+  <div class="panel-section port-3d-section">
+    <h2><i class="fas fa-cube"></i> Visualização 3D do Porto</h2>
+    <div class="port-3d-container">
+      <button class="btn-3d-toggle" (click)="togglePort3D()">
+        {{ showPort3D ? 'Ocultar' : 'Mostrar' }} Visualização 3D
+      </button>
+      <div class="port-3d-viewer" *ngIf="showPort3D">
+        <app-port3d></app-port3d>
+      </div>
+    </div>
+  </div>
+
+  <!-- Role-Based Features -->
+  <div class="panel-section features-section">
+    <h2><i class="fas fa-th-large"></i> Funcionalidades Disponíveis</h2>
+    <div class="features-intro">
+      <p>Como <strong>{{ getRoleDisplayName(currentRole) }}</strong>, você tem acesso às seguintes funcionalidades:</p>
+    </div>
     <div class="features-grid">
-      <div class="feature-card">
-        <h3>Dashboard</h3>
-        <p>Visualize estatísticas e métricas do sistema</p>
-      </div>
-      
-      <div class="feature-card">
-        <h3>Gestão de Utilizadores</h3>
-        <p>Administre contas e permissões</p>
-      </div>
-      
-      <div class="feature-card">
-        <h3>Configurações</h3>
-        <p>Configure parâmetros do sistema</p>
-      </div>
-      
-      <div class="feature-card">
-        <h3>Relatórios</h3>
-        <p>Gere e exporte relatórios detalhados</p>
-      </div>
+      <a *ngFor="let feature of roleFeatures"
+         [routerLink]="feature.route"
+         class="feature-card"
+         routerLinkActive="active">
+        <div class="feature-icon">
+          <i class="fas fa-ship" *ngIf="feature.name.includes('Navios')"></i>
+          <i class="fas fa-anchor" *ngIf="feature.name.includes('Docas')"></i>
+          <i class="fas fa-warehouse" *ngIf="feature.name.includes('Armazenamento')"></i>
+          <i class="fas fa-bell" *ngIf="feature.name.includes('Notificações')"></i>
+          <i class="fas fa-chart-line" *ngIf="feature.name.includes('Relatórios')"></i>
+          <i class="fas fa-users" *ngIf="feature.name.includes('Utilizadores')"></i>
+          <i class="fas fa-cog" *ngIf="feature.name.includes('Configurações')"></i>
+          <i class="fas fa-cube" *ngIf="feature.name.includes('3D')"></i>
+          <i class="fas fa-tachometer-alt" *ngIf="feature.name.includes('Dashboard')"></i>
+        </div>
+        <div class="feature-content">
+          <h3>{{ feature.name }}</h3>
+          <p>{{ feature.description }}</p>
+        </div>
+        <div class="feature-arrow">
+          <i class="fas fa-arrow-right"></i>
+        </div>
+      </a>
     </div>
   </div>
 </div>
