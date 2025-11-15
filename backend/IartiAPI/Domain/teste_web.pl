@@ -8,11 +8,13 @@
 :- use_module(library(http/http_client)).
 :- use_module(library(http/json)).
 :- use_module(library(http/http_cors)).
+:- use_module(schedule_multi_crane).
 
 % =========================================================
 %  Consultar 
 % =========================================================
 :- consult('schedule_by_minime_delay.pl').
+:- consult('schedule_multi_crane.pl').
 
 % ---------------------------------------------------------
 % Factos dinâmicos
@@ -112,6 +114,54 @@ assert_all_vessels([V|Vs]) :-
     assertz(V),
     assert_all_vessels(Vs).
     
+    % =========================================================
+    % Endpoint multi-crane automático
+    % =========================================================
+    :- http_handler('/shortest_delay_auto', shortest_delay_auto_endpoint, [method(get)]).
+    
+    shortest_delay_auto_endpoint(Request) :-
+        cors_enable(Request, [origin('*'), methods([get])]),
+        % Ler query parameter "date" (YYYY-MM-DD)
+        http_parameters(Request,
+             [ date(Date, [optional(true), default('2025-11-14')])
+             ]),
+        % Buscar vessels aprovados
+        get_approved_vessels(Date, Vessels),
+        ( Vessels = [] ->
+            reply_json(_{error: 'No approved vessels for the requested date'}, [json_object(dict)])
+        ;
+            % Limpa fatos antigos e adiciona os vessels
+            retractall(vessel(_,_,_,_,_)),
+            assert_all_vessels(Vessels),
+            % Chama schedule multi-crane (automatic)
+            schedule_auto(SeqAuto, TotalDelay, MaxCranesUsed),
+            % Constrói JSON
+            build_json_response_multi(Date, TotalDelay, MaxCranesUsed, SeqAuto, JsonResp),
+            reply_json(JsonResp, [json_object(dict)])
+        ).
+    
+    % =========================================================
+    % Constrói JSON para multi-crane
+    % =========================================================
+    build_json_response_multi(Date, TotalDelay, MaxCranesUsed, SeqTriplets, json([
+        date=Date,
+        totalDelay=TotalDelay,
+        maxCranesUsed=MaxCranesUsed,
+        schedule=Schedule
+    ])) :-
+        triplets_to_json_list_multi(SeqTriplets, Schedule).
+    
+    triplets_to_json_list_multi([], []).
+    triplets_to_json_list_multi([(V, TIn, TEnd, Cranes)|Rest], [J|JsonRest]) :-
+        triplet_to_json_multi((V, TIn, TEnd, Cranes), J),
+        triplets_to_json_list_multi(Rest, JsonRest).
+    
+    triplet_to_json_multi((V, TIn, TEnd, Cranes), json([
+        vessel=V,
+        startTime=TIn,
+        endTime=TEnd,
+        cranesUsed=Cranes
+    ])).
 % =========================================================
 % JSON / conversão
 % =========================================================

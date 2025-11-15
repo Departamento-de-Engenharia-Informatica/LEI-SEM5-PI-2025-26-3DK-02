@@ -144,7 +144,7 @@ export class App {
   }
 
   irParaPainel() {
-    // Aqui fazes a navegação
+
     this.scrollToSection('user-info'); // ou router.navigate(['/painel'])
     this.menuAberto = false;
   }

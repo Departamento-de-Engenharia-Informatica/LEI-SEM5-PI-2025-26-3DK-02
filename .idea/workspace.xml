@@ -5,13 +5,10 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/backend/MainAPI/Controllers/Port3DController.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/frontend/src/app/port3d/port3d-api-service.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/IartiAPI/Domain/schedule_multi_crane.pl" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Infraestructure/VesselVisitNotifications/VesselVisitNotificationRepository.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Infraestructure/VesselVisitNotifications/VesselVisitNotificationRepository.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/assets/Port3D/app.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/assets/Port3D/app.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/assets/Port3D/layout.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/assets/Port3D/layout.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/assets/Port3D/vessel.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/assets/Port3D/vessel.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/IartiAPI/Domain/teste_web.pl" beforeDir="false" afterPath="$PROJECT_DIR$/backend/IartiAPI/Domain/teste_web.pl" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/app.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/app.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -62,8 +59,8 @@
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/ShippingAgentRepresentative/ShippingAgentRepresentative.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/ShippingAgents/ShippingAgent.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/StorageArea/StorageArea.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Vessel/Vessel.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/VesselTypes/VesselType.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Vessel/Vessel.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/VesselTypes/VesselType.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/VesselVisitNotifications/CargoManifest/CargoManifest.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/VesselVisitNotifications/Container/Container.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/VesselVisitNotifications/DecisionLog/VesselVsisitDecisionLog.cs" root0="SKIP_HIGHLIGHTING" />
@@ -71,8 +68,7 @@
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/VesselVisitNotifications/VesselVisitNotification/VesselVisitNotification.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Infraestructure/Authentication/AppUserRepository.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Infraestructure/Vessel/VesselRepository.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Infraestructure/VesselVisitNotifications/VesselVisitNotificationRepository.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://C:/Users/henri/Desktop/LEI-SEM5-PI-2025-26-3DK-02/backend/MainAPI/Infraestructure/VesselVisitNotifications/VesselVisitNotificationRepository.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Infraestructure/VesselVisitNotifications/VesselVisitNotificationRepository.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Migrations/20251110200953_AddRefreshTokenColumns.Designer.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Migrations/20251110200953_AddRefreshTokenColumns.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Migrations/20251113225634_AddVesselsToVesselVisitNotification.Designer.cs" root0="SKIP_HIGHLIGHTING" />
@@ -156,7 +152,8 @@
       <workItem from="1762939956780" duration="1299000" />
       <workItem from="1762946387055" duration="2466000" />
       <workItem from="1763043450401" duration="5180000" />
-      <workItem from="1763068829537" duration="13046000" />
+      <workItem from="1763068829537" duration="13084000" />
+      <workItem from="1763166189068" duration="3194000" />
     </task>
     <task id="LOCAL-00001" summary="sgrai setup done #102">
       <option name="closed" value="true" />
@@ -270,7 +267,15 @@
       <option name="project" value="LOCAL" />
       <updated>1763051749949</updated>
     </task>
-    <option name="localTasksCounter" value="15" />
+    <task id="LOCAL-00015" summary="did vessels, vesseltypes and fixed docks an storage areas us 3.3.3 #104">
+      <option name="closed" value="true" />
+      <created>1763083399119</created>
+      <option name="number" value="00015" />
+      <option name="presentableId" value="LOCAL-00015" />
+      <option name="project" value="LOCAL" />
+      <updated>1763083399119</updated>
+    </task>
+    <option name="localTasksCounter" value="16" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -322,7 +327,8 @@
     <MESSAGE value="finally us 3.2.3 done #98" />
     <MESSAGE value="fixed some mistakes #98" />
     <MESSAGE value="first logic for 3.3.3 #104" />
-    <option name="LAST_COMMIT_MESSAGE" value="first logic for 3.3.3 #104" />
+    <MESSAGE value="did vessels, vesseltypes and fixed docks an storage areas us 3.3.3 #104" />
+    <option name="LAST_COMMIT_MESSAGE" value="did vessels, vesseltypes and fixed docks an storage areas us 3.3.3 #104" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
