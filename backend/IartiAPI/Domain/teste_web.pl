@@ -22,6 +22,7 @@
 % =========================================================
 %  Associação entre URLs e predicados
 % =========================================================
+:- set_setting(http:cors, [*]).
 :- http_handler('/', responde_ola, []).
 :- http_handler('/lapr5', responde_ola, []).
 :- http_handler('/register_user', register_user, []).
@@ -87,7 +88,7 @@ processa_json(Request) :-
 % Endpoint shortest delay
 % =========================================================
 shortest_delay_endpoint(Request) :-
-    cors_enable(Request, [methods([get])]),
+    cors_enable(Request, [origin('*'), methods([get])]),
     % Ler query parameter "date" (YYYY-MM-DD)
     http_parameters(Request,
          [ date(Date, [optional(true), default('2025-11-14')])
