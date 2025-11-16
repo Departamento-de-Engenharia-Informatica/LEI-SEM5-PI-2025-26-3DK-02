@@ -197,7 +197,7 @@ namespace DDDSample1.Domain.VesselVisitNotifications
                     containers.Add(container);
                 }
             
-                var cargoManifest = new CargoManifest(cmDto.Type, containers, vvn, cmDto.time);
+                var cargoManifest = new CargoManifest(cmDto.Type, containers, vvn, cmDto.ProcessingTime);
                 vvn.AddCargoManifest(cargoManifest);
                 await _repo_cargo.AddAsync(cargoManifest);
             }
@@ -282,7 +282,7 @@ namespace DDDSample1.Domain.VesselVisitNotifications
                 containers.Add(container);
             }
 
-            var manifest = new CargoManifest(cmDto.Type, containers, vvn, cmDto.time);
+            var manifest = new CargoManifest(cmDto.Type, containers, vvn, cmDto.ProcessingTime);
             vvn.AddCargoManifest(manifest);
             await _repo_cargo.AddAsync(manifest);
 
@@ -547,9 +547,9 @@ namespace DDDSample1.Domain.VesselVisitNotifications
                     foreach (var manifest in vvn.CargoManifests)
                     {
                         if (manifest.Type == ManifestType.Loading)
-                            loadTime = manifest.time;
+                            loadTime = manifest.ProcessingTime;
                         if  (manifest.Type == ManifestType.Unloading)
-                            unloadTime = manifest.time;
+                            unloadTime = manifest.ProcessingTime;
                     }
                 }
 
@@ -617,7 +617,7 @@ namespace DDDSample1.Domain.VesselVisitNotifications
                         Tier = c?.Tier ?? 0
                     }).ToList() ?? new List<ContainerDto>(),
                     TotalContainers = cm?.TotalContainers ?? 0,
-                    time = cm?.time ?? 0
+                    ProcessingTime = cm?.ProcessingTime ?? 0
                 }).ToList() ?? new List<CargoManifestDto>(),
 
                 ShippingAgentRepresentativeId = vvn.Representative?.Id?.AsString() ?? string.Empty,

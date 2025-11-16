@@ -10,7 +10,7 @@ public class CargoManifest : Entity<CargoManifestId>, IAggregateRoot
     public List<Container> Containers { get; private set; } = new List<Container>();
     public int TotalContainers { get; private set; }
     public VesselVisitNotification Vvn { get; private set; }
-    public int time {get; private set;}
+    public int ProcessingTime { get; private set; }
 
     public CargoManifest(ManifestType type, List<Container> containers, VesselVisitNotification vvn, int time)
     {
@@ -19,7 +19,7 @@ public class CargoManifest : Entity<CargoManifestId>, IAggregateRoot
         this.Containers = containers;
         this.TotalContainers = containers.Count;
         this.Vvn = vvn;
-        this.time = time;
+        this.ProcessingTime = time;
     }
     
     protected CargoManifest()

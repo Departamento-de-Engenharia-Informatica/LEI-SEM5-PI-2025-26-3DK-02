@@ -175,6 +175,9 @@ namespace DDDSample1
             
             services.AddTransient<IAppUserRepository, AppUserRepository>();
             services.AddTransient<GoogleAuthService>();
+
+            services.AddTransient<EmailService>();
+            
         }
     }
 }

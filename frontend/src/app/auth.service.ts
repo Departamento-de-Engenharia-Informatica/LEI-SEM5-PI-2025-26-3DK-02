@@ -162,9 +162,8 @@ export class AuthService {
 
   // Login via Google
   async loginWithGoogle(code: string) {
-    const result: any = await lastValueFrom(
-      this.http.post(`${this.API_BASE}/auth/google`, { code })
-    );
+  const result: any = await lastValueFrom(
+    this.http.post(`${this.API_BASE}/auth/google`, { code }));
 
     this.setToken(
       result.access_token,
@@ -176,8 +175,12 @@ export class AuthService {
       result.status
     );
 
+    // ⭐ NEW: handle activation token if present
+    this.handleActivationFlow(result);
+
     return result;
   }
+
 
   // Executa requisição com refresh automático se necessário
   async callWithRefresh<T>(request: () => Promise<T>): Promise<T> {
@@ -191,4 +194,48 @@ export class AuthService {
       throw err;
     }
   }
+
+    handleActivationFlow(tokenData: any) {
+    const idToken =
+      tokenData.idToken ||
+      tokenData.IdToken ||
+      tokenData.id_token;
+
+    const activationToken = sessionStorage.getItem('activation_token');
+
+    if (!activationToken) return;
+
+    this.http.post(`${this.API_BASE}/auth/google/activation/complete`, {
+      token: activationToken,
+      idToken
+    }).subscribe({
+      next: () => {
+        sessionStorage.removeItem('activation_token');
+        console.log("Activation completed successfully");
+      },
+      error: (err) => {
+        console.error("Activation failed", err);
+        sessionStorage.removeItem('activation_token');
+      }
+    });
+    
+  }
+
+  redirectToGoogle() {
+    const clientId = 'YOUR_GOOGLE_CLIENT_ID';
+    const redirectUri = 'http://localhost:4200';
+
+    const googleAuthUrl =
+      'https://accounts.google.com/o/oauth2/v2/auth?' +
+      `client_id=${clientId}&` +
+      `redirect_uri=${redirectUri}&` +
+      'response_type=code&' +
+      'scope=openid%20email%20profile';
+
+    window.location.href = googleAuthUrl;
+  }
+
+
+
+
 }

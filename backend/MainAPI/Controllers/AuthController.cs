@@ -3,6 +3,8 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using DDDSample1.Domain.Authentication;
+using Microsoft.Extensions.Configuration;
+using System.Security.Cryptography;
 
 namespace DDDSample1.Controllers
 {
@@ -12,11 +14,15 @@ namespace DDDSample1.Controllers
     {
         private readonly GoogleAuthService _googleAuthService;
         private readonly IAppUserRepository _userRepository;
+        private readonly IConfiguration _configuration;
+        private readonly EmailService _emailService;
 
-        public AuthController(GoogleAuthService googleAuthService, IAppUserRepository userRepository)
+        public AuthController(GoogleAuthService googleAuthService, IAppUserRepository userRepository, IConfiguration configuration, EmailService emailService)
         {
             _googleAuthService = googleAuthService;
             _userRepository = userRepository;
+            _configuration = configuration;
+            _emailService = emailService;
         }
 
         [HttpPost]
@@ -160,6 +166,102 @@ namespace DDDSample1.Controllers
                 refresh_token = newRefreshToken
             });
         }
+
+        // Send activation link (admin triggers)
+        [HttpPost("users/{email}/send-activation")]
+        public async Task<IActionResult> SendActivation(string email)
+        {
+            var user = await _userRepository.GetByIdAsync(new AppUserId(email));
+            if (user == null) return NotFound(new { error = "User not found" });
+
+            // generate secure random token
+            var tokenBytes = new byte[64];
+            using (var rng = RandomNumberGenerator.Create())
+                rng.GetBytes(tokenBytes);
+            var activationToken = Convert.ToBase64String(tokenBytes);
+
+            // expiry (e.g., 48 hours)
+            var expiry = DateTime.UtcNow.AddHours(48);
+
+            user.SetActivationToken(activationToken, expiry);
+            await _userRepository.UpdateAsync(user);
+
+            // build activation link (frontend url from config)
+            var frontendBase = _configuration["Frontend:BaseUrl"] ?? "https://your-frontend.com";
+            var activationLink = $"{frontendBase}/activate?token={Uri.EscapeDataString(activationToken)}";
+
+            // send email
+            _emailService.SendActivationEmail(user.GetEmail().AsString(), activationLink);
+
+            return Ok(new { message = "Activation email sent" });
+        }
+
+        //Validate activation token (called by SPA when it loads /activate?token=...)
+        [HttpPost("activation/validate")]
+        public async Task<IActionResult> ValidateActivation([FromBody] ActivationValidateRequest request)
+        {
+            if (string.IsNullOrEmpty(request.Token))
+                return BadRequest(new { error = "Token required" });
+
+            // find user by scanning (your repo doesn't have GetByActivationToken so use GetAll or add method)
+            // It's better to add repo method GetByActivationTokenHashAsync, but for now do by email check flow:
+            // We'll attempt to find user by all users (if small). If large, add repo method.
+            var allUsers = await _userRepository.GetAllAsync();
+            var matched = allUsers.FirstOrDefault(u => u.ValidateActivationToken(request.Token));
+
+            if (matched == null)
+                return NotFound(new { valid = false, error = "Invalid or expired token" });
+
+            return Ok(new { valid = true, email = matched.GetEmail().AsString() });
+        }
+
+        //Complete activation (called after user logs in with Google)
+        [HttpPost("activation/complete")]
+        public async Task<IActionResult> CompleteActivation([FromBody] ActivationCompleteRequest request)
+        {
+            if (string.IsNullOrEmpty(request.Token) || string.IsNullOrEmpty(request.IdToken))
+                return BadRequest(new { error = "Token and IdToken are required" });
+
+            // find the user that has that activation token
+            var allUsers = await _userRepository.GetAllAsync();
+            var user = allUsers.FirstOrDefault(u => u.ValidateActivationToken(request.Token));
+
+            if (user == null)
+                return NotFound(new { error = "Invalid or expired activation token" });
+
+            // decode IdToken (Google) to get email
+            var handler = new System.IdentityModel.Tokens.Jwt.JwtSecurityTokenHandler();
+            var jwt = handler.ReadJwtToken(request.IdToken);
+            var emailFromIdToken = jwt.Claims.FirstOrDefault(c => c.Type == "email")?.Value;
+            if (string.IsNullOrEmpty(emailFromIdToken))
+                return BadRequest(new { error = "Email claim missing from IdToken" });
+
+            if (!string.Equals(emailFromIdToken, user.GetEmail().AsString(), StringComparison.OrdinalIgnoreCase))
+            {
+                return Forbid(); // identity mismatch
+            }
+
+            // Activate user
+            user.Activate();
+            user.ClearActivationToken();
+            await _userRepository.UpdateAsync(user);
+
+            return Ok(new { message = "Activation completed" });
+        }
+
+        [HttpPost("exchange/idtoken")]
+        public async Task<IActionResult> ExchangeCodeForIdToken([FromBody] AuthCodeRequest request)
+        {
+            if (string.IsNullOrEmpty(request.Code)) return BadRequest(new { error = "Code required" });
+        
+            var tokenData = await _googleAuthService.ExchangeCodeForToken(request.Code);
+            if (tokenData == null || string.IsNullOrEmpty(tokenData.IdToken))
+                return BadRequest(new { error = "Failed to get IdToken" });
+        
+            return Ok(new { idToken = tokenData.IdToken });
+        }
+
+
     }
 
     // DTOs auxiliares
@@ -181,5 +283,16 @@ namespace DDDSample1.Controllers
     public class UpdateRoleDTO
     {
         public Roles Role { get; set; }
+    }
+
+        public class ActivationValidateRequest
+    {
+        public string Token { get; set; } = "";
+    }
+
+    public class ActivationCompleteRequest
+    {
+        public string Token { get; set; } = "";
+        public string IdToken { get; set; } = "";
     }
 }

@@ -39,6 +39,12 @@ namespace DDDNetCore.Migrations
                     b.Property<string>("Id")
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<DateTime?>("ActivationExpiry")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ActivationTokenHash")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Foto")
                         .HasColumnType("nvarchar(max)");
 
@@ -484,6 +490,9 @@ namespace DDDNetCore.Migrations
                     b.Property<Guid?>("VvnId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<int>("time")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("VvnId");
@@ -696,7 +705,7 @@ namespace DDDNetCore.Migrations
             modelBuilder.Entity("DDDSample1.Domain.ShippingAgentRepresentative.ShippingAgentRepresentative", b =>
                 {
                     b.HasOne("DDDSample1.Domain.ShippingAgents.ShippingAgent", null)
-                        .WithMany()
+                        .WithMany("_representatives")
                         .HasForeignKey("ShippingAgentId");
 
                     b.HasOne("DDDSample1.Domain.ShippingAgents.ShippingAgent", null)
@@ -812,6 +821,8 @@ namespace DDDNetCore.Migrations
 
             modelBuilder.Entity("DDDSample1.Domain.ShippingAgents.ShippingAgent", b =>
                 {
+                    b.Navigation("_representatives");
+
                     b.Navigation("Representatives");
                 });
 
