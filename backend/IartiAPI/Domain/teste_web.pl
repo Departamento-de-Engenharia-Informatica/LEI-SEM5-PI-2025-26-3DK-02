@@ -133,7 +133,7 @@ is_future_or_today(DateString) :-
 
     % Verificar se a data é >= hoje
     DateStamp >= Now.
-    
+%------------------------------------------------------------------------------------------------------   
     % =========================================================
     % Endpoint multi-crane automático
     % =========================================================
@@ -182,6 +182,8 @@ is_future_or_today(DateString) :-
         endTime=TEnd,
         cranesUsed=Cranes
     ])).
+%------------------------------------------------------------------------------------------------------   
+
 % =========================================================
 % Converte schedule completo (dock-Triplets-Delay) para JSON
 % =========================================================
@@ -218,7 +220,7 @@ vessel_to_json(vessel(Dock, Name, ETA, ETD, UT, LT), json([
 ])).
 
 % =========================================================
-% Buscar dados reais da API ASP.NET Core
+% Buscar dados reais da API para fazer o Schedule
 % =========================================================
 get_approved_vessels(DateStr, Vessels) :-
     API_URL = 'http://localhost:5000/api/VesselVisitNotifications/status/Approved',
