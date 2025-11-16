@@ -4,6 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../../services/auth.service';
 import { RouterModule } from '@angular/router';
 import {Port3DComponent} from '../../port3d/port3d.component';
+import { ScheduleViewerComponent } from '../../schedule-viewer/schedule-viewer';
 
 interface UserInfo {
   email: string;
@@ -26,7 +27,7 @@ interface RoleFeaturesResponse {
 @Component({
   selector: 'app-controlpanel',
   standalone: true,
-  imports: [CommonModule, RouterModule, Port3DComponent],
+  imports: [CommonModule, RouterModule, Port3DComponent, ScheduleViewerComponent],
   templateUrl: './controlpanel.html',
   styleUrls: ['./controlpanel.component.scss']
 })
@@ -35,7 +36,7 @@ export class ControlPanelComponent implements OnInit {
   roleFeatures: RoleFeature[] = [];
   currentRole: string = '';
   showPort3D: boolean = false;
-
+  showSchedule = false;
   constructor(
     private http: HttpClient,
     public authService: AuthService

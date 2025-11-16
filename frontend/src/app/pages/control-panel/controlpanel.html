@@ -74,7 +74,19 @@
           <i class="fas fa-arrow-right"></i>
         </div>
       </a>
+      <div class="feature-card schedule-card" (click)="showSchedule = !showSchedule">
+        <div class="feature-content">
+          <h3>Schedule</h3>
+          <p>Generate dock schedule</p>
+        </div>
+        <div class="feature-arrow">
+          <i class="fas fa-arrow-right"></i>
+        </div>
+      </div>
     </div>
+  </div>
+  <div *ngIf="showSchedule" class="schedule-container">
+    <app-schedule-viewer></app-schedule-viewer>
   </div>
 </div>
 
