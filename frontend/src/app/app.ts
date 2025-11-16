@@ -5,6 +5,8 @@ import { Port3DComponent } from './port3d/port3d.component';
 import { AuthService } from './auth.service';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
+import { ScheduleViewerComponent } from './schedule-viewer/schedule-viewer';
+
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -13,7 +15,8 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
     RouterOutlet,
     Port3DComponent,
     TranslateModule,
-    RouterLink
+    RouterLink,
+    ScheduleViewerComponent
   ],
   templateUrl: './app.html',
   styleUrls: ['./app.scss']

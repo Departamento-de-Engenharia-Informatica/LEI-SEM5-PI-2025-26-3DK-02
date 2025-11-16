@@ -19,7 +19,7 @@
 % ---------------------------------------------------------
 % Factos dinâmicos
 % ---------------------------------------------------------
-:- dynamic vessel/5.
+:- dynamic vessel/6.
 
 % =========================================================
 %  Associação entre URLs e predicados
@@ -103,10 +103,10 @@ shortest_delay_endpoint(Request) :-
             reply_json(_{error: 'No approved vessels for the requested date'}, [json_object(dict)])
         ;
             % Se houver vessels, continua o cálculo normal
-            retractall(vessel(_,_,_,_,_)),
+            retractall(vessel(_,_,_,_,_,_)),
             assert_all_vessels(Vessels),
-            obtain_seq_shortest(SeqBetter, Delay),
-            build_json_response(Date, Delay, SeqBetter, JsonResp),
+            schedule_per_dock(Schedule),
+            build_json_response(Date, Schedule, JsonResp),
             reply_json(JsonResp, [json_object(dict)])
         )
         ;   reply_json(_{error: 'Date cannot be in the past'}, [json_object(dict)]), !).
@@ -183,18 +183,39 @@ is_future_or_today(DateString) :-
         cranesUsed=Cranes
     ])).
 % =========================================================
-% JSON / conversão
+% Converte schedule completo (dock-Triplets-Delay) para JSON
 % =========================================================
-build_json_response(Date, TotalDelay, SeqTriplets, json([date=Date, totalDelay=TotalDelay, schedule=Schedule])) :-
-    triplets_to_json_list(SeqTriplets, Schedule).
+build_json_response(Date, Schedule, json([date=Date, totalDelay=TotalDelay, schedule=ScheduleJson])) :-
+    schedule_to_json_list(Schedule, ScheduleJson),
+    total_delay(Schedule, TotalDelay).
+
+schedule_to_json_list([], []).
+schedule_to_json_list([Dock-Triplets-Delay | Rest], [json([dock=Dock, delay=Delay, vessels=VesselsJson]) | JsonRest]) :-
+    triplets_to_json_list(Triplets, VesselsJson),
+    schedule_to_json_list(Rest, JsonRest).
+
+total_delay([], 0).
+total_delay([_-_-Delay | Rest], TotalDelay) :-
+    total_delay(Rest, RestDelay),
+    TotalDelay is Delay + RestDelay.
     
-% Converte lista de triplets para lista JSON
 triplets_to_json_list([], []).
-triplets_to_json_list([(V, TIn, TEnd)|Rest], [J|JsonRest]) :-
-    triplet_to_json((V,TIn,TEnd), J),
+triplets_to_json_list([(V, TIn, TEnd) | Rest], [json([
+    vessel=VJson,
+    startTime=TIn,
+    endTime=TEnd
+]) | JsonRest]) :-
+    vessel_to_json(V, VJson),
     triplets_to_json_list(Rest, JsonRest).
 
-triplet_to_json((V, TIn, TEnd), json([vessel=V, startTime=TIn, endTime=TEnd])).
+vessel_to_json(vessel(Dock, Name, ETA, ETD, UT, LT), json([
+    dock=Dock,
+    name=Name,
+    eta=ETA,
+    etd=ETD,
+    ut=UT,
+    lt=LT
+])).
 
 % =========================================================
 % Buscar dados reais da API ASP.NET Core
@@ -223,6 +244,7 @@ is_for_date(DateStr, Dict) :-
     ArrivalDate = DateStr.
 
 dict_to_vessels(Dict, Vessels) :-
+    get_dict(assignedDockId, Dict, DockId),
     get_dict(eta, Dict, ETAAtom),
     get_dict(etd, Dict, ETDAtom),
     % AT = hora do ETA
@@ -235,14 +257,14 @@ dict_to_vessels(Dict, Vessels) :-
     ( member(C2, Containers), get_dict(type, C2, 0) -> get_dict(time, C2, LT) ; LT = 0 ),
     % VesselsDto
     get_dict(vesselsDto, Dict, VList),
-    vesselsdto_to_vessels(AT, DT, UT, LT, VList, Vessels).
+    vesselsdto_to_vessels(DockId, AT, DT, UT, LT, VList, Vessels).
     
-vesselsdto_to_vessels(_, _, _, _, [], []).
-vesselsdto_to_vessels(AT, DT, UT, LT, [VDto|Rest], [vessel(Name, AT, DT, UT, LT)|VesselsRest]) :-
-    vessel_from_vesselDto(AT, DT, UT, LT, VDto, Name),
-    vesselsdto_to_vessels(AT, DT, UT, LT, Rest, VesselsRest).
+vesselsdto_to_vessels(_, _, _, _, _, [], []).
+vesselsdto_to_vessels(DI, AT, DT, UT, LT, [VDto|Rest], [vessel(DI, Name, AT, DT, UT, LT)|VesselsRest]) :-
+    vessel_from_vesselDto(DI, AT, DT, UT, LT, VDto, Name),
+    vesselsdto_to_vessels(DI, AT, DT, UT, LT, Rest, VesselsRest).
     
-vessel_from_vesselDto(_, _, _, _, VesselDto, Name) :-
+vessel_from_vesselDto(_, _, _, _, _, VesselDto, Name) :-
     get_dict(name, VesselDto, N),
     ( N = '' -> Name = 'Unknown' ; Name = N ).
 
