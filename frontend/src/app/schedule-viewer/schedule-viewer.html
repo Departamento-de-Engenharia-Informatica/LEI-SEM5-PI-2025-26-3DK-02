@@ -1,44 +1,43 @@
 <div class="schedule-box">
-  <h2>Consultar Schedule</h2>
+  <h2>Make Schedule</h2>
 
-  <label>Escolha a data:</label>
-  <input type="date" [(ngModel)]="date" />
-
-  <button (click)="getSchedule()">Obter Schedule</button>
-
-  <div *ngIf="loading()" class="loading">
-    Carregando...
+  <div class="controls">
+    <label for="date">Choose a date:</label>
+    <input id="date" type="date" [(ngModel)]="date" />
+    <button (click)="getSchedule()" [disabled]="loading()">Get Schedule</button>
   </div>
 
-  <!-- Exibir mensagem de erro -->
+  <div *ngIf="loading()" class="loading">
+    Loading...
+  </div>
+
   <div *ngIf="error() && !loading()" class="error-box">
-    <h3>Erro:</h3>
+    <h3>Error:</h3>
     <p>{{ error() }}</p>
   </div>
 
-  <!-- Exibir dados apenas se não houver erro e houver schedule -->
   <div *ngIf="schedule() && !error() && !loading()" class="result-box">
-
-    <h3>Data: {{ schedule().date }}</h3>
-    <h4>Delay Total: {{ schedule().totalDelay }} horas</h4>
+    <h3>Date: {{ schedule().date }}</h3>
+    <h4>Total Delay: {{ schedule().totalDelay }} H</h4>
 
     <div class="dock" *ngFor="let d of schedule().schedule">
-      <h3>Dock: {{ d.dock }}</h3>
-      <p><b>Atraso na doca:</b> {{ d.delay }} horas</p>
+      <div class="dock-header">
+        <h3>Dock: {{ d.dock }}</h3>
+        <p><b>Delay:</b> {{ d.delay }} H</p>
+      </div>
 
       <table class="schedule-table">
         <thead>
         <tr>
-          <th>Navio</th>
+          <th>Vessel</th>
           <th>ETA</th>
           <th>ETD</th>
-          <th>UT</th>
-          <th>LT</th>
-          <th>Início</th>
-          <th>Fim</th>
+          <th>Unload Time</th>
+          <th>Load Time</th>
+          <th>Start</th>
+          <th>End</th>
         </tr>
         </thead>
-
         <tbody>
         <tr *ngFor="let v of d.vessels">
           <td>{{ v.vessel.name }}</td>
@@ -51,7 +50,6 @@
         </tr>
         </tbody>
       </table>
-
     </div>
   </div>
 </div>
