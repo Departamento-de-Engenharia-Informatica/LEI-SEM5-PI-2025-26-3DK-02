@@ -1,42 +1,43 @@
+<!-- frontend/src/app/pages/control-panel/controlpanel.html -->
 <div class="control-panel-container">
-  <h1>Control Panel</h1>
+  <h1>{{ 'CONTROL.TITLE' | translate }}</h1>
 
   <!-- Personal Information Section -->
   <div class="panel-section user-info-section">
-    <h2><i class="fas fa-user-circle"></i> Informações Pessoais</h2>
+    <h2><i class="fas fa-user-circle"></i> {{ 'CONTROL.USER_INFO' | translate }}</h2>
     <div class="user-card" *ngIf="userInfo">
       <div class="user-avatar">
         <img [src]="authService.getFoto() || 'assets/default-avatar.png'" [alt]="userInfo.name">
       </div>
       <div class="user-details">
         <div class="user-detail-item">
-          <span class="label">Nome:</span>
+          <span class="label">{{ 'CONTROL.NAME' | translate }}</span>
           <span class="value">{{ userInfo.name }}</span>
         </div>
         <div class="user-detail-item">
-          <span class="label">Email:</span>
+          <span class="label">{{ 'CONTROL.EMAIL' | translate }}</span>
           <span class="value">{{ userInfo.email }}</span>
         </div>
         <div class="user-detail-item">
-          <span class="label">Role:</span>
-          <span class="value role-badge" [class]="'role-' + userInfo.role.toLowerCase()">
-            {{ getRoleDisplayName(userInfo.role) }}
+          <span class="label">{{ 'CONTROL.ROLE' | translate }}</span>
+          <span class="value role-badge" [ngClass]="userInfo?.role ? 'role-' + userInfo.role.toLowerCase() : ''">
+            {{ getRoleDisplayName(userInfo?.role) }}
           </span>
         </div>
         <div class="user-detail-item">
-          <span class="label">Último Acesso:</span>
+          <span class="label">{{ 'CONTROL.LAST_LOGIN' | translate }}</span>
           <span class="value">{{ userInfo.lastLogin }}</span>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 3D Visualization  -->
+  <!-- 3D Visualization -->
   <div class="panel-section port-3d-section">
-    <h2><i class="fas fa-cube"></i> Visualização 3D do Porto</h2>
+    <h2><i class="fas fa-cube"></i> {{ 'CONTROL.PORT3D.TITLE' | translate }}</h2>
     <div class="port-3d-container">
       <button class="btn-3d-toggle" (click)="togglePort3D()">
-        {{ showPort3D ? 'Ocultar' : 'Mostrar' }} Visualização 3D
+        {{ showPort3D ? ('CONTROL.PORT3D.HIDE' | translate) : ('CONTROL.PORT3D.SHOW' | translate) }}
       </button>
       <div class="port-3d-viewer" *ngIf="showPort3D">
         <app-port3d></app-port3d>
@@ -46,25 +47,20 @@
 
   <!-- Role-Based Features -->
   <div class="panel-section features-section">
-    <h2><i class="fas fa-th-large"></i> Funcionalidades Disponíveis</h2>
+    <h2><i class="fas fa-th-large"></i> {{ 'CONTROL.FEATURES.TITLE' | translate }}</h2>
     <div class="features-intro">
-      <p>Como <strong>{{ getRoleDisplayName(currentRole) }}</strong>, você tem acesso às seguintes funcionalidades:</p>
+      <p>
+        {{ 'CONTROL.FEATURES.INTRO' | translate:{ role: getRoleDisplayName(currentRole) } }}
+      </p>
     </div>
+
     <div class="features-grid">
       <a *ngFor="let feature of roleFeatures"
          [routerLink]="feature.route"
          class="feature-card"
          routerLinkActive="active">
         <div class="feature-icon">
-          <i class="fas fa-ship" *ngIf="feature.name.includes('Navios')"></i>
-          <i class="fas fa-anchor" *ngIf="feature.name.includes('Docas')"></i>
-          <i class="fas fa-warehouse" *ngIf="feature.name.includes('Armazenamento')"></i>
-          <i class="fas fa-bell" *ngIf="feature.name.includes('Notificações')"></i>
-          <i class="fas fa-chart-line" *ngIf="feature.name.includes('Relatórios')"></i>
-          <i class="fas fa-users" *ngIf="feature.name.includes('Utilizadores')"></i>
-          <i class="fas fa-cog" *ngIf="feature.name.includes('Configurações')"></i>
-          <i class="fas fa-cube" *ngIf="feature.name.includes('3D')"></i>
-          <i class="fas fa-tachometer-alt" *ngIf="feature.name.includes('Dashboard')"></i>
+          <!-- ícones podem permanecer dinâmicos -->
         </div>
         <div class="feature-content">
           <h3>{{ feature.name }}</h3>
@@ -74,10 +70,11 @@
           <i class="fas fa-arrow-right"></i>
         </div>
       </a>
+
       <div class="feature-card schedule-card" (click)="showSchedule = !showSchedule">
         <div class="feature-content">
-          <h3>Schedule</h3>
-          <p>Generate dock schedule</p>
+          <h3>{{ 'CONTROL.SCHEDULE.TITLE' | translate }}</h3>
+          <p>{{ 'CONTROL.SCHEDULE.DESC' | translate }}</p>
         </div>
         <div class="feature-arrow">
           <i class="fas fa-arrow-right"></i>
@@ -85,8 +82,8 @@
       </div>
     </div>
   </div>
+
   <div *ngIf="showSchedule" class="schedule-container">
     <app-schedule-viewer></app-schedule-viewer>
   </div>
 </div>
-

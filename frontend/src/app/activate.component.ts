@@ -1,13 +1,15 @@
+// frontend/src/app/activate.component.ts
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ActivationService } from '../app/activation.service';
 import { AuthService } from '../../src/app/auth.service'; // your existing auth service
 import { CommonModule } from '@angular/common';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-activate',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslateModule],
   template: `
     <div *ngIf="loading">Validating activation link…</div>
     <div *ngIf="error" class="error">{{ error }}</div>
@@ -26,7 +28,8 @@ export class ActivateComponent implements OnInit {
     private route: ActivatedRoute,
     private activationService: ActivationService,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private translate: TranslateService
   ) {}
 
   ngOnInit() {
@@ -40,13 +43,9 @@ export class ActivateComponent implements OnInit {
 
       this.activationService.validateToken(this.token).subscribe({
         next: (res: any) => {
-          // valid → keep token in sessionStorage and redirect to Google login
           sessionStorage.setItem('activation_token', this.token);
           this.loading = false;
           this.ready = true;
-          // redirect to Google OAuth (AuthService should have method for redirect)
-          // We assume AuthService has redirectToGoogle() that triggers OAuth code flow.
-          // If not, implement similar redirect here using config values.
           setTimeout(() => this.authService.redirectToGoogle(), 700);
         },
         error: (err) => {
@@ -55,5 +54,10 @@ export class ActivateComponent implements OnInit {
         }
       });
     });
+  }
+
+  setLanguage(lang: string) {
+    this.translate.use(lang);
+    localStorage.setItem('lang', lang);
   }
 }

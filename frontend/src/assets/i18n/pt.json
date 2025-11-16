@@ -39,5 +39,32 @@
     "NAME": "Nome",
     "EMAIL": "Email",
     "ROLE": "Função"
+  },
+
+  "CONTROL": {
+    "TITLE": "Painel de Controlo",
+    "USER_INFO": "Informações Pessoais",
+    "NAME": "Nome:",
+    "EMAIL": "Email:",
+    "ROLE": "Role:",
+    "LAST_LOGIN": "Último Acesso:",
+    "PORT3D": {
+      "TITLE": "Visualização 3D do Porto",
+      "SHOW": "Mostrar Visualização 3D",
+      "HIDE": "Ocultar Visualização 3D"
+    },
+    "FEATURES": {
+      "TITLE": "Funcionalidades Disponíveis",
+      "INTRO": "Como {{role}}, você tem acesso às seguintes funcionalidades:"
+    },
+    "SCHEDULE": {
+      "TITLE": "Schedule",
+      "DESC": "Gerar horário de docas"
+    }
+  },
+  "ROLES": {
+    "ADMIN": "Administrador",
+    "USER": "Utilizador",
+    "MANAGER": "Gestor"
   }
 }

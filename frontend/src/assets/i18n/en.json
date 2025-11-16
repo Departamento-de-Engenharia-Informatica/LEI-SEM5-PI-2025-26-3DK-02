@@ -39,5 +39,31 @@
     "NAME": "Name",
     "EMAIL": "Email",
     "ROLE": "Role"
+  },
+  "CONTROL": {
+    "TITLE": "Control Panel",
+    "USER_INFO": "Personal Information",
+    "NAME": "Name:",
+    "EMAIL": "Email:",
+    "ROLE": "Role:",
+    "LAST_LOGIN": "Last Login:",
+    "PORT3D": {
+      "TITLE": "Port 3D View",
+      "SHOW": "Show 3D View",
+      "HIDE": "Hide 3D View"
+    },
+    "FEATURES": {
+      "TITLE": "Available Features",
+      "INTRO": "As a {{role}}, you have access to the following features:"
+    },
+    "SCHEDULE": {
+      "TITLE": "Schedule",
+      "DESC": "Generate dock schedule"
+    }
+   },
+  "ROLES": {
+    "ADMIN": "Administrator",
+    "USER": "User",
+    "MANAGER": "Manager"
   }
 }
