@@ -54,8 +54,20 @@ namespace DDDSample1
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
-            services.AddDbContext<DDDSample1DbContext>(options =>
-        options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection")));
+            // Usar InMemory DB para testes
+            var env = Configuration.GetValue<string>("ASPNETCORE_ENVIRONMENT") ?? "Production";
+            
+            if (env == "Testing")
+            {
+                services.AddDbContext<DDDSample1DbContext>(options =>
+                    options.UseInMemoryDatabase("TestDatabase"));
+            }
+            else
+            {
+                services.AddDbContext<DDDSample1DbContext>(options =>
+                    options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection")));
+            }
+            
             ConfigureMyServices(services);
 
 

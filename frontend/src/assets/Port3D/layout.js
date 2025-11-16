@@ -82,9 +82,20 @@ export function buildProceduralLayout(portData) {
   const whWidth = whX > 0 ? whX - BLOCK_GAP : 0;
 
   // ---------------- ASFALTO ----------------
+  // Calcular a largura do asfalto baseado no maior entre yards e warehouses
   const contentWidth = Math.max(yardsWidth, whWidth);
-  const asphaltWidth = contentWidth + ASPHALT_PADDING * 4;
-  const asphaltDepth = MAX_YARD_DEPTH + 20;
+  const asphaltWidth = contentWidth + ASPHALT_PADDING * 2;
+
+  // Calcular a profundidade do asfalto para cobrir yards e warehouses
+  const maxWarehouseZ = warehouses.length > 0
+    ? Math.max(...warehouses.map(w => w.position.z + w.size.z / 2))
+    : 0;
+  const maxYardZ = yards.length > 0
+    ? Math.max(...yards.map(y => y.position.z + y.envelope.z / 2))
+    : 0;
+  const backMostPoint = Math.max(maxWarehouseZ, maxYardZ, MAX_YARD_DEPTH);
+  const asphaltDepth = backMostPoint + ASPHALT_PADDING;
+
   const asphaltCenterX = asphaltWidth / 2;
   const asphaltCenterZ = 0 + asphaltDepth / 2; // base do asfalto
 

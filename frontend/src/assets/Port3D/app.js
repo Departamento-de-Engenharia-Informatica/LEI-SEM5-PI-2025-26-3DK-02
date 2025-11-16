@@ -67,23 +67,16 @@ async function loadPortData() {
       depth: d.maxDraft || d.depth || 15
     }));
 
-    // Mapear StorageAreas e converter enum numérico para string
+    // Mapear StorageAreas - o backend já envia como string
     const storageAreas = storageRaw.map(a => ({
       code: a.code,
       description: a.description,
-      type: (() => {
-        // Se vier número (0,1,2) converte para string
-        const t = Number(a.type);
-        switch(t) {
-          case 0: return 'Yard';
-          case 1: return 'Warehouse';
-          default: return 'Other';
-        }
-      })(),
+      type: a.type, // Já vem como string do backend: "Yard", "Warehouse", "Other"
       maxCapacityTEU: a.maxCapacityTEU || a.capacityTEU || 1000
     }));
 
     console.log('StorageAreas recebidas (frontend):', storageAreas);
+    console.log('Tipos encontrados:', storageAreas.map(a => ({ code: a.code, type: a.type })));
 
     return { vessels, docks, storageAreas };
 
