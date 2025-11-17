@@ -19,8 +19,8 @@ namespace DDDSample1.Controllers
             var email = User.FindFirst(ClaimTypes.Email)?.Value;
             var name = User.FindFirst(ClaimTypes.Name)?.Value;
             var role = User.FindFirst(ClaimTypes.Role)?.Value;
-            
-            var userInfo = new Dictionary<string, object>
+
+            var info = new Dictionary<string, object>
             {
                 { "email", email ?? "N/A" },
                 { "name", name ?? "N/A" },
@@ -28,39 +28,20 @@ namespace DDDSample1.Controllers
                 { "lastLogin", System.DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss") }
             };
 
-            return await Task.FromResult(Ok(userInfo));
-        }
-
-        // GET api/controlpanel/metrics
-        [HttpGet("metrics")]
-        public async Task<ActionResult<Dictionary<string, object>>> GetMetrics()
-        {
-            var role = User.FindFirst(ClaimTypes.Role)?.Value;
-
-            var metrics = new Dictionary<string, object>
-            {
-                { "totalVessels", 42 },
-                { "activeVesselVisits", 7 },
-                { "storageAreas", 12 },
-                { "pendingNotifications", 3 },
-                { "uptimeSeconds", (int)System.Environment.TickCount }
-            };
-
-            return await Task.FromResult(Ok(metrics));
+            return await Task.FromResult(Ok(info));
         }
 
         // GET api/controlpanel/role-features
         [HttpGet("role-features")]
-        public async Task<ActionResult<Dictionary<string, object>>> GetRoleFeatures()
+        public async Task<ActionResult<object>> GetRoleFeatures()
         {
             var role = User.FindFirst(ClaimTypes.Role)?.Value;
-
             var features = GetFeaturesByRole(role);
 
-            return await Task.FromResult(Ok(new Dictionary<string, object>
+            return await Task.FromResult(Ok(new
             {
-                { "role", role ?? "Unknown" },
-                { "features", features }
+                role = role ?? "Unknown",
+                features
             }));
         }
 
@@ -68,37 +49,71 @@ namespace DDDSample1.Controllers
         {
             return role switch
             {
-                "Admin" => new List<Dictionary<string, string>>
-                {
-                    new() { { "name", "Gestão de Utilizadores" }, { "description", "Criar, editar e remover utilizadores" }, { "route", "/users" } },
-                    new() { { "name", "Gestão de Navios" }, { "description", "Gerir toda a frota de navios" }, { "route", "/vessels" } },
-                    new() { { "name", "Gestão de Docas" }, { "description", "Configurar e gerir docas" }, { "route", "/docks" } },
-                    new() { { "name", "Gestão de Áreas de Armazenamento" }, { "description", "Configurar áreas de armazenamento" }, { "route", "/storage-areas" } },
-                    new() { { "name", "Relatórios e Estatísticas" }, { "description", "Visualizar todos os relatórios do sistema" }, { "route", "/reports" } },
-                    new() { { "name", "Configurações do Sistema" }, { "description", "Configurações gerais e avançadas" }, { "route", "/settings" } },
-                    new() { { "name", "Visualização 3D Porto" }, { "description", "Visualizar porto em 3D" }, { "route", "/port-3d" } }
-                },
-                "PortAuthorityOfficer" => new List<Dictionary<string, string>>
-                {
-                    new() { { "name", "Notificações de Visitas" }, { "description", "Gerir notificações de visitas de navios" }, { "route", "/vessel-visit-notifications" } },
-                    new() { { "name", "Gestão de Navios" }, { "description", "Consultar e aprovar navios" }, { "route", "/vessels" } },
-                    new() { { "name", "Gestão de Docas" }, { "description", "Monitorizar docas" }, { "route", "/docks" } },
-                    new() { { "name", "Gestão de Áreas de Armazenamento" }, { "description", "Monitorizar áreas de armazenamento" }, { "route", "/storage-areas" } },
-                    new() { { "name", "Relatórios" }, { "description", "Relatórios operacionais" }, { "route", "/reports" } },
-                    new() { { "name", "Visualização 3D Porto" }, { "description", "Visualizar porto em 3D" }, { "route", "/port-3d" } }
-                },
-                "ShippingAgentRepresentative" => new List<Dictionary<string, string>>
-                {
-                    new() { { "name", "Notificações de Visitas" }, { "description", "Criar e gerir notificações de visitas" }, { "route", "/vessel-visit-notifications" } },
-                    new() { { "name", "Meus Navios" }, { "description", "Consultar navios do agente" }, { "route", "/vessels" } },
-                    new() { { "name", "Visualização 3D Porto" }, { "description", "Visualizar porto em 3D" }, { "route", "/port-3d" } }
-                },
-                _ => new List<Dictionary<string, string>>
-                {
-                    new() { { "name", "Dashboard" }, { "description", "Painel principal" }, { "route", "/dashboard" } }
-                }
+                "Admin" => AdminFeatures(),
+                "PortAuthorityOfficer" => PortAuthorityFeatures(),
+                "LogisticsOperator" => LogisticsFeatures(),
+                "ShippingAgentRepresentative" => ShippingAgentFeatures(),
+                _ => DefaultFeatures()
             };
+        }
+
+        private List<Dictionary<string, string>> AdminFeatures() => new()
+        {
+            Feature("Dashboard", "Visão geral administrativa.", "/dashboard"),
+            Feature("Gestão de Utilizadores", "Criar e editar utilizadores.", "/users"),
+            Feature("Relatórios", "Ver estatísticas e exportações.", "/reports"),
+            Feature("Configurações", "Configurações gerais do sistema.", "/settings"),
+            Feature("Gerir Docas", "Criar, editar e visualizar docas.", "/docks"),
+            Feature("Storage Areas", "Gerir áreas de armazenamento.", "/storage-areas"),
+            Feature("Aprovar VVN", "Analisar e aprovar visitas de navios.", "/vvn/review"),
+            Feature("Operating Staff", "Gerir trabalhadores.", "/operating-staff"),
+            Feature("Visualização 3D Porto", "Visualização 3D", "/port-3d"),
+            Feature("Physical Resources", "Gerir recursos e máquinas.", "/physical-resources"),
+            Feature("Qualifications", "Gerir certificações.", "/qualifications"),
+            Feature("Nova Notificação", "Criar nova VVN.", "/vvn/create"),
+            Feature("As Minhas Notificações", "Consultar VVN submetidas.", "/vvn/my-requests"),
+            Feature("Shipping Agents", "Gerir agentes.", "/shipping-agent"),
+        };
+
+        private List<Dictionary<string, string>> PortAuthorityFeatures() => new()
+        {
+            Feature("Gerir Docas", "Criar, editar e visualizar docas.", "/docks"),
+            Feature("Storage Areas", "Gerir áreas de armazenamento.", "/storage-areas"),
+            Feature("Aprovar VVN", "Analisar e aprovar visitas.", "/vvn/review"),
+            Feature("Operating Staff", "Gerir trabalhadores.", "/operating-staff"),
+            Feature("Relatórios", "Relatórios operacionais.", "/reports"),
+            Feature("Visualização 3D Porto", "Ver porto em 3D", "/port-3d"),
+        };
+
+        private List<Dictionary<string, string>> LogisticsFeatures() => new()
+        {
+            Feature("Physical Resources", "Gerir recursos e máquinas.", "/physical-resources"),
+            Feature("Qualifications", "Gerir certificações.", "/qualifications"),
+            Feature("Visualização 3D Porto", "Ver porto em 3D", "/port-3d")
+        };
+
+        private List<Dictionary<string, string>> ShippingAgentFeatures() => new()
+        {
+            Feature("Nova Notificação", "Criar nova VVN.", "/vvn/create"),
+            Feature("As Minhas Notificações", "Consultar VVN submetidas.", "/vvn/my-requests"),
+            Feature("Shipping Agents", "Gerir agentes.", "/shipping-agent"),
+            Feature("Visualização 3D Porto", "Ver porto em 3D", "/port-3d")
+        };
+
+        private List<Dictionary<string, string>> DefaultFeatures() => new()
+        {
+            Feature("Dashboard", "Painel principal.", "/dashboard")
+        };
+
+        private Dictionary<string, string> Feature(string name, string desc, string route)
+            => new() { { "name", name }, { "description", desc }, { "route", route } };
+
+        // DEBUG
+        [HttpGet("debug-claims")]
+        public IActionResult DebugClaims()
+        {
+            var claims = User.Claims.Select(c => new { c.Type, c.Value });
+            return Ok(claims);
         }
     }
 }
-

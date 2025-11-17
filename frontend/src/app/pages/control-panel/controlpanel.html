@@ -54,35 +54,46 @@
       </p>
     </div>
 
+    <!-- FULL GRID -->
     <div class="features-grid">
+
+      <!-- DYNAMIC FEATURES (from API) -->
       <a *ngFor="let feature of roleFeatures"
          [routerLink]="feature.route"
          class="feature-card"
          routerLinkActive="active">
-        <div class="feature-icon">
-          <!-- ícones podem permanecer dinâmicos -->
-        </div>
+        <div class="feature-icon"></div>
         <div class="feature-content">
           <h3>{{ feature.name }}</h3>
           <p>{{ feature.description }}</p>
         </div>
-        <div class="feature-arrow">
-          <i class="fas fa-arrow-right"></i>
-        </div>
+        <div class="feature-arrow"><i class="fas fa-arrow-right"></i></div>
       </a>
 
+      <!-- FIXED FEATURES (always visible) -->
+      <a *ngFor="let f of fixedFeatures"
+         [routerLink]="f.route"
+         class="feature-card">
+        <div class="feature-content">
+          <h3>{{ f.name }}</h3>
+          <p>{{ f.description }}</p>
+        </div>
+        <div class="feature-arrow"><i class="fas fa-arrow-right"></i></div>
+      </a>
+
+      <!-- SCHEDULE CARD -->
       <div class="feature-card schedule-card" (click)="showSchedule = !showSchedule">
         <div class="feature-content">
           <h3>{{ 'CONTROL.SCHEDULE.TITLE' | translate }}</h3>
           <p>{{ 'CONTROL.SCHEDULE.DESC' | translate }}</p>
         </div>
-        <div class="feature-arrow">
-          <i class="fas fa-arrow-right"></i>
-        </div>
+        <div class="feature-arrow"><i class="fas fa-arrow-right"></i></div>
       </div>
+
     </div>
   </div>
 
+  <!-- SCHEDULE SECTION -->
   <div *ngIf="showSchedule" class="schedule-container">
     <app-schedule-viewer></app-schedule-viewer>
   </div>

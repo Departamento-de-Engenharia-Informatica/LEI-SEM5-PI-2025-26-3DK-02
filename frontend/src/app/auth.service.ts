@@ -1,12 +1,14 @@
-import {Inject, Injectable, PLATFORM_ID, signal} from '@angular/core';
+import { Inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { lastValueFrom } from 'rxjs';
-import {isPlatformBrowser} from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
+
   private API_BASE = 'http://localhost:5001';
   private isBrowser: boolean;
+
   // Tokens
   private _token = signal<string | null>(null);
   private _refreshToken = signal<string | null>(null);
@@ -18,11 +20,13 @@ export class AuthService {
   private _role = signal<string | null>(null);
   private _status = signal<string | null>(null);
 
-  constructor(@Inject(PLATFORM_ID) platformId: Object,private http: HttpClient) {
+  constructor(
+    @Inject(PLATFORM_ID) platformId: Object,
+    private http: HttpClient
+  ) {
     this.isBrowser = isPlatformBrowser(platformId);
 
     if (this.isBrowser) {
-
       const token = localStorage.getItem('accessToken');
       const refreshToken = localStorage.getItem('refreshToken');
       const userName = localStorage.getItem('userName');
@@ -31,7 +35,6 @@ export class AuthService {
       const role = localStorage.getItem('role');
       const status = localStorage.getItem('status');
 
-
       this._token.set(token);
       this._refreshToken.set(refreshToken);
       this._userName.set(userName || null);
@@ -39,13 +42,13 @@ export class AuthService {
       this._foto.set(foto || null);
       this._role.set(role || null);
       this._status.set(status || null);
-
-
     }
-
   }
 
-  // Setar tokens e dados do usuário
+  // --------------------------------------------------------------------------
+  // SET TOKENS
+  // --------------------------------------------------------------------------
+
   setToken(
     token: string,
     refreshToken: string,
@@ -63,7 +66,6 @@ export class AuthService {
     this._role.set(role);
     this._status.set(status);
 
-    // Persistência
     if (this.isBrowser) {
       localStorage.setItem('accessToken', token);
       localStorage.setItem('refreshToken', refreshToken);
@@ -75,10 +77,10 @@ export class AuthService {
     }
   }
 
+  // --------------------------------------------------------------------------
+  // GETTERS
+  // --------------------------------------------------------------------------
 
-  // Carrega dados do localStorage
-
-  // Getters
   get token(): string | null {
     return this._token();
   }
@@ -111,7 +113,16 @@ export class AuthService {
     return this._status();
   }
 
-  // Logout
+
+  getRole(): string {
+    return this._role() ?? '';
+  }
+
+  getCurrentRole(): string {
+    return this._role() ?? '';
+  }
+
+
   logout() {
     this._token.set(null);
     this._refreshToken.set(null);
@@ -130,12 +141,8 @@ export class AuthService {
       localStorage.removeItem('role');
       localStorage.removeItem('status');
     }
-
-
-
   }
 
-  // Silent refresh do access token
   async refreshAccessToken(): Promise<void> {
     const token = this._refreshToken();
     if (!token) return;
@@ -153,17 +160,16 @@ export class AuthService {
         this._foto(),
         this._role(),
         this._status()
-
       );
     } catch (err) {
-      this.logout(); // força logout se refresh falhar
+      this.logout();
     }
   }
 
-  // Login via Google
   async loginWithGoogle(code: string) {
-  const result: any = await lastValueFrom(
-    this.http.post(`${this.API_BASE}/auth/google`, { code }));
+    const result: any = await lastValueFrom(
+      this.http.post(`${this.API_BASE}/auth/google`, { code })
+    );
 
     this.setToken(
       result.access_token,
@@ -175,27 +181,25 @@ export class AuthService {
       result.status
     );
 
-    // ⭐ NEW: handle activation token if present
     this.handleActivationFlow(result);
 
     return result;
   }
 
 
-  // Executa requisição com refresh automático se necessário
   async callWithRefresh<T>(request: () => Promise<T>): Promise<T> {
     try {
       return await request();
     } catch (err: any) {
-      if (err.status === 401) { // access token expirou
+      if (err.status === 401) {
         await this.refreshAccessToken();
-        return request(); // tenta novamente
+        return request();
       }
       throw err;
     }
   }
 
-    handleActivationFlow(tokenData: any) {
+  handleActivationFlow(tokenData: any) {
     const idToken =
       tokenData.idToken ||
       tokenData.IdToken ||
@@ -211,15 +215,13 @@ export class AuthService {
     }).subscribe({
       next: () => {
         sessionStorage.removeItem('activation_token');
-        console.log("Activation completed successfully");
       },
-      error: (err) => {
-        console.error("Activation failed", err);
+      error: () => {
         sessionStorage.removeItem('activation_token');
       }
     });
-    
   }
+
 
   redirectToGoogle() {
     const clientId = 'YOUR_GOOGLE_CLIENT_ID';
@@ -234,8 +236,4 @@ export class AuthService {
 
     window.location.href = googleAuthUrl;
   }
-
-
-
-
 }

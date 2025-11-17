@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-// ✅ Define all routes for Vessel Visit Notifications
+//  Define all routes for Vessel Visit Notifications
 export const VESSEL_VISIT_NOTIFICATION_ROUTES: Routes = [
   {
     path: '',
