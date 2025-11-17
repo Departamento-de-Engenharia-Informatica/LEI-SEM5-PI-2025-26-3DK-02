@@ -255,8 +255,8 @@ dict_to_vessels(Dict, Vessels) :-
     parse_datetime_to_hours(ETAAtom, ETDAtom, DT),
     % UT e LT
     get_dict(containersInfo, Dict, Containers),
-    ( member(C, Containers), get_dict(type, C, 1) -> get_dict(time, C, UT) ; UT = 0 ),
-    ( member(C2, Containers), get_dict(type, C2, 0) -> get_dict(time, C2, LT) ; LT = 0 ),
+    ( member(C, Containers), get_dict(type, C, 1) -> get_dict(processingTime, C, UT) ; UT = 0 ),
+    ( member(C2, Containers), get_dict(type, C2, 0) -> get_dict(processingTime, C2, LT) ; LT = 0 ),
     % VesselsDto
     get_dict(vesselsDto, Dict, VList),
     vesselsdto_to_vessels(DockId, AT, DT, UT, LT, VList, Vessels).
