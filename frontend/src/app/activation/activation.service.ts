@@ -4,7 +4,9 @@ import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class ActivationService {
-  private base = '/auth/google';
+
+  // FIXED: Explicit backend URL
+  private base = 'http://localhost:5001/auth/google';
 
   constructor(private http: HttpClient) {}
 

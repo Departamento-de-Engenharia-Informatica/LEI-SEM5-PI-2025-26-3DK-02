@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
 import { AccessDeniedComponent } from './pages/access-denied/access-denied.component';
-import { ActivateComponent } from './activate.component';
+import { ActivateComponent } from './activation/activate.component';
 import { RoleGuard } from './guards/role.guard';
 
 import { ControlPanelComponent } from './pages/control-panel/controlpanel.component';

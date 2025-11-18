@@ -73,51 +73,126 @@ export class App {
   }
 
   async handleGoogleCallback() {
+  try {
+    console.log('handleGoogleCallback running');
     const params = new URLSearchParams(window.location.search);
     const code = params.get('code');
-    if (!code) return;
+    if (!code) {
+      console.log('No code in URL — nothing to do.');
+      return;
+    }
+    console.log('OAuth code present:', code);
 
-    try {
-      // Chama apenas o endpoint principal que já faz toda a troca
-      const res = await fetch('http://localhost:5001/auth/google', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+    // --- Recuperar activation token (aceitamos ambos nomes e storages) ---
+    const activationToken =
+      localStorage.getItem('activationToken') ||
+      localStorage.getItem('activation_token') ||
+      sessionStorage.getItem('activationToken') ||
+      sessionStorage.getItem('activation_token');
+
+    if (activationToken) {
+      console.log('Detected activation token (will run activation flow).');
+
+      // Primeiro: trocar code por idToken (se nécessaire)
+      console.log('Exchanging code for idToken...');
+      const idTokenRes = await fetch("http://localhost:5001/auth/google/exchange/idtoken", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code })
       });
 
-      const data = await res.json();
-
-      if (!res.ok) {
-        alert(data.error);
+      if (!idTokenRes.ok) {
+        const err = await idTokenRes.text();
+        console.error('Failed to exchange code for idToken:', err);
+        alert('Failed to complete activation (exchange).');
+        // limpa e vai para erro
+        localStorage.removeItem('activationToken');
+        sessionStorage.removeItem('activation_token');
+        this.router.navigate(['/activation-error']);
         return;
       }
 
-      // Usa o retorno do backend (já contém user info)
-      this.authService.setToken(
-        data.access_token,    // token interno
-        data.refresh_token,   // refresh token interno
-        data.name,
-        data.email,
-        data.foto,
-        data.role,
-        data.status
-      );
+      const idTokenData = await idTokenRes.json();
+      console.log('idToken received:', !!idTokenData?.idToken);
 
-      console.log('Login feito com sucesso:', data.name);
+      // Complete activation
+      const completeRes = await fetch("http://localhost:5001/auth/google/activation/complete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          token: activationToken,
+          idToken: idTokenData.idToken
+        })
+      });
 
-      const returnUrl = localStorage.getItem('returnUrl');
-      if (returnUrl) {
-        localStorage.removeItem('returnUrl');
-        setTimeout(() => {
-          this.router.navigate([returnUrl]);
-        }, 100);
-      } else {
-        window.history.replaceState({}, document.title, '/');
+      const completeData = await completeRes.json();
+      if (!completeRes.ok || !completeData?.success) {
+        console.error('Activation complete failed:', completeData);
+        alert(completeData?.error || 'Activation failed.');
+        localStorage.removeItem('activationToken');
+        sessionStorage.removeItem('activation_token');
+        this.router.navigate(['/activation-error']);
+        return;
       }
-    } catch (err) {
-      console.error('Erro ao trocar code por token', err);
+
+      console.log('Activation completed successfully');
+      localStorage.removeItem('activationToken');
+      sessionStorage.removeItem('activation_token');
+
+      // Limpa o code da URL e redireciona para success
+      window.history.replaceState({}, document.title, '/');
+      this.router.navigate(['/activation-success']);
+      return;
     }
+
+    // ---- Normal login flow ----
+    console.log('Normal login flow — exchanging code for tokens...');
+    const res = await fetch('http://localhost:5001/auth/google', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code })
+    });
+
+    if (!res.ok) {
+      const err = await res.text();
+      console.error('Server returned error on /auth/google:', err);
+      alert('Login failed. See console for details.');
+      // remove code param so we don't loop
+      window.history.replaceState({}, document.title, '/');
+      return;
+    }
+
+    const data = await res.json();
+    console.log('Login response:', data);
+
+    this.authService.setToken(
+      data.access_token,
+      data.refresh_token,
+      data.name,
+      data.email,
+      data.foto,
+      data.role,
+      data.status
+    );
+
+    console.log('Login feito com sucesso:', data.name);
+
+    // limpa code do URL
+    window.history.replaceState({}, document.title, '/');
+
+    const returnUrl = localStorage.getItem('returnUrl');
+    if (returnUrl) {
+      localStorage.removeItem('returnUrl');
+      this.router.navigate([returnUrl]);
+    } else {
+      this.router.navigate(['/dashboard']);
+    }
+  } catch (err) {
+    console.error('Erro no handleGoogleCallback:', err);
+    alert('Ocorreu um erro no login. Verifica o console.');
   }
+}
+
 
   changeLanguage(lang: string) {
     this.translate.use(lang);
