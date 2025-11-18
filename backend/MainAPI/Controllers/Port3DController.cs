@@ -79,7 +79,8 @@ public class Port3DController : ControllerBase
             name = d.Name,
             length = d.Length,
             depth = d.Depth,
-            maxDraft = d.MaxDraft
+            maxDraft = d.MaxDraft,
+            stsCranes = d.STSCranes
         }).ToList();
 
         return Ok(docks);

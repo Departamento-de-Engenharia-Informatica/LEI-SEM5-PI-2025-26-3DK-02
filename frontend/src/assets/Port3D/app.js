@@ -7,6 +7,7 @@ import { addYard } from './yard.js';
 import { addWater, addAsphalt } from './ground.js';
 import { setupLighting } from './lighting.js';
 import { addVessel } from './vessel.js';
+import { addCrane } from './cranes.js';
 
 // Função para calcular o tamanho do navio com base no VesselType
 function vesselSizeFromType(vessel) {
@@ -60,11 +61,13 @@ async function loadPortData() {
     }));
 
     // Mapear docks
+    console.log('Docks recebidos:', docksRaw);
     const docks = docksRaw.map(d => ({
       id: d.id,
       name: d.name,
       length: d.lengthMeters || d.length || 100,
-      depth: d.maxDraft || d.depth || 15
+      depth: d.maxDraft || d.depth || 15,
+      stsCranes: d.stsCranes
     }));
 
     // Mapear StorageAreas - o backend já envia como string
@@ -111,6 +114,8 @@ async function startPort3D() {
 
   // 5) Warehouses
   layout.warehouses.forEach(w => addWarehouse(ctx.scene, w));
+
+  layout.cranes.forEach(c => addCrane(ctx.scene, c));
 
   // 6) Iluminação
   setupLighting(ctx.scene, layout);

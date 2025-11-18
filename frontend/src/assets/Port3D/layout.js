@@ -111,7 +111,8 @@ export function buildProceduralLayout(portData) {
       id: d.id,
       name: d.name,
       size: { x: length, y: DOCK_HEIGHT, z: depth },
-      position: { x: runningDockX + length / 2, y: dockY, z: dockFrontZ + depth / 2 }
+      position: { x: runningDockX + length / 2, y: dockY, z: dockFrontZ + depth / 2 },
+      STSCranes: d.stsCranes
     });
     runningDockX += length + BLOCK_GAP;
   });
@@ -134,6 +135,51 @@ export function buildProceduralLayout(portData) {
     });
   });
 
+  // ---------------- CRANES ----------------
+  const HEIGHT_FACTOR = 9;
+  const DEPTH_FACTOR = 1.4;
+
+  let cranes = [];
+
+  for (let d = 0; d < docks.length; d++) {
+    const dock = docks[d];
+    if (dock.STSCranes > 0) {
+      const nCranes = dock.STSCranes;
+
+      let craneWidth = dock.size.x / (nCranes * 2);
+      if (craneWidth > 10) {
+        craneWidth = 10;
+      }
+
+      const startX = dock.position.x - dock.size.x / 2;
+
+      for (let i = 0; i < nCranes; i++) {
+        console.log('Crane gerada');
+        const offsetX = startX + (i + 0.5) * (dock.size.x / nCranes);
+
+        cranes.push({
+          id: `crane-${dock.id}-${i + 1}`,
+          type: 'ship-to-shore',
+          position: {
+            x: offsetX,
+            y: dock.size.y,
+            z: dock.position.z - dock.size.z / 2 + craneWidth * DEPTH_FACTOR
+          },
+          size: {
+            width: craneWidth,
+            height: craneWidth * HEIGHT_FACTOR,
+            depth: craneWidth * DEPTH_FACTOR
+          },
+          rotation: Math.PI,
+          showCable: true
+        });
+      }
+    }
+  }
+
+
+
+
   // ---------------- ÁGUA ----------------
   const waterWidth = Math.max(docksWidth, asphaltWidth) + 40;
   const waterDepth = WATER_DEPTH + 20;
@@ -146,6 +192,7 @@ export function buildProceduralLayout(portData) {
     docks,
     yards,
     warehouses,
-    vessels
+    vessels,
+    cranes
   };
 }
