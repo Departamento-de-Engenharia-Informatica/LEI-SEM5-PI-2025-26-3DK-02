@@ -96,7 +96,7 @@ namespace DDDSample1.Infrastructure
             modelBuilder.Ignore<DDDSample1.Domain.PhysicalResources.PhysicalResourceId>();
             modelBuilder.Ignore<VesselVisitDecisionLogId>();
             modelBuilder.Ignore<DDDSample1.Domain.ShippingAgents.ShippingAgentId>();
-            modelBuilder.Ignore<AppUser>();
+            modelBuilder.Ignore<AppUserId>();
 
 
             // Configurações existentes

@@ -36,6 +36,7 @@ using DDDSample1.Infrastructure.ShippingAgents;
 using DDDSample1.Infrastructure.Authentication;
 using Microsoft.Extensions.FileProviders;
 using System.IO;
+using Microsoft.AspNetCore.Mvc;
 
 using DDDSample1.Domain.PhysicalResources;
 using DDDSample1.Infrastructure.PhysicalResources;
@@ -56,7 +57,10 @@ namespace DDDSample1
         {
             // Usar InMemory DB para testes
             var env = Configuration.GetValue<string>("ASPNETCORE_ENVIRONMENT") ?? "Production";
-            
+             services.Configure<ApiBehaviorOptions>(options =>
+    {
+        options.SuppressModelStateInvalidFilter = true;
+    });
             if (env == "Testing")
             {
                 services.AddDbContext<DDDSample1DbContext>(options =>
@@ -188,7 +192,8 @@ namespace DDDSample1
             services.AddTransient<IAppUserRepository, AppUserRepository>();
             services.AddTransient<GoogleAuthService>();
 
-            services.AddTransient<EmailService>();
+            services.AddTransient<IEmailService, EmailService>();
+services.AddTransient<UserService>();
             
         }
     }

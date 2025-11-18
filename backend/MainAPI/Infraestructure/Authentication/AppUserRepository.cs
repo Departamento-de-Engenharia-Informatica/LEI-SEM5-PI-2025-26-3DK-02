@@ -5,7 +5,6 @@ using System.Linq;
 using Microsoft.EntityFrameworkCore;
 using System;
 
-
 namespace DDDSample1.Infrastructure.Authentication
 {
     public class AppUserRepository : BaseRepository<AppUser, AppUserId>, IAppUserRepository
@@ -15,8 +14,8 @@ namespace DDDSample1.Infrastructure.Authentication
         public AppUserRepository(DDDSample1DbContext context) : base(context.Users)
         {
             _context = context;
-
         }
+
         public async Task<AppUser> GetByEmailAsync(string email)
         {
             var emailConverted = new AppUserId(email);
@@ -28,14 +27,9 @@ namespace DDDSample1.Infrastructure.Authentication
         
         public async Task UpdateAsync(AppUser user)
         {
-            var trackedUser = await _context.Users.FindAsync(user.Id);
-            if (trackedUser != null)
-            {
-                trackedUser.RefreshToken = user.RefreshToken;
-                trackedUser.RefreshTokenExpiry = user.RefreshTokenExpiry;
-               
-                await _context.SaveChangesAsync();
-            }
+            // Método CORRIGIDO - atualiza todas as propriedades
+            _context.Users.Update(user);
+            await _context.SaveChangesAsync();
         }
 
         public async Task<AppUser?> GetByRefreshTokenAsync(string refreshToken)

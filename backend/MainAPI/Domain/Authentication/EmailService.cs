@@ -1,7 +1,8 @@
 using System.Net;
 using System.Net.Mail;
+using DDDSample1.Domain.Authentication;
 
-public class EmailService
+public class EmailService: IEmailService
 {
     private readonly string _from = "gmail";
     private readonly string _password = "password";
@@ -22,4 +23,6 @@ public class EmailService
         };
         client.Send(mail);
     }
+    
+    
 }

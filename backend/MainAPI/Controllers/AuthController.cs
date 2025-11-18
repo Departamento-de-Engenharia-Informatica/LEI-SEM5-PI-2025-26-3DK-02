@@ -15,9 +15,9 @@ namespace DDDSample1.Controllers
         private readonly GoogleAuthService _googleAuthService;
         private readonly IAppUserRepository _userRepository;
         private readonly IConfiguration _configuration;
-        private readonly EmailService _emailService;
+        private readonly IEmailService _emailService;
 
-        public AuthController(GoogleAuthService googleAuthService, IAppUserRepository userRepository, IConfiguration configuration, EmailService emailService)
+        public AuthController(GoogleAuthService googleAuthService, IAppUserRepository userRepository, IConfiguration configuration, IEmailService emailService)
         {
             _googleAuthService = googleAuthService;
             _userRepository = userRepository;
@@ -72,47 +72,7 @@ namespace DDDSample1.Controllers
             }
         }
 
-        //  Listar todos os utilizadores
-        [HttpGet("users")]
-        public async Task<IActionResult> GetAllUsers()
-        {
-            var users = await _userRepository.GetAllAsync();
-            return Ok(users.Select(u => new
-            {
-                email = u.GetEmail().AsString(),
-                name = u.GetName(),
-                role = u.GetRole().ToString(),
-                status = u.status
-            }));
-        }
-
-        // Atualizar papel (role)
-        [HttpPut("users/{email}/role")]
-        public async Task<IActionResult> UpdateRole(string email, [FromBody] UpdateRoleDTO dto)
-        {
-            var user = await _userRepository.GetByIdAsync(new AppUserId(email));
-            if (user == null)
-                return NotFound(new { error = "User not found" });
-
-            user.SetRole(dto.Role);
-            await _userRepository.UpdateAsync(user);
-
-            return Ok(new { message = $"Role updated to {dto.Role} for {email}" });
-        }
-
-        // Ativar utilizador
-        [HttpPut("users/{email}/activate")]
-        public async Task<IActionResult> ActivateUser(string email)
-        {
-            var user = await _userRepository.GetByIdAsync(new AppUserId(email));
-            if (user == null)
-                return NotFound(new { error = "User not found" });
-
-            user.Activate();
-            await _userRepository.UpdateAsync(user);
-
-            return Ok(new { message = $"User {email} activated." });
-        }
+       
 
         // Obter dados do utilizador (manténs este)
         [HttpPost("user")]
@@ -280,7 +240,7 @@ namespace DDDSample1.Controllers
         public string RefreshToken { get; set; } = "";
     }
 
-    public class UpdateRoleDTO
+    public class AuthUpdateRoleDTO
     {
         public Roles Role { get; set; }
     }
