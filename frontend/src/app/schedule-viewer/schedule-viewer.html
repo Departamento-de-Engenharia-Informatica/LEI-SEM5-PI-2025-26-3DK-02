@@ -4,7 +4,66 @@
   <div class="controls">
     <label for="date">Choose a date:</label>
     <input id="date" type="date" [(ngModel)]="date" />
-    <button (click)="getSchedule()" [disabled]="loading()">Get Schedule</button>
+
+    <div class="strategy-buttons">
+      <button (click)="getSchedule()"
+              [class.active]="strategy() === 'single'"
+              [disabled]="loading()">
+        Single Crane
+      </button>
+      <button (click)="getMultiCraneSchedule()"
+              [class.active]="strategy() === 'multi'"
+              [disabled]="loading()">
+        Multi Crane Auto
+      </button>
+      <button (click)="compareStrategies()"
+              [class.active]="strategy() === 'comparison'"
+              [disabled]="loading()">
+        Compare Strategies
+      </button>
+    </div>
+  </div>
+
+  <!-- Comparison View -->
+  <div *ngIf="strategy() === 'comparison' && comparisonData()" class="comparison-box">
+    <h3>Strategy Comparison</h3>
+
+    <div class="comparison-metrics">
+      <div class="metric">
+        <span class="metric-value">{{ comparisonData().comparison?.single_crane?.total_delay || 0 }}H</span>
+        <span class="metric-label">Single Crane Delay</span>
+      </div>
+      <div class="metric">
+        <span class="metric-value">{{ comparisonData().comparison?.multi_crane?.total_delay || 0 }}H</span>
+        <span class="metric-label">Multi Crane Delay</span>
+      </div>
+      <div class="metric" [class.improvement]="isMultiCraneBeneficial()">
+        <span class="metric-value">{{ getDelayReduction() }}H</span>
+        <span class="metric-label">Delay Reduction</span>
+      </div>
+      <div class="metric">
+        <span class="metric-value">{{ comparisonData().comparison?.multi_crane?.max_cranes_used || 1 }}</span>
+        <span class="metric-label">Max Cranes Used</span>
+      </div>
+    </div>
+
+    <div class="comparison-toggle">
+      <button (click)="showSingleFromComparison()"
+              [class.active]="strategy() === 'single'">
+        View Single Crane Schedule
+      </button>
+      <button (click)="showMultiFromComparison()"
+              [class.active]="strategy() === 'multi'">
+        View Multi Crane Schedule
+      </button>
+    </div>
+
+    <div *ngIf="isMultiCraneBeneficial()" class="improvement-message">
+      ✅ Multi-crane strategy reduced delays by {{ getDelayReduction() }} hours!
+    </div>
+    <div *ngIf="!isMultiCraneBeneficial() && getDelayReduction() === 0" class="info-message">
+      ℹ️ Both strategies have the same performance
+    </div>
   </div>
 
   <div *ngIf="loading()" class="loading">
@@ -16,40 +75,78 @@
     <p>{{ error() }}</p>
   </div>
 
+  <!-- CORREÇÃO: Adicionar verificações de segurança -->
   <div *ngIf="schedule() && !error() && !loading()" class="result-box">
-    <h3>Date: {{ schedule().date }}</h3>
-    <h4>Total Delay: {{ schedule().totalDelay }} H</h4>
-
-    <div class="dock" *ngFor="let d of schedule().schedule">
-      <div class="dock-header">
-        <h3>Dock: {{ d.dock }}</h3>
-        <p><b>Delay:</b> {{ d.delay }} H</p>
+    <div class="schedule-header">
+      <h3>Date: {{ schedule().date || 'Unknown' }}</h3>
+      <h4>Total Delay: {{ schedule().totalDelay || 0 }} H</h4>
+      <div *ngIf="schedule().maxCranesUsed" class="cranes-info">
+        Max Cranes Used: {{ schedule().maxCranesUsed }}
       </div>
-
-      <table class="schedule-table">
-        <thead>
-        <tr>
-          <th>Vessel</th>
-          <th>ETA</th>
-          <th>ETD</th>
-          <th>Unload Time</th>
-          <th>Load Time</th>
-          <th>Start</th>
-          <th>End</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr *ngFor="let v of d.vessels">
-          <td>{{ v.vessel.name }}</td>
-          <td>{{ v.vessel.eta }}</td>
-          <td>{{ v.vessel.etd }}</td>
-          <td>{{ v.vessel.ut }}</td>
-          <td>{{ v.vessel.lt }}</td>
-          <td>{{ v.startTime }}</td>
-          <td>{{ v.endTime }}</td>
-        </tr>
-        </tbody>
-      </table>
+      <div class="strategy-indicator" [class.multi-crane]="strategy() === 'multi' || strategy() === 'comparison'">
+        {{ strategy() === 'single' ? 'Single Crane' : 'Multi Crane' }} Strategy
+      </div>
     </div>
+
+    <!-- CORREÇÃO: Verificar se schedule existe e tem dados -->
+    <div *ngIf="schedule().schedule && schedule().schedule.length > 0; else noSchedule">
+      <div class="dock" *ngFor="let d of schedule().schedule">
+        <div class="dock-header">
+          <h3>Dock: {{ d.dock || 'Unknown' }}</h3>
+          <p><b>Delay:</b> {{ d.delay || 0 }} H</p>
+          <div *ngIf="d.max_cranes" class="dock-cranes">
+            <b>Max Cranes:</b> {{ d.max_cranes }}
+          </div>
+        </div>
+
+        <!-- CORREÇÃO: Verificar se existem vessels -->
+        <div *ngIf="d.vessels && d.vessels.length > 0; else noVessels">
+          <table class="schedule-table">
+            <thead>
+            <tr>
+              <th>Vessel</th>
+              <th>ETA</th>
+              <th>ETD</th>
+              <th>Unload Time</th>
+              <th>Load Time</th>
+              <th>Start</th>
+              <th>End</th>
+              <th *ngIf="strategy() === 'multi' || strategy() === 'comparison'">Cranes Used</th>
+              <th>Delay</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let v of d.vessels">
+              <td>{{ v.vessel?.name || 'Unknown' }}</td>
+              <td>{{ v.vessel?.eta || '-' }}</td>
+              <td>{{ v.vessel?.etd || '-' }}</td>
+              <td>{{ v.vessel?.ut || 0 }}</td>
+              <td>{{ v.vessel?.lt || 0 }}</td>
+              <td>{{ v.startTime || '-' }}</td>
+              <td>{{ v.endTime || '-' }}</td>
+              <td *ngIf="strategy() === 'multi' || strategy() === 'comparison'" class="cranes-cell">
+                {{ v.cranesUsed ? v.cranesUsed.join(', ') : '1' }}
+              </td>
+              <td [class.has-delay]="(v.endTime || 0) > (v.vessel?.etd || 0)">
+                {{ (v.endTime || 0) > (v.vessel?.etd || 0) ? ((v.endTime - v.vessel.etd).toFixed(1) + 'H') : '0H' }}
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <ng-template #noVessels>
+          <div class="no-vessels">
+            <p>No vessels scheduled for this dock</p>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+
+    <ng-template #noSchedule>
+      <div class="no-schedule">
+        <p>No schedule data available for the selected date</p>
+      </div>
+    </ng-template>
   </div>
 </div>

@@ -30,4 +30,52 @@ export class prologService {
       return null;
     }
   }
+
+
+
+  // NOVO: Método para multi-crane automático
+  async getShortestDelayAuto(date: string) {
+    try {
+      const res = await fetch(`${this.baseUrl}/shortest_delay_auto?date=${date}`, {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json'
+        }
+      });
+
+      if (!res.ok) {
+        const err = await res.text();
+        throw new Error(err);
+      }
+
+      const data = await res.json();
+      return data;
+    } catch (err) {
+      console.error('Error calling PROLOG multi-crane endpoint', err);
+      return null;
+    }
+  }
+
+  // NOVO: Método para comparação de estratégias
+  async compareStrategies(date: string) {
+    try {
+      const res = await fetch(`${this.baseUrl}/compare_strategies?date=${date}`, {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json'
+        }
+      });
+
+      if (!res.ok) {
+        const err = await res.text();
+        throw new Error(err);
+      }
+
+      const data = await res.json();
+      return data;
+    } catch (err) {
+      console.error('Error calling PROLOG comparison endpoint', err);
+      return null;
+    }
+  }
 }

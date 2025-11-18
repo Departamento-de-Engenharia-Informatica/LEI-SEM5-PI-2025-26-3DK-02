@@ -5,8 +5,13 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/control-panel/controlpanel.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/control-panel/controlpanel.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/IartiAPI/Controllers/prologController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/IartiAPI/Controllers/prologController.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/IartiAPI/Domain/schedule_multi_crane.pl" beforeDir="false" afterPath="$PROJECT_DIR$/backend/IartiAPI/Domain/schedule_multi_crane.pl" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/IartiAPI/Domain/teste_web.pl" beforeDir="false" afterPath="$PROJECT_DIR$/backend/IartiAPI/Domain/teste_web.pl" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/prologService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/prologService.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/schedule-viewer/schedule-viewer.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/schedule-viewer/schedule-viewer.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/schedule-viewer/schedule-viewer.scss" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/schedule-viewer/schedule-viewer.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/schedule-viewer/schedule-viewer.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/schedule-viewer/schedule-viewer.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -168,7 +173,7 @@
       <workItem from="1763068829537" duration="13084000" />
       <workItem from="1763166189068" duration="3194000" />
       <workItem from="1763224366585" duration="5485000" />
-      <workItem from="1763467292128" duration="4050000" />
+      <workItem from="1763467292128" duration="10184000" />
     </task>
     <task id="LOCAL-00001" summary="sgrai setup done #102">
       <option name="closed" value="true" />
@@ -306,7 +311,15 @@
       <option name="project" value="LOCAL" />
       <updated>1763429641109</updated>
     </task>
-    <option name="localTasksCounter" value="18" />
+    <task id="LOCAL-00018" summary="us 3.2.5 finally done #100">
+      <option name="closed" value="true" />
+      <created>1763490821118</created>
+      <option name="number" value="00018" />
+      <option name="presentableId" value="LOCAL-00018" />
+      <option name="project" value="LOCAL" />
+      <updated>1763490821118</updated>
+    </task>
+    <option name="localTasksCounter" value="19" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -361,7 +374,8 @@
     <MESSAGE value="did vessels, vesseltypes and fixed docks an storage areas us 3.3.3 #104" />
     <MESSAGE value="Did the control panel for us2.1.2 #92" />
     <MESSAGE value="backend for us 3.2.5 finally doing something #100" />
-    <option name="LAST_COMMIT_MESSAGE" value="backend for us 3.2.5 finally doing something #100" />
+    <MESSAGE value="us 3.2.5 finally done #100" />
+    <option name="LAST_COMMIT_MESSAGE" value="us 3.2.5 finally done #100" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
