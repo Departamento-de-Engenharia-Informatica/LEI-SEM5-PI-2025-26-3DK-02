@@ -8,7 +8,10 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "serve:ssr:frontend": "node dist/frontend/server/server.mjs",
-    "build:port3d": "cd src/assets/Port3D && tsc --module es2020 --target es2020 --moduleResolution node app.ts camera.ts constants.ts data.ts dock.ts ground.ts layout.ts scene.ts warehouse.ts yard.ts"
+    "build:port3d": "cd src/assets/Port3D && tsc --module es2020 --target es2020 --moduleResolution node app.ts camera.ts constants.ts data.ts dock.ts ground.ts layout.ts scene.ts warehouse.ts yard.ts",
+    "e2e": "ng e2e",
+    "cypress:open": "cypress open",
+    "cypress:run": "cypress run"
   },
   "prettier": {
     "printWidth": 100,
@@ -48,6 +51,7 @@
     "@angular/cli": "^20.3.8",
     "@angular/compiler-cli": "^20.3.0",
     "@angular/localize": "^20.3.9",
+    "@cypress/schematic": "^4.1.4",
     "@types/express": "^5.0.1",
     "@types/jasmine": "~5.1.0",
     "@types/node": "^20.17.19",
@@ -59,7 +63,8 @@
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.1.0",
     "typescript": "~5.9.2",
-    "vite": "^7.1.12"
+    "vite": "^7.1.12",
+    "cypress": "15.6.0"
   },
   "description": "This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.8.",
   "main": "index.js",

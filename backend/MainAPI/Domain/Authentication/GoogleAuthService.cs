@@ -84,11 +84,21 @@ namespace DDDSample1.Domain.Authentication
             // Verificar se já existe na base de dados
             var user = await _repo.GetByEmailAsync(email);
          
-            // Se não existir, erro
             if (user == null)
             {
                 throw new Exception("User not found");
             }
+
+            if (user.Role == 0)
+            {
+                throw new Exception("User not authorized");
+            }
+
+            if (user.status == "inactive" || user.status == null)
+            {
+                throw new Exception("User deactivated");
+            }
+            
          
             return user;
         }
