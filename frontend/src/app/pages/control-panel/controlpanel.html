@@ -1,8 +1,37 @@
 <div class="control-panel-container">
   <h1>{{ 'CONTROL.TITLE' | translate }}</h1>
 
+  <!-- Loading State com opção de recarregar -->
+  <div *ngIf="!isUserDataLoaded && isLoadingUserInfo" class="loading-container">
+    <div class="loading-spinner">
+      <i class="fas fa-spinner fa-spin"></i>
+      <p>Carregando informações do usuário...</p>
+      <p class="loading-subtext">Isto pode demorar alguns segundos</p>
+
+      <!-- Botão de recarregar se estiver demorando muito -->
+      <button *ngIf="hasLoadError" class="btn-retry" (click)="reloadData()">
+        <i class="fas fa-redo"></i>
+        Tentar Novamente
+      </button>
+    </div>
+  </div>
+
+
+  <!-- Error State -->
+  <div *ngIf="hasLoadError && !isLoadingUserInfo" class="error-container">
+    <div class="error-message">
+      <i class="fas fa-exclamation-triangle"></i>
+      <h3>Erro de Carregamento</h3>
+      <p>Não foi possível carregar os dados completos. Mostrando informações limitadas.</p>
+      <button class="btn-retry" (click)="reloadData()">
+        <i class="fas fa-redo"></i>
+        Tentar Novamente
+      </button>
+    </div>
+  </div>
+
   <!-- Personal Information Section -->
-  <div class="panel-section user-info-section">
+  <div class="panel-section user-info-section" *ngIf="isUserDataLoaded">
     <h2><i class="fas fa-user-circle"></i> {{ 'CONTROL.USER_INFO' | translate }}</h2>
     <div class="user-card" *ngIf="userInfo">
       <div class="user-avatar">
@@ -32,7 +61,7 @@
   </div>
 
   <!-- User Creation Section -->
-  <div class="panel-section user-creation-section" *ngIf="currentRole === 'Admin'">
+  <div class="panel-section user-creation-section" *ngIf="isAdmin && isUserDataLoaded">
     <h2><i class="fas fa-user-plus"></i> Criar Novo Utilizador</h2>
 
     <div class="user-creation-card">
@@ -104,13 +133,13 @@
   </div>
 
   <!-- Admin Functions Section -->
-  <div class="panel-section admin-section" *ngIf="currentRole === 'Admin'">
+  <div class="panel-section admin-section" *ngIf="isAdmin && isUserDataLoaded">
     <h2><i class="fas fa-user-shield"></i> Gestão de Utilizadores</h2>
     <app-admin-functions></app-admin-functions>
   </div>
 
   <!-- 3D Visualization -->
-  <div class="panel-section port-3d-section">
+  <div class="panel-section port-3d-section" *ngIf="isUserDataLoaded">
     <h2><i class="fas fa-cube"></i> {{ 'CONTROL.PORT3D.TITLE' | translate }}</h2>
     <div class="port-3d-container">
       <button class="btn-3d-toggle" (click)="togglePort3D()">
@@ -123,7 +152,7 @@
   </div>
 
   <!-- Role-Based Features -->
-  <div class="panel-section features-section">
+  <div class="panel-section features-section" *ngIf="isUserDataLoaded">
     <h2><i class="fas fa-th-large"></i> {{ 'CONTROL.FEATURES.TITLE' | translate }}</h2>
     <div class="features-intro">
       <p>
@@ -131,8 +160,14 @@
       </p>
     </div>
 
+    <!-- Loading State for Features -->
+    <div *ngIf="isLoadingRoleFeatures" class="loading-features">
+      <i class="fas fa-spinner fa-spin"></i>
+      Carregando funcionalidades...
+    </div>
+
     <!-- FULL GRID -->
-    <div class="features-grid">
+    <div class="features-grid" *ngIf="!isLoadingRoleFeatures">
 
       <!-- DYNAMIC FEATURES (from API) -->
       <a *ngFor="let feature of roleFeatures"
@@ -164,14 +199,33 @@
           <h3>{{ 'CONTROL.SCHEDULE.TITLE' | translate }}</h3>
           <p>{{ 'CONTROL.SCHEDULE.DESC' | translate }}</p>
         </div>
-        <div class="feature-arrow"><i class="fas fa-arrow-right"></i></div>
+        <div class="feature-arrow">
+          <i class="fas" [class.fa-arrow-down]="showSchedule" [class.fa-arrow-right]="!showSchedule"></i>
+        </div>
       </div>
 
     </div>
   </div>
 
   <!-- SCHEDULE SECTION -->
-  <div *ngIf="showSchedule" class="schedule-container">
+  <div *ngIf="showSchedule && isUserDataLoaded" class="schedule-container">
     <app-schedule-viewer></app-schedule-viewer>
+  </div>
+
+  <!-- Debug Section atualizada -->
+  <div class="debug-section" style="margin-top: 20px; padding: 10px; background: #f5f5f5; border-radius: 5px;">
+    <h3>Debug Info:</h3>
+    <p><strong>User Data Loaded:</strong> {{ isUserDataLoaded }}</p>
+    <p><strong>Is Admin:</strong> {{ isAdmin }}</p>
+    <p><strong>Current Role:</strong> {{ currentRole }}</p>
+    <p><strong>User Info:</strong> {{ userInfo | json }}</p>
+    <p><strong>Role Features Count:</strong> {{ roleFeatures.length }}</p>
+    <p><strong>Loading User Info:</strong> {{ isLoadingUserInfo }}</p>
+    <p><strong>Loading Features:</strong> {{ isLoadingRoleFeatures }}</p>
+    <p><strong>Has Load Error:</strong> {{ hasLoadError }}</p>
+
+    <button (click)="reloadData()" style="margin-top: 10px; padding: 5px 10px;">
+      <i class="fas fa-sync"></i> Recarregar Dados
+    </button>
   </div>
 </div>
