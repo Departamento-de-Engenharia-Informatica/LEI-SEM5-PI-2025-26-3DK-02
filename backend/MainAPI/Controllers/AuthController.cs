@@ -181,33 +181,48 @@ namespace DDDSample1.Controllers
         {
             if (string.IsNullOrEmpty(request.Token) || string.IsNullOrEmpty(request.IdToken))
                 return BadRequest(new { error = "Token and IdToken are required" });
-
-            // find the user that has that activation token
+        
             var allUsers = await _userRepository.GetAllAsync();
             var user = allUsers.FirstOrDefault(u => u.ValidateActivationToken(request.Token));
-
+        
             if (user == null)
-                return NotFound(new { error = "Invalid or expired activation token" });
-
-            // decode IdToken (Google) to get email
-            var handler = new System.IdentityModel.Tokens.Jwt.JwtSecurityTokenHandler();
-            var jwt = handler.ReadJwtToken(request.IdToken);
-            var emailFromIdToken = jwt.Claims.FirstOrDefault(c => c.Type == "email")?.Value;
-            if (string.IsNullOrEmpty(emailFromIdToken))
-                return BadRequest(new { error = "Email claim missing from IdToken" });
-
-            if (!string.Equals(emailFromIdToken, user.GetEmail().AsString(), StringComparison.OrdinalIgnoreCase))
             {
-                return Forbid(); // identity mismatch
+                Console.WriteLine($"[Activation] Invalid activation token: {request.Token}");
+                return NotFound(new { error = "Invalid or expired activation token" });
             }
-
-            // Activate user
-            user.Activate();
-            user.ClearActivationToken();
-            await _userRepository.UpdateAsync(user);
-
-            return Ok(new { message = "Activation completed" });
+        
+            try
+            {
+                var handler = new System.IdentityModel.Tokens.Jwt.JwtSecurityTokenHandler();
+                var jwt = handler.ReadJwtToken(request.IdToken);
+                var emailFromIdToken = jwt.Claims.FirstOrDefault(c => c.Type == "email")?.Value;
+        
+                Console.WriteLine($"[Activation] idToken email: {emailFromIdToken}, expected email: {user.GetEmail().AsString()}");
+        
+                if (string.IsNullOrEmpty(emailFromIdToken))
+                    return BadRequest(new { error = "Email claim missing from IdToken" });
+        
+                if (!string.Equals(emailFromIdToken, user.GetEmail().AsString(), StringComparison.OrdinalIgnoreCase))
+                {
+                    // Return explicit 403 + JSON body so the frontend can show a helpful message
+                    Console.WriteLine("[Activation] Email mismatch between IdToken and activation token owner.");
+                    return StatusCode(403, new { error = "Email mismatch between logged Google account and activation token owner" });
+                }
+        
+                user.Activate();
+                user.ClearActivationToken();
+                await _userRepository.UpdateAsync(user);
+        
+                Console.WriteLine($"[Activation] User {user.GetEmail().AsString()} activated successfully.");
+                return Ok(new { message = "Activation completed", success = true });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("CompleteActivation error: " + ex.ToString());
+                return StatusCode(500, new { error = "Internal server error", details = ex.Message });
+            }
         }
+
 
         [HttpPost("exchange/idtoken")]
         public async Task<IActionResult> ExchangeCodeForIdToken([FromBody] AuthCodeRequest request)

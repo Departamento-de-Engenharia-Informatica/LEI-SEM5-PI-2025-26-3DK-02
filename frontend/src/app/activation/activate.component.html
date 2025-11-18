@@ -1,0 +1,11 @@
+<div class="activation-wait" *ngIf="!error">
+  <h1>Activating your account...</h1>
+  <p>You will be redirected to Google to complete your activation.</p>
+</div>
+
+<div class="activation-error" *ngIf="error">
+  <h1>Activation Error</h1>
+  <p>{{ error }}</p>
+
+  <a routerLink="/" class="btn-primary">Return Home</a>
+</div>
