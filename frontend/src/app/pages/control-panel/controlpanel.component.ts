@@ -1,18 +1,18 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { RouterModule } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AuthService } from '../../services/auth.service';
+import { RouterModule } from '@angular/router';
 import { Port3DComponent } from '../../port3d/port3d.component';
 import { ScheduleViewerComponent } from '../../schedule-viewer/schedule-viewer';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { AdminFunctionsComponent } from '../../admin-functions/admin-functions.component';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AdminService } from '../../services/admin.service';
 
-interface UserInfo {
-  email: string;
-  name: string;
-  role: string;
-  lastLogin: string;
-}
+interface UserInfo { email: string; name: string; role: string; lastLogin: string; }
+interface RoleFeature { name: string; description: string; route: string; }
+interface RoleFeaturesResponse { role: string; features: RoleFeature[]; }
 
 @Component({
   selector: 'app-controlpanel',
@@ -22,48 +22,67 @@ interface UserInfo {
     RouterModule,
     Port3DComponent,
     ScheduleViewerComponent,
-    TranslateModule
+    TranslateModule,
+    AdminFunctionsComponent,
+    ReactiveFormsModule
   ],
   templateUrl: './controlpanel.html',
   styleUrls: ['./controlpanel.component.scss']
 })
 export class ControlPanelComponent implements OnInit {
-
   userInfo: UserInfo | null = null;
+  roleFeatures: RoleFeature[] = [];
   currentRole = '';
   showPort3D = false;
   showSchedule = false;
 
-  roleFeatures: any[] = [];
-
+  createUserForm: FormGroup;
+  creatingUser = false;
+  createUserError = '';
+  createUserSuccess = '';
 
   fixedFeatures = [
-    { name: "Dashboard", description: "Visão geral administrativa.", route: "/dashboard" },
-    { name: "Gestão de Utilizadores", description: "Criar e editar utilizadores.", route: "/users" },
-    { name: "Relatórios", description: "Ver estatísticas e exportações.", route: "/reports" },
-    { name: "Configurações", description: "Configurações gerais do sistema.", route: "/settings" },
-    { name: "Gerir Docas", description: "Criar, editar e visualizar docas.", route: "/docks" },
-    { name: "Storage Areas", description: "Gerir áreas de armazenamento.", route: "/storage-areas" },
-    { name: "Aprovar VVN", description: "Analisar e aprovar visitas de navios.", route: "/vvn/review" },
-    { name: "Operating Staff", description: "Gerir trabalhadores.", route: "/operating-staff" },
-    { name: "Visualização 3D Porto", description: "Ver porto em 3D.", route: "/port-3d" },
-    { name: "Physical Resources", description: "Gerir recursos e máquinas.", route: "/physical-resources" },
-    { name: "Qualifications", description: "Gerir certificações.", route: "/qualifications" },
-    { name: "Nova Notificação", description: "Criar nova VVN.", route: "/vvn/create" },
-    { name: "As Minhas Notificações", description: "Consultar VVN submetidas.", route: "/vvn/my-requests" },
-    { name: "Shipping Agents", description: "Gerir agentes.", route: "/shipping-agent" }
+    {
+      name: 'Gestão de Docks',
+      description: 'Gerir docks e suas configurações',
+      route: '/docks'
+    },
+    {
+      name: 'Gestão de Embarcações',
+      description: 'Gerir embarcações e tipos',
+      route: '/vessels'
+    },
+    {
+      name: 'Áreas de Armazenamento',
+      description: 'Gerir áreas de armazenamento',
+      route: '/storage-areas'
+    },
+    {
+      name: 'Recursos Físicos',
+      description: 'Gerir recursos físicos',
+      route: '/physical-resources'
+    }
   ];
 
   constructor(
     private http: HttpClient,
     public authService: AuthService,
-    private translate: TranslateService
+    private translate: TranslateService,
+    private fb: FormBuilder,
+    private adminService: AdminService
   ) {
     this.translate.addLangs(['pt', 'en']);
+
+    this.createUserForm = this.fb.group({
+      email: ['', [Validators.required, Validators.email]],
+      name: ['', Validators.required],
+      foto: ['']
+    });
   }
 
-  ngOnInit() {
+  ngOnInit() { // ✅ MÉTODO OnInit IMPLEMENTADO
     this.loadUserInfo();
+    this.loadRoleFeatures();
   }
 
   loadUserInfo() {
@@ -72,16 +91,23 @@ export class ControlPanelComponent implements OnInit {
         this.userInfo = data;
         this.currentRole = data.role;
       },
-      error: () => {
-        console.warn("Fallback para localStorage.");
+      error: err => {
+        console.error('Error loading user info:', err);
         this.userInfo = {
-          email: localStorage.getItem('email') ?? 'N/A',
-          name: localStorage.getItem('name') ?? 'N/A',
-          role: localStorage.getItem('role') ?? 'Unknown',
+          email: localStorage.getItem('email') || 'N/A',
+          name: localStorage.getItem('name') || 'N/A',
+          role: localStorage.getItem('role') || 'Unknown',
           lastLogin: new Date().toLocaleString()
         };
         this.currentRole = this.userInfo.role;
       }
+    });
+  }
+
+  loadRoleFeatures() {
+    this.http.get<RoleFeaturesResponse>('/api/controlpanel/role-features').subscribe({
+      next: data => { this.roleFeatures = data.features; },
+      error: err => { console.error('Error loading role features:', err); }
     });
   }
 
@@ -96,14 +122,67 @@ export class ControlPanelComponent implements OnInit {
 
   getRoleDisplayName(role?: string): string {
     if (!role) return '';
-    const map: any = {
-      Admin: 'Administrador',
-      PortAuthorityOfficer: 'Oficial da Autoridade Portuária',
-      ShippingAgentRepresentative: 'Representante de Agente de Navegação',
-      LogisticsOperator: 'Operador Logístico',
-      Unknown: 'Desconhecido'
+    const keyLiteral = `ROLES.${role}`;
+    const keyUpper = `ROLES.${role.toUpperCase()}`;
+    let translated = this.translate.instant(keyLiteral);
+    if (translated && translated !== keyLiteral) return translated;
+    translated = this.translate.instant(keyUpper);
+    if (translated && translated !== keyUpper) return translated;
+    const roleMap: { [k: string]: string } = {
+      'Admin': 'Administrador',
+      'PortOfficer': 'Oficial de Porto',
+      'ShippingRepresentative': 'Representante de Shipping',
+      'LogisticsOperator': 'Operador de Logística',
+      'Unknown': 'Desconhecido'
     };
+    return roleMap[role] || role;
+  }
 
-    return map[role] ?? role;
+  onCreateUser() {
+    if (this.createUserForm.valid) {
+      this.creatingUser = true;
+      this.createUserError = '';
+      this.createUserSuccess = '';
+
+      const userData = {
+        email: this.createUserForm.get('email')?.value,
+        name: this.createUserForm.get('name')?.value,
+        foto: this.createUserForm.get('foto')?.value || undefined
+      };
+
+      this.adminService.createUser(userData).subscribe({
+        next: (response: any) => {
+          this.creatingUser = false;
+          this.createUserForm.reset();
+          this.createUserSuccess = 'Utilizador criado com sucesso! Email de ativação enviado.';
+
+          setTimeout(() => {
+            this.createUserSuccess = '';
+          }, 5000);
+        },
+        error: (error) => {
+          this.creatingUser = false;
+          this.createUserError = error.error?.message || 'Erro ao criar utilizador';
+        }
+      });
+    }
+  }
+
+  isFieldInvalid(fieldName: string): boolean {
+    const field = this.createUserForm.get(fieldName);
+    return field ? field.invalid && field.touched : false;
+  }
+
+  getFieldError(fieldName: string): string {
+    const field = this.createUserForm.get(fieldName);
+    if (field?.errors) {
+      if (field.errors['required']) {
+        return 'Este campo é obrigatório';
+      }
+      if (field.errors['email']) {
+        return 'Email inválido';
+      }
+    }
+    return '';
   }
 }

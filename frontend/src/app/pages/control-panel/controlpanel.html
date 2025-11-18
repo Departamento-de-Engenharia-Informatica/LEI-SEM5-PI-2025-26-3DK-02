@@ -32,6 +32,7 @@
     </div>
   </div>
 
+
   <!-- 3D Visualization -->
   <div class="panel-section port-3d-section">
     <h2><i class="fas fa-cube"></i> {{ 'CONTROL.PORT3D.TITLE' | translate }}</h2>
@@ -91,6 +92,35 @@
       </div>
 
     </div>
+  </div>
+
+  <!-- User Creation Section -->
+  <div class="panel-section user-creation-section" *ngIf="currentRole === 'Admin'">
+    <h2><i class="fas fa-user-plus"></i> Criar Novo Utilizador</h2>
+
+    <div class="user-creation-card">
+      <!-- Success Message -->
+      <div *ngIf="createUserSuccess" class="alert alert-success">
+        <i class="fas fa-check-circle"></i>
+        {{ createUserSuccess }}
+      </div>
+
+      <!-- Error Message -->
+      <div *ngIf="createUserError" class="alert alert-error">
+        <i class="fas fa-exclamation-circle"></i>
+        {{ createUserError }}
+      </div>
+
+      <form [formGroup]="createUserForm" (ngSubmit)="onCreateUser()" class="user-creation-form">
+        <!-- ... formulário ... -->
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Functions Section -->
+  <div class="panel-section admin-section" *ngIf="currentRole === 'Admin'">
+    <h2><i class="fas fa-user-shield"></i> Gestão de Utilizadores</h2>
+    <app-admin-functions></app-admin-functions> <!-- ✅ SELECTOR CORRETO -->
   </div>
 
   <!-- SCHEDULE SECTION -->
