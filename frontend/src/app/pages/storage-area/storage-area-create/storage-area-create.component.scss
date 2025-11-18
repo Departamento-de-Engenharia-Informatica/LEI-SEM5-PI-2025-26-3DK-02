@@ -1,0 +1,99 @@
+.storage-card {
+  padding: 16px;
+  max-width: 900px;
+  margin: 0 auto;
+  margin-top: 110px;
+
+  mat-card-title {
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .checkbox-container {
+    display: flex;
+    align-items: center;
+    padding-left: 8px;
+    margin-top: 12px;
+  }
+
+  .helper-text {
+    font-size: 12px;
+    color: #555;
+    margin-top: -8px;
+    padding-left: 4px;
+  }
+
+  .dock-relations {
+    background: #fafafa;
+    padding: 16px;
+    border-radius: 8px;
+    margin-bottom: 24px;
+
+    h4 {
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .dock-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 8px;
+
+      .dock-select {
+        flex: 2;
+      }
+
+      .dock-distance {
+        width: 140px;
+      }
+    }
+  }
+
+  /* Red for ALL flat buttons */
+  button.mat-flat-button,
+  .mat-mdc-unelevated-button {
+    --mdc-filled-button-container-color: #d32f2f !important;
+    --mdc-filled-button-label-text-color: white !important;
+    --mdc-filled-button-hover-state-layer-color: #b71c1c !important;
+  }
+
+  /* Red for ALL outlined/stroked buttons */
+  button.mat-stroked-button,
+  .mat-mdc-outlined-button {
+    --mdc-outlined-button-label-text-color: #d32f2f !important;
+    --mdc-outlined-button-outline-color: #d32f2f !important;
+    --mdc-outlined-button-hover-state-layer-color: #ffebee !important;
+  }
+
+  /* Red for ADD DOCK button (stroked) */
+  .dock-relations button.mat-stroked-button {
+    --mdc-outlined-button-label-text-color: #d32f2f !important;
+    --mdc-outlined-button-outline-color: #d32f2f !important;
+  }
+
+  /* Red for DELETE ICON button */
+  button.mat-icon-button[color="warn"] {
+    --mdc-icon-button-icon-color: #d32f2f !important;
+    background-color: #ffebee !important;
+    border-radius: 6px !important;
+  }
+
+  button.mat-icon-button[color="warn"]:hover {
+    background-color: #ffcdd2 !important;
+  }
+
+  /* Alignment for bottom action buttons */
+  .actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+}

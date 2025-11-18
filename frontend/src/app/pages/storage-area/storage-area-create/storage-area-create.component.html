@@ -1,0 +1,115 @@
+<mat-card class="storage-card">
+  <mat-card-title>Nova Área de Armazenamento</mat-card-title>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="form-grid">
+
+      <!-- Code -->
+      <mat-form-field appearance="outline">
+        <mat-label>Código</mat-label>
+        <input matInput formControlName="code" placeholder="SA-001" />
+        <mat-error *ngIf="form.get('code')?.hasError('required')">
+          Campo obrigatório
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Description -->
+      <mat-form-field appearance="outline">
+        <mat-label>Descrição</mat-label>
+        <input matInput formControlName="description" />
+        <mat-error *ngIf="form.get('description')?.hasError('required')">
+          Campo obrigatório
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Location -->
+      <mat-form-field appearance="outline">
+        <mat-label>Localização</mat-label>
+        <input matInput formControlName="location" />
+        <mat-error *ngIf="form.get('location')?.hasError('required')">
+          Campo obrigatório
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Type -->
+      <mat-form-field appearance="outline">
+        <mat-label>Tipo</mat-label>
+        <mat-select formControlName="type">
+          <mat-option value="Yard">Pátio</mat-option>
+          <mat-option value="Warehouse">Armazém</mat-option>
+        </mat-select>
+        <mat-error *ngIf="form.get('type')?.hasError('required')">
+          Campo obrigatório
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Max Capacity -->
+      <mat-form-field appearance="outline">
+        <mat-label>Capacidade Máxima (TEU)</mat-label>
+        <input matInput type="number" formControlName="maxCapacityTEU" />
+        <mat-error *ngIf="form.get('maxCapacityTEU')?.hasError('min')">
+          Deve ser maior que 0
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Port Scope Checkbox -->
+      <div class="checkbox-container">
+        <mat-checkbox formControlName="portScope" (change)="onPortScopeChange()">
+          Serve todo o porto
+        </mat-checkbox>
+      </div>
+
+      <!-- Helper text when checkbox is OFF -->
+      <div class="helper-text" *ngIf="!form.get('portScope')?.value">
+        Esta área serve apenas algumas docas. Selecione-as abaixo.
+      </div>
+
+    </div>
+
+    <!-- Dock relations section -->
+    <div *ngIf="!form.get('portScope')?.value" class="dock-relations">
+      <h4>Docas Associadas</h4>
+
+      <div formArrayName="servedDocks">
+        <div
+          class="dock-row"
+          *ngFor="let group of servedDocks.controls; let i = index"
+          [formGroupName]="i"
+        >
+          <mat-form-field appearance="outline" class="dock-select">
+            <mat-label>Doca</mat-label>
+            <mat-select formControlName="dockId">
+              <mat-option *ngFor="let d of docks" [value]="d.id">
+                {{ d.name }} ({{ d.location }})
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="dock-distance">
+            <mat-label>Distância (m)</mat-label>
+            <input matInput type="number" formControlName="distanceMeters" />
+          </mat-form-field>
+
+          <button
+            mat-icon-button
+            color="warn"
+            type="button"
+            (click)="removeDockRelation(i)"
+          >
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <button mat-stroked-button color="primary" type="button" (click)="addDockRelation()">
+        + Adicionar Doca
+      </button>
+    </div>
+
+    <!-- Actions -->
+    <div class="actions">
+      <button mat-flat-button color="primary" type="submit">Guardar</button>
+      <button mat-stroked-button type="button" (click)="cancel()">Cancelar</button>
+    </div>
+  </form>
+</mat-card>

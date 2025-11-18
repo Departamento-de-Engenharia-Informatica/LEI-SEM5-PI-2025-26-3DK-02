@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
 import { AccessDeniedComponent } from './pages/access-denied/access-denied.component';
-import { ActivateComponent } from './activation/activate.component';
+import { ActivateComponent } from './pages/activation/activate.component';
 import { RoleGuard } from './guards/role.guard';
 
 import { ControlPanelComponent } from './pages/control-panel/controlpanel.component';
@@ -22,21 +22,21 @@ const routes: Routes = [
     path: 'docks',
     canActivate: [RoleGuard],
     data: { roles: ['PortAuthorityOfficer','Admin'] },
-    loadChildren: () => import('./docks/docks.routes').then(m => m.DOCKS_ROUTES)
+    loadChildren: () => import('./pages/docks/docks.routes').then(m => m.DOCKS_ROUTES)
   },
 
   {
     path: 'storage-areas',
     canActivate: [RoleGuard],
     data: { roles: ['PortAuthorityOfficer','Admin'] },
-    loadChildren: () => import('./storage-area/storage-area.routes').then(m => m.STORAGE_AREA_ROUTES)
+    loadChildren: () => import('./pages/storage-area/storage-area.routes').then(m => m.STORAGE_AREA_ROUTES)
   },
 
   {
     path: 'vessel-visit-notifications',
     canActivate: [RoleGuard],
     data: { roles: ['ShippingAgentRepresentative','PortAuthorityOfficer'] },
-    loadChildren: () => import('./vessel-visit-notifications/vessel-visit-notification.routes')
+    loadChildren: () => import('./pages/vessel-visit-notifications/vessel-visit-notification.routes')
       .then(m => m.VESSEL_VISIT_NOTIFICATION_ROUTES)
   },
 

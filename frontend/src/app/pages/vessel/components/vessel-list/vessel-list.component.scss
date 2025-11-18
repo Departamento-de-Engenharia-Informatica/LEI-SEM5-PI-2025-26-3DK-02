@@ -1,0 +1,71 @@
+.vessel-list-container {
+  padding: 16px;
+  border-radius: 10px;
+  margin-top: 120px;
+}
+
+/* Header row aligned like docks */
+.header-row {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Left actions section */
+.left-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* + Add Vessel button (red like docks) */
+.add-btn {
+  background-color: #d32f2f !important;
+  color: #ffffff !important;
+  font-weight: 600;
+  border-radius: 8px;           
+  padding: 10px 18px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+/* Filters + search */
+.filter-field,
+.search-field {
+  width: 180px;
+  margin: 0;
+}
+
+/* Table styling */
+table {
+  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* Table headers (match docks styling but with your blue) */
+.mat-header-cell {
+  background-color: #1976d2;
+  color: white;
+  font-weight: 600;
+  padding: 12px 8px;
+}
+
+/* Table cells */
+td.mat-cell,
+th.mat-header-cell {
+  padding: 12px 8px;
+}
+
+/* Hover effect */
+.mat-row:hover {
+  background-color: rgba(25, 118, 210, 0.05);
+}
+
+/* Action icons */
+button[mat-icon-button] {
+  margin: 0 4px;
+}

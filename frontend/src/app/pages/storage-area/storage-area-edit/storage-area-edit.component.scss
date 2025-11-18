@@ -1,0 +1,59 @@
+.storage-card {
+  padding: 16px;
+  max-width: 900px;
+  margin: 0 auto;
+  margin-top: 100px;
+
+  mat-card-title {
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .dock-relations {
+    background: #fafafa;
+    padding: 16px;
+    border-radius: 8px;
+    margin-bottom: 24px;
+
+    h4 {
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .dock-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 8px;
+
+      .dock-select {
+        flex: 2;
+      }
+
+      .dock-distance {
+        width: 140px;
+      }
+
+      button {
+        margin-top: 6px;
+      }
+    }
+
+    button[mat-stroked-button] {
+      margin-top: 8px;
+    }
+  }
+
+  .actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+}

@@ -1,0 +1,50 @@
+.resource-card {
+  padding: 24px;
+  max-width: 700px;
+  margin: 100px auto 32px auto;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.10);
+  display: block;
+}
+
+.full {
+  width: 100%;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+
+  /* Register (flat) button */
+  button[mat-flat-button] {
+    background-color: #d32f2f !important;
+    color: #ffffff !important;
+    font-weight: 600;
+    padding: 10px 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  }
+
+  /* Cancel (stroked) button → make red too */
+  button[mat-stroked-button] {
+    background-color: #d32f2f !important;
+    color: #ffffff !important;
+    border: none !important;     /* Removes Material’s grey outline */
+    font-weight: 600;
+    padding: 10px 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  }
+}
+
+mat-form-field.full {
+  width: 100%;
+}
+
+mat-error {
+  font-size: 0.8rem;
+  color: #d32f2f;
+}

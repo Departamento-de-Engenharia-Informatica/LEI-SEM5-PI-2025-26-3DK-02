@@ -9,8 +9,8 @@
 html {
   @include mat.theme((
     color: (
-      primary: mat.$azure-palette,
-      tertiary: mat.$blue-palette,
+      primary: mat.$red-palette,
+      tertiary: mat.$red-palette,
     ),
     typography: Roboto,
     density: 0,
@@ -50,3 +50,19 @@ body {
 
 html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+.resource-card .actions button[mat-flat-button],
+.resource-card .actions button.mat-flat-button,
+.resource-card .actions button[mat-stroked-button],
+.resource-card .actions button.mat-stroked-button,
+.resource-card .actions .mat-mdc-stroked-button {
+  background-color: #d32f2f !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  padding: 10px 20px !important;
+  border-radius: 8px !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15) !important;
+  border: none !important;
+}
+
+

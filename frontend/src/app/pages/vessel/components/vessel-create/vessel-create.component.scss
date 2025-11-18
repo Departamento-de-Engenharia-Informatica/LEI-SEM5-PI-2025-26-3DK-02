@@ -1,0 +1,52 @@
+.vessel-card {
+  padding: 24px;
+  max-width: 700px;
+  margin: 120px auto 32px auto;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.10);
+  display: block;
+}
+
+.full {
+  width: 100%;
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Actions (Save / Cancel buttons) */
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/* Style ALL flat buttons (red like docks) */
+.actions .mat-mdc-stroked-button,
+.actions .mat-mdc-unelevated-button {
+  background-color: #d32f2f !important;
+  color: #ffffff !important;
+  border: none !important;
+  font-weight: 600 !important;
+  padding: 10px 20px !important;
+  border-radius: 8px !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15) !important;
+}
+
+
+/* Spinner spacing */
+mat-progress-spinner {
+  margin-left: 12px;
+}
+
+/* Error styling */
+mat-error {
+  font-size: 0.8rem;
+  color: #d32f2f;
+}
