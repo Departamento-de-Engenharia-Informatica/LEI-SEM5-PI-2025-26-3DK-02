@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../../services/auth.service';
@@ -9,10 +9,26 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AdminFunctionsComponent } from '../../admin-functions/admin-functions.component';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AdminService } from '../../services/admin.service';
+import { catchError, timeout } from 'rxjs/operators';
+import { of } from 'rxjs';
 
-interface UserInfo { email: string; name: string; role: string; lastLogin: string; }
-interface RoleFeature { name: string; description: string; route: string; }
-interface RoleFeaturesResponse { role: string; features: RoleFeature[]; }
+interface UserInfo {
+  email: string;
+  name: string;
+  role: string;
+  lastLogin: string;
+}
+
+interface RoleFeature {
+  name: string;
+  description: string;
+  route: string;
+}
+
+interface RoleFeaturesResponse {
+  role: string;
+  features: RoleFeature[];
+}
 
 @Component({
   selector: 'app-controlpanel',
@@ -40,6 +56,13 @@ export class ControlPanelComponent implements OnInit {
   creatingUser = false;
   createUserError = '';
   createUserSuccess = '';
+
+  // Flags para controlar o loading
+  isLoadingUserInfo = false;
+  isLoadingRoleFeatures = false;
+  hasLoadError = false;
+
+  private readonly LOAD_TIMEOUT = 10000; // 10 segundos
 
   fixedFeatures = [
     {
@@ -69,7 +92,8 @@ export class ControlPanelComponent implements OnInit {
     public authService: AuthService,
     private translate: TranslateService,
     private fb: FormBuilder,
-    private adminService: AdminService
+    private adminService: AdminService,
+    private cdr: ChangeDetectorRef
   ) {
     this.translate.addLangs(['pt', 'en']);
 
@@ -80,35 +104,132 @@ export class ControlPanelComponent implements OnInit {
     });
   }
 
-  ngOnInit() { // ✅ MÉTODO OnInit IMPLEMENTADO
+  ngOnInit() {
     this.loadUserInfo();
     this.loadRoleFeatures();
   }
 
   loadUserInfo() {
-    this.http.get<UserInfo>('/api/controlpanel/user-info').subscribe({
-      next: data => {
-        this.userInfo = data;
-        this.currentRole = data.role;
-      },
-      error: err => {
-        console.error('Error loading user info:', err);
-        this.userInfo = {
-          email: localStorage.getItem('email') || 'N/A',
-          name: localStorage.getItem('name') || 'N/A',
-          role: localStorage.getItem('role') || 'Unknown',
-          lastLogin: new Date().toLocaleString()
-        };
-        this.currentRole = this.userInfo.role;
-      }
-    });
+    this.isLoadingUserInfo = true;
+    this.hasLoadError = false;
+
+    console.log('Iniciando carregamento do user info...');
+
+    this.http.get<UserInfo>('/api/controlpanel/user-info')
+      .pipe(
+        timeout(this.LOAD_TIMEOUT),
+        catchError(error => {
+          console.error('Erro no carregamento do user info:', error);
+          return this.getFallbackUserInfo();
+        })
+      )
+      .subscribe({
+        next: (data) => {
+          console.log('User info carregado com sucesso:', data);
+          this.userInfo = data;
+          this.currentRole = data.role;
+          this.isLoadingUserInfo = false;
+          this.cdr.detectChanges(); // Força detecção de mudanças
+        },
+        error: (err) => {
+          console.error('Erro final no carregamento do user info:', err);
+          this.handleUserInfoError(err);
+        }
+      });
   }
 
   loadRoleFeatures() {
-    this.http.get<RoleFeaturesResponse>('/api/controlpanel/role-features').subscribe({
-      next: data => { this.roleFeatures = data.features; },
-      error: err => { console.error('Error loading role features:', err); }
-    });
+    this.isLoadingRoleFeatures = true;
+
+    console.log('Iniciando carregamento das role features...');
+
+    this.http.get<RoleFeaturesResponse>('/api/controlpanel/role-features')
+      .pipe(
+        timeout(this.LOAD_TIMEOUT),
+        catchError(error => {
+          console.error('Erro no carregamento das features:', error);
+          return of(this.getFallbackFeatures());
+        })
+      )
+      .subscribe({
+        next: (data) => {
+          console.log('Role features carregadas com sucesso:', data);
+          this.roleFeatures = data.features;
+          this.isLoadingRoleFeatures = false;
+          this.cdr.detectChanges(); // Força detecção de mudanças
+        },
+        error: (err) => {
+          console.error('Erro final no carregamento das features:', err);
+          this.roleFeatures = this.getFallbackFeatures().features;
+          this.isLoadingRoleFeatures = false;
+          this.cdr.detectChanges();
+        }
+      });
+  }
+
+  private getFallbackUserInfo() {
+    console.log('Usando fallback para user info');
+    const fallbackUser: UserInfo = {
+      email: localStorage.getItem('email') || 'usuario@exemplo.com',
+      name: localStorage.getItem('name') || 'Utilizador',
+      role: localStorage.getItem('role') || 'PortOfficer',
+      lastLogin: new Date().toLocaleString('pt-PT')
+    };
+    return of(fallbackUser);
+  }
+
+  private handleUserInfoError(err: any) {
+    this.hasLoadError = true;
+    this.isLoadingUserInfo = false;
+
+    // Tenta usar dados do localStorage como fallback
+    this.userInfo = {
+      email: localStorage.getItem('email') || 'usuario@exemplo.com',
+      name: localStorage.getItem('name') || 'Utilizador',
+      role: localStorage.getItem('role') || 'PortOfficer',
+      lastLogin: new Date().toLocaleString('pt-PT')
+    };
+    this.currentRole = this.userInfo.role;
+
+    this.cdr.detectChanges();
+  }
+
+  private getFallbackFeatures(): RoleFeaturesResponse {
+    console.log('Usando fallback para features');
+    const fallbackFeatures: RoleFeature[] = [
+      {
+        name: 'Gestão de Contentores',
+        description: 'Gerir contentores e suas operações',
+        route: '/containers'
+      },
+      {
+        name: 'Relatórios',
+        description: 'Visualizar relatórios e estatísticas',
+        route: '/reports'
+      }
+    ];
+
+    return {
+      role: this.currentRole || 'PortOfficer',
+      features: fallbackFeatures
+    };
+  }
+
+  // Método auxiliar para verificar se é admin
+  get isAdmin(): boolean {
+    return this.currentRole === 'Admin';
+  }
+
+  // Método para verificar se os dados principais foram carregados
+  get isUserDataLoaded(): boolean {
+    return !!this.userInfo && !!this.currentRole;
+  }
+
+  // Método para recarregar os dados
+  reloadData() {
+    console.log('Recarregando dados...');
+    this.loadUserInfo();
+    this.loadRoleFeatures();
   }
 
   togglePort3D() {
@@ -121,13 +242,17 @@ export class ControlPanelComponent implements OnInit {
   }
 
   getRoleDisplayName(role?: string): string {
-    if (!role) return '';
+    if (!role) return 'Carregando...';
+
     const keyLiteral = `ROLES.${role}`;
     const keyUpper = `ROLES.${role.toUpperCase()}`;
+
     let translated = this.translate.instant(keyLiteral);
     if (translated && translated !== keyLiteral) return translated;
+
     translated = this.translate.instant(keyUpper);
     if (translated && translated !== keyUpper) return translated;
+
     const roleMap: { [k: string]: string } = {
       'Admin': 'Administrador',
       'PortOfficer': 'Oficial de Porto',
@@ -135,6 +260,7 @@ export class ControlPanelComponent implements OnInit {
       'LogisticsOperator': 'Operador de Logística',
       'Unknown': 'Desconhecido'
     };
+
     return roleMap[role] || role;
   }
 
@@ -170,7 +296,7 @@ export class ControlPanelComponent implements OnInit {
 
   isFieldInvalid(fieldName: string): boolean {
     const field = this.createUserForm.get(fieldName);
-    return field ? field.invalid && field.touched : false;
+    return field ? field.invalid && (field.touched || field.dirty) : false;
   }
 
   getFieldError(fieldName: string): string {
