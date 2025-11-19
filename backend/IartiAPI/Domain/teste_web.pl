@@ -17,6 +17,8 @@
 % Handlers CORS para OPTIONS
 :- http_handler('/shortest_delay_auto', cors_options_handler, [method(options)]).
 :- http_handler('/compare_strategies', cors_options_handler, [method(options)]).
+:- http_handler('/heuristic', heuristic_endpoint, [method(get)]).
+
 
 cors_options_handler(_Request) :-
     format('Access-Control-Allow-Origin: *~n'),
@@ -632,3 +634,42 @@ calculate_crane_hours_single_aux([(_, Start, End)|Rest], Acc, Total) :-
     HoursThis is End - Start + 1,
     NewAcc is Acc + HoursThis,
     calculate_crane_hours_single_aux(Rest, NewAcc, Total).
+
+% =========================================================
+% Endpoint da heuristica
+% =========================================================
+
+heuristic_endpoint(Request) :-
+    cors_enable(Request, [origin('*')]),
+    http_parameters(Request, [
+        date(Date, [optional(true), default('2025-11-14')]),
+        type(TypeAtom, [optional(true), default('spt_dynamic')])
+    ]),
+    atom_string(TypeAtom, TypeStr),
+    % translate type string to atom expected by module
+    ( memberchk(TypeStr, ['eat','edt','spt','mst','combined','spt_dynamic','mst_dynamic']) ->
+        atom_string(Type, TypeStr)
+    ;   % default
+        Type = spt_dynamic
+    ),
+    ( is_future_or_today(Date) ->
+        get_approved_vessels(Date, Vessels),
+        ( Vessels = [] ->
+            reply_json(_{error: 'No approved vessels for requested date'})
+        ;
+            retractall(vessel(_,_,_,_,_,_)),
+            assert_all_vessels(Vessels),
+            % run heuristics per dock
+            schedule_heuristics:heuristic_all_docks(Type, Schedule, TotalDelay, T0, T1),
+            ComputationTime is T1 - T0,
+            reply_json(_{
+                date: Date,
+                heuristic: Type,
+                totalDelay: TotalDelay,
+                computationTime: ComputationTime,
+                schedule: Schedule
+            })
+        )
+    ;
+        reply_json(_{error: 'Date cannot be in the past'})
+    ).
