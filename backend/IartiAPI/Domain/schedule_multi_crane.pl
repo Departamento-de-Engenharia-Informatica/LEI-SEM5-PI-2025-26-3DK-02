@@ -78,29 +78,31 @@ improve_dock_schedule(Triplets, NewTriplets, NewDelay, MaxCranes) :-
     calculate_delay_triplets_multi(NewTriplets, NewDelay),
     find_max_cranes_triplets(NewTriplets, MaxCranes).
 
-% Encontrar melhor alocação de cranes para um vessel com delay
-find_best_crane_allocation(Vessel, OriginalStart, NewStart, NewEnd, BestCranes) :-
-    Vessel = vessel(_, _, ETA, ETD, UT, LT),
+% CORREÇÃO: Encontrar melhor alocação de cranes para um vessel com delay
+find_best_crane_allocation(Vessel, OriginalStart, BestStart, BestEnd, BestCranes) :-
+    Vessel = vessel(Dock, Name, ETA, ETD, UT, LT),
     TotalWork = UT + LT,
+    format(user_error, 'Optimizing vessel ~w at dock ~w (Work: ~w, ETD: ~w)~n', [Name, Dock, TotalWork, ETD]),
     
-    findall((Delay, Cranes, EndTime), (
+    findall((Delay, Cranes, StartTime, EndTime), (
         between(1, 3, Cranes),
-        WorkTime is ceil(TotalWork / Cranes),
-        NewStart is max(OriginalStart, ETA),
-        NewEnd is NewStart + WorkTime - 1,
-        Tdep is NewEnd + 1,
-        Delay is max(0, Tdep - ETD)
+        WorkTime is max(1, ceil(TotalWork / Cranes)), % Garantir pelo menos 1
+        StartTime is max(OriginalStart, ETA),
+        EndTime is StartTime + WorkTime - 1,
+        DepartureTime is EndTime + 1,
+        Delay is max(0, DepartureTime - ETD),
+        format(user_error, '  Cranes: ~w, WorkTime: ~w, Start: ~w, End: ~w, Delay: ~w~n', [Cranes, WorkTime, StartTime, EndTime, Delay])
     ), Solutions),
     
-    sort(Solutions, Sorted),
-    (Sorted = [(BestDelay, BestCranes, BestEnd)|_] ->
-        NewStart = OriginalStart,
-        NewEnd = BestEnd,
-        BestCranes = BestCranes
+    (Solutions \= [] ->
+        sort(Solutions, Sorted),
+        Sorted = [(BestDelay, BestCranes, BestStart, BestEnd)|_],
+        format(user_error, '  BEST: ~w cranes, delay ~w (reduction: ~w)~n', [BestCranes, BestDelay, BestDelay])
     ;
-        % Fallback: manter original
-        NewStart = OriginalStart,
-        NewEnd = OriginalStart + TotalWork - 1,
+        % Fallback: manter original com 1 crane
+        format(user_error, '  No better solution, using fallback~n', []),
+        BestStart = OriginalStart,
+        BestEnd = OriginalStart + TotalWork - 1,
         BestCranes = 1
     ).
 

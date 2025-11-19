@@ -29,6 +29,7 @@ cors_options_handler(_Request) :-
 %  Consultar módulos
 % =========================================================
 :- consult('schedule_by_minime_delay.pl').
+:- consult('schedule_multi_crane.pl').
 
 % ---------------------------------------------------------
 % Factos dinâmicos
@@ -127,13 +128,13 @@ shortest_delay_endpoint(Request) :-
     ).
 
 % =========================================================
-% Endpoint shortest delay AUTO (MULTI-CRANE - CORRIGIDO)
+% Endpoint shortest delay AUTO (COM MULTI-CRANE REAL)
 % =========================================================
 shortest_delay_auto_endpoint(Request) :-
     cors_enable(Request, [origin('*')]),
     http_parameters(Request, [date(Date, [])]),
     
-    format(user_error, '=== MULTI-CRANE AUTO ENDPOINT ===~n', []),
+    format(user_error, '=== MULTI-CRANE AUTO ENDPOINT (REAL) ===~n', []),
     format(user_error, 'Date: ~w~n', [Date]),
     
     % Buscar dados REAIS
@@ -143,25 +144,28 @@ shortest_delay_auto_endpoint(Request) :-
     ( Vessels = [] ->
         format(user_error, 'No vessels, using test data~n', []),
         retractall(vessel(_,_,_,_,_,_)),
-        % Dados de teste
-        assertz(vessel('DockA', 'Test1', 8, 12, 3, 2)),
-        assertz(vessel('DockA', 'Test2', 8, 14, 4, 1)),
-        assertz(vessel('DockB', 'Test3', 9, 15, 2, 3))
+        % Dados de teste que FORÇAM multi-crane
+        assertz(vessel('DockA', 'Critical1', 8, 11, 4, 2)),
+        assertz(vessel('DockA', 'Critical2', 8, 12, 3, 3)),
+        assertz(vessel('DockA', 'Critical3', 8, 13, 5, 2))
     ;
         format(user_error, 'Using real data~n', []),
         retractall(vessel(_,_,_,_,_,_)),
         assert_all_vessels(Vessels)
     ),
     
-    % Calcular schedule single-crane (fallback)
-    schedule_per_dock(SingleSchedule),
-    calculate_total_delay_single(SingleSchedule, TotalDelay),
-    flatten_schedule_single(SingleSchedule, FlatSingle),
-    convert_single_to_multi_sequence(FlatSingle, SeqAuto),
+    % CORREÇÃO: Usar schedule_auto do módulo multi-crane
+    ( catch(schedule_auto(SeqAuto, TotalDelay, MaxCranesUsed), 
+            Error, 
+            (format(user_error, 'ERROR in multi-crane auto: ~w~n', [Error]),
+             % Fallback seguro
+             schedule_per_dock(SingleSched),
+             calculate_total_delay_single(SingleSched, TotalDelay),
+             flatten_schedule_single(SingleSched, FlatSingle),
+             convert_single_to_multi_sequence(FlatSingle, SeqAuto),
+             MaxCranesUsed = 1)) ),
     
-    MaxCranesUsed = 1,
-    
-    format(user_error, 'Schedule result: Delay=~w, Cranes=~w~n', [TotalDelay, MaxCranesUsed]),
+    format(user_error, 'Multi-crane result: Delay=~w, MaxCranes=~w~n', [TotalDelay, MaxCranesUsed]),
     
     % Construir resposta
     build_multi_crane_response(Date, TotalDelay, MaxCranesUsed, SeqAuto, JsonResp),
