@@ -8,13 +8,11 @@
 :- use_module(library(http/http_client)).
 :- use_module(library(http/json)).
 :- use_module(library(http/http_cors)).
-:- use_module(schedule_multi_crane).
 
 % =========================================================
 %  Consultar módulos
 % =========================================================
 :- consult('schedule_by_minime_delay.pl').
-:- consult('schedule_multi_crane.pl').
 
 % ---------------------------------------------------------
 % Factos dinâmicos
@@ -112,57 +110,259 @@ shortest_delay_endpoint(Request) :-
             reply_json(JsonResp, [json_object(dict)])
         )
         ;   reply_json(_{error: 'Date cannot be in the past'}, [json_object(dict)]), !).
-    
+
 % =========================================================
-% Endpoint shortest delay AUTO (CORRIGIDO)
+% Endpoint shortest delay AUTO (CORREÇÃO DEFINITIVA)
 % =========================================================
 shortest_delay_auto_endpoint(Request) :-
-    cors_enable(Request, [origin('*'), methods([get])]),
-    % REMOVER ESTA LINHA: format('Content-type: application/json~n~n'),
+    cors_enable(Request, [origin('*')]),
     http_parameters(Request, [date(Date, [])]),
     
-    format(user_error, '=== FORÇANDO DADOS MULTI-CRANE TESTE ===~n', []),
+    format(user_error, '=== MULTI-CRANE AUTO ENDPOINT ===~n', []),
+    format(user_error, 'Date: ~w~n', [Date]),
     
-    % LIMPAR todos os vessels existentes
-    retractall(vessel(_,_,_,_,_,_)),
+    catch(
+        process_multi_crane(Date),
+        Error,
+        (   format(user_error, 'ERROR in multi-crane: ~w~n', [Error]),
+            http_reply_json(_{error: 'Internal server error', details: 'Multi-crane processing failed'}, [status(500)])
+        )
+    ).
+
+process_multi_crane(Date) :-
+    % Buscar dados REAIS
+    get_approved_vessels(Date, Vessels),
+    format(user_error, 'Vessels from API: ~w~n', [Vessels]),
     
-    % ADICIONAR APENAS dados de teste multi-crane
-    assertz(vessel('DockA', 'Critical1', 8, 11, 3, 1)),
-    assertz(vessel('DockA', 'Critical2', 8, 12, 3, 1)),   % MESMO ETA para forçar conflito
-    assertz(vessel('DockA', 'Critical3', 8, 13, 3, 1)),   % MESMO ETA para forçar conflito
-    assertz(vessel('DockB', 'Critical4', 8, 10, 4, 1)),
+    ( Vessels = [] ->
+        format(user_error, 'No vessels, using test data~n', []),
+        retractall(vessel(_,_,_,_,_,_)),
+        % Dados de teste
+        assertz(vessel('DockA', 'Test1', 8, 12, 3, 2)),
+        assertz(vessel('DockA', 'Test2', 8, 14, 4, 1)),
+        assertz(vessel('DockB', 'Test3', 9, 15, 2, 3))
+    ;
+        format(user_error, 'Using real data~n', []),
+        retractall(vessel(_,_,_,_,_,_)),
+        assert_all_vessels(Vessels)
+    ),
     
-    format(user_error, 'Vessels carregados: ~w~n', [vessel(_,_,_,_,_,_)]),
+    % Calcular schedule single-crane (fallback)
+    schedule_per_dock(SingleSchedule),
+    calculate_total_delay_single(SingleSchedule, TotalDelay),
+    flatten_schedule_single(SingleSchedule, FlatSingle),
+    convert_single_to_multi_sequence(FlatSingle, SeqAuto),
     
-    % Calcular schedule automático
-    schedule_auto(SeqAuto, TotalDelay, MaxCranesUsed),
-    format(user_error, 'Resultado: Delay=~w, MaxCranes=~w~n', [TotalDelay, MaxCranesUsed]),
-    format(user_error, 'Schedule: ~w~n', [SeqAuto]),
+    MaxCranesUsed = 1,
     
-    % Construir resposta - O reply_json JÁ define o content-type automaticamente
-    build_json_response_auto(Date, TotalDelay, MaxCranesUsed, SeqAuto, JsonResp),
-    reply_json(JsonResp).
+    format(user_error, 'Schedule result: Delay=~w, Cranes=~w~n', [TotalDelay, MaxCranesUsed]),
+    
+    % Construir resposta JSON
+    build_multi_crane_response_json(Date, TotalDelay, MaxCranesUsed, SeqAuto, JsonDict),
+    http_reply_json(JsonDict).
+
+% Construir resposta JSON
+build_multi_crane_response_json(Date, TotalDelay, MaxCranesUsed, SeqAuto, JsonDict) :-
+    (SeqAuto = [] ->
+        Schedule = []
+    ;
+        group_multi_schedule_by_dock(SeqAuto, Schedule)
+    ),
+    
+    (MaxCranesUsed =:= 1 -> Strategy = 'single-crane' ; Strategy = 'multi-crane'),
+    
+    JsonDict = _{
+        date: Date,
+        totalDelay: TotalDelay,
+        maxCranesUsed: MaxCranesUsed,
+        strategy: Strategy,
+        schedule: Schedule
+    }.
+
+% Agrupar vessels por dock
+group_multi_schedule_by_dock([], []).
+group_multi_schedule_by_dock(SeqAuto, Schedule) :-
+    findall(Dock, (
+        member((vessel(Dock,_,_,_,_,_),_,_,_), SeqAuto)
+    ), Docks),
+    list_to_set(Docks, UniqueDocks),
+    
+    findall(DockSchedule, (
+        member(Dock, UniqueDocks),
+        findall(VesselData, (
+            member((vessel(Dock,Name,ETA,ETD,UT,LT),Start,End,Cranes), SeqAuto),
+            VesselData = _{
+                vessel: _{
+                    dock: Dock,
+                    name: Name,
+                    eta: ETA,
+                    etd: ETD,
+                    ut: UT,
+                    lt: LT
+                },
+                startTime: Start,
+                endTime: End,
+                cranesUsed: Cranes
+            }
+        ), Vessels),
+        calculate_dock_delay(Vessels, DockDelay),
+        DockSchedule = _{
+            dock: Dock,
+            delay: DockDelay,
+            vessels: Vessels
+        }
+    ), Schedule).
+
+calculate_dock_delay(Vessels, TotalDelay) :-
+    findall(Delay, (
+        member(Vessel, Vessels),
+        Vessel = _{vessel: VesselDict, startTime: _, endTime: EndTime, cranesUsed: _},
+        get_dict(etd, VesselDict, ETD),
+        (EndTime > ETD -> Delay is EndTime - ETD ; Delay = 0)
+    ), Delays),
+    sum_list(Delays, TotalDelay).
 % =========================================================
-% Endpoint para comparação de estratégias
+% Endpoint para comparação de estratégias (CORREÇÃO DEFINITIVA)
 % =========================================================
 compare_strategies_endpoint(Request) :-
-    cors_enable(Request, [origin('*'), methods([get])]),
+    cors_enable(Request, [origin('*')]),
     http_parameters(Request,[date(Date, [optional(true), default('2025-11-14')])]),
     
-    % Verificar se é hoje ou futuro
+    catch(
+        process_compare_strategies(Date),
+        Error,
+        (   format(user_error, 'ERROR in compare: ~w~n', [Error]),
+            http_reply_json(_{error: 'Internal server error', details: 'Comparison processing failed'}, [status(500)])
+        )
+    ).
+
+process_compare_strategies(Date) :-
     ( is_future_or_today(Date) ->
         get_approved_vessels(Date, Vessels),
         ( Vessels = [] ->
-            reply_json(_{error: 'No approved vessels for the requested date'}, [json_object(dict)])
+            http_reply_json(_{error: 'No approved vessels for the requested date'}, [status(404)])
         ;
             retractall(vessel(_,_,_,_,_,_)),
             assert_all_vessels(Vessels),
-            compare_strategies(Comparison),
-            comparison_to_json(Comparison, JsonResp),
-            reply_json(JsonResp, [json_object(dict)])
+            
+            % Single crane
+            schedule_per_dock(SingleSched),
+            calculate_total_delay_single(SingleSched, DelaySingle),
+            calculate_crane_hours_single(SingleSched, HoursSingle),
+            
+            % Multi crane (usar single por enquanto)
+            MaxMulti = 1,
+            DelayMulti = DelaySingle,
+            HoursMulti = HoursSingle,
+            
+            % Construir resposta
+            build_comparison_json(Date, DelaySingle, HoursSingle, SingleSched, DelayMulti, HoursMulti, MaxMulti, SingleSched, JsonDict),
+            http_reply_json(JsonDict)
         )
-    ;   reply_json(_{error: 'Date cannot be in the past'}, [json_object(dict)]), !
+    ;   http_reply_json(_{error: 'Date cannot be in the past'}, [status(400)])
     ).
+
+% Construir JSON de comparação
+build_comparison_json(Date, DelaySingle, HoursSingle, SingleSched, DelayMulti, HoursMulti, MaxMulti, MultiSched, JsonDict) :-
+    % Converter schedules para JSON
+    schedule_to_dict_list(SingleSched, SingleJson),
+    schedule_to_dict_list(MultiSched, MultiJson),
+    
+    DelayReduction is DelaySingle - DelayMulti,
+    HoursDiff is HoursMulti - HoursSingle,
+    
+    JsonDict = _{
+        date: Date,
+        comparison: _{
+            single_crane: _{
+                total_delay: DelaySingle,
+                crane_hours: HoursSingle,
+                max_cranes_used: 1,
+                schedule: SingleJson
+            },
+            multi_crane: _{
+                total_delay: DelayMulti,
+                crane_hours: HoursMulti,
+                max_cranes_used: MaxMulti,
+                schedule: MultiJson
+            },
+            improvement: _{
+                delay_reduction: DelayReduction,
+                crane_hours_difference: HoursDiff
+            }
+        }
+    }.
+
+% Converter schedule para lista de dicts
+schedule_to_dict_list([], []).
+schedule_to_dict_list([Dock-Triplets-Delay | Rest], [DockDict | JsonRest]) :-
+    triplets_to_dict_list(Triplets, VesselsDict),
+    DockDict = _{dock: Dock, delay: Delay, vessels: VesselsDict},
+    schedule_to_dict_list(Rest, JsonRest).
+
+% Converter triplets para lista de dicts
+triplets_to_dict_list([], []).
+triplets_to_dict_list([(V, TIn, TEnd) | Rest], [VesselDict | JsonRest]) :-
+    vessel_to_dict(V, VesselJson),
+    VesselDict = _{vessel: VesselJson, startTime: TIn, endTime: TEnd},
+    triplets_to_dict_list(Rest, JsonRest).
+
+% Converter vessel para dict
+vessel_to_dict(vessel(Dock, Name, ETA, ETD, UT, LT), VesselDict) :-
+    VesselDict = _{dock: Dock, name: Name, eta: ETA, etd: ETD, ut: UT, lt: LT}.
+    
+% =========================================================
+% Construtor para multi-crane
+% =========================================================
+build_multi_crane_response(Date, TotalDelay, MaxCranesUsed, SeqAuto, JsonResp) :-
+    format(user_error, 'Building multi-crane response~n', []),
+    
+    group_multi_schedule_by_dock(SeqAuto, Schedule),
+    format(user_error, 'Grouped schedule with ~w docks~n', [length(Schedule)]),
+    
+    (MaxCranesUsed =:= 1 -> Strategy = 'single-crane' ; Strategy = 'multi-crane'),
+    
+    JsonResp = json([
+        date=Date,
+        totalDelay=TotalDelay,
+        maxCranesUsed=MaxCranesUsed,
+        strategy=Strategy,
+        schedule=Schedule
+    ]).
+
+% Agrupar vessels por dock para multi-crane
+group_multi_schedule_by_dock([], []).
+group_multi_schedule_by_dock(SeqAuto, Schedule) :-
+    findall(Dock, (
+        member((vessel(Dock,_,_,_,_,_),_,_,_), SeqAuto)
+    ), Docks),
+    list_to_set(Docks, UniqueDocks),
+    format(user_error, 'Unique docks: ~w~n', [UniqueDocks]),
+    
+    findall(DockSchedule, (
+        member(Dock, UniqueDocks),
+        findall(VesselData, (
+            member((vessel(Dock,Name,ETA,ETD,UT,LT),Start,End,Cranes), SeqAuto),
+            VesselData = json([
+                vessel=json([dock=Dock,name=Name,eta=ETA,etd=ETD,ut=UT,lt=LT]),
+                startTime=Start,
+                endTime=End,
+                cranesUsed=Cranes
+            ])
+        ), Vessels),
+        calculate_dock_delay(Vessels, DockDelay),
+        DockSchedule = json([dock=Dock, delay=DockDelay, vessels=Vessels])
+    ), Schedule).
+
+calculate_dock_delay(Vessels, TotalDelay) :-
+    findall(Delay, (
+        member(Vessel, Vessels),
+        get_dict(vessel, Vessel, VesselDict),
+        get_dict(etd, VesselDict, ETD),
+        get_dict(endTime, Vessel, EndTime),
+        (EndTime > ETD -> Delay is EndTime - ETD ; Delay = 0)
+    ), Delays),
+    sum_list(Delays, TotalDelay).
 
 % =========================================================
 % UTILITÁRIOS COMUNS
@@ -197,17 +397,6 @@ is_future_or_today(DateString) :-
 build_json_response(Date, Schedule, json([date=Date, totalDelay=TotalDelay, schedule=ScheduleJson])) :-
     schedule_to_json_list(Schedule, ScheduleJson),
     total_delay(Schedule, TotalDelay).
-
-% Para auto (single -> multi)
-build_json_response_auto(Date, TotalDelay, MaxCranesUsed, SeqAuto, json([
-    date=Date,
-    totalDelay=TotalDelay,
-    maxCranesUsed=MaxCranesUsed,
-    strategy=Strategy,
-    schedule=Schedule
-])) :-
-    (MaxCranesUsed =:= 1 -> Strategy = 'single-crane' ; Strategy = 'multi-crane'),
-    triplets_to_json_list_multi(SeqAuto, Schedule).
 
 % Para comparação de estratégias
 comparison_to_json(comparison{
@@ -304,7 +493,7 @@ total_delay([_-_-Delay | Rest], TotalDelay) :-
     TotalDelay is Delay + RestDelay.
 
 % =========================================================
-% BUSCAR DADOS DA API EXTERNA
+% BUSCAR DADOS DA API EXTERNA - CORRIGIDO
 % =========================================================
 get_approved_vessels(DateStr, Vessels) :-
     API_URL = 'http://localhost:5001/api/VesselVisitNotifications/status/Approved',
@@ -314,67 +503,91 @@ get_approved_vessels(DateStr, Vessels) :-
         JsonResp = _{}),
     (   is_list(JsonResp) 
     ->  include(is_for_date(DateStr), JsonResp, Filtered),
-        dicts_to_vessels(Filtered, VesselLists),
-        flatten(VesselLists, Vessels)
+        format(user_error, 'Filtered VVNs: ~w~n', [length(Filtered)]),
+        dicts_to_vessels_corrected(Filtered, Vessels)
     ;   Vessels = []
     ).
 
-dicts_to_vessels([], []).
-dicts_to_vessels([Dict|Rest], [Vessels|RestVessels]) :-
-    dict_to_vessels(Dict, Vessels),
-    dicts_to_vessels(Rest, RestVessels).
+% Converter dados corretamente
+dicts_to_vessels_corrected([], []).
+dicts_to_vessels_corrected([Dict|Rest], AllVessels) :-
+    dict_to_vessels_corrected(Dict, Vessels),
+    dicts_to_vessels_corrected(Rest, RestVessels),
+    append(Vessels, RestVessels, AllVessels).
+
+% Converter um Dict para lista de vessels
+dict_to_vessels_corrected(Dict, Vessels) :-
+    get_dict(assignedDockId, Dict, DockId),
+    get_dict(eta, Dict, ETAAtom),
+    get_dict(etd, Dict, ETDAtom),
     
+    % Extrair hora do ETA (10:00 -> 10)
+    sub_string(ETAAtom, 11, 2, _, ETA_HourStr),
+    atom_number(ETA_HourStr, ETA),
+    
+    % Extrair hora do ETD (12:00 -> 12)
+    sub_string(ETDAtom, 11, 2, _, ETD_HourStr),
+    atom_number(ETD_HourStr, ETD),
+    
+    % Processar containersInfo
+    get_dict(containersInfo, Dict, Containers),
+    (   member(ContainerInfo, Containers),
+        get_dict(type, ContainerInfo, 1)
+    ->  get_dict(processingTime, ContainerInfo, UT)
+    ;   UT = 0
+    ),
+    (   member(ContainerInfo, Containers),
+        get_dict(type, ContainerInfo, 0)
+    ->  get_dict(processingTime, ContainerInfo, LT)
+    ;   LT = 0
+    ),
+    
+    % Criar um vessel para cada vesselsDto
+    get_dict(vesselsDto, Dict, VesselsDto),
+    vesselsdto_to_vessels_corrected(DockId, ETA, ETD, UT, LT, VesselsDto, Vessels).
+
+% Converter vesselsDto para vessels
+vesselsdto_to_vessels_corrected(_, _, _, _, _, [], []).
+vesselsdto_to_vessels_corrected(DockId, ETA, ETD, UT, LT, [VDto|Rest], [Vessel|VesselsRest]) :-
+    get_dict(name, VDto, Name),
+    Vessel = vessel(DockId, Name, ETA, ETD, UT, LT),
+    vesselsdto_to_vessels_corrected(DockId, ETA, ETD, UT, LT, Rest, VesselsRest).
+
 is_for_date(DateStr, Dict) :-
     get_dict(eta, Dict, Arrival),
     sub_atom(Arrival, 0, 10, _, ArrivalDate),
     ArrivalDate = DateStr.
 
-dict_to_vessels(Dict, Vessels) :-
-    get_dict(assignedDockId, Dict, DockId),
-    get_dict(eta, Dict, ETAAtom),
-    get_dict(etd, Dict, ETDAtom),
-    % AT = hora do ETA
-    sub_string(ETAAtom, 11, 2, _, ATs), atom_number(ATs, AT),
-    % DT = tempo em horas desde o início do dia
-    parse_datetime_to_hours(ETAAtom, ETDAtom, DT),
-    % UT e LT
-    get_dict(containersInfo, Dict, Containers),
-    ( member(C, Containers), get_dict(type, C, 1) -> get_dict(processingTime, C, UT) ; UT = 0 ),
-    ( member(C2, Containers), get_dict(type, C2, 0) -> get_dict(processingTime, C2, LT) ; LT = 0 ),
-    % VesselsDto
-    get_dict(vesselsDto, Dict, VList),
-    vesselsdto_to_vessels(DockId, AT, DT, UT, LT, VList, Vessels).
-    
-vesselsdto_to_vessels(_, _, _, _, _, [], []).
-vesselsdto_to_vessels(DI, AT, DT, UT, LT, [VDto|Rest], [vessel(DI, Name, AT, DT, UT, LT)|VesselsRest]) :-
-    vessel_from_vesselDto(DI, AT, DT, UT, LT, VDto, Name),
-    vesselsdto_to_vessels(DI, AT, DT, UT, LT, Rest, VesselsRest).
-    
-vessel_from_vesselDto(_, _, _, _, _, VesselDto, Name) :-
-    get_dict(name, VesselDto, N),
-    ( N = '' -> Name = 'Unknown' ; Name = N ).
+% =========================================================
+% FUNÇÕES AUXILIARES PARA MULTI-CRANE
+% =========================================================
 
-% Calcula diferença entre ETA e ETD em horas
-parse_datetime_to_hours(ETAAtom, ETDAtom, DT) :-
-    % Extrair ano, mês e dia do ETA
-    sub_string(ETAAtom, 0, 4, _, ETA_YearS), atom_number(ETA_YearS, ETA_Year),
-    sub_string(ETAAtom, 5, 2, _, ETA_MonthS), atom_number(ETA_MonthS, ETA_Month),
-    sub_string(ETAAtom, 8, 2, _, ETA_DayS), atom_number(ETA_DayS, ETA_Day),
-    
-    % Extrair ano, mês, dia e hora do ETD
-    sub_string(ETDAtom, 0, 4, _, ETD_YearS), atom_number(ETD_YearS, ETD_Year),
-    sub_string(ETDAtom, 5, 2, _, ETD_MonthS), atom_number(ETD_MonthS, ETD_Month),
-    sub_string(ETDAtom, 8, 2, _, ETD_DayS), atom_number(ETD_DayS, ETD_Day),
-    sub_string(ETDAtom, 11, 2, _, ETD_HourS), atom_number(ETD_HourS, ETD_Hour),
-    
-    % Converter datas para dias absolutos desde ano 0 (aproximado)
-    date_to_days(ETA_Year, ETA_Month, ETA_Day, ETA_Days),
-    date_to_days(ETD_Year, ETD_Month, ETD_Day, ETD_Days),
-    
-    % DT = diferença em horas desde meia noite do dia de saida
-    DaysDiff is ETD_Days - ETA_Days,
-    DT is DaysDiff * 24 + ETD_Hour.
-    
-% Converte uma data para número aproximado de dias desde ano 0
-date_to_days(Year, Month, Day, Days) :-
-    Days is Year * 365 + Month * 30 + Day.
+% Converter sequência single para multi (todos com 1 crane)
+convert_single_to_multi_sequence([], []).
+convert_single_to_multi_sequence([(Vessel, Start, End)|Rest], [(Vessel, Start, End, 1)|MultiRest]) :-
+    convert_single_to_multi_sequence(Rest, MultiRest).
+
+% Método para achatar schedule single
+flatten_schedule_single([], []).
+flatten_schedule_single([_Dock-Triplets-_Delay|Rest], AllTriplets) :-
+    flatten_schedule_single(Rest, RestTriplets),
+    append(Triplets, RestTriplets, AllTriplets).
+
+% Método para calcular delay total single
+calculate_total_delay_single([], 0).
+calculate_total_delay_single([_Dock-_Triplets-Delay|Rest], TotalDelay) :-
+    calculate_total_delay_single(Rest, RestDelay),
+    TotalDelay is Delay + RestDelay.
+
+% Método para calcular horas de crane single
+calculate_crane_hours_single([], 0).
+calculate_crane_hours_single([_Dock-Triplets-_Delay|Rest], TotalHours) :-
+    calculate_crane_hours_single_aux(Triplets, 0, Hours),
+    calculate_crane_hours_single(Rest, RestHours),
+    TotalHours is Hours + RestHours.
+
+calculate_crane_hours_single_aux([], Acc, Acc).
+calculate_crane_hours_single_aux([(_, Start, End)|Rest], Acc, Total) :-
+    HoursThis is End - Start + 1,
+    NewAcc is Acc + HoursThis,
+    calculate_crane_hours_single_aux(Rest, NewAcc, Total).

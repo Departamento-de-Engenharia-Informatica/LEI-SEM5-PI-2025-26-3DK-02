@@ -3,79 +3,53 @@ import { Injectable } from '@angular/core';
 @Injectable({
   providedIn: 'root'
 })
-export class prologService {
-
-  private baseUrl = 'http://localhost:5208'; // Porta do SWI-Prolog HTTP Server
+export class PrologService {  // Nome com letra maiúscula
+  private baseUrl = 'http://localhost:5208';
 
   constructor() { }
 
-  async getShortestDelay(date: string) {
+  async getShortestDelay(date: string): Promise<any> {
     try {
-      const res = await fetch(`${this.baseUrl}/shortest_delay?date=${date}`, {
-        method: 'GET',
-        headers: {
-          'Accept': 'application/json'
-        }
-      });
+      const response = await fetch(`${this.baseUrl}/shortest_delay?date=${date}`);
 
-      if (!res.ok) {
-        const err = await res.text();
-        throw new Error(err);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
       }
 
-      const data = await res.json();
-      return data;
-    } catch (err) {
-      console.error('Error calling PROLOG endpoint', err);
-      return null;
+      return await response.json();
+    } catch (error) {
+      console.error('Error fetching single-crane schedule:', error);
+      return { error: 'Failed to fetch schedule' };
     }
   }
 
-
-
-  // NOVO: Método para multi-crane automático
-  async getShortestDelayAuto(date: string) {
+  async getShortestDelayAuto(date: string): Promise<any> {
     try {
-      const res = await fetch(`${this.baseUrl}/shortest_delay_auto?date=${date}`, {
-        method: 'GET',
-        headers: {
-          'Accept': 'application/json'
-        }
-      });
+      const response = await fetch(`${this.baseUrl}/shortest_delay_auto?date=${date}`);
 
-      if (!res.ok) {
-        const err = await res.text();
-        throw new Error(err);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
       }
 
-      const data = await res.json();
-      return data;
-    } catch (err) {
-      console.error('Error calling PROLOG multi-crane endpoint', err);
-      return null;
+      return await response.json();
+    } catch (error) {
+      console.error('Error fetching multi-crane schedule:', error);
+      return { error: 'Failed to fetch multi-crane schedule' };
     }
   }
 
-  // NOVO: Método para comparação de estratégias
-  async compareStrategies(date: string) {
+  async compareStrategies(date: string): Promise<any> {
     try {
-      const res = await fetch(`${this.baseUrl}/compare_strategies?date=${date}`, {
-        method: 'GET',
-        headers: {
-          'Accept': 'application/json'
-        }
-      });
+      const response = await fetch(`${this.baseUrl}/compare_strategies?date=${date}`);
 
-      if (!res.ok) {
-        const err = await res.text();
-        throw new Error(err);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
       }
 
-      const data = await res.json();
-      return data;
-    } catch (err) {
-      console.error('Error calling PROLOG comparison endpoint', err);
-      return null;
+      return await response.json();
+    } catch (error) {
+      console.error('Error fetching comparison:', error);
+      return { error: 'Failed to fetch comparison' };
     }
   }
 }

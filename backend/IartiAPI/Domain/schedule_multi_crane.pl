@@ -1,305 +1,225 @@
-% =========================================================
-%  MÓDULO DE AGENDAMENTO MULTI-CRANE (CORRIGIDO)
-% =========================================================
+:- module(schedule_multi_crane, [
+    schedule_auto/3,
+    compare_strategies/1,
+    schedule_multi_crane/2
+]).
 
 :- use_module(library(lists)).
-:- dynamic multi_crane_schedule/4.
 
 % =========================================================
-%  PREDICADO PRINCIPAL: Agendamento Automático Multi-Crane
+%  PREDICADO PRINCIPAL: Agendamento automático single -> multi
 % =========================================================
-
-schedule_auto(SeqAuto, TotalDelay, MaxCranesUsed) :-
-    % 1. Tenta single-crane primeiro
-    findall(vessel(Dock, Nome, ETA, ETD, UT, LT),
-            vessel(Dock, Nome, ETA, ETD, UT, LT), Vessels),
-    format(user_error, 'ALL VESSELS: ~w~n', [Vessels]),
+schedule_auto(SeqMulti, TotalDelay, MaxCranesUsed) :-
+    format(user_error, '=== STARTING SCHEDULE_AUTO ===~n', []),
     
-    group_vessels_by_dock(Vessels, DockGroups),
-    format(user_error, 'DOCK GROUPS: ~w~n', [DockGroups]),
+    % Fase 1: Tentar com single crane
+    schedule_per_dock(SingleSchedule),
+    format(user_error, 'Single schedule obtained~n', []),
+    calculate_total_delay_single(SingleSchedule, SingleDelay),
+    format(user_error, 'Single delay: ~w~n', [SingleDelay]),
     
-    % Calcula schedule single-crane
-    findall(Dock-Seq-Delay, (
-        member(Dock-Vs, DockGroups),
-        obtain_seq_shortest_dock(Vs, Seq, Delay)
-    ), SingleSchedule),
-    format(user_error, 'SINGLE SCHEDULE: ~w~n', [SingleSchedule]),
-    
-    % Verifica se há delays
-    total_delay(SingleSchedule, TotalDelaySingle),
-    format(user_error, 'SINGLE DELAY: ~w~n', [TotalDelaySingle]),
-    
-    (TotalDelaySingle =:= 0 ->
-        format(user_error, 'USING SINGLE-CRANE (no delays)~n', []),
-        flatten_schedule(SingleSchedule, SeqAuto),
-        MaxCranesUsed = 1,
-        TotalDelay = 0
+    (SingleDelay =:= 0 ->
+        % Se single crane resolve, usar resultado
+        format(user_error, 'Using single crane solution (zero delay)~n', []),
+        flatten_schedule_single(SingleSchedule, SeqMulti),
+        TotalDelay = 0,
+        MaxCranesUsed = 1
     ;
-        format(user_error, 'USING MULTI-CRANE (delays found)~n', []),
-        multi_crane_scheduling(DockGroups, MultiSchedule, TotalDelay, MaxCranesUsed),
-        flatten_schedule_multi(MultiSchedule, SeqAuto)
-    ),
-    format(user_error, 'FINAL: TotalDelay=~w, MaxCranes=~w~n', [TotalDelay, MaxCranesUsed]).
-
-% =========================================================
-%  LÓGICA MULTI-CRANE CORRIGIDA
-% =========================================================
-
-% multi_crane_scheduling/3: Agenda com múltiplos cranes quando necessário
-multi_crane_scheduling(DockGroups, MultiSchedule, TotalDelay, MaxCranesUsed) :-
-    findall(Dock-SeqMulti-Delay-CranesUsed, (
-        member(Dock-Vs, DockGroups),
-        multi_crane_for_dock(Vs, SeqMulti, Delay, CranesUsed)
-    ), MultiSchedule),
-    format(user_error, 'MULTI SCHEDULE: ~w~n', [MultiSchedule]),
-    
-    % Calcula métricas globais
-    total_delay_multi(MultiSchedule, TotalDelay),
-    max_cranes_used(MultiSchedule, MaxCranesUsed).
-
-% multi_crane_for_dock/4: Agenda vessels de uma doca com multi-crane
-multi_crane_for_dock(Vessels, SeqMulti, TotalDelay, MaxCranesUsed) :-
-    format(user_error, 'Processing dock with vessels: ~w~n', [Vessels]),
-    
-    % Ordena vessels por ETA (prioridade de chegada)
-    predsort(compare_eta, Vessels, SortedVessels),
-    format(user_error, 'Sorted vessels: ~w~n', [SortedVessels]),
-    
-    % Inicializa estado dos cranes
-    initialize_cranes(3, CraneStates), % Assume máximo 3 cranes por doca
-    format(user_error, 'Initial crane states: ~w~n', [CraneStates]),
-    
-    % Agenda vessels com alocação dinâmica de cranes
-    schedule_with_cranes(SortedVessels, CraneStates, [], Scheduled, 0, TotalDelay, 0, MaxCranesUsed),
-    format(user_error, 'Scheduled: ~w~n', [Scheduled]),
-    
-    % Ordena resultado por tempo de início
-    predsort(compare_start_time, Scheduled, SeqMulti),
-    format(user_error, 'Final sequence: ~w~n', [SeqMulti]).
-
-% =========================================================
-%  ALOCAÇÃO DINÂMICA DE CRANES CORRIGIDA
-% =========================================================
-
-% schedule_with_cranes/8: Agenda vessels com alocação dinâmica de cranes
-schedule_with_cranes([], _, Scheduled, Scheduled, TotalDelay, TotalDelay, MaxUsed, MaxUsed).
-schedule_with_cranes([Vessel|Rest], CraneStates, CurrentScheduled, FinalScheduled, 
-                     AccDelay, TotalDelay, CurrentMax, FinalMax) :-
-    vessel(Dock, Name, ETA, ETD, UT, LT) = Vessel,
-    format(user_error, 'Scheduling vessel: ~w at ETA=~w~n', [Name, ETA]),
-    
-    % Encontra o crane disponível mais cedo
-    find_earliest_available_crane(CraneStates, ETA, CraneId, StartTime, UpdatedCraneStates),
-    format(user_error, '  Crane ~w available at ~w~n', [CraneId, StartTime]),
-    
-    % Calcula tempo de fim e delay
-    EndTime is StartTime + UT + LT,
-    (EndTime > ETD -> Delay is EndTime - ETD ; Delay = 0),
-    format(user_error, '  Operation: ~w-~w, Delay=~w~n', [StartTime, EndTime, Delay]),
-    
-    % Atualiza estado do crane
-    update_crane_state(UpdatedCraneStates, CraneId, EndTime, NewCraneStates),
-    format(user_error, '  Updated crane states: ~w~n', [NewCraneStates]),
-    
-    % Calcula número de cranes usados simultaneamente neste momento
-    count_cranes_in_use(NewCraneStates, StartTime, CranesInUse),
-    NewMax is max(CurrentMax, CranesInUse),
-    format(user_error, '  Cranes in use: ~w, NewMax=~w~n', [CranesInUse, NewMax]),
-    
-    % Adiciona vessel agendado
-    NewScheduled = [(Vessel, StartTime, EndTime, [CraneId])|CurrentScheduled],
-    
-    % Continua com o resto
-    NewAccDelay is AccDelay + Delay,
-    schedule_with_cranes(Rest, NewCraneStates, NewScheduled, FinalScheduled, 
-                        NewAccDelay, TotalDelay, NewMax, FinalMax).
-
-% CORREÇÃO: find_earliest_available_crane/5 sem sort/2 problemático
-find_earliest_available_crane(CraneStates, ETA, CraneId, StartTime, UpdatedStates) :-
-    findall(Time-CId, 
-            (nth1(CId, CraneStates, State), 
-             crane_available_at(State, ETA, Time),
-             number(Time)), % GARANTE que Time está instanciado
-            AvailableTimes),
-    format(user_error, '  Available cranes: ~w~n', [AvailableTimes]),
-    
-    (AvailableTimes = [] ->
-        % Nenhum crane disponível - usa o que fica disponível mais cedo
-        format(user_error, '  No cranes available, finding earliest~n', []),
-        find_earliest_crane(CraneStates, CraneId, StartTime, UpdatedStates)
-    ;
-        % CORREÇÃO: Encontrar mínimo sem sort/2 problemático
-        find_min_pair(AvailableTimes, MinTime, MinCId),
-        CraneId = MinCId,
-        StartTime = MinTime,
-        UpdatedStates = CraneStates,
-        format(user_error, '  Selected crane ~w at time ~w~n', [CraneId, StartTime])
+        % Caso contrário, tentar multi-crane
+        format(user_error, 'Single crane has delays, trying multi-crane~n', []),
+        schedule_multi_crane_fallback(SingleSchedule, SeqMulti, TotalDelay, MaxCranesUsed)
     ).
 
-% CORREÇÃO: Encontrar o par mínimo manualmente
-find_min_pair([Time-CId], Time, CId).
-find_min_pair([Time1-CId1|Rest], MinTime, MinCId) :-
-    find_min_pair(Rest, RestTime, RestCId),
-    (Time1 < RestTime -> 
-        MinTime = Time1, MinCId = CId1
-    ; 
-        MinTime = RestTime, MinCId = RestCId
-    ).
-
-% crane_available_at/3: Verifica se crane está disponível num tempo
-crane_available_at(available, ETA, ETA). % Disponível imediatamente no ETA
-crane_available_at(busy_until(FreeTime), ETA, AvailableTime) :-
-    AvailableTime is max(ETA, FreeTime).
-
-% CORREÇÃO: find_earliest_crane/4 sem sort/2 problemático
-find_earliest_crane(CraneStates, CraneId, StartTime, UpdatedStates) :-
-    findall(Time-CId,
-            (nth1(CId, CraneStates, State), 
-             crane_free_time(State, Time),
-             number(Time)), % GARANTE que Time está instanciado
-            FreeTimes),
-    format(user_error, '  Free times: ~w~n', [FreeTimes]),
+% =========================================================
+%  Fallback para multi-crane quando single tem delays
+% =========================================================
+schedule_multi_crane_fallback(SingleSchedule, SeqMulti, TotalDelay, MaxCranesUsed) :-
+    % Converter schedule single para formato multi
+    single_to_multi_schedule(SingleSchedule, MultiSchedule),
     
-    (FreeTimes = [] ->
-        % Fallback: usa crane 1 com ETA
-        format(user_error, '  No free cranes, using fallback~n', []),
-        CraneId = 1,
-        StartTime = ETA, % Usa ETA como fallback
-        replace_nth(1, CraneStates, busy_until(StartTime), UpdatedStates)
+    % Aplicar multi-crane em vessels com delay
+    apply_multi_crane_to_delayed(MultiSchedule, ImprovedSchedule),
+    
+    flatten_schedule_multi(ImprovedSchedule, SeqMulti),
+    calculate_total_delay_multi(ImprovedSchedule, TotalDelay),
+    find_max_cranes_used(ImprovedSchedule, MaxCranesUsed).
+
+% =========================================================
+%  Converter schedule single para multi
+% =========================================================
+single_to_multi_schedule([], []).
+single_to_multi_schedule([Dock-Triplets-Delay|Rest], [Dock-Triplets-Delay-1|RestMulti]) :-
+    single_to_multi_schedule(Rest, RestMulti).
+
+% =========================================================
+%  Aplicar multi-crane apenas a vessels com delay
+% =========================================================
+apply_multi_crane_to_delayed([], []).
+apply_multi_crane_to_delayed([Dock-Triplets-Delay-Cranes|Rest], 
+                            [Dock-NewTriplets-NewDelay-NewCranes|ImprovedRest]) :-
+    improve_dock_schedule(Triplets, NewTriplets, NewDelay, NewCranes),
+    apply_multi_crane_to_delayed(Rest, ImprovedRest).
+
+% Melhorar schedule de uma doca
+improve_dock_schedule(Triplets, NewTriplets, NewDelay, MaxCranes) :-
+    findall(NewVessel, (
+        member((Vessel, Start, End), Triplets),
+        Vessel = vessel(_, _, _, ETD, UT, LT),
+        (End > ETD -> 
+            % Tem delay, tentar multi-crane
+            find_best_crane_allocation(Vessel, Start, NewStart, NewEnd, CranesUsed),
+            NewVessel = (Vessel, NewStart, NewEnd, CranesUsed)
+        ;
+            % Sem delay, manter single crane
+            NewVessel = (Vessel, Start, End, 1)
+        )
+    ), NewTriplets),
+    
+    calculate_delay_triplets_multi(NewTriplets, NewDelay),
+    find_max_cranes_triplets(NewTriplets, MaxCranes).
+
+% Encontrar melhor alocação de cranes para um vessel com delay
+find_best_crane_allocation(Vessel, OriginalStart, NewStart, NewEnd, BestCranes) :-
+    Vessel = vessel(_, _, ETA, ETD, UT, LT),
+    TotalWork = UT + LT,
+    
+    findall((Delay, Cranes, EndTime), (
+        between(1, 3, Cranes),
+        WorkTime is ceil(TotalWork / Cranes),
+        NewStart is max(OriginalStart, ETA),
+        NewEnd is NewStart + WorkTime - 1,
+        Tdep is NewEnd + 1,
+        Delay is max(0, Tdep - ETD)
+    ), Solutions),
+    
+    sort(Solutions, Sorted),
+    (Sorted = [(BestDelay, BestCranes, BestEnd)|_] ->
+        NewStart = OriginalStart,
+        NewEnd = BestEnd,
+        BestCranes = BestCranes
     ;
-        find_min_pair(FreeTimes, EarliestTime, EarliestCId),
-        CraneId = EarliestCId,
-        StartTime = EarliestTime,
-        replace_nth(CraneId, CraneStates, busy_until(StartTime), UpdatedStates)
+        % Fallback: manter original
+        NewStart = OriginalStart,
+        NewEnd = OriginalStart + TotalWork - 1,
+        BestCranes = 1
     ).
 
-crane_free_time(available, 0). % Disponível imediatamente
-crane_free_time(busy_until(Time), Time).
-
 % =========================================================
-%  GESTÃO DE ESTADO DOS CRANES
+%  CÁLCULOS DE DELAY E CRANES
 % =========================================================
 
-% initialize_cranes/2: Inicializa N cranes como disponíveis
-initialize_cranes(N, CraneStates) :-
-    length(CraneStates, N),
-    maplist(=(available), CraneStates).
-
-% update_crane_state/4: Atualiza estado do crane após uso
-update_crane_state(States, CraneId, EndTime, NewStates) :-
-    replace_nth(CraneId, States, busy_until(EndTime), NewStates).
-
-% replace_nth/4: Substitui elemento numa posição
-replace_nth(1, [_|T], X, [X|T]).
-replace_nth(N, [H|T], X, [H|R]) :-
-    N > 1,
-    N1 is N - 1,
-    replace_nth(N1, T, X, R).
-
-% count_cranes_in_use/3: Conta cranes em uso num determinado tempo
-count_cranes_in_use(States, Time, Count) :-
-    include(crane_in_use(Time), States, InUse),
-    length(InUse, Count).
-
-crane_in_use(Time, busy_until(FreeTime)) :- Time < FreeTime.
-crane_in_use(_, available) :- fail.
-
-% =========================================================
-%  COMPARAÇÕES E UTILITÁRIOS
-% =========================================================
-
-% Comparação por ETA
-compare_eta(<, vessel(_,_,ETA1,_,_,_), vessel(_,_,ETA2,_,_,_)) :- ETA1 < ETA2.
-compare_eta(>, vessel(_,_,ETA1,_,_,_), vessel(_,_,ETA2,_,_,_)) :- ETA1 > ETA2.
-
-% Comparação por tempo de início
-compare_start_time(<, (_,Start1,_,_), (_,Start2,_,_)) :- Start1 < Start2.
-compare_start_time(>, (_,Start1,_,_), (_,Start2,_,_)) :- Start1 > Start2.
-
-% flatten_schedule/2: Achata schedule por docas para lista única
-flatten_schedule(Schedule, Flat) :-
-    findall(Triplet, (member(_-Triplets-_, Schedule), member(Triplet, Triplets)), Flat).
-
-flatten_schedule_multi(Schedule, Flat) :-
-    findall(Quad, (member(_-Triplets-_-_, Schedule), member(Quad, Triplets)), Flat).
-
-% total_delay_multi/2: Calcula delay total para schedule multi-crane
-total_delay_multi([], 0).
-total_delay_multi([_Dock-_Seq-Delay-_Cranes|Rest], TotalDelay) :-
-    total_delay_multi(Rest, RestDelay),
+% Delay para schedule single
+calculate_total_delay_single([], 0).
+calculate_total_delay_single([_Dock-_Triplets-Delay|Rest], TotalDelay) :-
+    calculate_total_delay_single(Rest, RestDelay),
     TotalDelay is Delay + RestDelay.
 
-% max_cranes_used/2: Encontra máximo de cranes usados
-max_cranes_used([], 0).
-max_cranes_used([_Dock-_Seq-_Delay-Cranes|Rest], Max) :-
-    max_cranes_used(Rest, RestMax),
-    Max is max(Cranes, RestMax).
+% Delay para schedule multi
+calculate_total_delay_multi([], 0).
+calculate_total_delay_multi([_Dock-_Triplets-Delay-_Cranes|Rest], TotalDelay) :-
+    calculate_total_delay_multi(Rest, RestDelay),
+    TotalDelay is Delay + RestDelay.
+
+calculate_delay_triplets_multi([], 0).
+calculate_delay_triplets_multi([(Vessel, _, End, _)|Rest], TotalDelay) :-
+    Vessel = vessel(_, _, _, ETD, _, _),
+    Tdep is End + 1,
+    Delay is max(0, Tdep - ETD),
+    calculate_delay_triplets_multi(Rest, RestDelay),
+    TotalDelay is Delay + RestDelay.
+
+% Encontrar máximo de cranes usados
+find_max_cranes_used([], 1).
+find_max_cranes_used([_Dock-_Triplets-_Delay-Cranes|Rest], Max) :-
+    find_max_cranes_used(Rest, MaxRest),
+    Max is max(Cranes, MaxRest).
+
+find_max_cranes_triplets([], 1).
+find_max_cranes_triplets([(_, _, _, Cranes)|Rest], Max) :-
+    find_max_cranes_triplets(Rest, MaxRest),
+    Max is max(Cranes, MaxRest).
 
 % =========================================================
-%  PREDICADO PARA COMPARAÇÃO DE ESTRATÉGIAS
+%  FLATTEN SCHEDULES
 % =========================================================
 
-% compare_strategies/1: Compara single-crane vs multi-crane
-compare_strategies(Comparison) :-
-    findall(vessel(Dock, Nome, ETA, ETD, UT, LT),
-            vessel(Dock, Nome, ETA, ETD, UT, LT), Vessels),
-    group_vessels_by_dock(Vessels, DockGroups),
-    
-    % Single-crane strategy
-    findall(Dock-Seq-Delay, (
-        member(Dock-Vs, DockGroups),
-        obtain_seq_shortest_dock(Vs, Seq, Delay)
-    ), SingleSchedule),
-    total_delay(SingleSchedule, TotalDelaySingle),
-    count_crane_hours_single(SingleSchedule, CraneHoursSingle),
-    
-    % Multi-crane strategy  
-    multi_crane_scheduling(DockGroups, MultiSchedule, TotalDelayMulti, MaxCranesUsed),
-    count_crane_hours_multi(MultiSchedule, CraneHoursMulti),
-    
-    Comparison = comparison{
+flatten_schedule_single([], []).
+flatten_schedule_single([_Dock-Triplets-_Delay|Rest], AllTriplets) :-
+    flatten_schedule_single(Rest, RestTriplets),
+    append(Triplets, RestTriplets, AllTriplets).
+
+flatten_schedule_multi([], []).
+flatten_schedule_multi([_Dock-Triplets-_Delay-_Cranes|Rest], AllTriplets) :-
+    flatten_schedule_multi(Rest, RestTriplets),
+    append(Triplets, RestTriplets, AllTriplets).
+
+% =========================================================
+%  COMPARAÇÃO DE ESTRATÉGIAS
+% =========================================================
+compare_strategies(comparison{
         single_crane: strategy{
-            total_delay: TotalDelaySingle,
-            crane_hours: CraneHoursSingle,
+            total_delay: DelaySingle,
+            crane_hours: HoursSingle,
             max_cranes_used: 1,
-            schedule: SingleSchedule
+            schedule: SingleSched
         },
         multi_crane: strategy{
-            total_delay: TotalDelayMulti,
-            crane_hours: CraneHoursMulti,
-            max_cranes_used: MaxCranesUsed,
-            schedule: MultiSchedule
-        },
-        improvement: improvement{
-            delay_reduction: DelayReduction,
-            crane_hours_difference: HoursDiff
+            total_delay: DelayMulti, 
+            crane_hours: HoursMulti,
+            max_cranes_used: MaxMulti,
+            schedule: MultiSched
         }
-    },
-    DelayReduction is TotalDelaySingle - TotalDelayMulti,
-    HoursDiff is CraneHoursMulti - CraneHoursSingle.
+    }) :-
+    % Obter agendamento single-crane
+    schedule_per_dock(SingleSched),
+    calculate_total_delay_single(SingleSched, DelaySingle),
+    calculate_crane_hours_single(SingleSched, HoursSingle),
 
-% Conta horas-crane para single-crane
-count_crane_hours_single([], 0).
-count_crane_hours_single([_Dock-Triplets-_Delay|Rest], TotalHours) :-
-    sum_triplet_durations(Triplets, Hours),
-    count_crane_hours_single(Rest, RestHours),
-    TotalHours is Hours + RestHours.
+    % Obter agendamento multi-crane
+    schedule_auto(SeqAuto, DelayMulti, MaxMulti),
+    multi_schedule_from_sequence(SeqAuto, MultiSched),
+    calculate_crane_hours_multi(MultiSched, HoursMulti).
 
-sum_triplet_durations([], 0).
-sum_triplet_durations([(_,Start,End)|Rest], Total) :-
-    Duration is End - Start + 1,
-    sum_triplet_durations(Rest, RestTotal),
-    Total is Duration + RestTotal.
+% Converter sequência para schedule multi
+multi_schedule_from_sequence(SeqAuto, MultiSched) :-
+    findall(Dock-Triplets-Delay-Cranes, (
+        % Agrupar por dock
+        findall((Vessel, Start, End, Cranes), (
+            member((Vessel, Start, End, Cranes), SeqAuto),
+            Vessel = vessel(Dock, _, _, _, _, _)
+        ), Triplets),
+        Triplets \= [],
+        calculate_delay_triplets_multi(Triplets, Delay),
+        find_max_cranes_triplets(Triplets, Cranes)
+    ), MultiSched).
 
-% Conta horas-crane para multi-crane
-count_crane_hours_multi([], 0).
-count_crane_hours_multi([_Dock-Triplets-_Delay-_Cranes|Rest], TotalHours) :-
-    sum_quadruplet_durations(Triplets, Hours),
-    count_crane_hours_multi(Rest, RestHours),
-    TotalHours is Hours + RestHours.
+% Cálculo de horas de crane
+calculate_crane_hours_single([], 0).
+calculate_crane_hours_single([_Dock-Triplets-_Delay|Rest], Hours) :-
+    calculate_triplets_hours_single(Triplets, DockHours),
+    calculate_crane_hours_single(Rest, RestHours),
+    Hours is DockHours + RestHours.
 
-sum_quadruplet_durations([], 0).
-sum_quadruplet_durations([(_,Start,End,_)|Rest], Total) :-
-    Duration is End - Start + 1,
-    sum_quadruplet_durations(Rest, RestTotal),
-    Total is Duration + RestTotal.
+calculate_triplets_hours_single([], 0).
+calculate_triplets_hours_single([(_, Start, End)|Rest], Hours) :-
+    HoursThis is End - Start + 1,
+    calculate_triplets_hours_single(Rest, RestHours),
+    Hours is HoursThis + RestHours.
+
+calculate_crane_hours_multi([], 0).
+calculate_crane_hours_multi([_Dock-Triplets-_Delay-_Cranes|Rest], Hours) :-
+    calculate_triplets_hours_multi(Triplets, DockHours),
+    calculate_crane_hours_multi(Rest, RestHours),
+    Hours is DockHours + RestHours.
+
+calculate_triplets_hours_multi([], 0).
+calculate_triplets_hours_multi([(_, Start, End, Cranes)|Rest], Hours) :-
+    HoursThis is (End - Start + 1) * Cranes,
+    calculate_triplets_hours_multi(Rest, RestHours),
+    Hours is HoursThis + RestHours.
+
+% =========================================================
+%  COMPATIBILIDADE
+% =========================================================
+schedule_multi_crane(SingleSchedule, MultiSchedule) :-
+    single_to_multi_schedule(SingleSchedule, MultiSchedule).

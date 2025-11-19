@@ -1,4 +1,3 @@
-
 % Seq com delay mais pequeno que pode ser alterada ao longo do programa
 % para evitar erros
 :-dynamic shortest_delay/2.

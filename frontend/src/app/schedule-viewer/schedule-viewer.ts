@@ -1,6 +1,6 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { prologService } from '../prologService';
+import { PrologService } from '../prologService'; // Nome corrigido
 import { FormsModule } from '@angular/forms';
 
 @Component({
@@ -21,7 +21,8 @@ export class ScheduleViewerComponent {
   strategy = signal<'single' | 'multi' | 'comparison'>('single');
   comparisonData = signal<any>(null);
 
-  constructor(private prolog: prologService) {}
+  // CORREÇÃO: Usar inject() em vez de constructor injection
+  private prolog = inject(PrologService);
 
   // SINGLE-CRANE (método original)
   async getSchedule() {
@@ -36,8 +37,9 @@ export class ScheduleViewerComponent {
     this.comparisonData.set(null);
 
     const data = await this.prolog.getShortestDelay(this.date);
-// DEBUG TEMPORÁRIO
-    console.log('MULTI-CRANE DATA RECEIVED:', data);
+
+    // DEBUG TEMPORÁRIO
+    console.log('SINGLE-CRANE DATA RECEIVED:', data);
     console.log('Schedule array:', data?.schedule);
     console.log('First dock:', data?.schedule?.[0]);
     console.log('Vessels in first dock:', data?.schedule?.[0]?.vessels);
@@ -65,6 +67,11 @@ export class ScheduleViewerComponent {
 
     const data = await this.prolog.getShortestDelayAuto(this.date);
 
+    // DEBUG MULTI-CRANE
+    console.log('MULTI-CRANE DATA RECEIVED:', data);
+    console.log('Multi schedule array:', data?.schedule);
+    console.log('Strategy:', data?.strategy);
+
     if (data && data.error) {
       this.error.set(data.error);
     } else {
@@ -87,6 +94,9 @@ export class ScheduleViewerComponent {
 
     const data = await this.prolog.compareStrategies(this.date);
 
+    // DEBUG COMPARISON
+    console.log('COMPARISON DATA RECEIVED:', data);
+
     if (data && data.error) {
       this.error.set(data.error);
     } else {
@@ -107,6 +117,7 @@ export class ScheduleViewerComponent {
         totalDelay: single.total_delay,
         schedule: single.schedule
       });
+      this.strategy.set('single');
     }
   }
 
@@ -120,6 +131,7 @@ export class ScheduleViewerComponent {
         schedule: multi.schedule,
         maxCranesUsed: multi.max_cranes_used
       });
+      this.strategy.set('multi');
     }
   }
 
@@ -140,9 +152,17 @@ export class ScheduleViewerComponent {
 
   // Formatar horas para display
   formatTime(hours: number): string {
-    if (!hours) return '--:--';
+    if (!hours && hours !== 0) return '--:--';
     const h = Math.floor(hours);
     const m = Math.floor((hours - h) * 60);
+    return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
+  }
+
+  // CORREÇÃO: Método para formatar horas decimais
+  formatDecimalTime(hours: number): string {
+    if (!hours && hours !== 0) return '--:--';
+    const h = Math.floor(hours);
+    const m = Math.round((hours - h) * 60);
     return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
   }
 }
