@@ -78,32 +78,37 @@ improve_dock_schedule(Triplets, NewTriplets, NewDelay, MaxCranes) :-
     calculate_delay_triplets_multi(NewTriplets, NewDelay),
     find_max_cranes_triplets(NewTriplets, MaxCranes).
 
-% CORREÇÃO: Encontrar melhor alocação de cranes para um vessel com delay
+% MELHORIA: Escolher o mínimo de cranes necessário
 find_best_crane_allocation(Vessel, OriginalStart, BestStart, BestEnd, BestCranes) :-
     Vessel = vessel(Dock, Name, ETA, ETD, UT, LT),
     TotalWork = UT + LT,
-    format(user_error, 'Optimizing vessel ~w at dock ~w (Work: ~w, ETD: ~w)~n', [Name, Dock, TotalWork, ETD]),
     
     findall((Delay, Cranes, StartTime, EndTime), (
         between(1, 3, Cranes),
-        WorkTime is max(1, ceil(TotalWork / Cranes)), % Garantir pelo menos 1
+        WorkTime is max(1, ceil(TotalWork / Cranes)),
         StartTime is max(OriginalStart, ETA),
         EndTime is StartTime + WorkTime - 1,
         DepartureTime is EndTime + 1,
-        Delay is max(0, DepartureTime - ETD),
-        format(user_error, '  Cranes: ~w, WorkTime: ~w, Start: ~w, End: ~w, Delay: ~w~n', [Cranes, WorkTime, StartTime, EndTime, Delay])
+        Delay is max(0, DepartureTime - ETD)
     ), Solutions),
     
     (Solutions \= [] ->
-        sort(Solutions, Sorted),
-        Sorted = [(BestDelay, BestCranes, BestStart, BestEnd)|_],
-        format(user_error, '  BEST: ~w cranes, delay ~w (reduction: ~w)~n', [BestCranes, BestDelay, BestDelay])
+        % ORDENAR por: 1) Menor Delay, 2) Menos Cranes
+        predsort(compare_solutions, Solutions, Sorted),
+        Sorted = [(BestDelay, BestCranes, BestStart, BestEnd)|_]
     ;
-        % Fallback: manter original com 1 crane
-        format(user_error, '  No better solution, using fallback~n', []),
         BestStart = OriginalStart,
         BestEnd = OriginalStart + TotalWork - 1,
         BestCranes = 1
+    ).
+
+% Comparador: preferir menos cranes com mesmo delay
+compare_solutions(Order, (Delay1, Cranes1, _, _), (Delay2, Cranes2, _, _)) :-
+    ( Delay1 < Delay2 -> Order = (<)
+    ; Delay1 > Delay2 -> Order = (>)
+    ; Cranes1 < Cranes2 -> Order = (<)  % Mesmo delay, preferir menos cranes
+    ; Cranes1 > Cranes2 -> Order = (>)
+    ; Order = (=)
     ).
 
 % =========================================================
