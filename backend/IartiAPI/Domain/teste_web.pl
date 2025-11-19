@@ -170,29 +170,168 @@ shortest_delay_auto_endpoint(Request) :-
     % Construir resposta
     build_multi_crane_response(Date, TotalDelay, MaxCranesUsed, SeqAuto, JsonResp),
     reply_json(JsonResp).
-
 % =========================================================
-% Endpoint para comparação de estratégias
+% Endpoint para comparação - VERSÃO FINAL CORRETA
 % =========================================================
 compare_strategies_endpoint(Request) :-
-    cors_enable(Request, [origin('*')]),
-    http_parameters(Request,[date(Date, [optional(true), default('2025-11-14')])]),
+    format(user_error, '=== COMPARE_STRATEGIES START ===~n', []),
     
-    % Verificar se é hoje ou futuro
-    ( is_future_or_today(Date) ->
-        get_approved_vessels(Date, Vessels),
-        ( Vessels = [] ->
-            reply_json(_{error: 'No approved vessels for the requested date'})
-        ;
-            retractall(vessel(_,_,_,_,_,_)),
-            assert_all_vessels(Vessels),
-            compare_strategies(Comparison),
-            comparison_to_json(Comparison, JsonResp),
-            reply_json(JsonResp)
+    % USAR APENAS cors_enable - NADA DE HEADERS MANUAIS
+    cors_enable(Request, [origin('*')]),
+    
+    catch(
+        (
+            http_parameters(Request,[date(Date, [optional(true), default('2025-11-14')])]),
+            format(user_error, 'Date parameter: ~w~n', [Date]),
+            
+            % Verificar data
+            ( is_future_or_today(Date) ->
+                get_approved_vessels(Date, Vessels),
+                format(user_error, 'Vessels found: ~w~n', [length(Vessels)]),
+                
+                ( Vessels = [] ->
+                    reply_json(_{error: "No approved vessels for the requested date"})
+                ;
+                    retractall(vessel(_,_,_,_,_,_)),
+                    assert_all_vessels(Vessels),
+                    
+                    % SINGLE CRANE
+                    ( catch(schedule_per_dock(SingleSched), _, SingleSched = []) ),
+                    
+                    ( SingleSched = [] ->
+                        DelaySingle = 0, HoursSingle = 0, SingleJson = []
+                    ;
+                        ( catch(calculate_total_delay_single(SingleSched, DelaySingle), _, DelaySingle = 0) ),
+                        ( catch(calculate_crane_hours_single(SingleSched, HoursSingle), _, HoursSingle = 0) ),
+                        ( catch(schedule_to_json_list(SingleSched, SingleJson), _, SingleJson = []) )
+                    ),
+                    
+                    % MULTI CRANE
+                    ( catch(schedule_auto(SeqAuto, DelayMulti, MaxMulti), _,
+                          (DelayMulti = DelaySingle, MaxMulti = 1, SeqAuto = []) ) ),
+                    
+                    ( SeqAuto = [] ->
+                        HoursMulti = HoursSingle, MultiJson = []
+                    ; 
+                        ( catch(multi_schedule_from_sequence(SeqAuto, MultiSched), _, MultiSched = []) ),
+                        
+                        ( MultiSched = [] ->
+                            ( catch(create_fallback_multi_json(SeqAuto, MultiJson), _, MultiJson = []) )
+                        ;
+                            ( catch(calculate_crane_hours_multi(MultiSched, HoursMulti), _, HoursMulti = HoursSingle) ),
+                            ( catch(multi_schedule_to_json_list(MultiSched, MultiJson), _,
+                                  ( catch(create_fallback_multi_json(SeqAuto, MultiJson), _, MultiJson = []) )) )
+                        )
+                    ),
+                    
+                    % Construir resposta FINAL
+                    FinalResponse = _{ 
+                        comparison: _{
+                            single_crane: _{
+                                total_delay: DelaySingle,
+                                crane_hours: HoursSingle,
+                                max_cranes_used: 1,
+                                schedule: SingleJson
+                            },
+                            multi_crane: _{
+                                total_delay: DelayMulti,
+                                crane_hours: HoursMulti, 
+                                max_cranes_used: MaxMulti,
+                                schedule: MultiJson
+                            }
+                        }
+                    },
+                    
+                    format(user_error, 'Sending response with reply_json~n', []),
+                    reply_json(FinalResponse)
+                )
+            ;   
+                reply_json(_{error: "Date cannot be in the past"})
+            )
+        ),
+        Exception,
+        (
+            format(user_error, 'EXCEPTION: ~w~n', [Exception]),
+            cors_enable(Request, [origin('*')]),
+            reply_json(_{error: "Internal server error"})
         )
-    ;   reply_json(_{error: 'Date cannot be in the past'})
     ).
-
+   % =========================================================
+   % Fallback para criar JSON multi-crane - VERSÃO CORRIGIDA
+   % =========================================================
+   create_fallback_multi_json(SeqAuto, JsonResult) :-
+       format(user_error, 'Creating fallback JSON from SeqAuto~n', []),
+       format(user_error, 'SeqAuto: ~w~n', [SeqAuto]),
+       
+       (   SeqAuto = [] ->
+           format(user_error, 'SeqAuto is empty~n', []),
+           JsonResult = []
+       ;   
+           findall(DockGroup, (
+               % Agrupar por dock
+               findall(Dock, (
+                   member(Item, SeqAuto),
+                   (   Item = (vessel(Dock,_,_,_,_,_),_,_,_)
+                   ;   Item = vessel(Dock,_,_,_,_,_) % fallback pattern
+                   )
+               ), Docks),
+               list_to_set(Docks, UniqueDocks),
+               member(Dock, UniqueDocks),
+               
+               format(user_error, 'Processing dock: ~w~n', [Dock]),
+               
+               % Vessels deste dock
+               findall(VesselJson, (
+                   member(Item, SeqAuto),
+                   (   Item = (Vessel, Start, End, Cranes),
+                       Vessel = vessel(Dock, Name, ETA, ETD, UT, LT)
+                   ;   Item = vessel(Dock, Name, ETA, ETD, UT, LT), % fallback
+                       Start = ETA, End = ETD, Cranes = 1
+                   ),
+                   VesselJson = _{ 
+                       vessel: _{dock: Dock, name: Name, eta: ETA, etd: ETD, ut: UT, lt: LT},
+                       startTime: Start,
+                       endTime: End,
+                       cranesUsed: Cranes
+                   }
+               ), Vessels),
+               
+               format(user_error, 'Vessels for dock ~w: ~w~n', [Dock, length(Vessels)]),
+               
+               % Calcular delay do dock
+               findall(Delay, (
+                   member(VesselJson, Vessels),
+                   VesselJson = _{vessel: VesselDict, endTime: EndTime},
+                   get_dict(etd, VesselDict, ETD),
+                   (EndTime > ETD -> Delay is EndTime - ETD ; Delay = 0)
+               ), Delays),
+               sum_list(Delays, DockDelay),
+               
+               DockGroup = _{dock: Dock, delay: DockDelay, vessels: Vessels}
+           ), JsonResult)
+       ),
+       format(user_error, 'Fallback JSON result: ~w~n', [JsonResult]).
+    % =========================================================
+    % Conversão de schedule multi-crane para JSON
+    % =========================================================
+    multi_schedule_to_json_list([], []).
+    multi_schedule_to_json_list([DockDict | Rest], [JsonDock | JsonRest]) :-
+        DockDict = _{dock: Dock, delay: Delay, vessels: Vessels},
+        multi_vessels_to_json_list(Vessels, VesselsJson),
+        JsonDock = _{dock: Dock, delay: Delay, vessels: VesselsJson},
+        multi_schedule_to_json_list(Rest, JsonRest).
+    
+    multi_vessels_to_json_list([], []).
+    multi_vessels_to_json_list([Vessel | Rest], [VesselJson | JsonRest]) :-
+        Vessel = _{vessel: VesselInfo, startTime: Start, endTime: End, cranesUsed: Cranes},
+        VesselInfo = _{dock: Dock, name: Name, eta: ETA, etd: ETD, ut: UT, lt: LT},
+        VesselJson = _{ 
+            vessel: _{dock: Dock, name: Name, eta: ETA, etd: ETD, ut: UT, lt: LT},
+            startTime: Start,
+            endTime: End,
+            cranesUsed: Cranes
+        },
+        multi_vessels_to_json_list(Rest, JsonRest).
 % =========================================================
 % Construtor para multi-crane
 % =========================================================

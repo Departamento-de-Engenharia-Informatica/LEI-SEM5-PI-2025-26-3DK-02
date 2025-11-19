@@ -81,7 +81,7 @@ export class ScheduleViewerComponent {
     this.loading.set(false);
   }
 
-  // COMPARAÇÃO (novo método)
+  // COMPARAÇÃO (CORREÇÃO DEFINITIVA - mostrar multi-crane por padrão)
   async compareStrategies() {
     if (!this.date) {
       alert("Select a date first!");
@@ -94,16 +94,19 @@ export class ScheduleViewerComponent {
 
     const data = await this.prolog.compareStrategies(this.date);
 
-    // DEBUG COMPARISON
+    // DEBUG COMPARAÇÃO
     console.log('COMPARISON DATA RECEIVED:', data);
+    console.log('Single delay:', data?.comparison?.single_crane?.total_delay);
+    console.log('Multi delay:', data?.comparison?.multi_crane?.total_delay);
 
     if (data && data.error) {
       this.error.set(data.error);
     } else {
       this.comparisonData.set(data);
       this.strategy.set('comparison');
-      // Mostrar single-crane por padrão na comparação
-      this.showSingleFromComparison();
+
+      // CORREÇÃO: Mostrar MULTI-CRANE por padrão (mais interessante)
+      this.showMultiFromComparison();
     }
     this.loading.set(false);
   }
@@ -121,17 +124,20 @@ export class ScheduleViewerComponent {
     }
   }
 
+
   // Mostrar multi-crane a partir dos dados de comparação
   showMultiFromComparison() {
     if (this.comparisonData()) {
       const multi = this.comparisonData().comparison.multi_crane;
+      console.log('Showing multi-crane schedule:', multi); // DEBUG
+
       this.schedule.set({
         date: this.date,
         totalDelay: multi.total_delay,
         schedule: multi.schedule,
         maxCranesUsed: multi.max_cranes_used
       });
-      this.strategy.set('multi');
+      this.strategy.set('multi'); // ← GARANTIR que muda para 'multi'
     }
   }
 
