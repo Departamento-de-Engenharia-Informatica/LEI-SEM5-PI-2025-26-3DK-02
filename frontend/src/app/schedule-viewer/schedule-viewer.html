@@ -125,7 +125,8 @@
               <td>{{ v.startTime || '-' }}</td>
               <td>{{ v.endTime || '-' }}</td>
               <td *ngIf="strategy() === 'multi' || strategy() === 'comparison'" class="cranes-cell">
-                {{ v.cranesUsed ? v.cranesUsed.join(', ') : '1' }}
+                {{ v.cranesUsed || 1 }}
+
               </td>
               <td [class.has-delay]="(v.endTime || 0) > (v.vessel?.etd || 0)">
                 {{ (v.endTime || 0) > (v.vessel?.etd || 0) ? ((v.endTime - v.vessel.etd).toFixed(1) + 'H') : '0H' }}

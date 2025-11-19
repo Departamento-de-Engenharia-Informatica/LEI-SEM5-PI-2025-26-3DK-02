@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 @Injectable({
   providedIn: 'root'
 })
-export class PrologService {  // Nome com letra maiúscula
+export class PrologService {
   private baseUrl = 'http://localhost:5208';
 
   constructor() { }
