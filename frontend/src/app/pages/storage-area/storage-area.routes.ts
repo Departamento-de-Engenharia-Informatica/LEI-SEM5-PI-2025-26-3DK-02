@@ -7,7 +7,7 @@ export const STORAGE_AREA_ROUTES: Routes = [
     loadComponent: () =>
       import('./storage-area-list/storage-area-list.component')
         .then(m => m.StorageAreaListComponent),
-    data: { roles: ['PortAuthorityOfficer'] } // for future guards
+    data: { roles: ['PortAuthorityOfficer'] }
   },
   {
     path: 'create',

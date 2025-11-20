@@ -8,6 +8,7 @@
 :- use_module(library(http/http_client)).
 :- use_module(library(http/json)).
 :- use_module(library(http/http_cors)).
+:- use_module(schedule_heuristics).
 
 % =========================================================
 %  MIDDLEWARE CORS GLOBAL - CORREÇÃO DEFINITIVA
@@ -17,6 +18,7 @@
 % Handlers CORS para OPTIONS
 :- http_handler('/shortest_delay_auto', cors_options_handler, [method(options)]).
 :- http_handler('/compare_strategies', cors_options_handler, [method(options)]).
+:- http_handler('/heuristic', cors_options_handler, [method(options)]).
 :- http_handler('/heuristic', heuristic_endpoint, [method(get)]).
 
 
@@ -642,7 +644,7 @@ calculate_crane_hours_single_aux([(_, Start, End)|Rest], Acc, Total) :-
 heuristic_endpoint(Request) :-
     cors_enable(Request, [origin('*')]),
     http_parameters(Request, [
-        date(Date, [optional(true), default('2025-11-14')]),
+        date(Date, [optional(true), default('2025-11-30')]),
         type(TypeAtom, [optional(true), default('spt_dynamic')])
     ]),
     atom_string(TypeAtom, TypeStr),
