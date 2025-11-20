@@ -74,7 +74,7 @@ namespace DDDSample1.Controllers
 
        
 
-        // Obter dados do utilizador (manténs este)
+        // Obter dados do utilizador 
         [HttpPost("user")]
         public async Task<IActionResult> GetUser([FromBody] TokenRequest request)
         {

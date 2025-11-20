@@ -53,7 +53,7 @@ namespace DDDSample1.Domain.Authentication
             }
             catch (Exception ex)
             {
-                Console.WriteLine("Erro ao chamar Google API: " + ex);
+                Console.WriteLine("Error calling Google API: " + ex);
                 throw;
             }
 
