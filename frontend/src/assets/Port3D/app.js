@@ -8,6 +8,7 @@ import { addWater, addAsphalt } from './ground.js';
 import { setupLighting } from './lighting.js';
 import { addVessel } from './vessel.js';
 import { addCrane } from './cranes.js';
+import { addYardCrane } from './yardCranes.js';
 
 // Função para calcular o tamanho do navio com base no VesselType
 function vesselSizeFromType(vessel) {
@@ -99,7 +100,7 @@ async function startPort3D() {
   applyCameraLimits(ctx.camera, ctx.controls);
 
   const layout = buildProceduralLayout(portData);
-
+  console.log('Layout gerado:', layout);
   // 1) Água
   addWater(ctx.scene, layout.water);
 
@@ -116,6 +117,7 @@ async function startPort3D() {
   layout.warehouses.forEach(w => addWarehouse(ctx.scene, w));
 
   layout.cranes.forEach(c => addCrane(ctx.scene, c));
+  layout.yardCranes.forEach(yc => addYardCrane(ctx.scene, yc));
 
   // 6) Iluminação
   setupLighting(ctx.scene, layout);

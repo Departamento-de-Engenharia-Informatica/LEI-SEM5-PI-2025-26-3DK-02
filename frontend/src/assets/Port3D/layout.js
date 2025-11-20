@@ -58,7 +58,7 @@ export function buildProceduralLayout(portData) {
       desc: sa.description,
       teu: sa.maxCapacityTEU || 100,
       envelope: { x: env.x, z: env.z },
-      position: { x: xCursor + env.x / 2, y: 0, z: yardZ }
+      position: { x: xCursor + env.x / 2, y: 0, z: yardZ + env.z / 2 }
     });
     xCursor += env.x + BLOCK_GAP;
   });
@@ -67,7 +67,7 @@ export function buildProceduralLayout(portData) {
   // Posicionar Warehouses
   let warehouses = [];
   let whX = 0;
-  const warehouseZ = yardZ + MAX_YARD_DEPTH / 2 + 15;
+  const warehouseZ = yardZ + MAX_YARD_DEPTH + 15;
   whIn.forEach(sa => {
     const size = whBoxFromTEU(sa.maxCapacityTEU || 100);
     warehouses.push({
@@ -81,6 +81,45 @@ export function buildProceduralLayout(portData) {
   });
   const whWidth = whX > 0 ? whX - BLOCK_GAP : 0;
 
+// ---------------- YARD CRANES ----------------
+  let yardCranes = [];
+
+  const CONTAINER = { L: 6.06, W: 2.44, H: 2.59 };
+  const MAX_STACK = 4;
+  const AISLE_X = 1.2;
+  const AISLE_Z = 1.2;
+
+  yards.forEach(yard => {
+
+    const rows = Math.max(1, Math.floor(yard.envelope.x / (CONTAINER.L + AISLE_X)));
+    const cols = Math.max(1, Math.floor(yard.envelope.z / (CONTAINER.W + AISLE_Z)));
+
+    const totalWidth = cols * CONTAINER.L + (cols - 1) * AISLE_X;
+
+    const height = MAX_STACK * CONTAINER.H + 18;
+
+    const depth = totalWidth * 0.05;
+
+    yardCranes.push({
+      id: `yard-crane-${yard.code}`,
+      type: 'yard-crane',
+      position: {
+        x: yard.position.x,
+        y: 0,
+        z: yard.position.z
+      },
+      size: {
+        width: totalWidth,
+        height: height,
+        depth: depth
+      },
+      rotation: Math.PI / 2,
+      showCable: true,
+      yardCode: yard.code
+    });
+  });
+
+
   // ---------------- ASFALTO ----------------
   // Calcular a largura do asfalto baseado no maior entre yards e warehouses
   const contentWidth = Math.max(yardsWidth, whWidth);
@@ -93,17 +132,18 @@ export function buildProceduralLayout(portData) {
   const maxYardZ = yards.length > 0
     ? Math.max(...yards.map(y => y.position.z + y.envelope.z / 2))
     : 0;
-  const backMostPoint = Math.max(maxWarehouseZ, maxYardZ, MAX_YARD_DEPTH);
+  const backMostPoint = Math.max(maxWarehouseZ, maxYardZ);
   const asphaltDepth = backMostPoint + ASPHALT_PADDING;
 
-  const asphaltCenterX = asphaltWidth / 2;
-  const asphaltCenterZ = 0 + asphaltDepth / 2; // base do asfalto
+  const asphaltCenterX = contentWidth > 0 ? contentWidth / 2 : asphaltWidth / 2;
+  const asphaltCenterZ = backMostPoint / 2;
 
   // ---------------- DOCKS ----------------
   let docks = [];
   let runningDockX = 0;
   const dockY = DOCK_HEIGHT / 2; // doca sobre o asfalto
-  const dockFrontZ = asphaltCenterZ - asphaltDepth / 2; // frente encostada na água
+  const dockFrontZ = 0; // frente do porto (z = 0)
+
   (portData.docks || []).forEach(d => {
     const length = d.length || 100;
     const depth = d.depth || 15;
@@ -117,6 +157,13 @@ export function buildProceduralLayout(portData) {
     runningDockX += length + BLOCK_GAP;
   });
   const docksWidth = Math.max(1, runningDockX - BLOCK_GAP);
+
+  if (docks.length > 0 && docksWidth < asphaltWidth) {
+    const offset = (asphaltWidth - docksWidth) / 2;
+    docks.forEach(dock => {
+      dock.position.x += offset;
+    });
+  }
 
   // ---------------- VESSELS ----------------
   let vessels = [];
@@ -135,7 +182,7 @@ export function buildProceduralLayout(portData) {
     });
   });
 
-  // ---------------- CRANES ----------------
+  // ---------------- SHIP-TO-SHORE CRANES ----------------
   const HEIGHT_FACTOR = 9;
   const DEPTH_FACTOR = 1.4;
 
@@ -154,7 +201,6 @@ export function buildProceduralLayout(portData) {
       const startX = dock.position.x - dock.size.x / 2;
 
       for (let i = 0; i < nCranes; i++) {
-        console.log('Crane gerada');
         const offsetX = startX + (i + 0.5) * (dock.size.x / nCranes);
 
         cranes.push({
@@ -184,15 +230,22 @@ export function buildProceduralLayout(portData) {
   const waterWidth = Math.max(docksWidth, asphaltWidth) + 40;
   const waterDepth = WATER_DEPTH + 20;
   const waterCenterX = asphaltCenterX;
-  const waterCenterZ = dockFrontZ - waterDepth / 2; // água encosta frente da doca
+  const waterCenterZ = dockFrontZ - waterDepth / 2;
 
   return {
-    water: { size: { x: waterWidth, z: waterDepth }, position: { x: waterCenterX, z: waterCenterZ } },
-    asphalt: { size: { x: asphaltWidth, z: asphaltDepth }, position: { x: asphaltCenterX, z: asphaltCenterZ } },
+    water: {
+      size: { x: waterWidth, z: waterDepth },
+      position: { x: waterCenterX, z: waterCenterZ }
+    },
+    asphalt: {
+      size: { x: asphaltWidth, z: asphaltDepth },
+      position: { x: asphaltCenterX, z: asphaltCenterZ }
+    },
     docks,
     yards,
     warehouses,
     vessels,
-    cranes
+    cranes,
+    yardCranes
   };
 }
