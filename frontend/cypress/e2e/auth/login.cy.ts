@@ -1,4 +1,4 @@
-describe('OAuth Authentication and Role-based Access', () => {
+describe('OAuth2 Authentication and Role-based Access', () => {
 
   it('Completes login exchange and stores tokens in localStorage', () => {
     cy.intercept('POST', 'http://localhost:5001/auth/google', {
@@ -62,7 +62,7 @@ describe('OAuth Authentication and Role-based Access', () => {
         email: 'john@example.com',
         foto: '',
         role: '',
-        status: 'inactive'
+        status: 'deactivated'
       }
     }).as('exchange');
 

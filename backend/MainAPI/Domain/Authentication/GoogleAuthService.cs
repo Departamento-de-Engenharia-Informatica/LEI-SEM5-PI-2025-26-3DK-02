@@ -94,7 +94,7 @@ namespace DDDSample1.Domain.Authentication
                 throw new Exception("User not authorized");
             }
 
-            if (user.status == "inactive" || user.status == null)
+            if (user.status == "deactivated" || user.status == null)
             {
                 throw new Exception("User deactivated");
             }

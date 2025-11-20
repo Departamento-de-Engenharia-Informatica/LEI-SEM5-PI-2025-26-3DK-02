@@ -86,7 +86,7 @@ namespace DDDSample1.Domain.Authentication
       
         public async Task ChangeUserRoleAsync(string email, UpdateRoleDTO request)
         {
-            // ✅ CONVERSÃO SEGURA: string → Enum
+            // CONVERSÃO SEGURA: string → Enum
             if (!Enum.TryParse<Roles>(request.Role, true, out var newRole))
                 throw new ArgumentException($"Role '{request.Role}' não é válida.");
 
