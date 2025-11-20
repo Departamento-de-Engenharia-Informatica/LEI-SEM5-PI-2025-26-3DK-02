@@ -103,6 +103,35 @@ namespace IartiAPI.Controllers
                 return StatusCode(500, new { error = $"Erro ao contactar Prolog: {e.Message}" });
             }
         }
+
+        [HttpGet("heuristic")]
+        public async Task<IActionResult> GetHeuristic([FromQuery] string type, [FromQuery] string date)
+        {
+            if (string.IsNullOrWhiteSpace(date))
+                return BadRequest(new { error = "O parâmetro 'date' é obrigatório" });
+        
+            if (string.IsNullOrWhiteSpace(type)) 
+                type = "spt_dynamic";
+        
+            string prologUrl = $"http://localhost:5208/heuristic?date={date}&type={type}";
+        
+            try
+            {
+                var response = await _httpClient.GetAsync(prologUrl);
+        
+                if (!response.IsSuccessStatusCode)
+                    return StatusCode((int)response.StatusCode, new { error = "Falha ao contactar Prolog" });
+        
+                var jsonString = await response.Content.ReadAsStringAsync();
+                using var jsonDoc = JsonDocument.Parse(jsonString);
+                return Ok(jsonDoc.RootElement);
+            }
+            catch (HttpRequestException e)
+            {
+                return StatusCode(500, new { error = $"Erro ao contactar Prolog: {e.Message}" });
+            }
+        }
+
         
     }
 }
