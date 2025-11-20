@@ -1,6 +1,6 @@
 import { buildProceduralLayout } from './layout.js';
 import { createScene } from './scene.js';
-import { applyCameraLimits, autoCenterCamera } from './camera.js';
+import { applyCameraLimits, autoCenterCamera, setupWASDControls } from './camera.js';
 import { addDock } from './dock.js';
 import { addWarehouse } from './warehouse.js';
 import { addYard } from './yard.js';
@@ -9,6 +9,7 @@ import { setupLighting } from './lighting.js';
 import { addVessel } from './vessel.js';
 import { addCrane } from './cranes.js';
 import { addYardCrane } from './yardCranes.js';
+
 
 // Função para calcular o tamanho do navio com base no VesselType
 function vesselSizeFromType(vessel) {
@@ -93,43 +94,93 @@ async function loadPortData() {
 // Função principal para iniciar a cena
 async function startPort3D() {
   const portData = await loadPortData();
+  console.log(' Dados carregados:', portData);
 
   const container = document.getElementById('viewport');
+  console.log(' Container encontrado:', container);
+
   const ctx = createScene(container);
+  console.log(' Cena criada:', ctx);
 
   applyCameraLimits(ctx.camera, ctx.controls);
 
+  // Configurar controles WASD
+  const updateWASD = setupWASDControls(ctx.camera, ctx.controls);
+  console.log(' Controles WASD configurados');
+
   const layout = buildProceduralLayout(portData);
-  console.log('Layout gerado:', layout);
-  // 1) Água
-  addWater(ctx.scene, layout.water);
+  console.log(' Layout gerado:', layout);
+
+  // DEBUG: Verificar dados da água
+  console.log(' Dados da ÁGUA:', {
+    size: layout.water.size,
+    position: layout.water.position,
+    exists: !!layout.water
+  });
+
+  // 1) Água - com tratamento de erro
+  try {
+    const waterMesh = addWater(ctx.scene, layout.water);
+    console.log(' Água adicionada:', waterMesh);
+  } catch (error) {
+    console.error(' Erro ao adicionar água:', error);
+  }
 
   // 2) Docks
   layout.docks.forEach(d => addDock(ctx.scene, d));
+  console.log(' Docks adicionados:', layout.docks.length);
 
   // 3) Asfalto
-  addAsphalt(ctx.scene, layout.asphalt);
+  try {
+    const asphaltMesh = addAsphalt(ctx.scene, layout.asphalt);
+    console.log(' Asfalto adicionado:', asphaltMesh);
+  } catch (error) {
+    console.error(' Erro ao adicionar asfalto:', error);
+  }
 
   // 4) Yards
   layout.yards.forEach(y => addYard(ctx.scene, y));
+  console.log('Yards adicionados:', layout.yards.length);
 
   // 5) Warehouses
   layout.warehouses.forEach(w => addWarehouse(ctx.scene, w));
+  console.log(' Warehouses adicionados:', layout.warehouses.length);
 
   layout.cranes.forEach(c => addCrane(ctx.scene, c));
   layout.yardCranes.forEach(yc => addYardCrane(ctx.scene, yc));
+  console.log(' Gruas adicionadas');
 
   // 6) Iluminação
   setupLighting(ctx.scene, layout);
+  console.log(' Iluminação configurada');
 
   // 7) Vessels
   layout.vessels.forEach(v => addVessel(ctx.scene, v));
+  console.log(' Vessels adicionados:', layout.vessels.length);
 
   // 8) Câmara centrada
   autoCenterCamera(ctx, layout);
+  console.log(' Câmara centrada');
 
-  // 9) Render loop
-  ctx.start();
+  // 9) Verificar se a cena tem objetos
+  console.log(' Objetos na cena:', ctx.scene.children.length);
+  console.log(' Lista de objetos:', ctx.scene.children);
+
+  // 10) Render loop atualizado com WASD
+  function animate() {
+    requestAnimationFrame(animate);
+
+    // Atualizar controles WASD
+    if (updateWASD) updateWASD();
+
+    // Atualizar controls do OrbitControls
+    if (ctx.controls) ctx.controls.update();
+
+    ctx.renderer.render(ctx.scene, ctx.camera);
+  }
+
+  animate();
+  console.log(' Render loop iniciado');
 }
 
 startPort3D();

@@ -150,7 +150,7 @@ export function buildProceduralLayout(portData) {
     docks.push({
       id: d.id,
       name: d.name,
-      size: { x: length, y: DOCK_HEIGHT, z: depth },
+      size: { x: length, y: DOCK_HEIGHT * 2, z: depth },
       position: { x: runningDockX + length / 2, y: dockY, z: dockFrontZ + depth / 2 },
       STSCranes: d.stsCranes
     });
@@ -176,8 +176,8 @@ export function buildProceduralLayout(portData) {
       size: vesselSize,
       position: {
         x: dockRef.position.x,
-        y: 0,
-        z: dockRef.position.z - dockRef.size.z / 2 - vesselSize.z / 2 - VESSEL_GAP
+        y: -vesselSize.y / 12, // Metade para baixo para "flutuar" na água,
+        z: dockRef.position.z - 7 - dockRef.size.z / 2 - vesselSize.z / 2 - VESSEL_GAP
       }
     });
   });
@@ -226,11 +226,14 @@ export function buildProceduralLayout(portData) {
 
 
 
-  // ---------------- ÁGUA ----------------
-  const waterWidth = Math.max(docksWidth, asphaltWidth) + 40;
-  const waterDepth = WATER_DEPTH + 20;
+  // ---------------- ÁGUA (cobre toda a cena exceto porto) ----------------
+  const waterMargin = 200; // Margem MUITO maior
+  const waterWidth = asphaltWidth + waterMargin;
+  const waterDepth = asphaltDepth + waterMargin;
+
+// Centralizar água no mesmo local do asfalto
   const waterCenterX = asphaltCenterX;
-  const waterCenterZ = dockFrontZ - waterDepth / 2;
+  const waterCenterZ = asphaltCenterZ;
 
   return {
     water: {
