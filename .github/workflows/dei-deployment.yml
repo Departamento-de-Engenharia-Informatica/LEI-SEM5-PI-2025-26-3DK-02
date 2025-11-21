@@ -1,4 +1,4 @@
-name: 🚀 CD - Deploy & Validate para o Ambiente DEI
+name: US3.5.1 - Deploy
 
 # 1. Configurabilidade: Define quando o pipeline corre
 on:
