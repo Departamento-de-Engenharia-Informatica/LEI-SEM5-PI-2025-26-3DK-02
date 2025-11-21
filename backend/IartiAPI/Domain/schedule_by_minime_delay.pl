@@ -10,14 +10,14 @@ sequence_tmp_aux(_, [], []).
 sequence_tmp_aux(PrevEnd, [vessel(Dock, Nome, ETA, ETD, UT, LT)|LV],
                   [(vessel(Dock, Nome, ETA, ETD, UT, LT), Tin, Tend)|SeqVessels]) :-
     ((ETA > PrevEnd, !, Tin is ETA); Tin is PrevEnd + 1),
-    Tend is Tin + UT + LT - 1,
+    Tend is Tin + UT + LT,
     sequence_tmp_aux(Tend, LV, SeqVessels).
 
 % Metodo que soma a quantidade total de tempo perdido que é a diferença
 % do tempo em que saiu em comparação com o ETD
 sum_delays([], 0).
 sum_delays([(vessel(_, _, _, ETD, _, _), _, Tend)|SeqTmp], Delay) :-
-    Tdep is Tend + 1,
+    Tdep = Tend,
     ((Tdep > ETD, !, RA is Tdep - ETD); RA is 0),
     sum_delays(SeqTmp, RR),
     Delay is RA + RR.
