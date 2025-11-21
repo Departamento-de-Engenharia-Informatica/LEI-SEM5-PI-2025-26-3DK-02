@@ -1,0 +1,82 @@
+name: 🚀 CD - Deploy & Validate para o Ambiente DEI
+
+# 1. Configurabilidade: Define quando o pipeline corre
+on:
+  schedule:
+    - cron: '0 8 * * *' # Diariamente às 8h00
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build_and_deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: ⚙️ Checkout do Código
+        uses: actions/checkout@v4
+
+      - name: 🛠️ Setup .NET Core Environment
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      # 2. Build e Compilação (Adaptado ao seu caminho: DEI/DDDNetCore.csproj)
+      - name: Compilar e Publicar o Módulo Principal
+        run: dotnet publish backend/MainAPI/DDDNetCore.csproj --configuration Release --output ./publish_output
+
+      # 3. Rastreabilidade: Define o nome da nova release
+      - name: Definir Variável de Nome da Release
+        id: vars
+        run: echo "RELEASE_NAME=release-$(date +'%Y%m%d-%H%M%S')" >> $GITHUB_OUTPUT
+
+      # 4. Upload dos Ficheiros Compilados (Deploy)
+      - name: Transferir Ficheiros Compilados (SCP)
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.DEI_VM_IP }}
+          username: ${{ secrets.DEI_SSH_USER }}
+          key: ${{ secrets.DEI_SSH_PRIVATE_KEY }}
+          source: "./publish_output/*"
+          target: "/root/mainapi/releases/${{ steps.vars.outputs.RELEASE_NAME }}/"
+
+      # 5. Reiniciar o Serviço (Atualização Atómica e Validação)
+      - name: Atualizar Symlink, Reiniciar e Testar (SSH)
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.DEI_VM_IP }}
+          username: ${{ secrets.DEI_SSH_USER }}
+          key: ${{ secrets.DEI_SSH_PRIVATE_KEY }}
+          script: |
+            DEPLOY_DIR="/root/mainapi/releases/${{ steps.vars.outputs.RELEASE_NAME }}"
+            CURRENT_LINK="/root/mainapi/current"
+            
+            # 1. Cria ou atualiza o symlink atomicamente [cite: 50]
+            ln -sfn $DEPLOY_DIR $CURRENT_LINK
+            
+            # 2. Reinicia o serviço [cite: 51]
+            systemctl restart mainapi
+            
+            # --- 3. Validação Automatizada (Teste de Sanidade) ---
+            echo "--- 🧪 Executando Teste de Sanidade (Validação) ---"
+            # Espera 10s para garantir que o serviço subiu
+            sleep 10
+            
+            # Testa o endpoint de saúde na porta 5000 [cite: 38]
+            TEST_RESULT=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:5000/health)
+            
+            if [ "$TEST_RESULT" -eq 200 ]; then
+                echo "Validação PASSOU (HTTP 200). Novo deploy ativo."
+            else
+                echo "Validação FALHOU (HTTP $TEST_RESULT). O deploy não está funcional."
+                systemctl status mainapi 
+                exit 1 # Força o erro no pipeline para falha
+            fi
+
+      # 6. Rastreabilidade: Arquivar o build como Artifact
+      - name: Arquivar Artifact do Build
+        uses: actions/upload-artifact@v4
+        with:
+          name: MainApi-Release-${{ steps.vars.outputs.RELEASE_NAME }}
+          path: ./publish_output/
