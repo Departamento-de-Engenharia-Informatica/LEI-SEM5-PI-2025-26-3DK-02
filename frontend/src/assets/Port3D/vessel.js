@@ -21,13 +21,13 @@ export function addVessel(scene, vessel) {
   const extrudeSettings = { depth: vessel.size.y * 0.3, bevelEnabled: false };
   const hullGeo = new THREE.ExtrudeGeometry(hullShape, extrudeSettings);
   const hullMat = new THREE.MeshStandardMaterial({
-    color: 0x7b1f1f, // vermelho escuro
+    color: 0x7b1f1f,
     roughness: 0.8,
     metalness: 0.3,
   });
   const hull = new THREE.Mesh(hullGeo, hullMat);
   hull.rotation.x = -Math.PI / 2; // coloca o casco na horizontal
-  hull.position.y = vessel.position.y; // base
+  hull.position.y = -vessel.size.y * 0.2; // Parte inferior submersa (20% do casco abaixo da linha d'água)
   hull.castShadow = true;
   hull.receiveShadow = true;
   group.add(hull);

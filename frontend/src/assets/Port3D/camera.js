@@ -6,8 +6,8 @@ import * as THREE from 'three';
 export function applyCameraLimits(camera, controls) {
   controls.maxPolarAngle = Math.PI / 2.1;
   controls.minPolarAngle = 0.2;
-  controls.minDistance = 20;
-  controls.maxDistance = 600;
+  controls.minDistance = 15;
+  controls.maxDistance = 800;
 
   controls.addEventListener('change', () => {
     if (camera.position.y < 2) camera.position.y = 2;
@@ -19,10 +19,17 @@ export function autoCenterCamera(ctx, layout) {
   const centerX = layout.asphalt.position.x;
   const centerZ = layout.asphalt.position.z;
 
-  const totalSize = Math.max(layout.asphalt.size.x, layout.asphalt.size.z);
-  const dist = totalSize * 0.9;
+  // Calcular distância baseada no tamanho real do layout para ver tudo
+  const maxDimension = Math.max(layout.asphalt.size.x, layout.asphalt.size.z);
+  const dist = maxDimension * 1.2; // Aumentado de 0.9 para 1.2 para ver toda a cena
 
-  ctx.camera.position.set(centerX, dist * 0.6, centerZ + dist);
+  // Posicionar câmera mais alta e mais afastada para vista panorâmica
+  ctx.camera.position.set(
+    centerX + dist * 0.3, // Ligeiramente à direita
+    dist * 0.8,           // Mais alto (era 0.6)
+    centerZ + dist * 0.8  // Mais afastado (era 1.0)
+  );
+
   ctx.controls.target.set(centerX, 0, centerZ);
   ctx.controls.update();
 }

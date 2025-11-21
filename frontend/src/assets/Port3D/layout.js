@@ -1,10 +1,10 @@
 export function buildProceduralLayout(portData) {
   // ---------------- CONFIG GERAL ----------------
-  const BLOCK_GAP = 15;
-  const MAX_YARD_DEPTH = 28;
-  const ASPHALT_PADDING = 28;
-  const WATER_DEPTH = 28;
-  const VESSEL_GAP = 6;
+  const BLOCK_GAP = 10;
+  const MAX_YARD_DEPTH = 25;
+  const ASPHALT_PADDING = 20;
+  const WATER_DEPTH = 25;
+  const VESSEL_GAP = 5;
   const DOCK_HEIGHT = 3;
 
   // ---------------- FUNÇÃO DE TAMANHO DOS NAVIOS ----------------
@@ -49,39 +49,73 @@ export function buildProceduralLayout(portData) {
 
   // Posicionar Yards
   let yards = [];
-  let xCursor = 0;
-  const yardZ = 50; // recuado atrás das warehouses
-  yardsIn.forEach(sa => {
+  const YARDS_PER_ROW = Math.ceil(Math.sqrt(yardsIn.length));
+  let yardRowX = 0;
+  const yardStartZ = 60;
+  let yardRowZ = yardStartZ;
+  let currentRow = 0;
+  let maxRowWidth = 0;
+
+  yardsIn.forEach((sa, idx) => {
     const env = yardEnvelopeFromTEU(sa.maxCapacityTEU || 100);
+
+    if (idx > 0 && idx % YARDS_PER_ROW === 0) {
+      maxRowWidth = Math.max(maxRowWidth, yardRowX);
+      yardRowX = 0;
+      yardRowZ += MAX_YARD_DEPTH + BLOCK_GAP;
+      currentRow++;
+    }
+
     yards.push({
       code: sa.code,
       desc: sa.description,
       teu: sa.maxCapacityTEU || 100,
       envelope: { x: env.x, z: env.z },
-      position: { x: xCursor + env.x / 2, y: 0, z: yardZ + env.z / 2 }
+      position: { x: yardRowX + env.x / 2, y: 0, z: yardRowZ + env.z / 2 }
     });
-    xCursor += env.x + BLOCK_GAP;
+    yardRowX += env.x + BLOCK_GAP;
   });
-  const yardsWidth = xCursor > 0 ? xCursor - BLOCK_GAP : 0;
+
+  maxRowWidth = Math.max(maxRowWidth, yardRowX - BLOCK_GAP);
+  const yardsWidth = maxRowWidth;
+  const yardsDepth = yardRowZ + MAX_YARD_DEPTH;
 
   // Posicionar Warehouses
   let warehouses = [];
-  let whX = 0;
-  const warehouseZ = yardZ + MAX_YARD_DEPTH + 15;
-  whIn.forEach(sa => {
+  const WH_PER_ROW = Math.ceil(Math.sqrt(whIn.length));
+  let whRowX = 0;
+  const whStartZ = yardsDepth + 15; // Distância segura dos yards
+  let whRowZ = whStartZ;
+  let currentWhRow = 0;
+  let maxWhRowWidth = 0;
+  let maxWhSize = 0;
+
+  whIn.forEach((sa, idx) => {
     const size = whBoxFromTEU(sa.maxCapacityTEU || 100);
+
+    if (idx > 0 && idx % WH_PER_ROW === 0) {
+      maxWhRowWidth = Math.max(maxWhRowWidth, whRowX);
+      whRowX = 0;
+      whRowZ += size.z + BLOCK_GAP;
+      currentWhRow++;
+    }
+
     warehouses.push({
       code: sa.code,
       desc: sa.description,
       teu: sa.maxCapacityTEU || 100,
       size,
-      position: { x: whX + size.x / 2, y: size.y / 2, z: warehouseZ + size.z / 2 }
+      position: { x: whRowX + size.x / 2, y: size.y / 2, z: whRowZ + size.z / 2 }
     });
-    whX += size.x + BLOCK_GAP;
+    whRowX += size.x + BLOCK_GAP;
+    maxWhSize = Math.max(maxWhSize, size.z); // Rastrear tamanho máximo
   });
-  const whWidth = whX > 0 ? whX - BLOCK_GAP : 0;
 
-// ---------------- YARD CRANES ----------------
+  maxWhRowWidth = Math.max(maxWhRowWidth, whRowX - BLOCK_GAP);
+  const whWidth = maxWhRowWidth;
+  const whDepth = whRowZ + maxWhSize; // Profundidade total dos warehouses
+
+  // ---------------- YARD CRANES  ----------------
   let yardCranes = [];
 
   const CONTAINER = { L: 6.06, W: 2.44, H: 2.59 };
@@ -90,14 +124,10 @@ export function buildProceduralLayout(portData) {
   const AISLE_Z = 1.2;
 
   yards.forEach(yard => {
-
     const rows = Math.max(1, Math.floor(yard.envelope.x / (CONTAINER.L + AISLE_X)));
     const cols = Math.max(1, Math.floor(yard.envelope.z / (CONTAINER.W + AISLE_Z)));
-
     const totalWidth = cols * CONTAINER.L + (cols - 1) * AISLE_X;
-
     const height = MAX_STACK * CONTAINER.H + 18;
-
     const depth = totalWidth * 0.05;
 
     yardCranes.push({
@@ -120,64 +150,81 @@ export function buildProceduralLayout(portData) {
   });
 
 
-  // ---------------- ASFALTO ----------------
-  // Calcular a largura do asfalto baseado no maior entre yards e warehouses
-  const contentWidth = Math.max(yardsWidth, whWidth);
-  const asphaltWidth = contentWidth + ASPHALT_PADDING * 2;
-
-  // Calcular a profundidade do asfalto para cobrir yards e warehouses
-  const maxWarehouseZ = warehouses.length > 0
-    ? Math.max(...warehouses.map(w => w.position.z + w.size.z / 2))
-    : 0;
-  const maxYardZ = yards.length > 0
-    ? Math.max(...yards.map(y => y.position.z + y.envelope.z / 2))
-    : 0;
-  const backMostPoint = Math.max(maxWarehouseZ, maxYardZ);
-  const asphaltDepth = backMostPoint + ASPHALT_PADDING;
-
-  const asphaltCenterX = contentWidth > 0 ? contentWidth / 2 : asphaltWidth / 2;
-  const asphaltCenterZ = backMostPoint / 2;
-
-  // ---------------- DOCKS ----------------
+  // ---------------- DOCKS PRIMEIRO ----------------
   let docks = [];
   let runningDockX = 0;
-  const dockY = DOCK_HEIGHT / 2; // doca sobre o asfalto
-  const dockFrontZ = 0; // frente do porto (z = 0)
+  const dockY = DOCK_HEIGHT / 2;
+  let maxDockDepth = 0;
 
   (portData.docks || []).forEach(d => {
     const length = d.length || 100;
     const depth = d.depth || 15;
+    maxDockDepth = Math.max(maxDockDepth, depth);
+
+    // Dock posicionado temporariamente
     docks.push({
       id: d.id,
       name: d.name,
       size: { x: length, y: DOCK_HEIGHT * 2, z: depth },
-      position: { x: runningDockX + length / 2, y: dockY, z: dockFrontZ + depth / 2 },
+      position: { x: runningDockX + length / 2, y: dockY, z: 0 },
       STSCranes: d.stsCranes
     });
     runningDockX += length + BLOCK_GAP;
   });
   const docksWidth = Math.max(1, runningDockX - BLOCK_GAP);
 
-  if (docks.length > 0 && docksWidth < asphaltWidth) {
-    const offset = (asphaltWidth - docksWidth) / 2;
-    docks.forEach(dock => {
-      dock.position.x += offset;
-    });
-  }
+  // ---------------- ASFALTO - COMEÇA ONDE OS DOCKS TERMINAM ----------------
+  // Calcular largura necessária
+  const contentWidth = Math.max(yardsWidth, whWidth, docksWidth);
+  const asphaltWidth = contentWidth + ASPHALT_PADDING * 2;
+
+  // Calcular profundidade: desde ATRÁS dos DOCKS até os WAREHOUSES
+  const maxWarehouseZ = warehouses.length > 0
+    ? Math.max(...warehouses.map(w => w.position.z + w.size.z / 2))
+    : 0;
+  const maxYardZ = yards.length > 0
+    ? Math.max(...yards.map(y => y.position.z + y.envelope.z / 2))
+    : 0;
+  const backMostPoint = Math.max(maxWarehouseZ, maxYardZ, whDepth || 0);
+
+  // Asfalto começa onde os docks terminam (interface água-terra)
+  const asphaltFrontZ = 0; // Interface água-terra
+  const asphaltDepth = backMostPoint + ASPHALT_PADDING;
+
+  // Centralizar asfalto
+  const asphaltCenterX = asphaltWidth / 2;
+  const asphaltCenterZ = asphaltFrontZ + asphaltDepth / 2;
+
+  // AJUSTAR POSIÇÕES: Docks ficam na borda do asfalto (metade na água, metade em terra)
+  docks.forEach(d => {
+    d.position.x += ASPHALT_PADDING; // Centralizar X
+    d.position.z = -d.size.z / 2; // Metade na água (Z negativo), metade no asfalto (Z positivo)
+  });
+
+  // Ajustar yards e warehouses
+  const offsetX = ASPHALT_PADDING;
+  yards.forEach(y => y.position.x += offsetX);
+  warehouses.forEach(w => w.position.x += offsetX);
 
   // ---------------- VESSELS ----------------
   let vessels = [];
   (portData.vessels || []).forEach((v, i) => {
+    if (docks.length === 0) return; // Sem docks, sem vessels
+
     let dockRef = docks[i % docks.length];
     const vesselSize = vesselSizeFromType(v);
+
+    // Posicionar vessel À FRENTE do dock (z negativo = na água)
+    const vesselZ = dockRef.position.z - dockRef.size.z / 2 - vesselSize.z / 2 - VESSEL_GAP;
+
     vessels.push({
       id: v.id,
       name: v.name,
       size: vesselSize,
       position: {
         x: dockRef.position.x,
-        y: -vesselSize.y / 12, // Metade para baixo para "flutuar" na água,
-        z: dockRef.position.z - 7 - dockRef.size.z / 2 - vesselSize.z / 2 - VESSEL_GAP
+        y: vesselSize.y * 0.15,
+        z: vesselZ
       }
     });
   });
@@ -226,14 +273,23 @@ export function buildProceduralLayout(portData) {
 
 
 
-  // ---------------- ÁGUA (cobre toda a cena exceto porto) ----------------
-  const waterMargin = 200; // Margem MUITO maior
-  const waterWidth = asphaltWidth + waterMargin;
-  const waterDepth = asphaltDepth + waterMargin;
+  // ---------------- ÁGUA ----------------
+  // Calcular área mínima dos vessels
+  const minVesselZ = vessels.length > 0
+    ? Math.min(...vessels.map(v => v.position.z - v.size.z / 2))
+    : asphaltFrontZ - 20;
 
-// Centralizar água no mesmo local do asfalto
+  const waterMargin = 80;
+
+  // Água deve cobrir desde os vessels até o final do layout
+  const waterFrontZ = minVesselZ - waterMargin; // Começa antes dos vessels
+  const waterBackZ = backMostPoint + waterMargin; // Termina depois do layout
+  const waterDepth = waterBackZ - waterFrontZ;
+  const waterWidth = asphaltWidth + waterMargin * 2;
+
+  // Centralizar água
   const waterCenterX = asphaltCenterX;
-  const waterCenterZ = asphaltCenterZ;
+  const waterCenterZ = waterFrontZ + waterDepth / 2;
 
   return {
     water: {

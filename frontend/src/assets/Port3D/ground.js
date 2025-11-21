@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 
 export function addWater(scene, water) {
-  console.log('🌊 Criando água que envolve o porto...');
+  console.log('Criando água que envolve o porto...');
 
   // Criar água MUITO maior para cobrir toda a cena
   const waterSize = {
