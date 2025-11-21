@@ -1,0 +1,259 @@
+@startuml
+!define RECTANGLE class
+!define ACTOR actor
+
+skinparam sequence {
+  ArrowColor #000000
+  ActorBorderColor #000000
+  LifeLineBorderColor #000000
+  LifeLineBackgroundColor #FFFFFF
+  ParticipantBorderColor #000000
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantFontName Arial
+  ActorFontStyle bold
+  ParticipantFontStyle bold
+}
+
+title User Story 3.2.5 - Administrador atribui/atualiza roles de utilizadores
+
+actor "Administrador" as Admin
+participant "Angular UI" as UI
+participant "AuthService" as Auth
+participant "ControlPanel\nComponent" as CP
+participant "AdminFunctions\nComponent" as AF
+participant "UserController\n(Backend .NET)" as Backend
+participant "UserService\n(Domain)" as UserService
+database "Database" as DB
+participant "EmailService" as Email
+
+' === FLUXO 1: ACESSO AO CONTROL PANEL ===
+group Fluxo 1: Acesso ao Control Panel
+  Admin -> UI: Acede ao controlpanel
+  activate UI
+  UI -> Auth: verifyAuthentication()
+  activate Auth
+  Auth --> UI:  User autenticado (Role: Admin)
+  deactivate Auth
+  
+  UI -> CP: loadControlPanel()
+  activate CP
+  CP -> Backend: GET /api/controlpanel/user-info
+  activate Backend
+  Backend -> UserService: GetUserInfoAsync()
+  activate UserService
+  UserService -> DB: SELECT name, email, role, last_login FROM users WHERE email = ?
+  activate DB
+  DB --> UserService: User data
+  deactivate DB
+  UserService --> Backend: UserInfo {name, email, role, lastLogin}
+  deactivate UserService
+  Backend --> CP: 200 OK {userInfo}
+  deactivate Backend
+  
+  CP -> Backend: GET /api/controlpanel/role-features
+  activate Backend
+  Backend --> CP: 200 OK {role: "Admin", features: [...]}
+  deactivate Backend
+  
+  CP -> AF: loadAdminFunctions()
+  activate AF
+  AF -> Backend: GET /api/user/users
+  activate Backend
+  Backend -> UserService: GetAllUsersAsync()
+  activate UserService
+  UserService -> DB: SELECT * FROM users
+  activate DB
+  DB --> UserService: List<UserDTO>
+  deactivate DB
+  UserService --> Backend: List<UserDTO>
+  deactivate UserService
+  Backend --> AF: 200 OK [{email, name, role, status, foto}]
+  deactivate Backend
+  
+  AF --> UI: renderUsersTable()
+  UI --> Admin: Mostra Control Panel com gestão de users
+  deactivate AF
+  deactivate CP
+  deactivate UI
+end
+
+' === FLUXO 2: ATRIBUIR/ATUALIZAR ROLE ===
+group Fluxo 2: Atribuir/Atualizar Role de Utilizador
+  Admin -> UI: Seleciona "Admin" no dropdown
+  activate UI
+  UI -> AF: changeRole("user@example.com", "Admin")
+  activate AF
+  AF -> Backend: PUT /api/user/users/user@example.com/role\nContent-Type: application/json\n{"role": "Admin"}
+  activate Backend
+  Backend -> UserService: ChangeUserRoleAsync("user@example.com", "Admin")
+  activate UserService
+  UserService -> DB: UPDATE users SET role = 'Admin' WHERE email = 'user@example.com'
+  activate DB
+  DB --> UserService: 1 row affected
+  deactivate DB
+  UserService --> Backend:  Role updated
+  deactivate UserService
+  Backend --> AF: 204 No Content
+  deactivate Backend
+  
+  AF -> Backend: GET /api/user/users (refresh data)
+  activate Backend
+  Backend -> UserService: GetAllUsersAsync()
+  activate UserService
+  UserService -> DB: SELECT * FROM users
+  activate DB
+  DB --> UserService: Updated user list
+  deactivate DB
+  UserService --> Backend: List<UserDTO>
+  deactivate UserService
+  Backend --> AF: 200 OK
+  deactivate Backend
+  
+  AF --> UI: updateUIWithNewRole()
+  UI --> Admin: Mostra role atualizado para "Admin"
+  deactivate AF
+  deactivate UI
+end
+
+' === FLUXO 3: CRIAR NOVO UTILIZADOR ===
+group Fluxo 3: Criar Utilizador (Status: Deactivated)
+  Admin -> UI: Preenche formulário\nEmail: new@example.com\nNome: New User\nFoto: (opcional)
+  activate UI
+  UI -> CP: onCreateUser()
+  activate CP
+  CP -> Backend: POST /api/user/create\nContent-Type: application/json\n{"email": "new@example.com", "name": "New User", "foto": ""}
+  activate Backend
+  Backend -> UserService: CreateUserAsync("new@example.com", "New User", "")
+  activate UserService
+  
+  UserService -> UserService: ValidateUserData(email, name)
+  UserService -> UserService: GenerateActivationToken()
+  UserService -> DB: INSERT INTO users (email, name, role, status, activation_token, foto)\nVALUES ('new@example.com', 'New User', 'Unknown', 'deactivated', 'token123', '')
+  activate DB
+  DB --> UserService: User created with ID
+  deactivate DB
+  
+  UserService -> Email: SendActivationEmail("new@example.com", "http://localhost/activate/token123")
+  activate Email
+  Email -> Email: Configure SMTP client
+  Email -> Email: Send email with activation link
+  Email --> UserService:  Email sent
+  deactivate Email
+  
+  UserService --> Backend: User created successfully
+  deactivate UserService
+  Backend --> CP: 201 Created\n{"message": "User created successfully", "activationLink": "http://localhost/activate/token123"}
+  deactivate Backend
+  
+  CP --> UI: showSuccessMessage("Utilizador criado com sucesso!")
+  UI --> Admin: " Utilizador criado com sucesso!\nEmail de ativação enviado."
+  deactivate CP
+  deactivate UI
+end
+
+' === FLUXO 4: ATIVAR UTILIZADOR VIA ADMIN ===
+group Fluxo 4: Admin Ativa Utilizador Desativado
+  Admin -> UI: Clica "Ativar" em user desativado
+  activate UI
+  UI -> AF: activateUser("inactive@example.com")
+  activate AF
+  AF -> Backend: PUT /api/user/users/inactive@example.com/activate-by-email
+  activate Backend
+  Backend -> UserService: ActivateUserByEmailAsync("inactive@example.com")
+  activate UserService
+  UserService -> DB: UPDATE users SET status = 'active' WHERE email = 'inactive@example.com'
+  activate DB
+  DB --> UserService: 1 row affected
+  deactivate DB
+  UserService --> Backend:  User activated
+  deactivate UserService
+  Backend --> AF: 204 No Content
+  deactivate Backend
+  
+  AF -> Backend: GET /api/user/users (refresh)
+  activate Backend
+  Backend --> AF: Updated user list
+  deactivate Backend
+  AF --> UI: updateUserStatus("active")
+  UI --> Admin: Mostra status "Ativo"
+  deactivate AF
+  deactivate UI
+end
+
+' === FLUXO 5: DESATIVAR UTILIZADOR ===
+group Fluxo 5: Desativar Utilizador Ativo
+  Admin -> UI: Clica "Desativar" em user ativo
+  activate UI
+  UI -> AF: deactivateUser("active@example.com")
+  activate AF
+  AF -> Backend: PUT /api/user/deactivate?email=active@example.com
+  activate Backend
+  Backend -> UserService: DeactivateUserAsync("active@example.com")
+  activate UserService
+  UserService -> DB: UPDATE users SET status = 'deactivated' WHERE email = 'active@example.com'
+  activate DB
+  DB --> UserService: 1 row affected
+  deactivate DB
+  UserService --> Backend:  User deactivated
+  deactivate UserService
+  Backend --> AF: 204 No Content
+  deactivate Backend
+  
+  AF -> Backend: GET /api/user/users (refresh)
+  activate Backend
+  Backend --> AF: Updated user list
+  deactivate Backend
+  AF --> UI: updateUserStatus("deactivated")
+  UI --> Admin: Mostra status "Desativado"
+  deactivate AF
+  deactivate UI
+end
+
+' === FLUXO 6: ATIVAÇÃO POR EMAIL (NOVO USER) ===
+group Fluxo 6: Ativação via Email Link
+  Note over Email, Admin:  Email recebido do Fluxo 3
+  Email -> Admin: Email: "Ative sua conta"\nLink: http://localhost/activate/token123
+  
+  Admin -> UI: Clica no link de ativação\n(Navega para: http://localhost/activate/token123)
+  activate UI
+  UI -> Backend: PUT /api/user/activate-with-token?token=token123
+  activate Backend
+  Backend -> UserService: ActivateUserWithTokenAsync("token123")
+  activate UserService
+  UserService -> DB: SELECT * FROM users WHERE activation_token = 'token123'\nAND status = 'deactivated'
+  activate DB
+  DB --> UserService: User found
+  deactivate DB
+  UserService -> DB: UPDATE users SET status = 'active', activation_token = NULL\nWHERE activation_token = 'token123'
+  activate DB
+  DB --> UserService: 1 row affected
+  deactivate DB
+  UserService --> Backend: User activated successfully\nRedirect URL: /login?activated=true
+  deactivate UserService
+  Backend --> UI: 302 Redirect to /login?activated=true
+  deactivate Backend
+  
+  UI -> UI: Redirect to login page
+  UI --> Admin: " Conta ativada com sucesso!\nPode agora fazer login."
+  deactivate UI
+end
+
+' === FLUXO 7: PESQUISAR UTILIZADORES ===
+group Fluxo 7: Pesquisar e Filtrar Utilizadores
+  Admin -> UI: Digita "John" no campo pesquisa
+  activate UI
+  UI -> AF: filterUsers("John")
+  activate AF
+  AF -> AF: Filter users locally:\n- name.toLowerCase().includes("john")\n- email.toLowerCase().includes("john")\n- role.toLowerCase().includes("john")
+  AF --> UI: showFilteredResults([filteredUsers])
+  UI --> Admin: Mostra apenas users com "John"\n(John Doe, john@example.com)
+  deactivate AF
+  deactivate UI
+end
+
+
+
+
+
+
+@enduml
