@@ -1,0 +1,214 @@
+@startuml
+!define RECTANGLE class
+!define ACTOR actor
+
+skinparam sequence {
+  ArrowColor #000000
+  ActorBorderColor #000000
+  LifeLineBorderColor #000000
+  LifeLineBackgroundColor #FFFFFF
+  ParticipantBorderColor #000000
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantFontName Arial
+  ActorFontStyle bold
+  ParticipantFontStyle bold
+}
+
+title User Story 3.2.3 - Manutenção Segura de Sessão Autenticada
+
+actor "System User" as User
+participant "Angular SPA" as SPA
+participant "AuthService" as Auth
+participant "HTTP\nInterceptor" as Interceptor
+participant "Backend API\n(.NET)" as Backend
+participant "JWT Middleware" as JWTMiddleware
+participant "UserController" as UserController
+database "LocalStorage" as LocalStorage
+database "Database" as DB
+
+' === FLUXO 1: LOGIN INICIAL E ARMAZENAMENTO DE TOKEN ===
+group Fluxo 1: Login Inicial e Armazenamento Seguro de Token
+  User -> SPA: Faz login via OAuth2 Google
+  activate SPA
+  SPA -> Backend: POST /auth/google\n{code: "oauth_code"}
+  activate Backend
+  Backend -> Backend: Valida código OAuth
+  Backend -> Backend: Gera JWT tokens
+  Backend --> SPA: 200 OK\n{\n  access_token: "jwt_access_token",\n  refresh_token: "jwt_refresh_token",\n  name: "User Name",\n  email: "user@example.com",\n  role: "User",\n  status: "active"\n}
+  deactivate Backend
+  
+  SPA -> Auth: handleLoginResponse(response)
+  activate Auth
+  Auth -> LocalStorage: setItem('accessToken', 'jwt_access_token')
+  activate LocalStorage
+  LocalStorage --> Auth:  Stored
+  deactivate LocalStorage
+  Auth -> LocalStorage: setItem('refreshToken', 'jwt_refresh_token')
+  activate LocalStorage
+  LocalStorage --> Auth:  Stored
+  deactivate LocalStorage
+  Auth -> LocalStorage: setItem('email', 'user@example.com')
+  activate LocalStorage
+  LocalStorage --> Auth:  Stored
+  deactivate LocalStorage
+  Auth -> LocalStorage: setItem('role', 'User')
+  activate LocalStorage
+  LocalStorage --> Auth:  Stored
+  deactivate LocalStorage
+  Auth --> SPA:  Login successful
+  deactivate Auth
+  
+  SPA --> User: Redirect para página principal\nSessão iniciada
+  deactivate SPA
+end
+
+' === FLUXO 2: REQUISIÇÃO AUTORIZADA COM TOKEN ===
+group Fluxo 2: Requisição Autorizada com Token Anexado
+  User -> SPA: Navega para /controlpanel
+  activate SPA
+  SPA -> Interceptor: Intercepta requisição HTTP
+  activate Interceptor
+  Interceptor -> Auth: getAccessToken()
+  activate Auth
+  Auth -> LocalStorage: getItem('accessToken')
+  activate LocalStorage
+  LocalStorage --> Auth: "jwt_access_token"
+  deactivate LocalStorage
+  Auth --> Interceptor: "jwt_access_token"
+  deactivate Auth
+  
+  Interceptor -> Interceptor: Adiciona header Authorization\nBearer jwt_access_token
+  Interceptor -> Backend: GET /api/controlpanel/user-info\nAuthorization: Bearer jwt_access_token
+  deactivate Interceptor
+  activate Backend
+  
+  Backend -> JWTMiddleware: Valida JWT token
+  activate JWTMiddleware
+  JWTMiddleware -> JWTMiddleware: Verifica signature\nValida expiration\nValida issuer
+  JWTMiddleware --> Backend:  Token válido
+  deactivate JWTMiddleware
+  
+  Backend -> UserController: GetUserInfo()
+  activate UserController
+  UserController -> DB: SELECT * FROM users WHERE email = ?
+  activate DB
+  DB --> UserController: User data
+  deactivate DB
+  UserController --> Backend: User info
+  deactivate UserController
+  
+  Backend --> SPA: 200 OK\n{userInfo}
+  deactivate Backend
+  SPA --> User: Mostra control panel
+  deactivate SPA
+end
+
+' === FLUXO 3: REFRESH SILENCIOSO DE TOKEN ===
+group Fluxo 3: Refresh Silencioso quando Token Expira
+  User -> SPA: Faz ação que requer API call
+  activate SPA
+  SPA -> Interceptor: Intercepta requisição
+  activate Interceptor
+  Interceptor -> Backend: GET /api/some-data\nAuthorization: Bearer expired_token
+  activate Backend
+  
+  Backend -> JWTMiddleware: Valida JWT token
+  activate JWTMiddleware
+  JWTMiddleware -> JWTMiddleware:  Token expirado
+  JWTMiddleware --> Backend: 401 Unauthorized\n{"error": "Token expired"}
+  deactivate JWTMiddleware
+  Backend --> Interceptor: 401 Unauthorized
+  deactivate Backend
+  
+  Interceptor -> Auth: handleTokenExpiration()
+  activate Auth
+  Auth -> LocalStorage: getItem('refreshToken')
+  activate LocalStorage
+  LocalStorage --> Auth: "jwt_refresh_token"
+  deactivate LocalStorage
+  
+  Auth -> Backend: POST /auth/refresh\n{refresh_token: "jwt_refresh_token"}
+  activate Backend
+  Backend -> Backend: Valida refresh token
+  Backend -> Backend: Gera novos tokens
+  Backend --> Auth: 200 OK\n{\n  access_token: "new_jwt_access_token",\n  refresh_token: "new_jwt_refresh_token"\n}
+  deactivate Backend
+  
+  Auth -> LocalStorage: setItem('accessToken', 'new_jwt_access_token')
+  activate LocalStorage
+  LocalStorage --> Auth:  Stored
+  deactivate LocalStorage
+  Auth -> LocalStorage: setItem('refreshToken', 'new_jwt_refresh_token')
+  activate LocalStorage
+  LocalStorage --> Auth:  Stored
+  deactivate LocalStorage
+  Auth --> Interceptor:  Tokens refreshed
+  deactivate Auth
+  
+  Interceptor -> Interceptor: Repete requisição original\ncom novo token
+  Interceptor -> Backend: GET /api/some-data\nAuthorization: Bearer new_jwt_access_token
+  activate Backend
+  Backend --> Interceptor: 200 OK\n{data}
+  deactivate Backend
+  Interceptor --> SPA: Response data
+  deactivate Interceptor
+  SPA --> User: Mostra dados atualizados
+  deactivate SPA
+end
+
+' === FLUXO 4: LOGOUT E LIMPEZA DE TOKENS ===
+group Fluxo 4: Logout e Limpeza Segura
+  User -> SPA: Clica em "Logout"
+  activate SPA
+  SPA -> Auth: logout()
+  activate Auth
+  Auth -> LocalStorage: removeItem('accessToken')
+  activate LocalStorage
+  LocalStorage --> Auth:  Removed
+  deactivate LocalStorage
+  Auth -> LocalStorage: removeItem('refreshToken')
+  activate LocalStorage
+  LocalStorage --> Auth:  Removed
+  deactivate LocalStorage
+  Auth -> LocalStorage: removeItem('email')
+  activate LocalStorage
+  LocalStorage --> Auth:  Removed
+  deactivate LocalStorage
+  Auth -> LocalStorage: removeItem('role')
+  activate LocalStorage
+  LocalStorage --> Auth:  Removed
+  deactivate LocalStorage
+  Auth --> SPA:  Logout complete
+  deactivate Auth
+  
+  SPA -> Backend: POST /auth/logout (opcional)
+  activate Backend
+  Backend -> Backend: Invalida refresh token no backend
+  Backend --> SPA: 200 OK
+  deactivate Backend
+  
+  SPA --> User: Redirect para login page\nSessão terminada
+  deactivate SPA
+end
+
+
+
+' === FLUXO 5: PROTEÇÃO DE ROTAS NO FRONTEND ===
+group Fluxo 5: Proteção de Rotas no Angular
+  User -> SPA: Tenta aceder a /controlpanel
+  activate SPA
+  SPA -> Auth: canActivate() - Route Guard
+  activate Auth
+  Auth -> LocalStorage: getItem('accessToken')
+  activate LocalStorage
+  LocalStorage --> Auth: "jwt_access_token"
+  deactivate LocalStorage
+  Auth -> Auth: validateTokenNotExpired(token)
+  Auth --> SPA:  Access granted
+  deactivate Auth
+  SPA --> User: Permite acesso à rota
+  deactivate SPA
+end
+
+
+@enduml

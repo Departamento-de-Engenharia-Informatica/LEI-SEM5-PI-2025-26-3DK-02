@@ -4,10 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/us_3.2.5/SD.puml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-    </list>
+    <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -473,7 +470,15 @@
       <option name="project" value="LOCAL" />
       <updated>1763639681912</updated>
     </task>
-    <option name="localTasksCounter" value="29" />
+    <task id="LOCAL-00029" summary="some documentation">
+      <option name="closed" value="true" />
+      <created>1763738506015</created>
+      <option name="number" value="00029" />
+      <option name="presentableId" value="LOCAL-00029" />
+      <option name="project" value="LOCAL" />
+      <updated>1763738506015</updated>
+    </task>
+    <option name="localTasksCounter" value="30" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -530,7 +535,6 @@
   </component>
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
-    <MESSAGE value="small mistakes corrected #108" />
     <MESSAGE value="Startup.cs de iarti feito #108" />
     <MESSAGE value="small mistake fixed #108" />
     <MESSAGE value="domain model first update" />
@@ -555,7 +559,8 @@
     <MESSAGE value="tests for my us #98 #100" />
     <MESSAGE value="water texture and mistakes fixed" />
     <MESSAGE value="water textures" />
-    <option name="LAST_COMMIT_MESSAGE" value="water textures" />
+    <MESSAGE value="some documentation" />
+    <option name="LAST_COMMIT_MESSAGE" value="some documentation" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
