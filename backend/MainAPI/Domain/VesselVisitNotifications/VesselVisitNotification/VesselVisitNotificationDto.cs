@@ -41,7 +41,7 @@ namespace DDDSample1.Domain.VesselVisitNotifications
             this.ContainersInfo = containersInfo ?? new List<CargoManifestDto>();
             this.CaptainId = captainId;
             this.SecurityMembersIds = securityMembersIds ?? new List<string>();
-            this.CrewDto = CrewDto;
+            this.CrewDto = crewDto;
             this.Status = status;
             this.DangerousCargo = dangerousCargo;
             this.SpecialInstructions = specialInstructions;

@@ -100,6 +100,9 @@ namespace DDDSample1
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
+
+            app.UseMiddleware<DDDSample1.Middlewares.ExceptionMiddleware>();
+
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
@@ -175,7 +178,7 @@ namespace DDDSample1
             services.AddTransient<Container>();
 
             services.AddTransient<IPersonInfoRepository, PersonInfoRepository>();
-            services.AddTransient<PersonInfo>();
+            services.AddTransient<PersonInfoService>();
             
             services.AddTransient<IOperatingStaffRepository, OperatingStaffRepository>();
             services.AddTransient<OperatingStaffService>();

@@ -1,0 +1,92 @@
+// Clean & Minimal SCSS for VVN Create
+
+.vvn-card.friendly {
+  padding: 24px;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  display: block;
+  background: #fff;
+}
+
+.section {
+  margin-bottom: 32px;
+  padding: 20px;
+  background: #fafafa;
+  border-radius: 12px;
+  border: 1px solid #eee;
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  color: #333;
+}
+
+.full {
+  width: 100%;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.flex {
+  flex: 1;
+}
+
+.item-block {
+  background: #fff;
+  padding: 16px;
+  border-radius: 10px;
+  border: 1px solid #e0e0e0;
+  margin-bottom: 12px;
+}
+
+.list-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.nested-list {
+  margin-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.nested-item {
+  background: #fff;
+  padding: 14px;
+  border-radius: 8px;
+  border: 1px solid #e5e5e5;
+}
+
+.third {
+  width: 33%;
+}
+
+.actions {
+  margin-top: 24px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+button[mat-flat-button],
+button[mat-stroked-button] {
+  padding: 8px 20px;
+  border-radius: 8px;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+mat-card-title {
+  margin-bottom: 12px;
+  font-size: 20px;
+  font-weight: 600;
+  color: #222;
+}

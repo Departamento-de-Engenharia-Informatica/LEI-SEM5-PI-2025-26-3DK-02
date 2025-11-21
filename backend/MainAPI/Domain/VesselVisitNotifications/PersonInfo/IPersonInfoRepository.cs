@@ -5,5 +5,6 @@ namespace DDDSample1.Domain.VesselVisitNotifications
 {
     public interface IPersonInfoRepository: IRepository<PersonInfo, PersonInfoId>
     {
+        
     }
 }
