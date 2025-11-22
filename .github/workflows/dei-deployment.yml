@@ -40,7 +40,7 @@ jobs:
       - name: Enviar Ficheiros para a VM (SCP)
         uses: appleboy/scp-action@v0.1.7
         with:
-          host: ${{ secrets.DEI_VM_IP }}
+          host: ${{ secrets.DEI_SSH_IP }}
           username: ${{ secrets.DEI_SSH_USER }}
           key: ${{ secrets.DEI_SSH_PRIVATE_KEY }}
           source: "./publish_output/*"
@@ -50,7 +50,7 @@ jobs:
       - name: Ativar Release e Validar Serviço (SSH)
         uses: appleboy/ssh-action@v1.0.3
         with:
-          host: ${{ secrets.DEI_VM_IP }}
+          host: ${{ secrets.DEI_SSH_IP }}
           username: ${{ secrets.DEI_SSH_USER }}
           key: ${{ secrets.DEI_SSH_PRIVATE_KEY }}
           script: |
