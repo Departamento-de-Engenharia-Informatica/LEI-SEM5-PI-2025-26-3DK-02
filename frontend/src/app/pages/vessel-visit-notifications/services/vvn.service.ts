@@ -6,7 +6,7 @@ import {
   VesselVisitNotificationDto,
   CreatingVesselVisitNotificationDTO,
 } from '../models/vvn.dto';
-import { CargoManifestDto } from '../models/cargo-manifest.dto';
+import { CargoManifestDto } from '../models/vvn.dto';
 import {environment} from '../../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
