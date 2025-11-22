@@ -1,4 +1,4 @@
-// vessel.js 
+// vessel.js
 import * as THREE from 'three';
 
 export function addVessel(scene, vessel) {
