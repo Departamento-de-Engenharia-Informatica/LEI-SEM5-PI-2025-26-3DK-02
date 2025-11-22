@@ -101,7 +101,6 @@ namespace DDDSample1
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
 
-            app.UseMiddleware<DDDSample1.Middlewares.ExceptionMiddleware>();
 
             if (env.IsDevelopment())
             {
