@@ -5,7 +5,8 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Domain_Model.puml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/docs/Domain_Model.puml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/Level1/Scenarios_View/use_case_diagram.puml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/Level1/Scenarios_View/use_case_diagram.puml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -506,7 +507,15 @@
       <option name="project" value="LOCAL" />
       <updated>1763771637798</updated>
     </task>
-    <option name="localTasksCounter" value="33" />
+    <task id="LOCAL-00033" summary="domain model quick update">
+      <option name="closed" value="true" />
+      <created>1763772397722</created>
+      <option name="number" value="00033" />
+      <option name="presentableId" value="LOCAL-00033" />
+      <option name="project" value="LOCAL" />
+      <updated>1763772397722</updated>
+    </task>
+    <option name="localTasksCounter" value="34" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -563,7 +572,6 @@
   </component>
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
-    <MESSAGE value="iarti some updates" />
     <MESSAGE value="Domain model second update nor finished" />
     <MESSAGE value="Domain model clean and updated" />
     <MESSAGE value="final domainmodel" />
@@ -588,7 +596,8 @@
     <MESSAGE value="some more documentation" />
     <MESSAGE value="global documentation updated" />
     <MESSAGE value="logical and physical diagrams" />
-    <option name="LAST_COMMIT_MESSAGE" value="logical and physical diagrams" />
+    <MESSAGE value="domain model quick update" />
+    <option name="LAST_COMMIT_MESSAGE" value="domain model quick update" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

@@ -7,14 +7,20 @@ skinparam usecase {
   ArrowColor #3366CC
 }
 
-title Use Case Diagram
+title Use Case Diagram 
 
 actor "Port Authority Officer" as Officer
 actor "Shipping Agent Representative" as Agent
 actor "Logistics Operator" as Operator
+actor "Project Manager" as PM
+actor "System User" as User
+actor "Administrator" as Admin
+actor "IAM Provider" as IAM
 
+' ==========================
+' Original Back-end Module
+' ==========================
 rectangle "Back-end Module" {
-
   (Register & Manage Vessel Types) as UC1
   (Register & Update Vessels) as UC2
   (Register & Update Docks) as UC3
@@ -32,7 +38,6 @@ rectangle "Back-end Module" {
   (Manage Qualifications) as UC13
 }
 
-' --- Relations ---
 Officer --> UC1
 Officer --> UC2
 Officer --> UC3
@@ -49,9 +54,109 @@ Operator --> UC11
 Operator --> UC12
 Operator --> UC13
 
-' --- Optional dependencies ---
-UC9 --> UC8 : «extends»
-UC10 --> UC8 : «includes»
-UC6 --> UC5 : «includes»
+
+' ==========================
+' Front-end SPA (3.1.x)
+' ==========================
+rectangle "SPA Front-End " {
+  (Set up SPA using modern framework) as FE1
+  (Unified layout with header & navigation) as FE2
+  (Role-based dynamic menus) as FE3
+  (User feedback: success, errors, loading) as FE4
+  (Pages/forms for authorized actions) as FE5
+  (Multilingual UI support) as FE6
+}
+
+PM --> FE1
+User --> FE2
+User --> FE3
+User --> FE4
+User --> FE5
+User --> FE6
+
+
+' ==========================
+' Authentication & Authorization (3.2.x)
+' ==========================
+rectangle "Authentication & Authorization " {
+  (Authenticate via external IAM) as AUTH1
+  (Load internal authorization roles) as AUTH2
+  (Maintain secure session) as AUTH3
+  (Restrict access based on role) as AUTH4
+  (Assign/update user roles) as AUTH5
+  (User activation via link) as AUTH6
+}
+
+User --> AUTH1
+IAM --> AUTH1
+User --> AUTH2
+User --> AUTH3
+User --> AUTH4
+Admin --> AUTH5
+User --> AUTH6
+
+
+' ==========================
+' 3D Visualization (3.3.x)
+' ==========================
+rectangle "3D Visualization Module " {
+  (Integrate 3D engine in SPA) as V3D1
+  (3D port layout from backend JSON) as V3D2
+  (Render vessels & resources in 3D) as V3D3
+  (Distinct textures and materials) as V3D4
+  (Scene lighting) as V3D5
+  (Mouse-controlled camera) as V3D6
+}
+
+PM --> V3D1
+User --> V3D2
+User --> V3D3
+User --> V3D4
+User --> V3D5
+User --> V3D6
+
+
+' ==========================
+' Planning & Scheduling (3.4.x)
+' ==========================
+rectangle "Planning & Scheduling Module " {
+  (Scheduling API computation module) as PLAN1
+  (Generate daily schedule) as PLAN2
+  (Analyze scheduling complexity) as PLAN3
+  (Heuristic scheduling algorithm) as PLAN4
+  (Multi-crane scheduling support) as PLAN5
+  (SPA interface for scheduling results) as PLAN6
+}
+
+PM --> PLAN1
+Operator --> PLAN2
+Operator --> PLAN3
+Operator --> PLAN4
+Operator --> PLAN5
+Operator --> PLAN6
+
+
+' ==========================
+' Systems Administration & BC (3.5.x)
+' ==========================
+rectangle "System Administration & Business Continuity " {
+  (Automated deployment pipeline) as ADM1
+  (Restrict access to DEI network/VPN) as ADM2
+  (Configurable allowed endpoints file) as ADM3
+  (Public shared folder) as ADM4
+  (Monitor Linux shell logins) as ADM5
+  (Risk identification & mitigation) as ADM6
+  (Define MBCO) as ADM7
+  (Backup strategy with RPO/WRT) as ADM8
+}
+
+Admin --> ADM1
+Admin --> ADM2
+Admin --> ADM3
+Admin --> ADM4
+Admin --> ADM5
+Admin --> ADM6
+Admin --> ADM7
+Admin --> ADM8
 
 @enduml
