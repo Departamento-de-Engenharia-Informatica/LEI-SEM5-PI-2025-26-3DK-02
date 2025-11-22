@@ -4,7 +4,21 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="" />
+    <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/Level1/Logical_View/logical_diagram.puml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/Level1/Scenarios_View/use_case_diagram.puml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/Level2/Implementation_View/Implementation_diagram.puml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/Level2/Logical_View/Logical_diagram.puml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/Level2/physical_view/Physical_diagram.puml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/Level3/Implementation_view/Implementation_View.puml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/Level3/Implementation_view/Implementation_View_extended.puml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/Level3/Logical_View/logical_view_level3.puml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/Level3/Logical_View/logical_view_level3.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/Level3/Logical_View/txt.puml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/Level3/Process_View/txt.puml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Startup.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Startup.cs" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -44,13 +58,10 @@
     <setting file="file://$PROJECT_DIR$/backend/IartiAPI/Startup.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/AuthController.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/ControlPanelController.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="mock://C:/Users/PC/Desktop/LEI-SEM5-PI-2025-26-3DK-02/backend/MainAPI/Controllers/DockController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/DockController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/PhysicalResourceController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/UserController.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="mock://C:/Users/PC/Desktop/LEI-SEM5-PI-2025-26-3DK-02/backend/MainAPI/Controllers/UserController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/VesselController.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://C:/Users/PC/Desktop/LEI-SEM5-PI-2025-26-3DK-02/backend/MainAPI/Controllers/VesselController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/AppUser.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/AppUserId.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/EmailService.cs" root0="SKIP_HIGHLIGHTING" />
@@ -86,7 +97,7 @@
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Migrations/20251113225634_AddVesselsToVesselVisitNotification.Designer.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Migrations/20251113225634_AddVesselsToVesselVisitNotification.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Program.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Startup.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Startup.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/Domain/Authentication/UserServiceTests.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/Domain/GoogleAuth/GoogleAuthServiceTests.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/Domain/StorageAreaTests/StorageAreaServiceTests.cs" root0="SKIP_HIGHLIGHTING" />
@@ -144,6 +155,7 @@
   <component name="RunManager" selected="Cypress.all tests in user.cy.ts (3)">
     <configuration name="all tests in user.cy.ts (1)" type="JavaScriptTestRunnerCypress" temporary="true">
       <node-interpreter value="project" />
+      <cypress-package value="$PROJECT_DIR$/frontend/node_modules/cypress" />
       <working-dir value="$PROJECT_DIR$/frontend" />
       <cypress-options value="-q" />
       <envs />
@@ -153,6 +165,7 @@
     </configuration>
     <configuration name="all tests in user.cy.ts (2)" type="JavaScriptTestRunnerCypress">
       <node-interpreter value="project" />
+      <cypress-package value="$PROJECT_DIR$/frontend/node_modules/cypress" />
       <working-dir value="$PROJECT_DIR$/frontend" />
       <cypress-options value="-q" />
       <envs />
@@ -177,6 +190,7 @@
     </configuration>
     <configuration name="all tests in user.cy.ts" type="JavaScriptTestRunnerCypress" temporary="true">
       <node-interpreter value="project" />
+      <cypress-package value="$PROJECT_DIR$/frontend/node_modules/cypress" />
       <working-dir value="$PROJECT_DIR$/frontend" />
       <cypress-options value="-q" />
       <envs />
@@ -478,7 +492,15 @@
       <option name="project" value="LOCAL" />
       <updated>1763738506015</updated>
     </task>
-    <option name="localTasksCounter" value="30" />
+    <task id="LOCAL-00030" summary="some more documentation">
+      <option name="closed" value="true" />
+      <created>1763739024846</created>
+      <option name="number" value="00030" />
+      <option name="presentableId" value="LOCAL-00030" />
+      <option name="project" value="LOCAL" />
+      <updated>1763739024846</updated>
+    </task>
+    <option name="localTasksCounter" value="31" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -535,7 +557,6 @@
   </component>
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
-    <MESSAGE value="Startup.cs de iarti feito #108" />
     <MESSAGE value="small mistake fixed #108" />
     <MESSAGE value="domain model first update" />
     <MESSAGE value="iarti some updates" />
@@ -560,7 +581,8 @@
     <MESSAGE value="water texture and mistakes fixed" />
     <MESSAGE value="water textures" />
     <MESSAGE value="some documentation" />
-    <option name="LAST_COMMIT_MESSAGE" value="some documentation" />
+    <MESSAGE value="some more documentation" />
+    <option name="LAST_COMMIT_MESSAGE" value="some more documentation" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
