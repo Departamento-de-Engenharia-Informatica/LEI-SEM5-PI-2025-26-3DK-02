@@ -33,7 +33,7 @@ jobs:
 
       # 5. Executar Testes
       - name: Executar Testes
-        run: dotnet test backend/MainApi/tests --logger trx --results-directory ./test_results
+        run: dotnet test backend/MainApi/Tests --logger trx --results-directory ./test_results
 
       # 6. Guardar resultados dos testes
       - name: Guardar Resultados dos Testes
