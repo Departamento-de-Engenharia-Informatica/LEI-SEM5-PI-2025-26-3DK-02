@@ -1,15 +1,14 @@
-import { Component, OnInit, inject } from '@angular/core';
+/*import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MaterialModule } from '../../../../../shared/material.module';
-
+import { CargoManifestDto } from '../../models/vvn.dto';
 
 import { VvnService } from '../../services/vvn.service';
 import {
   VesselVisitNotificationDto,
-  CargoManifestDto,
   ContainerDto,
   ManifestType,
   CargoType
@@ -353,4 +352,4 @@ saveExistingManifest(mi: number) {
 }
 
 
-}
+}*/
