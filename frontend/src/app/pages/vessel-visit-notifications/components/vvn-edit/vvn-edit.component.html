@@ -1,0 +1,212 @@
+<mat-card class="vvn-card friendly">
+  <mat-card-title>Editar Vessel Visit Notification</mat-card-title>
+
+  <form [formGroup]="form" (ngSubmit)="saveAsInProgress()">
+
+    <!-- ====================== DATAS ====================== -->
+    <section class="section">
+      <h2 class="section-title">Datas</h2>
+
+      <mat-form-field appearance="outline" class="full">
+        <mat-label>ETA</mat-label>
+        <input matInput type="datetime-local" formControlName="eta" />
+        <mat-error *ngIf="form.get('eta')?.touched && form.get('eta')?.invalid">
+          ETA é obrigatório
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full">
+        <mat-label>ETD</mat-label>
+        <input matInput type="datetime-local" formControlName="etd" />
+        <mat-error *ngIf="form.get('etd')?.touched && form.get('etd')?.invalid">
+          ETD é obrigatório
+        </mat-error>
+      </mat-form-field>
+    </section>
+
+    <!-- ====================== REPRESENTANTE ====================== -->
+    <section class="section">
+      <h2 class="section-title">Representante</h2>
+
+      <mat-form-field appearance="outline" class="full">
+        <mat-label>Representante</mat-label>
+        <mat-select formControlName="representativeName">
+          <mat-option value="" disabled>Selecione...</mat-option>
+          <mat-option *ngFor="let r of representatives" [value]="r.name">
+            {{ r.name }} — {{ r.citizenId }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+    </section>
+
+    <!-- ====================== TRIPULACAO ====================== -->
+    <section class="section">
+      <h2 class="section-title">Tripulação</h2>
+
+      <div class="list-block" formArrayName="crew">
+        <div *ngFor="let c of crew.controls; let i = index" [formGroupName]="i" class="item-block">
+
+          <div class="row">
+            <mat-form-field appearance="outline" class="flex">
+              <mat-label>Nome</mat-label>
+              <input matInput formControlName="name" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="citizen-id">
+              <mat-label>Citizen ID</mat-label>
+              <input matInput formControlName="citizenId" />
+            </mat-form-field>
+
+            <button mat-icon-button color="warn" type="button" (click)="removeCrewMember(i)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+
+        </div>
+
+        <button mat-flat-button color="primary" type="button" (click)="addCrewMember()">
+          <mat-icon>person_add</mat-icon>
+          Adicionar Tripulante
+        </button>
+      </div>
+    </section>
+
+    <!-- ====================== CAPITAO ====================== -->
+    <section class="section">
+      <h2 class="section-title">Capitão</h2>
+
+      <mat-form-field appearance="outline" class="full">
+        <mat-label>Capitão</mat-label>
+        <mat-select formControlName="captainName">
+          <mat-option value="" disabled>Selecione...</mat-option>
+          <mat-option *ngFor="let c of crew.controls" [value]="c.get('name')?.value">
+            {{ c.get('name')?.value }} — {{ c.get('citizenId')?.value }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+    </section>
+
+    <!-- ====================== NAVIOS ====================== -->
+    <section class="section">
+      <h2 class="section-title">Navios</h2>
+
+      <div class="list-block">
+        <div *ngFor="let v of form.get('vesselsNames')?.value; let i = index" class="item-block row">
+
+          <mat-form-field appearance="outline" class="flex">
+            <mat-label>Navio</mat-label>
+            <mat-select [value]="v" (selectionChange)="updateVesselName(i, $event.value)">
+              <mat-option value="" disabled>Selecione...</mat-option>
+              <mat-option *ngFor="let vessel of vessels" [value]="vessel.name">
+                {{ vessel.name }} (IMO {{ vessel.imo }}) — {{ vessel.operatorName }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <button mat-icon-button color="warn" type="button" (click)="removeVesselAt(i)">
+            <mat-icon>delete</mat-icon>
+          </button>
+
+        </div>
+
+        <button mat-flat-button color="primary" type="button" (click)="addVesselBlank()">
+          <mat-icon>add</mat-icon> Adicionar Navio
+        </button>
+      </div>
+    </section>
+
+    <!-- ====================== MANIFESTOS ====================== -->
+    <section class="section">
+      <h2 class="section-title">Manifests de Carga</h2>
+
+      <div class="list-block" formArrayName="containers">
+        <div *ngFor="let m of containers.controls; let mi = index" [formGroupName]="mi" class="item-block">
+
+          <mat-form-field appearance="outline" class="full">
+            <mat-label>Tipo</mat-label>
+            <mat-select formControlName="type">
+              <mat-option [value]="0">Unloading</mat-option>
+              <mat-option [value]="1">Loading</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full">
+            <mat-label>Tempo de Processamento (min)</mat-label>
+            <input matInput type="number" formControlName="processingTime" />
+          </mat-form-field>
+
+          <button mat-mini-button color="warn" type="button" (click)="removeContainer(mi)">
+            <mat-icon>delete_forever</mat-icon> Remover Manifest
+          </button>
+        </div>
+
+        <button mat-flat-button color="primary" type="button" (click)="addContainer()">
+          <mat-icon>playlist_add</mat-icon>
+          Adicionar Manifest
+        </button>
+      </div>
+    </section>
+
+    <!-- ====================== SEGURANÇA ====================== -->
+    <section class="section">
+      <h2 class="section-title">Equipa de Segurança</h2>
+
+      <div class="list-block">
+        <div *ngFor="let s of form.get('securityMemberNames')?.value; let si = index" class="item-block row">
+
+          <mat-form-field appearance="outline" class="flex">
+            <mat-label>Membro</mat-label>
+            <mat-select [value]="s" (selectionChange)="updateSecurityMember(si, $event.value)">
+              <mat-option value="" disabled>Selecione...</mat-option>
+              <mat-option *ngFor="let p of persons" [value]="p.name">
+                {{ p.name }} — {{ p.citizenId }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <button mat-icon-button type="button" color="warn" (click)="removeSecurityMember(si)">
+            <mat-icon>delete</mat-icon>
+          </button>
+
+        </div>
+
+        <button mat-flat-button color="primary" type="button" (click)="addSecurityMember()">
+          <mat-icon>security</mat-icon>
+          Adicionar Segurança
+        </button>
+      </div>
+    </section>
+
+    <!-- ====================== EXTRAS ====================== -->
+    <section class="section">
+      <h2 class="section-title">Extras</h2>
+
+      <mat-slide-toggle formControlName="dangerousCargo">
+        Carga Perigosa
+      </mat-slide-toggle>
+
+      <mat-form-field appearance="outline" class="full">
+        <mat-label>Instruções Especiais</mat-label>
+        <textarea matInput formControlName="specialInstructions" rows="3"></textarea>
+      </mat-form-field>
+    </section>
+
+    <!-- ====================== AÇÕES ====================== -->
+    <div class="actions">
+      <button mat-flat-button color="primary" type="submit" [disabled]="loading">
+        Guardar
+      </button>
+
+      <button mat-stroked-button type="button" (click)="cancel()">
+        Cancelar
+      </button>
+
+      <button mat-flat-button color="accent" type="button" (click)="submitAndSend()" [disabled]="loading">
+        Submeter para Aprovação
+      </button>
+
+      <mat-progress-spinner *ngIf="loading" diameter="32" mode="indeterminate"></mat-progress-spinner>
+    </div>
+
+  </form>
+</mat-card>

@@ -1,0 +1,148 @@
+<mat-card class="vvn-card friendly">
+
+  <!-- HEADER: botão criar + filtros -->
+  <div class="header-row">
+
+    <!-- BOTÃO CRIAR -->
+    <button mat-flat-button color="primary" class="create-btn"
+            (click)="createVvn()">
+      + Nova VVN
+    </button>
+
+    <!-- SEARCH -->
+    <mat-form-field appearance="outline" class="search-box">
+      <mat-label>Pesquisar...</mat-label>
+      <input matInput
+             [value]="search()"
+             (input)="search.set($event.target.value)" />
+
+      <button mat-icon-button matSuffix
+              *ngIf="search()"
+              (click)="search.set('')">
+        <mat-icon>close</mat-icon>
+      </button>
+    </mat-form-field>
+
+    <!-- STATUS -->
+    <mat-form-field appearance="outline" class="filter-box">
+      <mat-label>Status</mat-label>
+      <mat-select
+        [value]="statusFilter()"
+        (selectionChange)="statusFilter.set($event.value)">
+        
+        <mat-option value="all">Todos</mat-option>
+        <mat-option value="in progress">In Progress</mat-option>
+        <mat-option value="Approved">Approved</mat-option>
+        <mat-option value="Rejected">Rejected</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <!-- REPRESENTANTE -->
+    <mat-form-field appearance="outline" class="filter-box">
+      <mat-label>Representante</mat-label>
+      <mat-select
+        [value]="repFilter()"
+        (selectionChange)="repFilter.set($event.value)">
+
+        <mat-option value="all">Todos</mat-option>
+
+        <mat-option *ngFor="let r of representativesWithVvns()"
+                    [value]="r.email">
+          {{ r.email }}
+        </mat-option>
+
+      </mat-select>
+    </mat-form-field>
+
+  </div>
+
+  <!-- LOADING -->
+  <mat-progress-spinner *ngIf="loading()"
+                        diameter="40"
+                        mode="indeterminate">
+  </mat-progress-spinner>
+
+  <!-- TABLE -->
+  <table mat-table [dataSource]="filteredVvns()" class="mat-elevation-z2"
+         *ngIf="!loading()">
+
+    <!-- NAVIOS -->
+    <ng-container matColumnDef="vessel">
+      <th mat-header-cell *matHeaderCellDef> Navio(s) </th>
+      <td mat-cell *matCellDef="let vvn">
+        <div *ngIf="vvn.vesselsDto?.length; else noVessels">
+          <div *ngFor="let v of vvn.vesselsDto">
+            {{ v.name }}
+          </div>
+        </div>
+        <ng-template #noVessels> — </ng-template>
+      </td>
+    </ng-container>
+
+    <!-- ETA -->
+    <ng-container matColumnDef="eta">
+      <th mat-header-cell *matHeaderCellDef> ETA </th>
+      <td mat-cell *matCellDef="let vvn">
+        {{ vvn.eta }}
+      </td>
+    </ng-container>
+
+    <!-- ETD -->
+    <ng-container matColumnDef="etd">
+      <th mat-header-cell *matHeaderCellDef> ETD </th>
+      <td mat-cell *matCellDef="let vvn">
+        {{ vvn.etd }}
+      </td>
+    </ng-container>
+
+    <!-- REPRESENTANTE -->
+    <ng-container matColumnDef="representative">
+      <th mat-header-cell *matHeaderCellDef> Representante </th>
+      <td mat-cell *matCellDef="let vvn">
+        {{ repMap()[vvn.shippingAgentRepresentativeId] || '—' }}
+      </td>
+    </ng-container>
+
+    <!-- STATUS -->
+    <ng-container matColumnDef="status">
+      <th mat-header-cell *matHeaderCellDef> Estado </th>
+      <td mat-cell *matCellDef="let vvn">
+        {{ vvn.status }}
+      </td>
+    </ng-container>
+
+    <!-- DOCA -->
+    <ng-container matColumnDef="dock">
+      <th mat-header-cell *matHeaderCellDef> Doca </th>
+      <td mat-cell *matCellDef="let vvn">
+        {{ dockMap()[vvn.assignedDockId] || '—' }}
+      </td>
+    </ng-container>
+
+    <!-- AÇÕES -->
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef> Ações </th>
+      <td mat-cell *matCellDef="let vvn">
+
+        <!-- Só deixa editar se status === "in progress" -->
+        <button mat-icon-button color="primary"
+                *ngIf="vvn.status === 'in progress'"
+                (click)="editVvn(vvn.id)">
+          <mat-icon>edit</mat-icon>
+        </button>
+
+      </td>
+    </ng-container>
+
+    <!-- RENDER HEADER + ROWS -->
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+  </table>
+
+  <!-- NO RESULTS -->
+  <div class="no-results" *ngIf="filteredVvns().length === 0 && !loading()">
+    Nenhum VVN encontrado.
+  </div>
+
+</mat-card>
