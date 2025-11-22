@@ -7,12 +7,13 @@ import {
   CreatingVesselVisitNotificationDTO
 } from '../models/vvn.dto';
 import { CargoManifestDto } from '../models/cargo-manifest.dto';
+import {environment} from '../../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class VvnService {
 
   // No environment.ts needed
-  private base = 'http://localhost:5000/api/VesselVisitNotifications';
+  private base= environment.apiUrl + '/api/VesselVisitNotifications';
 
   constructor(private http: HttpClient) {}
 
