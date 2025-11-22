@@ -1,9 +1,12 @@
 name: US3.5.1 - Deploy
 
-# 1. Configurabilidade: Define quando o pipeline corre
+# O pipeline pode ser executado:
+# - automaticamente todos os dias às 08h00
+# - sempre que há push na branch main
+# - manualmente pelo botão "Run workflow"
 on:
   schedule:
-    - cron: '0 8 * * *' # Diariamente às 8h00
+    - cron: '0 8 * * *'
   push:
     branches:
       - main
@@ -14,25 +17,27 @@ jobs:
     runs-on: ubuntu-latest
     
     steps:
-      - name: ⚙️ Checkout do Código
+      # 1. Obter o código do repositório
+      - name: Checkout do Código
         uses: actions/checkout@v4
 
-      - name: 🛠️ Setup .NET Core Environment
+      # 2. Instalar o ambiente .NET necessário para compilar o backend
+      - name: Configurar Ambiente .NET Core
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
 
-      # 2. Build e Compilação (Adaptado ao seu caminho: DEI/DDDNetCore.csproj)
-      - name: Compilar e Publicar o Módulo Principal
+      # 3. Compilar o backend e gerar os ficheiros prontos para correr na VM
+      - name: Compilar e Publicar o Backend
         run: dotnet publish backend/MainAPI/DDDNetCore.csproj --configuration Release --output ./publish_output
 
-      # 3. Rastreabilidade: Define o nome da nova release
-      - name: Definir Variável de Nome da Release
+      # 4. Criar um nome único para a release
+      - name: Criar Nome da Release
         id: vars
         run: echo "RELEASE_NAME=release-$(date +'%Y%m%d-%H%M%S')" >> $GITHUB_OUTPUT
 
-      # 4. Upload dos Ficheiros Compilados (Deploy)
-      - name: Transferir Ficheiros Compilados (SCP)
+      # 5. Enviar os ficheiros compilados para a pasta de releases da VM
+      - name: Enviar Ficheiros para a VM (SCP)
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.DEI_VM_IP }}
@@ -41,8 +46,8 @@ jobs:
           source: "./publish_output/*"
           target: "/root/mainapi/releases/${{ steps.vars.outputs.RELEASE_NAME }}/"
 
-      # 5. Reiniciar o Serviço (Atualização Atómica e Validação)
-      - name: Atualizar Symlink, Reiniciar e Testar (SSH)
+      # 6. Ativar a nova release na VM e validar que arrancou bem
+      - name: Ativar Release e Validar Serviço (SSH)
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.DEI_VM_IP }}
@@ -52,30 +57,28 @@ jobs:
             DEPLOY_DIR="/root/mainapi/releases/${{ steps.vars.outputs.RELEASE_NAME }}"
             CURRENT_LINK="/root/mainapi/current"
             
-            # 1. Cria ou atualiza o symlink atomicamente [cite: 50]
+            echo "Atualizando symlink"
             ln -sfn $DEPLOY_DIR $CURRENT_LINK
             
-            # 2. Reinicia o serviço [cite: 51]
+            echo "Reiniciando systemd..."
             systemctl restart mainapi
             
-            # --- 3. Validação Automatizada (Teste de Sanidade) ---
-            echo "--- 🧪 Executando Teste de Sanidade (Validação) ---"
-            # Espera 10s para garantir que o serviço subiu
+            echo "Aguardando backend arrancar..."
             sleep 10
             
-            # Testa o endpoint de saúde na porta 5000 [cite: 38]
+            echo "A testar endpoint."
             TEST_RESULT=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:5000/health)
             
             if [ "$TEST_RESULT" -eq 200 ]; then
-                echo "Validação PASSOU (HTTP 200). Novo deploy ativo."
+                echo "O serviço respondeu com sucesso (HTTP 200). Deploy concluído."
             else
-                echo "Validação FALHOU (HTTP $TEST_RESULT). O deploy não está funcional."
+                echo "A validação falhou (HTTP $TEST_RESULT). O serviço pode não estar a correr corretamente."
                 systemctl status mainapi 
-                exit 1 # Força o erro no pipeline para falha
+                exit 1
             fi
 
-      # 6. Rastreabilidade: Arquivar o build como Artifact
-      - name: Arquivar Artifact do Build
+      # 7. Guardar ficheiros da release como artefactos
+      - name: Arquivar Build da Release
         uses: actions/upload-artifact@v4
         with:
           name: MainApi-Release-${{ steps.vars.outputs.RELEASE_NAME }}
