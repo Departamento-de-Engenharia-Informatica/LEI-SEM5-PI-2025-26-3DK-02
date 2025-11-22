@@ -1,0 +1,131 @@
+<mat-card class="vvn-view-card">
+  <mat-card-title>VVN — Visualização</mat-card-title>
+
+  <div class="actions-top">
+    <button mat-stroked-button (click)="goBack()">Voltar</button>
+
+    <button mat-flat-button color="primary"
+            *ngIf="vvn?.status === 'in progress'"
+            (click)="goEdit()">
+      Editar
+    </button>
+  </div>
+
+  <mat-progress-spinner *ngIf="loading" diameter="36" mode="indeterminate"></mat-progress-spinner>
+
+  <div *ngIf="error" class="error">{{ error }}</div>
+
+  <div *ngIf="vvn && !loading" class="content">
+
+    <!-- DATAS -->
+    <section class="section">
+      <h3>Datas</h3>
+      <div class="two-col">
+        <div><strong>ETA:</strong> {{ vvn.eta || '—' }}</div>
+        <div><strong>ETD:</strong> {{ vvn.etd || '—' }}</div>
+      </div>
+    </section>
+
+    <!-- REPRESENTANTE -->
+    <section class="section">
+      <h3>Representante</h3>
+      <div>
+        <strong>Email:</strong> {{ getRepEmailById(vvn.shippingAgentRepresentativeId) }}
+      </div>
+    </section>
+
+    <!-- CAPITAO & TRIPULACAO -->
+    <section class="section">
+      <h3>Capitão & Tripulação</h3>
+      <div><strong>Capitão:</strong> {{ getPersonNameByCitizenId(vvn.captainId) }}</div>
+
+      <div class="sub-list">
+        <strong>Segurança:</strong>
+        <div *ngIf="vvn.securityMembersIds?.length; else noSec">
+          <div *ngFor="let s of vvn.securityMembersIds">
+            {{ getPersonNameByCitizenId(s) }}
+          </div>
+        </div>
+        <ng-template #noSec> — </ng-template>
+      </div>
+
+      <div class="sub-list">
+        <strong>Tripulação:</strong>
+        <div *ngIf="vvn.crewDto?.length; else noCrew">
+          <div *ngFor="let c of vvn.crewDto">
+            {{ c.name }} <span class="muted">({{ c.citizenId || '—' }})</span>
+          </div>
+        </div>
+        <ng-template #noCrew> — </ng-template>
+      </div>
+    </section>
+
+    <!-- NAVIOS -->
+    <section class="section">
+      <h3>Navios</h3>
+      <div *ngIf="vvn.vesselsDto?.length; else noVessels">
+        <div *ngFor="let vessel of vvn.vesselsDto" class="card-row">
+          <div><strong>{{ vessel.name || '—' }}</strong></div>
+          <div class="muted">IMO: {{ vessel.imo || '—' }} • Operator: {{ vessel.operatorName || '—' }}</div>
+        </div>
+      </div>
+      <ng-template #noVessels> — </ng-template>
+    </section>
+
+    <!-- MANIFESTS & CONTAINERS -->
+    <section class="section">
+      <h3>Manifests & Containers</h3>
+
+      <div *ngIf="vvn.containersInfo?.length; else noManifests">
+        <div *ngFor="let m of vvn.containersInfo; let i=index" class="manifest">
+          <div class="manifest-header">
+            <strong>Manifest {{ i + 1 }}:</strong>
+            <span class="muted">Type: {{ m.type === 0 ? 'Unloading' : (m.type === 1 ? 'Loading' : m.type) }}</span>
+            <span class="muted">• Processing time: {{ m.processingTime ?? '—' }} min</span>
+          </div>
+
+          <div *ngIf="m.containers?.length; else noContainers">
+            <table class="mini-table">
+              <thead>
+                <tr><th>Container ID</th><th>Contents</th><th>Bay</th><th>Row</th><th>Tier</th></tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let c of m.containers">
+                  <td>{{ c.containerId || '—' }}</td>
+                  <td>{{ c.contents || '—' }}</td>
+                  <td>{{ c.bay ?? '—' }}</td>
+                  <td>{{ c.row ?? '—' }}</td>
+                  <td>{{ c.tier ?? '—' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <ng-template #noContainers> <div class="muted">Sem containers listados</div> </ng-template>
+        </div>
+      </div>
+
+      <ng-template #noManifests> — </ng-template>
+    </section>
+
+    <!-- DOCK -->
+    <section class="section">
+      <h3>Doca</h3>
+      <div>{{ getDockNameById(vvn.assignedDockId) }}</div>
+    </section>
+
+    <!-- EXTRAS -->
+    <section class="section">
+      <h3>Extras</h3>
+      <div><strong>Dangerous Cargo:</strong> {{ vvn.dangerousCargo ? 'Sim' : 'Não' }}</div>
+      <div><strong>Instruções:</strong> {{ vvn.specialInstructions || '—' }}</div>
+    </section>
+
+    <!-- STATUS & META -->
+    <section class="section">
+      <h3>Status & Meta</h3>
+      <div><strong>Status:</strong> {{ vvn.status || '—' }}</div>
+      <div><strong>VVN ID:</strong> {{ vvn.id }}</div>
+    </section>
+  </div>
+</mat-card>

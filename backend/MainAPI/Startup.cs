@@ -101,6 +101,7 @@ namespace DDDSample1
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
 
+
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();

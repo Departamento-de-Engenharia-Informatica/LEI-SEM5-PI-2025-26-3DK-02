@@ -19,5 +19,11 @@ export const VESSEL_VISIT_NOTIFICATION_ROUTES: Routes = [
   loadComponent: () =>
     import('./components/vvn-edit/vvn-edit.component')
       .then(m => m.VvnEditComponent)
+},
+{
+  path: 'view/:id',
+  loadComponent: () =>
+    import('./components/vvn-view/vvn-view.component')
+      .then(m => m.VvnViewComponent)
 }
 ];
