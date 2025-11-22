@@ -73,7 +73,8 @@ namespace DDDSample1
             }
             
             ConfigureMyServices(services);
-
+            
+            services.AddHealthChecks();
 
             services.AddControllers().AddNewtonsoftJson();
             // Swagger (.NET 5)
@@ -119,9 +120,6 @@ namespace DDDSample1
                 app.UseHsts();
             }
 
-            app.UseHttpsRedirection();
-
- 
             app.UseRouting();
             
             app.UseCors();
