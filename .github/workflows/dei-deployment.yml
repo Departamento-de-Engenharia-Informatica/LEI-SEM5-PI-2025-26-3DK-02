@@ -44,8 +44,9 @@ jobs:
           port: 10405
           username: ${{ secrets.DEI_SSH_USER }}
           key: ${{ secrets.DEI_SSH_PRIVATE_KEY }}
-          source: "./publish_output/*"
+          source: "publish_output/**"
           target: "/root/mainapi/releases/${{ steps.vars.outputs.RELEASE_NAME }}/"
+          strip_components: 1
 
       # 6. Ativar a nova release na VM e validar que arrancou bem
       - name: Ativar Release e Validar Serviço (SSH)
