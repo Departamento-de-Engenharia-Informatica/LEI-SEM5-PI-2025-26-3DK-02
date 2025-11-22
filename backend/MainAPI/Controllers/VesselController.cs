@@ -3,6 +3,8 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using DDDSample1.Domain.Vessels;
+using DDDSample1.Infrastructure.Authorization;
+using DDDSample1.Domain.Authentication;
 
 
 namespace DDDSample1.Controllers
@@ -34,6 +36,7 @@ namespace DDDSample1.Controllers
         }
 
         [HttpPost]
+        [RoleRequirement(Roles.Admin, Roles.PortOfficer)]
         public async Task<ActionResult<VesselDto>> Create([FromBody] CreatingVesselDto dto)
         {
             var vessel = await _service.AddAsync(dto);
@@ -41,6 +44,7 @@ namespace DDDSample1.Controllers
         }
 
         [HttpPut("{id}")]
+        [RoleRequirement(Roles.Admin, Roles.PortOfficer)]
         public async Task<ActionResult<VesselDto>> Update(string id, [FromBody] VesselDto dto)
         {
             if (id != dto.Id)

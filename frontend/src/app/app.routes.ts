@@ -28,8 +28,8 @@ export const routes: Routes = [
     data: {
       roles: [
         'Admin',
-        'PortAuthorityOfficer',
-        'ShippingAgentRepresentative',
+        'PortOfficer',
+        'ShippingRepresentative',
         'LogisticsOperator'
       ]
     }
@@ -43,7 +43,7 @@ export const routes: Routes = [
   {
     path: 'vessel-visit-notifications',
     canActivate: [RoleGuard],
-    data: { roles: ['ShippingAgentRepresentative', 'PortAuthorityOfficer'] },
+    data: { roles: ['ShippingRepresentative', 'PortOfficer'] },
     loadChildren: () =>
       import('./pages/vessel-visit-notifications/vvn.routes')
         .then((m) => m.VESSEL_VISIT_NOTIFICATION_ROUTES)
@@ -53,7 +53,7 @@ export const routes: Routes = [
   {
     path: 'docks',
     canActivate: [RoleGuard],
-    data: { roles: ['PortAuthorityOfficer', 'Admin'] },
+    data: { roles: ['PortOfficer', 'Admin'] },
     loadChildren: () =>
       import('./pages/docks/docks.routes').then((m) => m.DOCKS_ROUTES)
   },
@@ -62,7 +62,7 @@ export const routes: Routes = [
   {
     path: 'storage-areas',
     canActivate: [RoleGuard],
-    data: { roles: ['PortAuthorityOfficer', 'Admin'] },
+    data: { roles: ['PortOfficer', 'Admin'] },
     loadChildren: () =>
       import('./pages/storage-area/storage-area.routes').then((m) => m.STORAGE_AREA_ROUTES)
   },
@@ -71,7 +71,7 @@ export const routes: Routes = [
   {
     path: 'shipping-agents',
     canActivate: [RoleGuard],
-    data: { roles: ['PortAuthorityOfficer', 'Admin'] },
+    data: { roles: ['PortOfficer', 'Admin'] },
     loadChildren: () =>
       import('./pages/shipping-agent/shipping-agent.routes').then(
         (m) => m.SHIPPING_AGENT_ROUTES
@@ -82,7 +82,7 @@ export const routes: Routes = [
   {
     path: 'vessels',
     canActivate: [RoleGuard],
-    data: { roles: ['PortAuthorityOfficer', 'Admin'] },
+    data: { roles: ['PortOfficer', 'Admin'] },
     loadChildren: () =>
       import('./pages/vessel/vessel.routes').then((m) => m.vesselsRoutes)
   },

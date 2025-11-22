@@ -10,6 +10,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { translateHttpLoaderProviders } from './i18n';
 import { OAuthModule } from 'angular-oauth2-oidc';
 import { authHeaderInterceptor } from './interceptors/auth-header.interceptor';
+import { errorInterceptor } from './interceptors/error.interceptor';
 
 
 export const appConfig: ApplicationConfig = {
@@ -19,7 +20,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideHttpClient(
       withFetch(),
-      withInterceptors([authHeaderInterceptor])
+      withInterceptors([authHeaderInterceptor, errorInterceptor])
     ),
     provideClientHydration(withEventReplay()),
     // Importa o HttpClientModule e o TranslateModule (forRoot) para browser + server
