@@ -2,7 +2,7 @@ name: US3.5.1 - Deploy
 
 on:
   schedule:
-    - cron: '0 8 * * *'   # todos os dias às 08:00
+    - cron: '0 */6 * * *'   # 6 em 6 horas
   push:
     branches:
       - main
@@ -52,7 +52,7 @@ jobs:
         run: echo "RELEASE_NAME=$(date +'%d-%m-%Y--%Hh%Mm%Ss')" >> $GITHUB_OUTPUT
 
       # 9. Enviar ficheiros para a VM
-      - name: Enviar Ficheiros para a VM (SCP)
+      - name: Enviar Ficheiros para a VM
         uses: appleboy/scp-action@v0.1.7
         with:
           host: "vsgate-ssh.dei.isep.ipp.pt"
@@ -64,7 +64,7 @@ jobs:
           strip_components: 1
 
       # 10. Ativar release, reiniciar serviço e validar healthcheck
-      - name: Ativar Release e Validar Serviço (SSH)
+      - name: Ativar Release e Validar Serviço
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: "vsgate-ssh.dei.isep.ipp.pt"
@@ -95,7 +95,7 @@ jobs:
                 exit 1
             fi
 
-      # 11. Arquivar build para traceabilidade
+      # 11. Arquivar build
       - name: Arquivar Build da Release
         uses: actions/upload-artifact@v4
         with:
