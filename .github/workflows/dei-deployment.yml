@@ -64,22 +64,22 @@ jobs:
             DEPLOY_DIR="/root/mainapi/releases/${{ steps.vars.outputs.RELEASE_NAME }}"
             CURRENT_LINK="/root/mainapi/current"
 
-            echo "[+] Atualizando symlink"
+            echo "Atualizando symlink"
             ln -sfn $DEPLOY_DIR $CURRENT_LINK
             
-            echo "[+] Reiniciando serviço"
+            echo "Reiniciando serviço"
             systemctl restart mainapi
 
-            echo "[+] Aguardando aplicação"
+            echo "Aguardando aplicação"
             sleep 10
 
-            echo "[+] Testando ambiente..."
+            echo "Testando ambiente..."
             TEST_RESULT=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:5000/health)
 
             if [ "$TEST_RESULT" -eq 200 ]; then
-                echo "[✓] Serviço OK (HTTP 200)"
+                echo "Serviço OK (HTTP 200)"
             else
-                echo "[✗] Serviço falhou (HTTP $TEST_RESULT)"
+                echo "Serviço falhou (HTTP $TEST_RESULT)"
                 systemctl status mainapi
                 exit 1
             fi
