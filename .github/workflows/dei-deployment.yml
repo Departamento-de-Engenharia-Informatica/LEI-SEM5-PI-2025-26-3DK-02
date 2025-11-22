@@ -38,9 +38,9 @@ jobs:
       # 6. Criar nome da release
       - name: Criar Nome da Release
         id: vars
-        run: echo "RELEASE_NAME=release-$(date +'%Y%m%d-%H%M%S')" >> $GITHUB_OUTPUT
-
-      # 7. Enviar release para a VM
+        run: echo "RELEASE_NAME=$(date +'%d-%m-%Y--%Hh%Mm%Ss')" >> $GITHUB_OUTPUT   
+    
+    # 7. Enviar release para a VM
       - name: Enviar Ficheiros para a VM (SCP)
         uses: appleboy/scp-action@v0.1.7
         with:
