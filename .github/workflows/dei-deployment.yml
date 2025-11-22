@@ -1,12 +1,8 @@
 name: US3.5.1 - Deploy
 
-# O pipeline pode ser executado:
-# - automaticamente todos os dias às 08h00
-# - sempre que há push na branch main
-# - manualmente pelo botão "Run workflow"
 on:
   schedule:
-    - cron: '0 8 * * *'
+    - cron: '0 8 * * *'   # todos os dias às 08:00
   push:
     branches:
       - main
@@ -17,26 +13,34 @@ jobs:
     runs-on: ubuntu-latest
     
     steps:
-      # 1. Obter o código do repositório
+      # 1. Obter código
       - name: Checkout do Código
         uses: actions/checkout@v4
 
-      # 2. Instalar o ambiente .NET necessário para compilar o backend
+      # 2. Instalar ambiente .NET
       - name: Configurar Ambiente .NET Core
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
 
-      # 3. Compilar o backend e gerar os ficheiros prontos para correr na VM
-      - name: Compilar e Publicar o Backend
-        run: dotnet publish backend/MainAPI/DDDNetCore.csproj --configuration Release --output ./publish_output
+      # 3. Restore explícito
+      - name: Restaurar dependências
+        run: dotnet restore backend/MainAPI/DDDNetCore.csproj
 
-      # 4. Criar um nome único para a release
+      # 4. Build explícito
+      - name: Compilar Backend
+        run: dotnet build backend/MainAPI/DDDNetCore.csproj -c Release --no-restore
+
+      # 5. Publish (limpo, sem projetos de teste)
+      - name: Publicar Backend
+        run: dotnet publish backend/MainAPI/DDDNetCore.csproj -c Release -o publish_output --no-restore
+
+      # 6. Criar nome da release
       - name: Criar Nome da Release
         id: vars
         run: echo "RELEASE_NAME=release-$(date +'%Y%m%d-%H%M%S')" >> $GITHUB_OUTPUT
 
-      # 5. Enviar os ficheiros compilados para a pasta de releases da VM
+      # 7. SCP — enviar ficheiros diretamente (sem subpastas)
       - name: Enviar Ficheiros para a VM (SCP)
         uses: appleboy/scp-action@v0.1.7
         with:
@@ -48,7 +52,7 @@ jobs:
           target: "/root/mainapi/releases/${{ steps.vars.outputs.RELEASE_NAME }}/"
           strip_components: 1
 
-      # 6. Ativar a nova release na VM e validar que arrancou bem
+      # 8. Ativar release + restart + healthcheck
       - name: Ativar Release e Validar Serviço (SSH)
         uses: appleboy/ssh-action@v1.0.3
         with:
@@ -59,28 +63,29 @@ jobs:
           script: |
             DEPLOY_DIR="/root/mainapi/releases/${{ steps.vars.outputs.RELEASE_NAME }}"
             CURRENT_LINK="/root/mainapi/current"
-            
-            echo "Atualizando symlink"
+
+            echo "[+] Atualizando symlink para nova release"
             ln -sfn $DEPLOY_DIR $CURRENT_LINK
             
-            echo "Reiniciando systemd..."
+            echo "[+] Reiniciando serviço mainapi"
             systemctl restart mainapi
-            
-            echo "Aguardando backend arrancar..."
+
+            echo "[+] A aguardar arranque..."
             sleep 10
-            
-            echo "A testar endpoint."
+
+            echo "[+] Testando /health"
             TEST_RESULT=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:5000/health)
-            
+
             if [ "$TEST_RESULT" -eq 200 ]; then
-                echo "O serviço respondeu com sucesso (HTTP 200). Deploy concluído."
+                echo "[✓] O serviço respondeu corretamente (HTTP 200)."
             else
-                echo "A validação falhou (HTTP $TEST_RESULT). O serviço pode não estar a correr corretamente."
-                systemctl status mainapi 
+                echo "[✗] Validação falhou (HTTP $TEST_RESULT)."
+                echo "[!] Log do serviço:"
+                systemctl status mainapi
                 exit 1
             fi
 
-      # 7. Guardar ficheiros da release como artefactos
+      # 9. Guardar artefactos da release
       - name: Arquivar Build da Release
         uses: actions/upload-artifact@v4
         with:
