@@ -1,8 +1,11 @@
 import { ContainerDto } from './container.dto';
 
+export type ManifestType = "Loading" | "Unloading";
+
 export interface CargoManifestDto {
-  type: number;             // Backend ManifestType enum (0 = Unloading, 1 = Loading)
-  processingTime: number;
-  containers: ContainerDto[];
-  totalContainers?: number; // optional - backend calculates it
+  Type: ManifestType;
+  Containers: ContainerDto[];
+  TotalContainers: number;
+  ProcessingTime: number;
 }
+

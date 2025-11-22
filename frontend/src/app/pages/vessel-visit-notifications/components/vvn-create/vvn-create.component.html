@@ -1,4 +1,4 @@
-<!-- Clean & Minimalist VVN Create HTML With Validation Messages -->
+<!-- Screenshot: /mnt/data/a4af5872-6841-40cc-9aed-386dd5312a89.png -->
 <mat-card class="vvn-card friendly">
   <mat-card-title>Criar Vessel Visit Notification</mat-card-title>
 
@@ -57,7 +57,7 @@
               <mat-error *ngIf="c.get('citizenId')?.touched && c.get('citizenId')?.errors">Tripulante obrigatório</mat-error>
             </mat-form-field>
 
-            <button mat-icon-button color="warn" type="button" (click)="removeCrew(i)">
+            <button mat-icon-button color="warn" type="button" (click)="removeCrew(i)" aria-label="Remover tripulante">
               <mat-icon>delete</mat-icon>
             </button>
           </div>
@@ -99,7 +99,7 @@
               <mat-error *ngIf="v.touched && v.errors">Navio obrigatório</mat-error>
             </mat-form-field>
 
-            <button mat-icon-button color="warn" type="button" (click)="removeVessel(i)">
+            <button mat-icon-button color="warn" type="button" (click)="removeVessel(i)" aria-label="Remover navio">
               <mat-icon>delete</mat-icon>
             </button>
           </div>
@@ -129,8 +129,16 @@
 
           <mat-form-field appearance="outline" class="full">
             <mat-label>Tempo de Processamento (min)</mat-label>
-            <input matInput type="number" formControlName="processingTime" />
-            <mat-error *ngIf="m.get('processingTime')?.touched && m.get('processingTime')?.errors">Obrigatório</mat-error>
+            <input matInput type="number" formControlName="processingTime" min="1" />
+            <mat-error *ngIf="m.get('processingTime')?.touched && m.get('processingTime')?.errors">
+              {{ m.get('processingTime')?.hasError('required') ? 'Obrigatório' : '' }}
+            </mat-error>
+            <mat-error *ngIf="m.get('processingTime')?.hasError('min')">
+              O tempo de processamento deve ser maior que zero.
+            </mat-error>
+            <mat-error *ngIf="m.get('processingTime')?.hasError('pattern')">
+              O tempo de processamento deve ser um número inteiro.
+            </mat-error>
           </mat-form-field>
 
           <!-- Containers -->
@@ -140,9 +148,9 @@
               <mat-form-field appearance="outline" class="full">
                 <mat-label>Container ID</mat-label>
                 <input matInput formControlName="containerId" />
-                <!--<mat-error *ngIf="c.get('containerId')?.touched && c.get('containerId')?.errors">
-                  {{ c.get('containerId')?.errors?.iso6346 || 'ID obrigatório' }}
-                </mat-error>-->
+                <mat-error *ngIf="c.get('containerId')?.touched && c.get('containerId')?.errors">
+                  {{ c.get('containerId')?.errors?.['iso6346'] || (c.get('containerId')?.hasError('required') ? 'ID obrigatório' : '') }}
+                </mat-error>
               </mat-form-field>
 
               <mat-form-field appearance="outline" class="full">
@@ -153,53 +161,92 @@
               <div class="row">
                 <mat-form-field appearance="outline" class="third">
                   <mat-label>Bay</mat-label>
-                  <input matInput type="number" formControlName="bay" />
+                  <input matInput type="number" formControlName="bay" min="1" />
+                  <mat-error *ngIf="c.get('bay')?.hasError('required')">Obrigatório</mat-error>
+                  <mat-error *ngIf="c.get('bay')?.hasError('min')">
+                    A baía deve ser um número maior que zero.
+                  </mat-error>
+                  <mat-error *ngIf="c.get('bay')?.hasError('pattern')">
+                    A baía deve ser um número inteiro.
+                  </mat-error>
                 </mat-form-field>
+
                 <mat-form-field appearance="outline" class="third">
                   <mat-label>Row</mat-label>
-                  <input matInput type="number" formControlName="row" />
+                  <input matInput type="number" formControlName="row" min="1" />
+                  <mat-error *ngIf="c.get('row')?.hasError('required')">Obrigatório</mat-error>
+                  <mat-error *ngIf="c.get('row')?.hasError('min')">
+                    A fila deve ser um número maior que zero.
+                  </mat-error>
+                  <mat-error *ngIf="c.get('row')?.hasError('pattern')">
+                    A fila deve ser um número inteiro.
+                  </mat-error>
                 </mat-form-field>
+
                 <mat-form-field appearance="outline" class="third">
                   <mat-label>Tier</mat-label>
-                  <input matInput type="number" formControlName="tier" />
+                  <input matInput type="number" formControlName="tier" min="1" />
+                  <mat-error *ngIf="c.get('tier')?.hasError('required')">Obrigatório</mat-error>
+                  <mat-error *ngIf="c.get('tier')?.hasError('min')">
+                    O nível deve ser um número maior que zero.
+                  </mat-error>
+                  <mat-error *ngIf="c.get('tier')?.hasError('pattern')">
+                    O nível deve ser um número inteiro.
+                  </mat-error>
                 </mat-form-field>
               </div>
 
-              <button mat-mini-button color="warn" type="button" (click)="removeContainer(mi, ci)">
+              <button mat-stroked-button color="warn" type="button" class="remove-container-btn"
+                      (click)="removeContainer(mi, ci)" aria-label="Remover contentor">
                 <mat-icon>delete</mat-icon>
+                Remover Contentor
               </button>
+
             </div>
 
-            <button mat-mini-button color="primary" type="button" (click)="addContainer(mi)">
-              <mat-icon>add</mat-icon> Adicionar Contentor
-            </button>
+            <!-- Add Container Button (spaced) -->
+            <div class="manifest-actions">
+              <button mat-flat-button color="primary" type="button" class="add-container-btn"
+                      (click)="addContainer(mi)">
+                <mat-icon>add</mat-icon>
+                Adicionar Contentor
+              </button>
+            </div>
           </div>
 
-          <button mat-mini-button color="warn" type="button" (click)="removeManifest(mi)">
-            <mat-icon>delete_forever</mat-icon> Remover Manifest
-          </button>
+          <!-- Remove Manifest Button (spaced, outside containers list) -->
+          <div class="manifest-actions">
+            <button mat-flat-button color="warn" type="button" class="remove-manifest-btn"
+                    (click)="removeManifest(mi)">
+              <mat-icon>delete_forever</mat-icon>
+              Remover Manifest
+            </button>
+          </div>
         </div>
 
-        <button mat-flat-button color="primary" type="button" (click)="addManifest()">
-    <mat-icon>playlist_add</mat-icon> Adicionar Manifest
-    </button>
-    </div>
+        <!-- Add Manifest -->
+        <div class="manifest-actions">
+          <button mat-flat-button color="primary" type="button" (click)="addManifest()">
+            <mat-icon>playlist_add</mat-icon> Adicionar Manifest
+          </button>
+        </div>
+      </div>
     </section>
 
     <!-- SECURITY -->
     <section class="section">
       <h2 class="section-title">Equipa de Segurança</h2>
-    
+
       <div formArrayName="securityMembersIds" class="list-block">
-      
+
         <div *ngFor="let s of security.controls; let si = index" class="item-block">
-        
+
           <mat-form-field appearance="outline" class="full">
             <mat-label>Selecionar Segurança</mat-label>
-          
+
             <mat-select (selectionChange)="onSecuritySelected($event.value, si)">
               <mat-option value="" disabled>Escolha um membro...</mat-option>
-            
+
               <mat-option
                 *ngFor="let c of crew.controls"
                 [value]="c.get('citizenId')?.value"
@@ -207,35 +254,35 @@
                 {{ c.get('name')?.value }} — {{ c.get('citizenId')?.value }}
                 ({{ c.get('nationality')?.value }})
               </mat-option>
-            
+
             </mat-select>
-          
+
           </mat-form-field>
-        
-          <button mat-icon-button color="warn" type="button" (click)="removeSecurity(si)">
+
+          <button mat-icon-button color="warn" type="button" (click)="removeSecurity(si)" aria-label="Remover segurança">
             <mat-icon>delete</mat-icon>
           </button>
-        
+
         </div>
-      
+
         <button mat-flat-button color="primary" type="button" (click)="addSecurity()">
           <mat-icon>security</mat-icon> Adicionar Segurança
         </button>
-      
+
       </div>
     </section>
 
     <!-- EXTRA -->
     <section class="section">
-      <h2 class="section-title">Extras</h2>
-    
+      <h2 class="section-title">Cargas Perigosas</h2>
+
       <mat-slide-toggle formControlName="dangerousCargo">
         Carga Perigosa
       </mat-slide-toggle>
-    
+
       <mat-form-field appearance="outline" class="full">
         <mat-label>Instruções Especiais</mat-label>
-        <textarea matInput formControlName="specialInstructions" rows="3"></textarea>
+        <textarea matInput formControlName="specialInstructions" rows="3" maxlength="500"></textarea>
       </mat-form-field>
     </section>
 
@@ -244,15 +291,11 @@
       <button mat-flat-button color="primary" type="submit" [disabled]="loading">
         Guardar
       </button>
-    
+
       <button mat-stroked-button type="button" (click)="goBack()">
         Cancelar
       </button>
-    
-      <button mat-flat-button color="accent" type="button" (click)="submitForApproval()">
-        Submeter para Aprovação
-      </button>
-    
+
       <mat-progress-spinner
         *ngIf="loading"
         diameter="24"
@@ -262,5 +305,5 @@
 
     <div *ngIf="error" class="mat-error mt-2">{{ error }}</div>
 
-    </form>
-    </mat-card>
+  </form>
+</mat-card>

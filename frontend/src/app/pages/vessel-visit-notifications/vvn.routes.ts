@@ -1,10 +1,12 @@
 import { Routes } from '@angular/router';
 
 export const VESSEL_VISIT_NOTIFICATION_ROUTES: Routes = [
+
+  // DEFAULT → Shipping Representative List
   {
-    path: '',   // DEFAULT route for /vvn
+    path: '',
     loadComponent: () =>
-      import('./components/vvn-list/vvn-list.component')
+      import('./components/rep-vvn-list/rep-vvn-list.component')
         .then(m => m.VvnListComponent)
   },
 
@@ -14,16 +16,11 @@ export const VESSEL_VISIT_NOTIFICATION_ROUTES: Routes = [
       import('./components/vvn-create/vvn-create.component')
         .then(m => m.VvnCreateComponent)
   },
+
   {
-  path: 'edit/:id',
-  loadComponent: () =>
-    import('./components/vvn-edit/vvn-edit.component')
-      .then(m => m.VvnEditComponent)
-},
-{
-  path: 'view/:id',
-  loadComponent: () =>
-    import('./components/vvn-view/vvn-view.component')
-      .then(m => m.VvnViewComponent)
-}
+    path: 'edit/:id',
+    loadComponent: () =>
+      import('./components/vvn-edit/vvn-edit.component')
+        .then(m => m.VvnEditComponent)
+  }
 ];

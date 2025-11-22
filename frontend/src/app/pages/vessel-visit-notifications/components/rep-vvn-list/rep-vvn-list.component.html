@@ -1,35 +1,32 @@
-<mat-card class="vvn-card friendly">
+<mat-card class="vvn-card">
 
-  <!-- HEADER: botão criar + filtros -->
+  <!-- HEADER -->
   <div class="header-row">
 
-    <!-- BOTÃO CRIAR -->
+    <!-- Create VVN -->
     <button mat-flat-button color="primary" class="create-btn"
             (click)="createVvn()">
-      + Nova VVN
+      + Novo VVN
     </button>
 
-    <!-- SEARCH -->
+    <!-- Search -->
     <mat-form-field appearance="outline" class="search-box">
       <mat-label>Pesquisar...</mat-label>
       <input matInput
              [value]="search()"
-             (input)="search.set($event.target.value)" />
-
-      <button mat-icon-button matSuffix
-              *ngIf="search()"
+             (input)="search.set($event.target.value)">
+      <button mat-icon-button matSuffix *ngIf="search()"
               (click)="search.set('')">
         <mat-icon>close</mat-icon>
       </button>
     </mat-form-field>
 
-    <!-- STATUS -->
+    <!-- Status Filter -->
     <mat-form-field appearance="outline" class="filter-box">
       <mat-label>Status</mat-label>
       <mat-select
         [value]="statusFilter()"
         (selectionChange)="statusFilter.set($event.value)">
-        
         <mat-option value="all">Todos</mat-option>
         <mat-option value="in progress">In Progress</mat-option>
         <mat-option value="Approved">Approved</mat-option>
@@ -37,20 +34,18 @@
       </mat-select>
     </mat-form-field>
 
-    <!-- REPRESENTANTE -->
+    <!-- Representative Filter -->
     <mat-form-field appearance="outline" class="filter-box">
       <mat-label>Representante</mat-label>
       <mat-select
         [value]="repFilter()"
         (selectionChange)="repFilter.set($event.value)">
-
         <mat-option value="all">Todos</mat-option>
 
         <mat-option *ngFor="let r of representativesWithVvns()"
                     [value]="r.email">
           {{ r.email }}
         </mat-option>
-
       </mat-select>
     </mat-form-field>
 
@@ -66,22 +61,19 @@
   <table mat-table [dataSource]="filteredVvns()" class="mat-elevation-z2"
          *ngIf="!loading()">
 
-    <!-- NAVIOS -->
+    <!-- VESSEL COLUMN -->
     <ng-container matColumnDef="vessel">
-      <th mat-header-cell *matHeaderCellDef> Navio(s) </th>
+      <th mat-header-cell *matHeaderCellDef>Navio(s)</th>
       <td mat-cell *matCellDef="let vvn">
-        <div *ngIf="vvn.vesselsDto?.length; else noVessels">
-          <div *ngFor="let v of vvn.vesselsDto">
-            {{ v.name }}
-          </div>
+        <div *ngFor="let v of vvn.vesselsDto">
+          {{ v.name }}
         </div>
-        <ng-template #noVessels> — </ng-template>
       </td>
     </ng-container>
 
     <!-- ETA -->
     <ng-container matColumnDef="eta">
-      <th mat-header-cell *matHeaderCellDef> ETA </th>
+      <th mat-header-cell *matHeaderCellDef>ETA</th>
       <td mat-cell *matCellDef="let vvn">
         {{ vvn.eta }}
       </td>
@@ -89,15 +81,15 @@
 
     <!-- ETD -->
     <ng-container matColumnDef="etd">
-      <th mat-header-cell *matHeaderCellDef> ETD </th>
+      <th mat-header-cell *matHeaderCellDef>ETD</th>
       <td mat-cell *matCellDef="let vvn">
         {{ vvn.etd }}
       </td>
     </ng-container>
 
-    <!-- REPRESENTANTE -->
+    <!-- REPRESENTATIVE -->
     <ng-container matColumnDef="representative">
-      <th mat-header-cell *matHeaderCellDef> Representante </th>
+      <th mat-header-cell *matHeaderCellDef>Representante</th>
       <td mat-cell *matCellDef="let vvn">
         {{ repMap()[vvn.shippingAgentRepresentativeId] || '—' }}
       </td>
@@ -105,26 +97,26 @@
 
     <!-- STATUS -->
     <ng-container matColumnDef="status">
-      <th mat-header-cell *matHeaderCellDef> Estado </th>
+      <th mat-header-cell *matHeaderCellDef>Estado</th>
       <td mat-cell *matCellDef="let vvn">
-        {{ vvn.status }}
+        <span class="status-badge">{{ vvn.status }}</span>
       </td>
     </ng-container>
 
-    <!-- DOCA -->
+    <!-- DOCK -->
     <ng-container matColumnDef="dock">
-      <th mat-header-cell *matHeaderCellDef> Doca </th>
+      <th mat-header-cell *matHeaderCellDef>Doca</th>
       <td mat-cell *matCellDef="let vvn">
         {{ dockMap()[vvn.assignedDockId] || '—' }}
       </td>
     </ng-container>
 
-    <!-- AÇÕES -->
+    <!-- ACTIONS -->
     <ng-container matColumnDef="actions">
-      <th mat-header-cell *matHeaderCellDef> Ações </th>
+      <th mat-header-cell *matHeaderCellDef>Ações</th>
       <td mat-cell *matCellDef="let vvn">
 
-        <!-- Só deixa editar se status === "in progress" -->
+        <!-- Edit allowed only if in-progress -->
         <button mat-icon-button color="primary"
                 *ngIf="vvn.status === 'in progress'"
                 (click)="editVvn(vvn.id)">
@@ -134,7 +126,7 @@
       </td>
     </ng-container>
 
-    <!-- RENDER HEADER + ROWS -->
+    <!-- TABLE RENDER -->
     <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
     <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
 

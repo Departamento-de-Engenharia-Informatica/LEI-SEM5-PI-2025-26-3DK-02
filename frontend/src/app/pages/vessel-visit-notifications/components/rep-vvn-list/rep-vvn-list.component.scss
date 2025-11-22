@@ -3,16 +3,12 @@
   border-radius: 16px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
   background: #fff;
-  margin: 40px auto;
   max-width: 1400px;
-  display: block;
+  margin: 40px auto;
   margin-top: 100px;
 }
 
-/* ============================
-   HEADER
-   ============================ */
-
+/* Header layout */
 .header-row {
   display: flex;
   align-items: center;
@@ -25,26 +21,15 @@
   padding: 8px 20px;
   border-radius: 8px;
   font-weight: 500;
-  font-size: 14px;
 }
 
+/* Search & filter boxes */
 .search-box,
 .filter-box {
   width: 240px;
 }
 
-button[mat-flat-button],
-button[mat-stroked-button] {
-  padding: 8px 20px;
-  border-radius: 8px;
-  font-weight: 500;
-  font-size: 14px;
-}
-
-/* ============================
-   TABLE
-   ============================ */
-
+/* Table styling */
 table {
   width: 100%;
   border-radius: 12px;
@@ -53,9 +38,8 @@ table {
 
 th {
   font-weight: 600;
-  font-size: 14px;
   padding: 12px;
-  color: #333;
+  font-size: 14px;
 }
 
 td {
@@ -63,52 +47,33 @@ td {
   font-size: 14px;
 }
 
-/* zebra rows */
 tr:nth-child(even) td {
   background: #fafafa;
 }
 
-/* ============================
-   ACTION ICON BUTTON
-   ============================ */
-
+/* Edit button */
 button[mat-icon-button] {
   width: 36px;
   height: 36px;
   border-radius: 50%;
 }
 
-button[mat-icon-button] mat-icon {
-  font-size: 20px;
-}
-
-/* ============================
-   STATUS BADGES (neutral)
-   ============================ */
-
+/* Status badge */
 .status-badge {
   padding: 4px 10px;
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: 500;
   background: #eee;
-  color: #444;
+  border-radius: 6px;
+  font-weight: 500;
 }
 
-/* ============================
-   NO RESULTS
-   ============================ */
-
+/* No results */
 .no-results {
   text-align: center;
-  padding: 22px;
+  padding: 20px;
   color: #777;
 }
 
-/* ============================
-   RESPONSIVE
-   ============================ */
-
+/* Responsive */
 @media (max-width: 900px) {
   .header-row {
     flex-direction: column;

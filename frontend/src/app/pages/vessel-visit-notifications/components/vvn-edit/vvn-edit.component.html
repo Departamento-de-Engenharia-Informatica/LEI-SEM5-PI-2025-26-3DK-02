@@ -1,212 +1,359 @@
 <mat-card class="vvn-card friendly">
-  <mat-card-title>Editar Vessel Visit Notification</mat-card-title>
 
-  <form [formGroup]="form" (ngSubmit)="saveAsInProgress()">
+  <form *ngIf="!loading">
 
-    <!-- ====================== DATAS ====================== -->
+    <!-- DATAS -->
     <section class="section">
       <h2 class="section-title">Datas</h2>
 
       <mat-form-field appearance="outline" class="full">
         <mat-label>ETA</mat-label>
-        <input matInput type="datetime-local" formControlName="eta" />
-        <mat-error *ngIf="form.get('eta')?.touched && form.get('eta')?.invalid">
-          ETA é obrigatório
-        </mat-error>
+        <input matInput type="datetime-local" [value]="vvn?.eta" disabled />
       </mat-form-field>
 
       <mat-form-field appearance="outline" class="full">
         <mat-label>ETD</mat-label>
-        <input matInput type="datetime-local" formControlName="etd" />
-        <mat-error *ngIf="form.get('etd')?.touched && form.get('etd')?.invalid">
-          ETD é obrigatório
-        </mat-error>
+        <input matInput type="datetime-local"
+               [(ngModel)]="vvn!.etd"
+               name="etd"
+               [disabled]="vvn?.status !== 'in progress'"/>
       </mat-form-field>
+
+      <button mat-flat-button color="primary"
+              (click)="saveEtd()"
+              [disabled]="saving || vvn?.status !== 'in progress'">
+        <mat-icon>save</mat-icon> Save ETD
+      </button>
     </section>
 
-    <!-- ====================== REPRESENTANTE ====================== -->
+    <!-- REPRESENTANTE (locked) -->
     <section class="section">
       <h2 class="section-title">Representante</h2>
-
       <mat-form-field appearance="outline" class="full">
         <mat-label>Representante</mat-label>
-        <mat-select formControlName="representativeName">
-          <mat-option value="" disabled>Selecione...</mat-option>
-          <mat-option *ngFor="let r of representatives" [value]="r.name">
-            {{ r.name }} — {{ r.citizenId }}
-          </mat-option>
-        </mat-select>
+        <input matInput [value]="vvn?.shippingAgentRepresentativeId" disabled />
       </mat-form-field>
     </section>
 
-    <!-- ====================== TRIPULACAO ====================== -->
+    <!-- CREW (locked) -->
     <section class="section">
       <h2 class="section-title">Tripulação</h2>
 
-      <div class="list-block" formArrayName="crew">
-        <div *ngFor="let c of crew.controls; let i = index" [formGroupName]="i" class="item-block">
-
-          <div class="row">
-            <mat-form-field appearance="outline" class="flex">
-              <mat-label>Nome</mat-label>
-              <input matInput formControlName="name" />
-            </mat-form-field>
-
-            <mat-form-field appearance="outline" class="citizen-id">
-              <mat-label>Citizen ID</mat-label>
-              <input matInput formControlName="citizenId" />
-            </mat-form-field>
-
-            <button mat-icon-button color="warn" type="button" (click)="removeCrewMember(i)">
-              <mat-icon>delete</mat-icon>
-            </button>
-          </div>
-
-        </div>
-
-        <button mat-flat-button color="primary" type="button" (click)="addCrewMember()">
-          <mat-icon>person_add</mat-icon>
-          Adicionar Tripulante
-        </button>
-      </div>
-    </section>
-
-    <!-- ====================== CAPITAO ====================== -->
-    <section class="section">
-      <h2 class="section-title">Capitão</h2>
-
       <mat-form-field appearance="outline" class="full">
-        <mat-label>Capitão</mat-label>
-        <mat-select formControlName="captainName">
-          <mat-option value="" disabled>Selecione...</mat-option>
-          <mat-option *ngFor="let c of crew.controls" [value]="c.get('name')?.value">
-            {{ c.get('name')?.value }} — {{ c.get('citizenId')?.value }}
-          </mat-option>
-        </mat-select>
+        <mat-label>Capitão (Citizen ID)</mat-label>
+        <input matInput [value]="vvn?.captainId" disabled />
       </mat-form-field>
-    </section>
 
-    <!-- ====================== NAVIOS ====================== -->
-    <section class="section">
-      <h2 class="section-title">Navios</h2>
+      <div *ngFor="let c of vvn?.crewDto" class="item-block">
+        <mat-form-field appearance="outline" class="full">
+          <mat-label>Nome</mat-label>
+          <input matInput [value]="c.name" disabled />
+        </mat-form-field>
 
-      <div class="list-block">
-        <div *ngFor="let v of form.get('vesselsNames')?.value; let i = index" class="item-block row">
+        <mat-form-field appearance="outline" class="full">
+          <mat-label>Citizen ID</mat-label>
+          <input matInput [value]="c.citizenId" disabled />
+        </mat-form-field>
 
-          <mat-form-field appearance="outline" class="flex">
-            <mat-label>Navio</mat-label>
-            <mat-select [value]="v" (selectionChange)="updateVesselName(i, $event.value)">
-              <mat-option value="" disabled>Selecione...</mat-option>
-              <mat-option *ngFor="let vessel of vessels" [value]="vessel.name">
-                {{ vessel.name }} (IMO {{ vessel.imo }}) — {{ vessel.operatorName }}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
-
-          <button mat-icon-button color="warn" type="button" (click)="removeVesselAt(i)">
-            <mat-icon>delete</mat-icon>
-          </button>
-
-        </div>
-
-        <button mat-flat-button color="primary" type="button" (click)="addVesselBlank()">
-          <mat-icon>add</mat-icon> Adicionar Navio
-        </button>
+        <mat-form-field appearance="outline" class="full">
+          <mat-label>Nationality</mat-label>
+          <input matInput [value]="c.nationality" disabled />
+        </mat-form-field>
       </div>
     </section>
 
-    <!-- ====================== MANIFESTOS ====================== -->
+    <!-- NAVIOS (locked) -->
+    <!-- ============================
+     NAVIOS (READ-ONLY VERSION)
+=============================== -->
+<section class="section">
+  <h2 class="section-title">Navios</h2>
+
+  <div *ngIf="vvn?.vesselsDto?.length === 0">
+    <p>No vessels registered in this VVN.</p>
+  </div>
+
+  <div *ngFor="let vessel of vvn?.vesselsDto" class="vessel-block">
+
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Nome</mat-label>
+      <input matInput [value]="vessel.name" disabled />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>IMO</mat-label>
+      <input matInput [value]="vessel.imo" disabled />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Operator Name</mat-label>
+      <input matInput [value]="vessel.operatorName" disabled />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Vessel Type</mat-label>
+      <input matInput [value]="vessel.vesselTypeId" disabled />
+    </mat-form-field>
+
+    <mat-divider></mat-divider>
+  </div>
+</section>
+
+        <!-- SECURITY (locked) -->
+<section class="section">
+  <h2 class="section-title">Equipa de Segurança</h2>
+
+  <!-- Show message when no security members exist -->
+  <div *ngIf="vvn?.securityMembersIds?.length === 0">
+    <p>No security registered in this VVN.</p>
+  </div>
+
+  <!-- Show security members when they exist -->
+  <div *ngFor="let s of vvn?.securityMembersIds" class="item-block">
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Security ID</mat-label>
+      <input matInput [value]="s" disabled />
+    </mat-form-field>
+  </div>
+</section>
+
+    <!-- MANIFESTS (editable when in progress, containers editable too) -->
     <section class="section">
       <h2 class="section-title">Manifests de Carga</h2>
 
-      <div class="list-block" formArrayName="containers">
-        <div *ngFor="let m of containers.controls; let mi = index" [formGroupName]="mi" class="item-block">
+      <div *ngFor="let m of vvn?.containersInfo; let mi = index" class="manifest-block">
+        <!-- Manifest header -->
+        <mat-form-field appearance="outline" class="full">
+          <mat-label>Tipo</mat-label>
+          <mat-select [(ngModel)]="m.type"
+                      name="m-type-{{mi}}"
+                      [disabled]="vvn?.status !== 'in progress'">
+            <mat-option [value]="0">Unloading</mat-option>
+            <mat-option [value]="1">Loading</mat-option>
+          </mat-select>
+        </mat-form-field>
 
+        <mat-form-field appearance="outline" class="full">
+          <mat-label>Tempo de Processamento (min)</mat-label>
+          <input matInput type="number"
+                 [(ngModel)]="m.processingTime"
+                 name="m-ptime-{{mi}}"
+                 [disabled]="vvn?.status !== 'in progress'" />
+        </mat-form-field>
+
+        <p><b>Total Containers:</b> {{ m.totalContainers ?? m.containers?.length }}</p>
+
+        <!-- Containers list (full editable while in progress) -->
+        <div class="containers-list">
+          <div *ngFor="let c of m.containers; let ci = index" class="container-item">
+            <mat-form-field appearance="outline" class="full">
+              <mat-label>Container ID</mat-label>
+              <input matInput
+                     [(ngModel)]="m.containers[ci].containerId"
+                     name="m{{mi}}-cid-{{ci}}"
+                     [disabled]="vvn?.status !== 'in progress'"/>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full">
+              <mat-label>Contents</mat-label>
+              <input matInput
+                     [(ngModel)]="m.containers[ci].contents"
+                     name="m{{mi}}-contents-{{ci}}"
+                     [disabled]="vvn?.status !== 'in progress'"/>
+            </mat-form-field>
+
+            <div class="row">
+              <mat-form-field appearance="outline" class="third">
+                <mat-label>Bay</mat-label>
+                <input matInput type="number"
+                       [(ngModel)]="m.containers[ci].bay"
+                       name="m{{mi}}-bay-{{ci}}"
+                       [disabled]="vvn?.status !== 'in progress'"/>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="third">
+                <mat-label>Row</mat-label>
+                <input matInput type="number"
+                       [(ngModel)]="m.containers[ci].row"
+                       name="m{{mi}}-row-{{ci}}"
+                       [disabled]="vvn?.status !== 'in progress'"/>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="third">
+                <mat-label>Tier</mat-label>
+                <input matInput type="number"
+                       [(ngModel)]="m.containers[ci].tier"
+                       name="m{{mi}}-tier-{{ci}}"
+                       [disabled]="vvn?.status !== 'in progress'"/>
+              </mat-form-field>
+            </div>
+
+            <mat-form-field appearance="outline" class="full">
+              <mat-label>Cargo Type</mat-label>
+              <mat-select [(ngModel)]="m.containers[ci].cargoType"
+                          name="m{{mi}}-ctype-{{ci}}"
+                          [disabled]="vvn?.status !== 'in progress'">
+                <mat-option [value]="0">General</mat-option>
+                <mat-option [value]="1">Reefer</mat-option>
+                <mat-option [value]="2">Dangerous</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <div class="container-actions">
+              <button mat-stroked-button color="warn" type="button"
+                      (click)="removeContainerFromExisting(mi, ci)"
+                      [disabled]="vvn?.status !== 'in progress'">
+                <mat-icon>delete</mat-icon> Remove Container
+              </button>
+            </div>
+          </div>
+
+          <!-- actions for containers -->
+          <div class="manifest-actions">
+            <button mat-flat-button color="primary" type="button"
+                    (click)="addContainerToExisting(mi)"
+                    [disabled]="vvn?.status !== 'in progress'">
+              <mat-icon>add</mat-icon> Add Container
+            </button>
+
+            <button mat-flat-button color="accent" type="button"
+                    (click)="updateManifest(m.type, m)"
+                    [disabled]="saving || vvn?.status !== 'in progress'">
+              <mat-icon>save</mat-icon> Save Manifest
+            </button>
+          </div>
+        </div>
+
+        <!-- remove manifest -->
+        <div class="manifest-actions" style="margin-top:8px;">
+          <button mat-flat-button color="warn" type="button"
+                  (click)="removeManifest(m.type)"
+                  [disabled]="saving || vvn?.status !== 'in progress'">
+            <mat-icon>delete_forever</mat-icon> Remove Manifest
+          </button>
+        </div>
+      </div>
+
+      <!-- Add new manifest (same as create) -->
+      <mat-card class="manifest-add-card" *ngIf="vvn?.status === 'in progress'">
+        <h4>Add Manifest</h4>
+
+        <mat-form-field appearance="outline" class="full">
+          <mat-label>Tipo</mat-label>
+          <mat-select [(ngModel)]="newManifest.type" name="new-manifest-type">
+            <mat-option [value]="0">Unloading</mat-option>
+            <mat-option [value]="1">Loading</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full">
+          <mat-label>Processing Time (min)</mat-label>
+          <input matInput type="number"
+                 [(ngModel)]="newManifest.processingTime"
+                 name="new-manifest-ptime" />
+        </mat-form-field>
+
+        <div *ngFor="let nc of newManifest.containers; let nci = index" class="container-item">
           <mat-form-field appearance="outline" class="full">
-            <mat-label>Tipo</mat-label>
-            <mat-select formControlName="type">
-              <mat-option [value]="0">Unloading</mat-option>
-              <mat-option [value]="1">Loading</mat-option>
-            </mat-select>
+            <mat-label>Container ID</mat-label>
+            <input matInput [(ngModel)]="newManifest.containers[nci].containerId"
+                   name="new-cid-{{nci}}" />
           </mat-form-field>
 
           <mat-form-field appearance="outline" class="full">
-            <mat-label>Tempo de Processamento (min)</mat-label>
-            <input matInput type="number" formControlName="processingTime" />
+            <mat-label>Contents</mat-label>
+            <input matInput [(ngModel)]="newManifest.containers[nci].contents"
+                   name="new-contents-{{nci}}" />
           </mat-form-field>
 
-          <button mat-mini-button color="warn" type="button" (click)="removeContainer(mi)">
-            <mat-icon>delete_forever</mat-icon> Remover Manifest
+          <div class="row">
+            <mat-form-field appearance="outline" class="third">
+              <mat-label>Bay</mat-label>
+              <input matInput type="number"
+                     [(ngModel)]="newManifest.containers[nci].bay"
+                     name="new-bay-{{nci}}" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="third">
+              <mat-label>Row</mat-label>
+              <input matInput type="number"
+                     [(ngModel)]="newManifest.containers[nci].row"
+                     name="new-row-{{nci}}" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="third">
+              <mat-label>Tier</mat-label>
+              <input matInput type="number"
+                     [(ngModel)]="newManifest.containers[nci].tier"
+                     name="new-tier-{{nci}}" />
+            </mat-form-field>
+          </div>
+
+          <button mat-stroked-button color="warn" type="button"
+                  (click)="removeContainerFromNewManifest(nci)">
+            <mat-icon>delete</mat-icon> Remove Container
           </button>
         </div>
 
-        <button mat-flat-button color="primary" type="button" (click)="addContainer()">
-          <mat-icon>playlist_add</mat-icon>
-          Adicionar Manifest
-        </button>
-      </div>
-    </section>
-
-    <!-- ====================== SEGURANÇA ====================== -->
-    <section class="section">
-      <h2 class="section-title">Equipa de Segurança</h2>
-
-      <div class="list-block">
-        <div *ngFor="let s of form.get('securityMemberNames')?.value; let si = index" class="item-block row">
-
-          <mat-form-field appearance="outline" class="flex">
-            <mat-label>Membro</mat-label>
-            <mat-select [value]="s" (selectionChange)="updateSecurityMember(si, $event.value)">
-              <mat-option value="" disabled>Selecione...</mat-option>
-              <mat-option *ngFor="let p of persons" [value]="p.name">
-                {{ p.name }} — {{ p.citizenId }}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
-
-          <button mat-icon-button type="button" color="warn" (click)="removeSecurityMember(si)">
-            <mat-icon>delete</mat-icon>
+        <div class="manifest-actions">
+          <button mat-flat-button color="primary" type="button" (click)="addContainerToNewManifest()">
+            <mat-icon>add</mat-icon> Add Container
           </button>
 
+          <button mat-flat-button color="primary" type="button" (click)="addManifest()"
+                  [disabled]="saving">
+            <mat-icon>playlist_add</mat-icon> Add Manifest
+          </button>
         </div>
-
-        <button mat-flat-button color="primary" type="button" (click)="addSecurityMember()">
-          <mat-icon>security</mat-icon>
-          Adicionar Segurança
-        </button>
-      </div>
+      </mat-card>
     </section>
 
-    <!-- ====================== EXTRAS ====================== -->
-    <section class="section">
-      <h2 class="section-title">Extras</h2>
+    <!-- EXTRA -->
+    <!-- CARGAS PERIGOSAS & INSTRUÇÕES -->
+<section class="section">
+  <h2 class="section-title">Cargas Perigosas & Instruções</h2>
 
-      <mat-slide-toggle formControlName="dangerousCargo">
-        Carga Perigosa
-      </mat-slide-toggle>
+  <!-- Carga Perigosa Toggle -->
+  <mat-slide-toggle class="spaced-toggle"
+      [(ngModel)]="vvn!.dangerousCargo"
+      name="dangerousCargo"
+      (change)="toggleDangerousCargo()"
+      [disabled]="vvn?.status !== 'in progress'">
+    Carga Perigosa
+  </mat-slide-toggle>
 
-      <mat-form-field appearance="outline" class="full">
-        <mat-label>Instruções Especiais</mat-label>
-        <textarea matInput formControlName="specialInstructions" rows="3"></textarea>
-      </mat-form-field>
-    </section>
+  <!-- Special instructions -->
+  <mat-form-field appearance="outline" class="full">
+    <mat-label>Instruções Especiais</mat-label>
+    <textarea matInput
+              [(ngModel)]="vvn!.specialInstructions"
+              name="specialInstructions"
+              rows="3"
+              [disabled]="vvn?.status !== 'in progress'"></textarea>
+  </mat-form-field>
 
-    <!-- ====================== AÇÕES ====================== -->
+  <button mat-flat-button color="primary"
+          (click)="saveSpecialInstructions()"
+          [disabled]="saving || vvn?.status !== 'in progress'">
+    <mat-icon>save</mat-icon> Guardar Instruções
+  </button>
+</section>
+
+
+    <!-- ACTIONS -->
     <div class="actions">
-      <button mat-flat-button color="primary" type="submit" [disabled]="loading">
-        Guardar
+      <button mat-flat-button color="accent"
+              *ngIf="vvn?.status === 'in progress'"
+              (click)="submitForApproval()"
+              [disabled]="saving">
+        Submit for Approval
       </button>
 
-      <button mat-stroked-button type="button" (click)="cancel()">
-        Cancelar
-      </button>
-
-      <button mat-flat-button color="accent" type="button" (click)="submitAndSend()" [disabled]="loading">
-        Submeter para Aprovação
-      </button>
-
-      <mat-progress-spinner *ngIf="loading" diameter="32" mode="indeterminate"></mat-progress-spinner>
+      <button mat-stroked-button color="warn" routerLink="/vvn">Cancel</button>
     </div>
 
   </form>
+
+  <!-- loading spinner fallback -->
+  <mat-progress-spinner *ngIf="loading" diameter="40" mode="indeterminate"></mat-progress-spinner>
 </mat-card>

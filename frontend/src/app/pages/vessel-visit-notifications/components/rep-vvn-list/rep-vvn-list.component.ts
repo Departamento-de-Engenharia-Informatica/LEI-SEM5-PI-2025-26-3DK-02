@@ -21,13 +21,12 @@ import {
 
 import { DockService, DockDTO } from '../../../docks/services/dock.service';
 
-
 @Component({
   selector: 'app-vvn-list',
   standalone: true,
   imports: [CommonModule, MaterialModule],
-  templateUrl: './vvn-list.component.html',
-  styleUrls: ['./vvn-list.component.scss']
+  templateUrl: './rep-vvn-list.component.html',
+  styleUrls: ['./rep-vvn-list.component.scss']
 })
 export class VvnListComponent implements OnInit {
 
@@ -74,14 +73,12 @@ export class VvnListComponent implements OnInit {
         this.representatives.set(reps);
 
         const map: Record<string, string> = {};
-
         reps.forEach(r => {
           const key = r.id ?? r.citizenId ?? r.email;
           if (key) map[key] = r.email;
         });
 
         this.repMap.set(map);
-
         this.loadVvns();
       },
       error: (err) => {
@@ -127,7 +124,7 @@ export class VvnListComponent implements OnInit {
   }
 
   // ============================
-  // FILTER: Representatives that actually have VVNs
+  // FILTER: Representatives with VVNs
   // ============================
   representativesWithVvns = computed(() => {
     const reps = this.representatives();
@@ -170,7 +167,6 @@ export class VvnListComponent implements OnInit {
   // ============================
   // ACTIONS
   // ============================
-
   createVvn(): void {
     this.router.navigate(['/vvn/create']);
   }

@@ -1,0 +1,61 @@
+.page-container {
+  padding: 1.5rem;
+  margin-top: 100px;
+}
+
+.page-title {
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+}
+
+.filters {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+
+  mat-form-field {
+    width: 220px;
+  }
+}
+
+.table-wrapper {
+  width: 100%;
+  overflow: auto;
+}
+
+.loading-container {
+  display: flex;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.status-pill {
+  padding: 4px 12px;
+  border-radius: 20px;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* Normalized status classes */
+.status-pill.inprogress {
+  background-color: #3f51b5;
+}
+
+.status-pill.submitted {
+  background-color: #009688;
+}
+
+.status-pill.pending {
+  background-color: #ff9800;
+}
+
+.status-pill.approved {
+  background-color: #4caf50;
+}
+
+.status-pill.rejected {
+  background-color: #f44336;
+}

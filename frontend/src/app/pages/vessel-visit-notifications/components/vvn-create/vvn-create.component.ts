@@ -30,7 +30,7 @@ import {
   ShippingAgentRepresentativeDto
 } from '../../../shipping-agent/shipping-agent-representaive/shipping-agent-representative.service';
 import { DockService, DockDTO } from '../../../docks/services/dock.service';
-import { PersonInfoService, PersonInfoDto } from '../../../person-info.service';
+import { PersonInfoService, PersonInfoDto } from '../../services/person-info.service';
 
 @Component({
   selector: 'app-vvn-create',
@@ -68,7 +68,6 @@ export class VvnCreateComponent {
 
   vesselList: VesselDto[] = [];
   repList: ShippingAgentRepresentativeDto[] = [];
-  dockList: DockDTO[] = [];
   crewList: PersonInfoDto[] = [];
 
   form = this.fb.group({
@@ -103,7 +102,6 @@ export class VvnCreateComponent {
 
     this.loadVessels();
     this.loadRepresentatives();
-    this.loadDocks();
     this.loadCrew();
   }
 
@@ -111,13 +109,6 @@ export class VvnCreateComponent {
     this.personService.getAll().subscribe({
       next: (list) => (this.crewList = list),
       error: (err) => console.warn('Failed to load crew', err)
-    });
-  }
-
-  private loadDocks() {
-    this.dockService.getAll().subscribe({
-      next: (list) => (this.dockList = list),
-      error: (err) => console.warn('Failed to load docks', err)
     });
   }
 
@@ -135,20 +126,14 @@ export class VvnCreateComponent {
     });
   }
 
-  // ====================================================
-  // ISO 6346 validator (owner-code(4) + equipment-category + 6 digits + check digit)
-  // Format: AAAA U 123456 7  -> Regex: 4 letters, [U/J/Z/R], 6 digits, 1 digit
-  // Note: This checks format only and a simple check-digit pattern (presence), not the arithmetic check-digit algorithm.
-  // If you want full check-digit algorithm validation, I can add it.
-  // ====================================================
   iso6346Validator(control: AbstractControl): ValidationErrors | null {
     const raw = control.value;
     if (!raw) return null;
     const value = String(raw).toUpperCase().replace(/\s+/g, '');
     // 4 letters + equipment category (U/J/Z/R) + 6 digits + 1 digit
-    const regex = /^[A-Z]{4}[UJZR]\d{6}\d$/;
+    const regex = /^[A-Z]{4}\d{7}$/;
     if (!regex.test(value)) {
-      return { iso6346: 'Formato inválido (ISO 6346). Ex: ABCDU1234567 or ABCD U 123456 7' };
+      return { iso6346: 'Formato inválido (ISO 6346). Ex: ABCD1234567 or ABCD 123456 7' };
     }
     return null;
   }
@@ -200,16 +185,15 @@ export class VvnCreateComponent {
   // MANIFESTS & CONTAINERS
   // ====================================================
   addManifest() {
-    this.manifests.push(
-      this.fb.group({
-        type: [0, Validators.required],
-        processingTime: [0, Validators.required],
-        containers: this.fb.array([])
-      })
-    );
-    // add an initial container for convenience
-    this.addContainer(this.manifests.length - 1);
-  }
+  this.manifests.push(
+    this.fb.group({
+      type: [0, Validators.required],
+      processingTime: [1, [Validators.required, Validators.min(1)]],
+      containers: this.fb.array([])
+    })
+  );
+  this.addContainer(this.manifests.length - 1);
+}
 
   removeManifest(i: number) {
     this.manifests.removeAt(i);
@@ -220,18 +204,18 @@ export class VvnCreateComponent {
   }
 
   addContainer(manifestIndex: number) {
-    this.containersAt(manifestIndex).push(
-      this.fb.group({
-        containerId: ['', [Validators.required, this.iso6346Validator.bind(this)]],
-        // keep cargoType required if your business needs it; remove Validators.required if optional
-        cargoType: [0, Validators.required],
-        contents: [''],
-        bay: [0],
-        row: [0],
-        tier: [0]
-      })
-    );
-  }
+  this.containersAt(manifestIndex).push(
+    this.fb.group({
+      containerId: ['', [Validators.required, this.iso6346Validator.bind(this)]],
+      cargoType: [0, Validators.required],
+      contents: [''],
+      bay: [1, [Validators.required, Validators.min(1)]],
+      row: [1, [Validators.required, Validators.min(1)]],
+      tier: [1, [Validators.required, Validators.min(1)]]
+    })
+  );
+}
+
 
   removeContainer(manifestIndex: number, containerIndex: number) {
     this.containersAt(manifestIndex).removeAt(containerIndex);
@@ -252,29 +236,54 @@ export class VvnCreateComponent {
   // VALIDATIONS (Acceptance Criteria)
   // ====================================================
   validateManifests(): boolean {
-    // at least one manifest is required (loading or unloading)
-    if (this.manifests.length === 0) {
-      this.error = 'Pelo menos um manifest (loading/unloading) deve ser adicionado.';
+  // At least one manifest
+  if (this.manifests.length === 0) {
+    this.error = 'Pelo menos um manifest (loading/unloading) deve ser adicionado.';
+    return false;
+  }
+
+  for (let i = 0; i < this.manifests.length; i++) {
+    const manifest = this.manifests.at(i);
+    const containers = this.containersAt(i);
+
+    // Ensure manifest has containers
+    if (!containers || containers.length === 0) {
+      this.error = `Manifest #${i + 1} precisa de pelo menos 1 contentor.`;
       return false;
     }
-    // ensure each manifest has at least one container and containers are valid
-    for (let i = 0; i < this.manifests.length; i++) {
-      const containers = this.containersAt(i);
-      if (!containers || containers.length === 0) {
-        this.error = `Manifest #${i + 1} precisa de pelo menos 1 contentor.`;
+
+    // Validate processingTime > 0
+    const processingTime = manifest.get('processingTime');
+    if (processingTime?.hasError('min') || processingTime?.value <= 0) {
+      this.error = `O tempo de processamento do Manifest #${i + 1} deve ser maior que zero.`;
+      return false;
+    }
+
+    // Validate containers
+    for (let j = 0; j < containers.length; j++) {
+      const c = containers.at(j);
+
+      // ISO 6346 + required fields (your original)
+      if (c.invalid) {
+        this.error = `Contentor #${j + 1} do Manifest #${i + 1} inválido. Verifique o ID (ISO 6346) e campos obrigatórios.`;
         return false;
       }
-      // check each container control validity
-      for (let j = 0; j < containers.length; j++) {
-        const c = containers.at(j);
-        if (c.invalid) {
-          this.error = `Contentor #${j + 1} do Manifest #${i + 1} inválido. Verifique o ID do container (ISO 6346) e campos obrigatórios.`;
-          return false;
-        }
+
+      // Validate bay/row/tier > 0
+      if (
+        c.get('bay')?.hasError('min') || c.get('bay')?.value <= 0 ||
+        c.get('row')?.hasError('min') || c.get('row')?.value <= 0 ||
+        c.get('tier')?.hasError('min') || c.get('tier')?.value <= 0
+      ) {
+        this.error = `O contentor #${j + 1} do Manifest #${i + 1} contém valores inválidos (bay/row/tier devem ser maiores que zero).`;
+        return false;
       }
     }
-    return true;
   }
+
+  return true;
+}
+
 
   validateCrew(): boolean {
     this.error = null;
@@ -370,6 +379,7 @@ export class VvnCreateComponent {
 
     // validate manifests and nested containers
     if (!this.validateManifests()) return;
+    
 
     // check top-level form validity
     if (this.form.invalid) {

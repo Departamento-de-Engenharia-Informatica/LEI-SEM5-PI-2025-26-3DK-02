@@ -1,8 +1,15 @@
+export type CargoType =
+  | "General"
+  | "Reefer"
+  | "Electronics"
+  | "HAZMAT"
+  | "Oversized";
+
 export interface ContainerDto {
-  containerId: string;
-  cargoType: number;
-  contents: string;
-  bay: number;
-  row: number;
-  tier: number;
+  ContainerId: string;
+  CargoType: CargoType;
+  Contents: string;
+  Bay: number;
+  Row: number;
+  Tier: number;
 }

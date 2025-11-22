@@ -1,4 +1,5 @@
-// Clean & Minimal SCSS for VVN Create
+/* Clean & Improved SCSS for VVN Create */
+/* Keeps your original look but improves spacing, grouping and button layout */
 
 .vvn-card.friendly {
   padding: 24px;
@@ -6,12 +7,12 @@
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
   display: block;
   background: #fff;
-  margin-top: 100px;
+  margin-top: 40px; /* reduced so page looks tighter */
 }
 
 .section {
-  margin-bottom: 32px;
-  padding: 20px;
+  margin-bottom: 28px;
+  padding: 18px;
   background: #fafafa;
   border-radius: 12px;
   border: 1px solid #eee;
@@ -20,7 +21,7 @@
 .section-title {
   font-size: 18px;
   font-weight: 600;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
   color: #333;
 }
 
@@ -28,19 +29,22 @@
   width: 100%;
 }
 
+/* layout helpers */
 .row {
   display: flex;
   align-items: center;
   gap: 12px;
+  flex-wrap: wrap;
 }
 
 .flex {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 180px;
 }
 
 .item-block {
   background: #fff;
-  padding: 16px;
+  padding: 14px;
   border-radius: 10px;
   border: 1px solid #e0e0e0;
   margin-bottom: 12px;
@@ -52,11 +56,12 @@
   gap: 12px;
 }
 
+/* containers and nested items */
 .nested-list {
-  margin-left: 20px;
   display: flex;
   flex-direction: column;
   gap: 12px;
+  margin-top: 8px;
 }
 
 .nested-item {
@@ -66,28 +71,78 @@
   border: 1px solid #e5e5e5;
 }
 
-.third {
-  width: 33%;
+/* manifest actions wrapper for consistent spacing */
+.manifest-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 12px;
 }
 
+/* thirds for bay/row/tier */
+.third {
+  width: calc(33.333% - 8px);
+  min-width: 120px;
+}
+
+/* action buttons area */
 .actions {
-  margin-top: 24px;
+  margin-top: 22px;
   display: flex;
   gap: 12px;
   align-items: center;
 }
 
+/* button base styling */
 button[mat-flat-button],
 button[mat-stroked-button] {
-  padding: 8px 20px;
+  padding: 8px 18px;
   border-radius: 8px;
   font-weight: 500;
   font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
-mat-card-title {
-  margin-bottom: 12px;
-  font-size: 20px;
-  font-weight: 600;
-  color: #222;
+/* specific fixes for manifest buttons */
+.add-container-btn {
+  margin-top: 6px;
+  margin-bottom: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.remove-manifest-btn {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.remove-container-btn {
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* make form errors more visible */
+.mat-error.mt-2 {
+  margin-top: 12px;
+}
+
+/* small responsive tweaks */
+@media (max-width: 900px) {
+  .third {
+    width: 100%;
+  }
+  .row {
+    gap: 10px;
+  }
+  .vvn-card.friendly {
+    margin-top: 20px;
+    padding: 16px;
+  }
 }

@@ -1,0 +1,135 @@
+<div class="page-container">
+
+  <h2 class="page-title">Vessel Visit Notifications</h2>
+
+  <!-- Filters -->
+  <div class="filters">
+
+    <!-- Search -->
+    <mat-form-field appearance="outline">
+      <mat-label>Pesquisar</mat-label>
+      <input matInput placeholder="Vessel / Email / Status" [(ngModel)]="search">
+    </mat-form-field>
+
+    <!-- Status -->
+    <mat-form-field appearance="outline">
+      <mat-label>Status</mat-label>
+      <mat-select [(ngModel)]="statusFilter">
+        <mat-option value="all">Todos</mat-option>
+        <mat-option value="In Progress">In Progress</mat-option>
+        <mat-option value="Submitted">Submitted</mat-option>
+        <mat-option value="Pending">Pending</mat-option>
+        <mat-option value="Approved">Approved</mat-option>
+        <mat-option value="Rejected">Rejected</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <!-- Representative -->
+    <mat-form-field appearance="outline">
+      <mat-label>Representante</mat-label>
+      <mat-select [(ngModel)]="repFilter">
+        <mat-option value="all">Todos</mat-option>
+        <mat-option *ngFor="let rep of representativesWithVvns()" [value]="rep.email">
+          {{ rep.email }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
+  </div>
+
+  <!-- Table -->
+  <div class="table-wrapper" *ngIf="!loading(); else loadingTpl">
+
+    <table mat-table [dataSource]="filteredVvns()">
+
+      <!-- Vessel -->
+      <ng-container matColumnDef="vessel">
+        <th mat-header-cell *matHeaderCellDef>Vessel</th>
+        <td mat-cell *matCellDef="let vvn">
+          {{ vvn.vesselsDto?.[0]?.name || '—' }}
+        </td>
+      </ng-container>
+
+      <!-- ETA -->
+      <ng-container matColumnDef="eta">
+        <th mat-header-cell *matHeaderCellDef>ETA</th>
+        <td mat-cell *matCellDef="let vvn">
+          {{ vvn.eta | date:'short' }}
+        </td>
+      </ng-container>
+
+      <!-- ETD -->
+      <ng-container matColumnDef="etd">
+        <th mat-header-cell *matHeaderCellDef>ETD</th>
+        <td mat-cell *matCellDef="let vvn">
+          {{ vvn.etd | date:'short' }}
+        </td>
+      </ng-container>
+
+      <!-- Representative -->
+      <ng-container matColumnDef="representative">
+        <th mat-header-cell *matHeaderCellDef>Representante</th>
+        <td mat-cell *matCellDef="let vvn">
+          {{ getRepEmail(vvn.shippingAgentRepresentativeId) }}
+        </td>
+      </ng-container>
+
+      <!-- Status -->
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let vvn">
+          <span class="status-pill" 
+                [ngClass]="normalize(vvn.status)">
+            {{ vvn.status }}
+          </span>
+        </td>
+      </ng-container>
+
+      <!-- Dock -->
+      <ng-container matColumnDef="dock">
+        <th mat-header-cell *matHeaderCellDef>Dock</th>
+        <td mat-cell *matCellDef="let vvn">
+          {{ getDockName(vvn.assignedDock) || '—' }}
+        </td>
+      </ng-container>
+
+      <!-- Actions -->
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Ações</th>
+        <td mat-cell *matCellDef="let vvn">
+
+          <!-- APPROVE only for Pending -->
+          <button
+            mat-icon-button
+            color="primary"
+            *ngIf="normalize(vvn.status) === 'pending'"
+            (click)="approve(vvn)">
+            <mat-icon>check_circle</mat-icon>
+          </button>
+
+          <!-- REJECT only for In Progress -->
+          <button
+            mat-icon-button
+            color="warn"
+            *ngIf="normalize(vvn.status) === 'inprogress'"
+            (click)="reject(vvn)">
+            <mat-icon>cancel</mat-icon>
+          </button>
+
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+    </table>
+
+  </div>
+
+  <ng-template #loadingTpl>
+    <div class="loading-container">
+      <mat-spinner></mat-spinner>
+    </div>
+  </ng-template>
+
+</div>
