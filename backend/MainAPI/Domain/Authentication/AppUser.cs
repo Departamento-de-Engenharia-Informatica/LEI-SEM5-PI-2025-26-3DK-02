@@ -5,12 +5,12 @@ namespace DDDSample1.Domain.Authentication
 {
     public class AppUser : Entity<AppUserId>, IAggregateRoot
     {
-        public string Name { get; private set; }
-        public string Foto { get; private set; }
+        public string? Name { get; private set; }
+        public string? Foto { get; private set; }
         public Roles Role { get; set; }
         public string? RefreshToken { get; set; }
         public DateTime? RefreshTokenExpiry { get; set; }
-		public string status { get; set; }
+		public string? status { get; set; }
 
         public string? ActivationTokenHash { get; private set; }
         public DateTime? ActivationExpiry { get; private set; }

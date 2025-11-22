@@ -5,10 +5,11 @@ import { routes } from './app.routes';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 
 // HTTP + ngx-translate
-import {HttpClientModule, provideHttpClient, withFetch} from '@angular/common/http';
+import {HttpClientModule, provideHttpClient, withFetch, withInterceptors} from '@angular/common/http';
 import { TranslateModule } from '@ngx-translate/core';
 import { translateHttpLoaderProviders } from './i18n';
 import { OAuthModule } from 'angular-oauth2-oidc';
+import { authHeaderInterceptor } from './interceptors/auth-header.interceptor';
 
 
 export const appConfig: ApplicationConfig = {
@@ -16,7 +17,10 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideZonelessChangeDetection(),
     provideRouter(routes),
-    provideHttpClient(withFetch()),
+    provideHttpClient(
+      withFetch(),
+      withInterceptors([authHeaderInterceptor])
+    ),
     provideClientHydration(withEventReplay()),
     // Importa o HttpClientModule e o TranslateModule (forRoot) para browser + server
     importProvidersFrom(

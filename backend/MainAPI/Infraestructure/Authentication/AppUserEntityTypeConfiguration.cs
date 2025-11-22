@@ -15,6 +15,13 @@ namespace DDDSample1.Infrastructure.Authentication
                     id => id.AsString(),          // Para o banco (string email)
                     value => new AppUserId(value) // Para a aplicação
                 );
+
+            // Configure nullable properties to handle NULL values from database
+            builder.Property(p => p.Name).IsRequired(false);
+            builder.Property(p => p.Foto).IsRequired(false);
+            builder.Property(p => p.RefreshToken).IsRequired(false);
+            builder.Property(p => p.status).IsRequired(false);
+            builder.Property(p => p.ActivationTokenHash).IsRequired(false);
         }
     }
 }

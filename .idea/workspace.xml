@@ -6,6 +6,15 @@
   <component name="ChangeListManager">
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/IartiAPI/IartiApi.csproj" beforeDir="false" afterPath="$PROJECT_DIR$/backend/IartiAPI/IartiApi.csproj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/IartiAPI/Program.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/IartiAPI/Program.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Controllers/ControlPanelController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Controllers/ControlPanelController.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/DDDNetCore.csproj" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/DDDNetCore.csproj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/AppUser.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/AppUser.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Infraestructure/Authentication/AppUserEntityTypeConfiguration.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Infraestructure/Authentication/AppUserEntityTypeConfiguration.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Infraestructure/ShippingAgents/ShippingAgentEntityTypeConfiguration.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Infraestructure/ShippingAgents/ShippingAgentEntityTypeConfiguration.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Program.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Program.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Startup.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Startup.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -109,6 +118,7 @@
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
     "Cypress.all tests in user.cy.ts (1).executor": "Run",
+    "Cypress.all tests in user.cy.ts (3).executor": "Run",
     "Cypress.all tests in user.cy.ts.executor": "Run",
     "DefaultHtmlFileTemplate": "HTML File",
     "DefaultPlantUmlFileTemplate": "UML Sequence",
