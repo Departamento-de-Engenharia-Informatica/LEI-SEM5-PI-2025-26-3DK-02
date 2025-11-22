@@ -13,34 +13,34 @@ jobs:
     runs-on: ubuntu-latest
     
     steps:
-      # 1. Obter código
+      # 1. Checkout
       - name: Checkout do Código
         uses: actions/checkout@v4
 
-      # 2. Instalar ambiente .NET
+      # 2. Ambiente .NET
       - name: Configurar Ambiente .NET Core
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
 
-      # 3. Restore explícito
+      # 3. Restaurar dependências
       - name: Restaurar dependências
         run: dotnet restore backend/MainAPI/DDDNetCore.csproj
 
-      # 4. Build explícito
+      # 4. Build
       - name: Compilar Backend
         run: dotnet build backend/MainAPI/DDDNetCore.csproj -c Release --no-restore
 
-      # 5. Publish (limpo, sem projetos de teste)
+      # 5. Publish limpo (sem testes)
       - name: Publicar Backend
-        run: dotnet publish backend/MainAPI/DDDNetCore.csproj -c Release -o publish_output --no-restore
+        run: dotnet publish backend/MainAPI/DDDNetCore.csproj -c Release --no-restore -o publish_output
 
       # 6. Criar nome da release
       - name: Criar Nome da Release
         id: vars
         run: echo "RELEASE_NAME=release-$(date +'%Y%m%d-%H%M%S')" >> $GITHUB_OUTPUT
 
-      # 7. SCP — enviar ficheiros diretamente (sem subpastas)
+      # 7. Enviar release para a VM
       - name: Enviar Ficheiros para a VM (SCP)
         uses: appleboy/scp-action@v0.1.7
         with:
@@ -52,7 +52,7 @@ jobs:
           target: "/root/mainapi/releases/${{ steps.vars.outputs.RELEASE_NAME }}/"
           strip_components: 1
 
-      # 8. Ativar release + restart + healthcheck
+      # 8. Ativar release, restart e healthcheck
       - name: Ativar Release e Validar Serviço (SSH)
         uses: appleboy/ssh-action@v1.0.3
         with:
@@ -64,28 +64,27 @@ jobs:
             DEPLOY_DIR="/root/mainapi/releases/${{ steps.vars.outputs.RELEASE_NAME }}"
             CURRENT_LINK="/root/mainapi/current"
 
-            echo "[+] Atualizando symlink para nova release"
+            echo "[+] Atualizando symlink"
             ln -sfn $DEPLOY_DIR $CURRENT_LINK
             
-            echo "[+] Reiniciando serviço mainapi"
+            echo "[+] Reiniciando serviço"
             systemctl restart mainapi
 
-            echo "[+] A aguardar arranque..."
+            echo "[+] Aguardando aplicação"
             sleep 10
 
-            echo "[+] Testando /health"
+            echo "[+] Testando ambiente..."
             TEST_RESULT=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:5000/health)
 
             if [ "$TEST_RESULT" -eq 200 ]; then
-                echo "[✓] O serviço respondeu corretamente (HTTP 200)."
+                echo "[✓] Serviço OK (HTTP 200)"
             else
-                echo "[✗] Validação falhou (HTTP $TEST_RESULT)."
-                echo "[!] Log do serviço:"
+                echo "[✗] Serviço falhou (HTTP $TEST_RESULT)"
                 systemctl status mainapi
                 exit 1
             fi
 
-      # 9. Guardar artefactos da release
+      # 9. Guardar artefactos
       - name: Arquivar Build da Release
         uses: actions/upload-artifact@v4
         with:
