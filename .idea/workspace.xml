@@ -5,9 +5,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/Level2/Logical_View/Logical_diagram.puml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/Level2/Logical_View/Logical_diagram.puml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/Level2/physical_view/Physical_diagram.puml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/Level2/physical_view/Physical_diagram.puml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Domain_Model.puml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/docs/Domain_Model.puml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -47,7 +45,7 @@
     <setting file="file://$PROJECT_DIR$/backend/IartiAPI/Program.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/IartiAPI/Startup.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/AuthController.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/ControlPanelController.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/ControlPanelController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/DockController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/PhysicalResourceController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/UserController.cs" root0="FORCE_HIGHLIGHTING" />
@@ -500,7 +498,15 @@
       <option name="project" value="LOCAL" />
       <updated>1763770655002</updated>
     </task>
-    <option name="localTasksCounter" value="32" />
+    <task id="LOCAL-00032" summary="logical and physical diagrams">
+      <option name="closed" value="true" />
+      <created>1763771637798</created>
+      <option name="number" value="00032" />
+      <option name="presentableId" value="LOCAL-00032" />
+      <option name="project" value="LOCAL" />
+      <updated>1763771637798</updated>
+    </task>
+    <option name="localTasksCounter" value="33" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -557,7 +563,6 @@
   </component>
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
-    <MESSAGE value="domain model first update" />
     <MESSAGE value="iarti some updates" />
     <MESSAGE value="Domain model second update nor finished" />
     <MESSAGE value="Domain model clean and updated" />
@@ -582,7 +587,8 @@
     <MESSAGE value="some documentation" />
     <MESSAGE value="some more documentation" />
     <MESSAGE value="global documentation updated" />
-    <option name="LAST_COMMIT_MESSAGE" value="global documentation updated" />
+    <MESSAGE value="logical and physical diagrams" />
+    <option name="LAST_COMMIT_MESSAGE" value="logical and physical diagrams" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

@@ -71,6 +71,16 @@ package DomainModel {
       INACTIVE
       UNDERMAINTENANCE
     }
+    
+    class Cranes {
+      +maxLoadCapacity
+      +operationalStatus
+    }
+    
+    class CraneTypes {
+      +typeName
+      +description
+    }
   }
 
   package "Aggregate: Containers" {
@@ -236,6 +246,11 @@ package DomainModel {
 
   ' Crew
   Crew "1" -- "1..*" Person : consists of >
+  
+  ' Cranes
+  Cranes "1" -- "1" CraneTypes : is of type >
+  Cranes "1" -- "1" ResourcesStatus : has status >
+  Cranes "1" -- "1..*" Vessels : services >
 }
 
 @enduml
