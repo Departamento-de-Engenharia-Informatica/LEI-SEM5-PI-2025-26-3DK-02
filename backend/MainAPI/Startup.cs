@@ -73,7 +73,8 @@ namespace DDDSample1
             }
             
             ConfigureMyServices(services);
-
+            
+            services.AddHealthChecks();
 
             services.AddControllers().AddNewtonsoftJson();
             // Swagger (.NET 5)
@@ -119,9 +120,6 @@ namespace DDDSample1
                 app.UseHsts();
             }
 
-            app.UseHttpsRedirection();
-
- 
             app.UseRouting();
             
             app.UseCors();
@@ -171,10 +169,8 @@ namespace DDDSample1
             services.AddTransient<ShippingAgentRepresentativeService>();
 
             services.AddTransient<ICargoManifestRepository, CargoManifestRepository>();
-            services.AddTransient<CargoManifest>();
 
             services.AddTransient<IContainerRepository, ContainerRepository>();
-            services.AddTransient<Container>();
 
             services.AddTransient<IPersonInfoRepository, PersonInfoRepository>();
             services.AddTransient<PersonInfoService>();
@@ -186,7 +182,6 @@ namespace DDDSample1
             services.AddTransient<PhysicalResourceService>();
             
             services.AddTransient<IVesselVisitDecisionLogRepository, VesselVisitDecisionLogRepository>();
-            services.AddTransient<VesselVisitDecisionLog>();
 
             services.AddTransient<IShippingAgentRepository, ShippingAgentRepository>();
             services.AddTransient<ShippingAgentService>();

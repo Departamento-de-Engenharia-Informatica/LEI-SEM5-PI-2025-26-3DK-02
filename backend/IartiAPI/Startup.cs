@@ -57,6 +57,13 @@ namespace IartiAPI
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();
+
+                // Health check endpoint (para o pipeline)
+                endpoints.MapGet("/health", async context =>
+                {
+                    context.Response.StatusCode = 200;
+                    await context.Response.WriteAsync("Healthy");
+                });
             });
         }
 

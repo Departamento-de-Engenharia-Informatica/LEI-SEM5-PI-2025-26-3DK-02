@@ -5,13 +5,15 @@ import { Observable } from 'rxjs';
 import {
   VesselVisitNotificationDto,
   CreatingVesselVisitNotificationDTO,
-  CargoManifestDto
 } from '../models/vvn.dto';
+import { CargoManifestDto } from '../models/cargo-manifest.dto';
+import {environment} from '../../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class VvnService {
 
-  private base = 'http://localhost:5000/api/VesselVisitNotifications';
+  // No environment.ts needed
+  private base= environment.apiUrl + '/api/VesselVisitNotifications';
 
   constructor(private http: HttpClient) {}
 

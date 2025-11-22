@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import {environment} from '../../../../environments/environment';
 
 export interface PhysicalResourceDto {
   id: string;
@@ -35,7 +36,7 @@ export interface UpdatingPhysicalResourceDto {
 
 @Injectable({ providedIn: 'root' })
 export class PhysicalResourceService {
-  private baseUrl = 'http://localhost:5001/api/PhysicalResource';
+  private baseUrl = environment.apiUrl + 'api/PhysicalResource';
 
   constructor(private http: HttpClient) {}
 

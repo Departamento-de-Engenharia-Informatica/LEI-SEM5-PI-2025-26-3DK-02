@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import {environment} from '../../../../environments/environment';
 
 export interface StorageAreaDockRelationDto {
   dockId: string;
@@ -43,7 +44,7 @@ export interface UpdatingStorageAreaDTO {
 
 @Injectable({ providedIn: 'root' })
 export class StorageAreaService {
-  private baseUrl = 'http://localhost:5000/api/StorageArea';
+  private baseUrl = environment.apiUrl + 'api/StorageArea';
 
   constructor(private http: HttpClient) {}
 

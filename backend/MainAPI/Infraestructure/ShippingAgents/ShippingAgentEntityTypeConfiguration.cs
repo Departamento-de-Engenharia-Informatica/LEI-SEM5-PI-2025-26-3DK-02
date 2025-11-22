@@ -24,9 +24,12 @@ namespace DDDSample1.Infrastructure.ShippingAgents
             builder.Property(b => b.TaxNumber).IsRequired();
 
             builder
-                .HasMany(typeof(ShippingAgentRepresentative), "_representatives")
+                .HasMany(b => b.Representatives)
                 .WithOne()
                 .HasForeignKey("ShippingAgentId");
+
+            builder.Navigation(b => b.Representatives)
+                .UsePropertyAccessMode(PropertyAccessMode.Field);
 
             builder.Property<bool>("_active").HasColumnName("Active");
         }

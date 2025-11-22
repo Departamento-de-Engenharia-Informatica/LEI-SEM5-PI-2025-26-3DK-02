@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import {environment} from '../../../../environments/environment';
 
 export interface DockDTO {
   id: string;
@@ -26,8 +27,8 @@ export interface CreatingDockDTO {
 
 @Injectable({ providedIn: 'root' })
 export class DockService {
-  // ✅ Use HTTP instead of HTTPS to avoid the self-signed certificate issue
-  private baseUrl = 'http://localhost:5000/api/Dock';
+  //  Use HTTP instead of HTTPS to avoid the self-signed certificate issue
+  private baseUrl = environment.apiUrl + '/api/Dock';
 
   constructor(private http: HttpClient) {}
 
@@ -62,7 +63,7 @@ export class DockService {
       { headers: { 'Content-Type': 'application/json' } }
     );
   }
-  
+
   updateLocation(id: string, location: string): Observable<DockDTO> {
     return this.http.patch<DockDTO>(
       `${this.baseUrl}/${id}/Location`,

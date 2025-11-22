@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 // ----------------------------
 // DTO INTERFACES
@@ -32,7 +33,7 @@ export interface UpdatePersonInfoDto {
 })
 export class PersonInfoService {
 
-  private baseUrl = 'http://localhost:5001/api/PersonInfo';
+  private baseUrl = environment.apiUrl + '/api/PersonalInfo';
 
   constructor(private http: HttpClient) {}
 

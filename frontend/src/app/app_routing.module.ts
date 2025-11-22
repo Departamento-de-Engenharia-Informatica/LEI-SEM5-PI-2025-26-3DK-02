@@ -36,7 +36,7 @@ const routes: Routes = [
     path: 'vessel-visit-notifications',
     canActivate: [RoleGuard],
     data: { roles: ['ShippingAgentRepresentative','PortAuthorityOfficer'] },
-    loadChildren: () => import('./pages/vessel-visit-notifications/vessel-visit-notification.routes')
+    loadChildren: () => import('./pages/vessel-visit-notifications/vvn.routes')
       .then(m => m.VESSEL_VISIT_NOTIFICATION_ROUTES)
   },
 

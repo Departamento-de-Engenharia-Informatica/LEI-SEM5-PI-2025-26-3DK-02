@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import {environment} from '../../../../environments/environment';
 
 export interface ShippingAgentRepresentativeDto {
   id?: string;
@@ -22,7 +23,7 @@ export interface CreatingShippingAgentRepresentativeDto {
 
 @Injectable({ providedIn: 'root' })
 export class ShippingAgentRepresentativeService {
-  private baseUrl = 'http://localhost:5001/api/ShippingAgentRepresentative';
+  private baseUrl = environment.apiUrl + '/api/ShippingAgentRepresentative';
 
   constructor(private http: HttpClient) {}
 

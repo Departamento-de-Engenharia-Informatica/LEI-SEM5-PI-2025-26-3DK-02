@@ -1,10 +1,11 @@
 import { HttpClient } from "@angular/common/http";
 import { Injectable } from "@angular/core";
+import {environment} from '../../environments/environment';
 
 @Injectable({ providedIn: "root" })
 export class Port3DApiService {
 
-  private baseUrl = "http://localhost:5001/api/port3d";
+private baseUrl= environment.apiUrl + '/api/port3d';
 
   constructor(private http: HttpClient) {}
 

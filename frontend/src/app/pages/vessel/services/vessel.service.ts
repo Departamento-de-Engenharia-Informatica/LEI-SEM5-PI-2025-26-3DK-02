@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import {environment} from '../../../../environments/environment';
 
 export interface VesselDto {
   id: string;
@@ -19,7 +20,7 @@ export interface CreatingVesselDto {
 
 @Injectable({ providedIn: 'root' })
 export class VesselService {
-  private baseUrl = 'http://localhost:5001/api/vessels';
+  private baseUrl = environment.apiUrl + '/api/vessels';
 
   constructor(private http: HttpClient) {}
 
