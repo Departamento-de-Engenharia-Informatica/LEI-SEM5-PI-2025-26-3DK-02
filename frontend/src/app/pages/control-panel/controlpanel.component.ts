@@ -64,28 +64,41 @@ export class ControlPanelComponent implements OnInit {
 
   private readonly LOAD_TIMEOUT = 10000; // 10 segundos
 
-  fixedFeatures = [
-    {
-      name: 'Gestão de Docks',
-      description: 'Gerir docks e suas configurações',
-      route: '/docks'
-    },
-    {
-      name: 'Gestão de Embarcações',
-      description: 'Gerir embarcações e tipos',
-      route: '/vessels'
-    },
-    {
-      name: 'Áreas de Armazenamento',
-      description: 'Gerir áreas de armazenamento',
-      route: '/storage-areas'
-    },
-    {
-      name: 'Recursos Físicos',
-      description: 'Gerir recursos físicos',
-      route: '/physical-resources'
-    }
-  ];
+  // Menus organizados por role - apenas os que realmente existem
+  private readonly roleMenus = {
+    'Admin': [
+      { name: 'Gestão de Utilizadores', description: 'Criar, ativar e gerir utilizadores', route: '/users', icon: '👥' },
+      { name: 'Gestão de Docks', description: 'Gerir docks do porto', route: '/docks', icon: '⚓' },
+      { name: 'Embarcações', description: 'Gerir embarcações e tipos', route: '/vessels', icon: '🚢' },
+      { name: 'Áreas de Armazenamento', description: 'Gerir áreas de armazenamento', route: '/storage-areas', icon: '📦' },
+      { name: 'Agentes de Shipping', description: 'Gerir organizações e representantes', route: '/shipping-agents', icon: '🏢' },
+      { name: 'Recursos Físicos', description: 'Gerir recursos físicos', route: '/physical-resources', icon: '🏗️' },
+      { name: 'Notificações de Visitas', description: 'Rever e aprovar notificações', route: '/vessel-visit-notifications', icon: '📋' },
+      { name: 'Porto 3D', description: 'Visualização 3D do porto', route: '/port-3d', icon: '🌐' }
+    ],
+    'PortOfficer': [
+      { name: 'Embarcações', description: 'Criar, atualizar e listar embarcações', route: '/vessels', icon: '🚢' },
+      { name: 'Tipos de Embarcação', description: 'Gerir tipos de embarcação', route: '/vessel-types', icon: '⛴️' },
+      { name: 'Gestão de Docks', description: 'Criar, atualizar e listar docks', route: '/docks', icon: '⚓' },
+      { name: 'Áreas de Armazenamento', description: 'Gerir áreas de armazenamento', route: '/storage-areas', icon: '📦' },
+      { name: 'Agentes de Shipping', description: 'Gerir organizações e representantes', route: '/shipping-agents', icon: '🏢' },
+      { name: 'Notificações de Visitas', description: 'Rever, aprovar e rejeitar notificações', route: '/vessel-visit-notifications', icon: '📋' },
+      { name: 'Porto 3D', description: 'Visualização 3D do porto', route: '/port-3d', icon: '🌐' }
+    ],
+    'ShippingRepresentative': [
+      { name: 'Minhas Notificações', description: 'Criar e gerir as minhas notificações', route: '/my-notifications', icon: '📝' },
+      { name: 'Notificações da Organização', description: 'Ver notificações de outros representantes', route: '/organization-notifications', icon: '🏢' }
+    ],
+    'LogisticsOperator': [
+      { name: 'Membros da Equipa', description: 'Criar, atualizar e gerir staff', route: '/staff-members', icon: '👷' },
+      { name: 'Recursos Físicos', description: 'Gerir recursos físicos e equipamentos', route: '/physical-resources', icon: '🏗️' },
+      { name: 'Qualificações', description: 'Gerir qualificações do pessoal', route: '/qualifications', icon: '🎓' },
+      { name: 'Agendamento', description: 'Gerar e comparar horários', route: '/scheduling', icon: '📅' },
+      { name: 'Operações 3D', description: 'Visualização 3D de operações', route: '/operations-3d', icon: '🌐' }
+    ]
+  };
+
+  fixedFeatures = [];
 
   constructor(
     private http: HttpClient,
@@ -106,7 +119,22 @@ export class ControlPanelComponent implements OnInit {
 
   ngOnInit() {
     this.loadUserInfo();
-    this.loadRoleFeatures();
+    this.loadRoleBasedFeatures();
+  }
+
+  loadRoleBasedFeatures() {
+    // Carrega features baseadas no role atual
+    // role$ é um Observable<string | null>, então precisamos nos inscrever nele
+    this.authService.role$.subscribe(role => {
+      const currentRole = role || localStorage.getItem('role') || 'Unknown';
+      this.currentRole = currentRole;
+      
+      // Obtém os menus para o role atual
+      const menus = this.roleMenus[currentRole as keyof typeof this.roleMenus] || [];
+      this.roleFeatures = menus;
+      
+      console.log(`Features carregadas para role ${currentRole}:`, menus);
+    });
   }
 
   loadUserInfo() {
@@ -139,32 +167,35 @@ export class ControlPanelComponent implements OnInit {
   }
 
   loadRoleFeatures() {
-    this.isLoadingRoleFeatures = true;
+    // Fallback para compatibilidade - usa o novo método
+    this.loadRoleBasedFeatures();
+  }
 
-    console.log('Iniciando carregamento das role features...');
+  private getFallbackFeatures(): RoleFeaturesResponse {
+    const role = this.currentRole || localStorage.getItem('role') || 'PortOfficer';
+    const features = this.roleMenus[role as keyof typeof this.roleMenus] || [];
 
-    this.http.get<RoleFeaturesResponse>('/api/controlpanel/role-features')
-      .pipe(
-        timeout(this.LOAD_TIMEOUT),
-        catchError(error => {
-          console.error('Erro no carregamento das features:', error);
-          return of(this.getFallbackFeatures());
-        })
-      )
-      .subscribe({
-        next: (data) => {
-          console.log('Role features carregadas com sucesso:', data);
-          this.roleFeatures = data.features;
-          this.isLoadingRoleFeatures = false;
-          this.cdr.detectChanges(); // Força detecção de mudanças
-        },
-        error: (err) => {
-          console.error('Erro final no carregamento das features:', err);
-          this.roleFeatures = this.getFallbackFeatures().features;
-          this.isLoadingRoleFeatures = false;
-          this.cdr.detectChanges();
-        }
-      });
+    return {
+      role: role,
+      features: features
+    };
+  }
+
+  // Método auxiliar para verificar se é admin
+  get isAdmin(): boolean {
+    return this.currentRole === 'Admin';
+  }
+
+  // Método para verificar se os dados principais foram carregados
+  get isUserDataLoaded(): boolean {
+    return !!this.userInfo && !!this.currentRole;
+  }
+
+  // Método para recarregar os dados
+  reloadData() {
+    console.log('Recarregando dados...');
+    this.loadUserInfo();
+    this.loadRoleBasedFeatures();
   }
 
   private getFallbackUserInfo() {
@@ -192,44 +223,6 @@ export class ControlPanelComponent implements OnInit {
     this.currentRole = this.userInfo.role;
 
     this.cdr.detectChanges();
-  }
-
-  private getFallbackFeatures(): RoleFeaturesResponse {
-    console.log('Usando fallback para features');
-    const fallbackFeatures: RoleFeature[] = [
-      {
-        name: 'Gestão de Contentores',
-        description: 'Gerir contentores e suas operações',
-        route: '/containers'
-      },
-      {
-        name: 'Relatórios',
-        description: 'Visualizar relatórios e estatísticas',
-        route: '/reports'
-      }
-    ];
-
-    return {
-      role: this.currentRole || 'PortOfficer',
-      features: fallbackFeatures
-    };
-  }
-
-  // Método auxiliar para verificar se é admin
-  get isAdmin(): boolean {
-    return this.currentRole === 'Admin';
-  }
-
-  // Método para verificar se os dados principais foram carregados
-  get isUserDataLoaded(): boolean {
-    return !!this.userInfo && !!this.currentRole;
-  }
-
-  // Método para recarregar os dados
-  reloadData() {
-    console.log('Recarregando dados...');
-    this.loadUserInfo();
-    this.loadRoleFeatures();
   }
 
   togglePort3D() {

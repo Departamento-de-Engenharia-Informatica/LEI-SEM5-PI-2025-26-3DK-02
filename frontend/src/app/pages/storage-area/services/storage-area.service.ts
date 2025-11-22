@@ -44,7 +44,7 @@ export interface UpdatingStorageAreaDTO {
 
 @Injectable({ providedIn: 'root' })
 export class StorageAreaService {
-  private baseUrl = environment.apiUrl + 'api/StorageArea';
+  private baseUrl = environment.apiUrl + '/api/StorageArea';
 
   constructor(private http: HttpClient) {}
 
