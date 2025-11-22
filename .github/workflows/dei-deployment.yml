@@ -18,7 +18,7 @@ jobs:
         uses: actions/checkout@v4
 
       # 2. Ambiente .NET
-      - name: Configurar Ambiente .NET Core
+      - name: Configurar Ambiente .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
@@ -31,16 +31,27 @@ jobs:
       - name: Compilar Backend
         run: dotnet build backend/MainAPI/DDDNetCore.csproj -c Release --no-restore
 
-      # 5. Publish limpo (sem testes)
+      # 5. Executar Testes
+      - name: Executar Testes
+        run: dotnet test backend/tests --logger trx --results-directory ./test_results
+
+      # 6. Guardar resultados dos testes
+      - name: Guardar Resultados dos Testes
+        uses: actions/upload-artifact@v4
+        with:
+          name: TestResults
+          path: ./test_results
+
+      # 7. Publish (sem testes)
       - name: Publicar Backend
         run: dotnet publish backend/MainAPI/DDDNetCore.csproj -c Release --no-restore -o publish_output
 
-      # 6. Criar nome da release
+      # 8. Criar nome da release formatado
       - name: Criar Nome da Release
         id: vars
-        run: echo "RELEASE_NAME=$(date +'%d-%m-%Y--%Hh%Mm%Ss')" >> $GITHUB_OUTPUT   
-    
-    # 7. Enviar release para a VM
+        run: echo "RELEASE_NAME=$(date +'%d-%m-%Y--%Hh%Mm%Ss')" >> $GITHUB_OUTPUT
+
+      # 9. Enviar ficheiros para a VM
       - name: Enviar Ficheiros para a VM (SCP)
         uses: appleboy/scp-action@v0.1.7
         with:
@@ -52,7 +63,7 @@ jobs:
           target: "/root/mainapi/releases/${{ steps.vars.outputs.RELEASE_NAME }}/"
           strip_components: 1
 
-      # 8. Ativar release, restart e healthcheck
+      # 10. Ativar release, reiniciar serviço e validar healthcheck
       - name: Ativar Release e Validar Serviço (SSH)
         uses: appleboy/ssh-action@v1.0.3
         with:
@@ -70,10 +81,10 @@ jobs:
             echo "Reiniciando serviço"
             systemctl restart mainapi
 
-            echo "Aguardando aplicação"
+            echo "A aguardar arranque..."
             sleep 10
 
-            echo "Testando ambiente..."
+            echo "Testando endpoint /health..."
             TEST_RESULT=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:5000/health)
 
             if [ "$TEST_RESULT" -eq 200 ]; then
@@ -84,9 +95,9 @@ jobs:
                 exit 1
             fi
 
-      # 9. Guardar artefactos
+      # 11. Arquivar build para traceabilidade
       - name: Arquivar Build da Release
         uses: actions/upload-artifact@v4
         with:
           name: MainApi-Release-${{ steps.vars.outputs.RELEASE_NAME }}
-          path: ./publish_output/
+          path: ./publish_output
