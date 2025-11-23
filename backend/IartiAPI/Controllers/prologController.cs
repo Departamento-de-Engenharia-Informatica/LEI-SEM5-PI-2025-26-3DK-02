@@ -110,7 +110,7 @@ namespace IartiAPI.Controllers
             if (string.IsNullOrWhiteSpace(date))
                 return BadRequest(new { error = "O parâmetro 'date' é obrigatório" });
         
-            if (string.IsNullOrWhiteSpace(type)) 
+            if (string.IsNullOrWhiteSpace(type))
                 type = "spt_dynamic";
         
             string prologUrl = $"http://localhost:5208/heuristic?date={date}&type={type}";
@@ -123,8 +123,8 @@ namespace IartiAPI.Controllers
                     return StatusCode((int)response.StatusCode, new { error = "Falha ao contactar Prolog" });
         
                 var jsonString = await response.Content.ReadAsStringAsync();
-                using var jsonDoc = JsonDocument.Parse(jsonString);
-                return Ok(jsonDoc.RootElement);
+        
+                return Content(jsonString, "application/json");
             }
             catch (HttpRequestException e)
             {

@@ -52,4 +52,14 @@ export class PrologService {
       return { error: 'Failed to fetch comparison' };
     }
   }
+
+  async getHeuristic(type: string, date: string): Promise<any> {
+    try {
+      const response = await fetch(`${this.baseUrl}/heuristic?date=${date}&type=${type}`);
+      return await response.json();
+    } catch (error) {
+      console.error('Error fetching heuristic:', error);
+      return { error: 'Failed to fetch heuristic' };
+    }
+  }
 }
