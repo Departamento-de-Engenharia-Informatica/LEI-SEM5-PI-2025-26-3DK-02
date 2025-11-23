@@ -1,62 +1,92 @@
 @startuml 
 title Level 3 - Logical View
 
-' ==== APIs externas ====
-interface "RestAPI" as RestAPI
-interface "DBAPI" as DBAPI
-
 skinparam componentStyle rectangle
-skinparam component {
-  BackgroundColor #AED6F1
-  BorderColor #000000
-  FontColor black
+skinparam rectangle {
+    BackgroundColor<<RestAPI>> LightBlue
+    BackgroundColor<<DatabaseAPI>> LightBlue
+    BackgroundColor<<Routing>> Cyan
+    BackgroundColor<<Database>> Cyan
+    BackgroundColor<<Authentication>> Cyan
+    BackgroundColor<<Controller>> LightGreen
+    BackgroundColor<<Repository>> LightGreen
+    BackgroundColor<<Service>> LightCoral
+    BackgroundColor<<Domain>> Orange
+    BorderColor Black
+    FontSize 11
 }
 
-' ==== Sistema Principal ====
+skinparam interface {
+    BackgroundColor White
+    BorderColor Black
+}
+
+() "RestAPI" as RestAPI
+() "DBAPI" as DatabaseAPI
+() "IAMAPI" as IAMAPI
+
 package "dotNetBackend" {
+    
+    package "FrameworksAndDriversLayer" <<container (C4)>> #438DD5 {
+        
+        component "Routing\n(ASP.NET Core)" as Routing <<Routing>> {
+        }
+        
+        component "Authentication\n(JWT + Middleware)" as Authentication <<Authentication>> {
+        }
+        
+        component "DataBase\n(Entity Framework Core\nSQL Server/InMemory)" as Database <<Database>> {
+        }
+    }
 
-  ' === Frameworks and Drivers Layer ===
-  package "FrameworksAndDriversLayer" <<container (C4)>> {
-   component "<<component>>\nRouting\n(ASP.NET Core)" as Routing
-   component "<<component>>\nDatabase\n(Entity Framework\nCore + inMemory)" as Database
-  }
+    package "InterfaceAdaptersLayer" <<container (C4)>> #438DD5 {
+        
+        component "Controllers" as Controller <<Controller>> {
+        }
+        
+        component "Repositories" as Repository <<Repository>> {
+        }
+    }
 
-  ' === Interface Adapters Layer ===
-  package "InterfaceAdaptersLayer" <<container (C4)>> {
-    component "<<component>>\nRepository" as Repository
-    component "<<component>>\nController" as Controller
-  }
+    package "ApplicationBusinessRules" <<container (C4)>> #438DD5 {
+        
+        component "Services" as Service <<Service>> {
+        }
+    }
 
-  ' === Application Business Rules Layer ===
-  package "ApplicationBusinessRules" <<container (C4)>> {
-    component "<<component>>\nService" as Service
-  }
+    package "BusinessRules" <<container (C4)>> #438DD5 {
+        
+        component "Domain Model\n(Aggregates + ValueObjects)" as Domain <<Domain>> {
+        }
+    }
 
-  ' === Business Rules Layer ===
-  package "BusinessRules" <<container (C4)>> {
-    component "<<component>>\nDomain" as Domain
-  }
+    () "ControllerAPI" as ControllerAPI
+    () "PersistenceAPI" as PersistenceAPI
+    () "AppServiceAPI" as AppServiceAPI
+    () "RepoAPI" as RepoAPI
+    () "DomainAPI" as DomainAPI
+    () "AuthAPI" as AuthAPI
+
+    RestAPI -down- Routing
+    Routing -down-( ControllerAPI
+    ControllerAPI -down- Controller
+    
+    IAMAPI -down- Authentication
+    Authentication -down- AuthAPI
+    AuthAPI )-down- Controller
+    
+    Controller -down-( AppServiceAPI
+    AppServiceAPI -down- Service
+    
+    Service -down-( DomainAPI
+    DomainAPI -down- Domain
+    
+    Service -right-( RepoAPI
+    Repository -up- RepoAPI      
+
+    Repository -up-( PersistenceAPI
+    PersistenceAPI -up- Database
+    
+    DatabaseAPI -down- Database
 }
-
-' ==== APIs internas ====
-interface "ControllerAPI" as ControllerAPI
-interface "AppServiceAPI" as AppServiceAPI
-interface "RepoAPI" as RepoAPI
-interface "PersistenceAPI" as PersistenceAPI
-interface "DomainAPI" as DomainAPI
-
-' ==== Relacionamentos Verticais ====
-
-RestAPI -down- Routing
-DBAPI -down- Database
-Database -down- PersistenceAPI
-PersistenceAPI )-up- Repository
-RepoAPI )-- Repository
-Service -- RepoAPI
-ControllerAPI )-- Controller
-Routing -down- ControllerAPI
-Service --( DomainAPI
-Domain -- DomainAPI
-AppServiceAPI -- Service
-Controller --( AppServiceAPI
 @enduml
