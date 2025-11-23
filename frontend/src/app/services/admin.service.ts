@@ -16,7 +16,7 @@ export interface UserDTO {
   providedIn: 'root'
 })
 export class AdminService {
-  private baseUrl = `${environment.apiUrl}/api/user`;
+  private baseUrl = `${environment.apiUrl}api/user`;
 
   constructor(private http: HttpClient) {}
 

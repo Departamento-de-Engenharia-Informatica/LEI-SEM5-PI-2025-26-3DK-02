@@ -8,7 +8,7 @@ describe('AdminService', () => {
   let service: AdminService;
   let httpMock: HttpTestingController;
 
-  const baseUrl = `${environment.apiUrl}/api/user`;
+  const baseUrl = `${environment.apiUrl}api/user`;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
