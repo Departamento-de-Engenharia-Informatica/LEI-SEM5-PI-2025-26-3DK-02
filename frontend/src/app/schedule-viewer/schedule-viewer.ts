@@ -171,4 +171,29 @@ export class ScheduleViewerComponent {
     const m = Math.round((hours - h) * 60);
     return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
   }
+
+  async getHeuristic(type: string = 'spt_dynamic') {
+  if (!this.date) {
+    alert("Select a date first!");
+    return;
+  }
+
+  this.loading.set(true);
+  this.error.set(null);
+  this.schedule.set(null);
+
+  const data = await this.prolog.getHeuristic(type, this.date);
+
+  console.log("HEURISTIC RESULT:", data);
+
+  if (data.error) {
+    this.error.set(data.error);
+  } else {
+    this.schedule.set(data);
+    this.strategy.set('multi');
+  }
+
+  this.loading.set(false);
+}
+
 }
