@@ -20,7 +20,7 @@ export interface CreatingVesselDto {
 
 @Injectable({ providedIn: 'root' })
 export class VesselService {
-  private baseUrl = environment.apiUrl + '/api/vessels';
+  private baseUrl = environment.apiUrl + 'api/vessels';
 
   constructor(private http: HttpClient) {}
 

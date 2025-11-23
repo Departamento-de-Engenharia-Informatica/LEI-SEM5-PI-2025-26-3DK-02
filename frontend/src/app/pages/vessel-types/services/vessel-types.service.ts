@@ -25,7 +25,7 @@ export interface CreatingVesselTypeDTO {
 
 @Injectable({ providedIn: 'root' })
 export class VesselTypeService {
-  private baseUrl = environment.apiUrl + '/api/VesselTypes';
+  private baseUrl = environment.apiUrl + 'api/VesselTypes';
 
   constructor(private http: HttpClient) {}
 

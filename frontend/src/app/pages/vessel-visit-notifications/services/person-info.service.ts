@@ -33,7 +33,7 @@ export interface UpdatePersonInfoDto {
 })
 export class PersonInfoService {
 
-  private baseUrl = environment.apiUrl + '/api/PersonalInfo';
+  private baseUrl = environment.apiUrl + 'api/PersonalInfo';
 
   constructor(private http: HttpClient) {}
 

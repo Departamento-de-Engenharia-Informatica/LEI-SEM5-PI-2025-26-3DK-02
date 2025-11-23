@@ -28,7 +28,7 @@ export interface CreatingDockDTO {
 @Injectable({ providedIn: 'root' })
 export class DockService {
   //  Use HTTP instead of HTTPS to avoid the self-signed certificate issue
-  private baseUrl = environment.apiUrl + '/api/Dock';
+  private baseUrl = environment.apiUrl + 'api/Dock';
 
   constructor(private http: HttpClient) {}
 

@@ -22,7 +22,7 @@ export interface CreatingShippingAgentDto {
 
 @Injectable({ providedIn: 'root' })
 export class ShippingAgentService {
-  private baseUrl = environment.apiUrl + '/api/ShippingAgent';
+  private baseUrl = environment.apiUrl + 'api/ShippingAgent';
 
   constructor(private http: HttpClient) {}
 
