@@ -8,10 +8,10 @@ import {
 
 import { CommonModule } from '@angular/common';
 import { MaterialModule } from '../../../../../shared/material.module';
+import { FormsModule } from '@angular/forms';
 
 import { VvnService } from '../../services/vvn.service';
 import { VesselVisitNotificationDto } from '../../models/vvn.dto';
-import { FeedbackService } from '../../../../../shared/services/feedback.service';
 
 import {
   ShippingAgentRepresentativeService,
@@ -20,18 +20,21 @@ import {
 
 import { DockService, DockDTO } from '../../../docks/services/dock.service';
 
-import { finalize } from 'rxjs/operators';
+import { FeedbackService } from '../../../../../shared/services/feedback.service';
 import { AuthService } from '../../../../auth.service';
-import { FormsModule } from '@angular/forms';
+import { finalize } from 'rxjs/operators';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+
 
 @Component({
   selector: 'app-pa-vvn-list',
   standalone: true,
   imports: [
-    CommonModule,
-    MaterialModule,
-    FormsModule
-  ],
+  CommonModule,
+  MaterialModule,
+  FormsModule,
+  MatProgressBarModule
+],
   templateUrl: './pa-vvn-list.component.html',
   styleUrls: ['./pa-vvn-list.component.scss']
 })
@@ -43,6 +46,9 @@ export class PaVvnListComponent implements OnInit {
   private feedback = inject(FeedbackService);
   private auth = inject(AuthService);
 
+  // =====================================================
+  // STATE SIGNALS
+  // =====================================================
   loading = signal(false);
 
   search = signal('');
@@ -56,6 +62,13 @@ export class PaVvnListComponent implements OnInit {
   repMap = signal<Record<string, string>>({});
   dockMap = signal<Record<string, string>>({});
 
+  // =====================================================
+  // MODELS FOR NG-MODEL
+  // =====================================================
+  searchModel = '';
+  statusFilterModel: 'all' | string = 'all';
+  repFilterModel: 'all' | string = 'all';
+
   displayedColumns = [
     'vessel',
     'eta',
@@ -66,20 +79,23 @@ export class PaVvnListComponent implements OnInit {
     'actions'
   ];
 
-  // Normalize helper for status
+  // =====================================================
+  // HELPERS
+  // =====================================================
   normalize(status: string | undefined | null): string {
     return (status || '').toLowerCase().replace(/\s+/g, '');
   }
 
-  // PortOfficer + Admin allowed
   isAuthorized = computed(() => {
     const role = this.normalize(this.auth.getRole());
     return role === 'portofficer' || role === 'admin';
   });
 
+  // =====================================================
+  // INIT
+  // =====================================================
   ngOnInit(): void {
 
-    // SSR guard
     if (typeof window === 'undefined') return;
 
     if (!this.isAuthorized()) {
@@ -91,9 +107,9 @@ export class PaVvnListComponent implements OnInit {
     this.loadDocks();
   }
 
-  // ============================
+  // =====================================================
   // LOAD REPRESENTATIVES
-  // ============================
+  // =====================================================
   loadRepresentatives(): void {
     this.repService.getAll().subscribe({
       next: (reps) => {
@@ -113,9 +129,9 @@ export class PaVvnListComponent implements OnInit {
     });
   }
 
-  // ============================
+  // =====================================================
   // LOAD DOCKS
-  // ============================
+  // =====================================================
   loadDocks(): void {
     this.dockService.getAll().subscribe({
       next: (ds) => {
@@ -131,9 +147,9 @@ export class PaVvnListComponent implements OnInit {
     });
   }
 
-  // ============================
+  // =====================================================
   // LOAD VVNs
-  // ============================
+  // =====================================================
   loadVvns(): void {
     this.loading.set(true);
 
@@ -141,17 +157,15 @@ export class PaVvnListComponent implements OnInit {
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: (res) => {
-          console.log("STATUS DEBUG:");
-          res.forEach(v => console.log(v.id, v.status));
           this.vvns.set(res ?? []);
         },
         error: (err) => this.feedback.showError(err, 'Erro ao carregar VVN.')
       });
   }
 
-  // ============================
-  // FILTER: Representatives with VVNs
-  // ============================
+  // =====================================================
+  // REPRESENTATIVES USED IN AT LEAST ONE VVN
+  // =====================================================
   representativesWithVvns = computed(() => {
     const reps = this.representatives();
     const vvns = this.vvns();
@@ -159,9 +173,9 @@ export class PaVvnListComponent implements OnInit {
     return reps.filter(r => r.id && usedIds.has(r.id));
   });
 
-  // ============================
+  // =====================================================
   // FINAL FILTERED LIST
-  // ============================
+  // =====================================================
   filteredVvns = computed(() => {
     const list = this.vvns();
     const text = this.search().toLowerCase();
@@ -191,12 +205,27 @@ export class PaVvnListComponent implements OnInit {
     });
   });
 
-  // ============================
-  // APPROVE (Pending)
-  // ============================
+  // =====================================================
+  // UI → TS Sync
+  // =====================================================
+  onSearchChange() {
+    this.search.set(this.searchModel);
+  }
+
+  onStatusChange() {
+    this.statusFilter.set(this.statusFilterModel);
+  }
+
+  onRepFilterChange() {
+    this.repFilter.set(this.repFilterModel);
+  }
+
+  // =====================================================
+  // APPROVE
+  // =====================================================
   approve(vvn: VesselVisitNotificationDto) {
-    if (this.normalize(vvn.status) !== 'pending') {
-      this.feedback.showError(null, 'Só é possível aprovar VVNs com estado "Pending".');
+    if (this.normalize(vvn.status) !== 'submitted') {
+      this.feedback.showError(null, 'Só pode aprovar VVNs em estado "Submitted".');
       return;
     }
 
@@ -214,18 +243,16 @@ export class PaVvnListComponent implements OnInit {
           this.feedback.showSuccess('VVN aprovada.');
           this.loadVvns();
         },
-        error: (err) =>
-          this.feedback.showError(err, 'Erro ao aprovar.')
+        error: (err) => this.feedback.showError(err, 'Erro ao aprovar.')
       });
   }
 
-  // ============================
-  // REJECT (In Progress)
-  // ============================
+  // =====================================================
+  // REJECT
+  // =====================================================
   reject(vvn: VesselVisitNotificationDto) {
-
-    if (this.normalize(vvn.status) !== 'inprogress') {
-      this.feedback.showError(null, 'Só é possível rejeitar VVNs em estado "In Progress".');
+    if (this.normalize(vvn.status) !== 'submitted') {
+      this.feedback.showError(null, 'Só pode rejeitar VVNs em estado "Submitted".');
       return;
     }
 
@@ -243,12 +270,13 @@ export class PaVvnListComponent implements OnInit {
           this.feedback.showSuccess('VVN rejeitada.');
           this.loadVvns();
         },
-        error: (err) =>
-          this.feedback.showError(err, 'Erro ao rejeitar.')
+        error: (err) => this.feedback.showError(err, 'Erro ao rejeitar.')
       });
   }
 
-  // Helpers
+  // =====================================================
+  // HELPERS
+  // =====================================================
   getDockName(id?: string): string {
     return id ? (this.dockMap()[id] ?? id) : '';
   }
@@ -256,4 +284,20 @@ export class PaVvnListComponent implements OnInit {
   getRepEmail(id?: string): string {
     return id ? (this.repMap()[id] ?? id) : '';
   }
+
+  updateSearch(value: string) {
+  this.searchModel = value;
+  this.search.set(value);
+}
+
+updateStatus(value: string) {
+  this.statusFilterModel = value;
+  this.statusFilter.set(value);
+}
+
+updateRep(value: string) {
+  this.repFilterModel = value;
+  this.repFilter.set(value);
+}
+
 }

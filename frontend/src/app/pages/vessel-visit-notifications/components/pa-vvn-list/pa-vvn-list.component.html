@@ -1,135 +1,154 @@
-<div class="page-container">
+<div class="container">
 
-  <h2 class="page-title">Vessel Visit Notifications</h2>
+  <h1 class="title">VVN – Port Authority Review</h1>
 
-  <!-- Filters -->
+  <!-- FILTER BAR -->
   <div class="filters">
 
     <!-- Search -->
-    <mat-form-field appearance="outline">
-      <mat-label>Pesquisar</mat-label>
-      <input matInput placeholder="Vessel / Email / Status" [(ngModel)]="search">
+    <mat-form-field appearance="outline" class="filter-item">
+      <mat-label>Search</mat-label>
+      <input
+        matInput
+        [(ngModel)]="searchModel"
+        (ngModelChange)="updateSearch($event)"
+        placeholder="Search vessel, representative, status..."
+      />
+      <button
+        *ngIf="searchModel"
+        matSuffix
+        mat-icon-button
+        (click)="updateSearch(''); searchModel=''"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
     </mat-form-field>
 
-    <!-- Status -->
-    <mat-form-field appearance="outline">
+    <!-- Status Filter -->
+    <mat-form-field appearance="outline" class="filter-item">
       <mat-label>Status</mat-label>
-      <mat-select [(ngModel)]="statusFilter">
-        <mat-option value="all">Todos</mat-option>
-        <mat-option value="In Progress">In Progress</mat-option>
-        <mat-option value="Submitted">Submitted</mat-option>
-        <mat-option value="Pending">Pending</mat-option>
-        <mat-option value="Approved">Approved</mat-option>
-        <mat-option value="Rejected">Rejected</mat-option>
+      <mat-select
+        [(ngModel)]="statusFilterModel"
+        (ngModelChange)="updateStatus($event)"
+      >
+        <mat-option value="all">All</mat-option>
+        <mat-option value="pending">Pending</mat-option>
+        <mat-option value="inprogress">In Progress</mat-option>
+        <mat-option value="submitted">Submitted</mat-option>
+        <mat-option value="approved">Approved</mat-option>
+        <mat-option value="rejected">Rejected</mat-option>
       </mat-select>
     </mat-form-field>
+
+    <!-- Representative Filter -->
+    <mat-form-field appearance="outline" class="filter-item">
+      <mat-label>Representative</mat-label>
+      <mat-select
+        [(ngModel)]="repFilterModel"
+        (ngModelChange)="updateRep($event)"
+      >
+        <mat-option value="all">All</mat-option>
+
+        <mat-option
+          *ngFor="let r of representativesWithVvns()"
+          [value]="r.email"
+        >
+          {{ r.email }}
+        </mat-option>
+
+      </mat-select>
+    </mat-form-field>
+
+  </div>
+
+  <!-- Loading bar -->
+  <mat-progress-bar
+    mode="indeterminate"
+    *ngIf="loading()"
+  ></mat-progress-bar>
+
+  <!-- MAIN TABLE -->
+  <table mat-table [dataSource]="filteredVvns()" class="table mat-elevation-z1">
+
+    <!-- Vessel -->
+    <ng-container matColumnDef="vessel">
+      <th mat-header-cell *matHeaderCellDef> Vessel </th>
+      <td mat-cell *matCellDef="let row">
+        {{ row.vesselsDto?.[0]?.name || 'N/A' }}
+      </td>
+    </ng-container>
+
+    <!-- ETA -->
+    <ng-container matColumnDef="eta">
+      <th mat-header-cell *matHeaderCellDef> ETA </th>
+      <td mat-cell *matCellDef="let row"> {{ row.eta }} </td>
+    </ng-container>
+
+    <!-- ETD -->
+    <ng-container matColumnDef="etd">
+      <th mat-header-cell *matHeaderCellDef> ETD </th>
+      <td mat-cell *matCellDef="let row"> {{ row.etd }} </td>
+    </ng-container>
 
     <!-- Representative -->
-    <mat-form-field appearance="outline">
-      <mat-label>Representante</mat-label>
-      <mat-select [(ngModel)]="repFilter">
-        <mat-option value="all">Todos</mat-option>
-        <mat-option *ngFor="let rep of representativesWithVvns()" [value]="rep.email">
-          {{ rep.email }}
-        </mat-option>
-      </mat-select>
-    </mat-form-field>
+    <ng-container matColumnDef="representative">
+      <th mat-header-cell *matHeaderCellDef> Representative </th>
+      <td mat-cell *matCellDef="let row">
+        {{ getRepEmail(row.shippingAgentRepresentativeId) }}
+      </td>
+    </ng-container>
 
-  </div>
+    <!-- Status -->
+    <ng-container matColumnDef="status">
+      <th mat-header-cell *matHeaderCellDef> Status </th>
+      <td mat-cell *matCellDef="let row">
+        <span class="status-text">
+          {{ row.status }}
+        </span>
+      </td>
+    </ng-container>
 
-  <!-- Table -->
-  <div class="table-wrapper" *ngIf="!loading(); else loadingTpl">
+    <!-- Dock -->
+    <ng-container matColumnDef="dock">
+      <th mat-header-cell *matHeaderCellDef> Dock </th>
+      <td mat-cell *matCellDef="let row">
+        {{ getDockName(row.assignedDockId) || '—' }}
+      </td>
+    </ng-container>
 
-    <table mat-table [dataSource]="filteredVvns()">
+    <!-- Actions -->
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef> Actions </th>
+      <td mat-cell *matCellDef="let row" class="actions-cell">
 
-      <!-- Vessel -->
-      <ng-container matColumnDef="vessel">
-        <th mat-header-cell *matHeaderCellDef>Vessel</th>
-        <td mat-cell *matCellDef="let vvn">
-          {{ vvn.vesselsDto?.[0]?.name || '—' }}
-        </td>
-      </ng-container>
+        <!-- APPROVE -->
+        <button
+          mat-stroked-button
+          color="primary"
+          *ngIf="normalize(row.status) === 'submitted'"
+          (click)="approve(row)"
+        >
+          <mat-icon>check</mat-icon>
+          Approve
+        </button>
 
-      <!-- ETA -->
-      <ng-container matColumnDef="eta">
-        <th mat-header-cell *matHeaderCellDef>ETA</th>
-        <td mat-cell *matCellDef="let vvn">
-          {{ vvn.eta | date:'short' }}
-        </td>
-      </ng-container>
+        <!-- REJECT -->
+        <button
+          mat-stroked-button
+          color="warn"
+          *ngIf="normalize(row.status) === 'submitted'"
+          (click)="reject(row)"
+        >
+          <mat-icon>close</mat-icon>
+          Reject
+        </button>
 
-      <!-- ETD -->
-      <ng-container matColumnDef="etd">
-        <th mat-header-cell *matHeaderCellDef>ETD</th>
-        <td mat-cell *matCellDef="let vvn">
-          {{ vvn.etd | date:'short' }}
-        </td>
-      </ng-container>
+      </td>
+    </ng-container>
 
-      <!-- Representative -->
-      <ng-container matColumnDef="representative">
-        <th mat-header-cell *matHeaderCellDef>Representante</th>
-        <td mat-cell *matCellDef="let vvn">
-          {{ getRepEmail(vvn.shippingAgentRepresentativeId) }}
-        </td>
-      </ng-container>
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
 
-      <!-- Status -->
-      <ng-container matColumnDef="status">
-        <th mat-header-cell *matHeaderCellDef>Status</th>
-        <td mat-cell *matCellDef="let vvn">
-          <span class="status-pill" 
-                [ngClass]="normalize(vvn.status)">
-            {{ vvn.status }}
-          </span>
-        </td>
-      </ng-container>
-
-      <!-- Dock -->
-      <ng-container matColumnDef="dock">
-        <th mat-header-cell *matHeaderCellDef>Dock</th>
-        <td mat-cell *matCellDef="let vvn">
-          {{ getDockName(vvn.assignedDock) || '—' }}
-        </td>
-      </ng-container>
-
-      <!-- Actions -->
-      <ng-container matColumnDef="actions">
-        <th mat-header-cell *matHeaderCellDef>Ações</th>
-        <td mat-cell *matCellDef="let vvn">
-
-          <!-- APPROVE only for Pending -->
-          <button
-            mat-icon-button
-            color="primary"
-            *ngIf="normalize(vvn.status) === 'pending'"
-            (click)="approve(vvn)">
-            <mat-icon>check_circle</mat-icon>
-          </button>
-
-          <!-- REJECT only for In Progress -->
-          <button
-            mat-icon-button
-            color="warn"
-            *ngIf="normalize(vvn.status) === 'inprogress'"
-            (click)="reject(vvn)">
-            <mat-icon>cancel</mat-icon>
-          </button>
-
-        </td>
-      </ng-container>
-
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-
-    </table>
-
-  </div>
-
-  <ng-template #loadingTpl>
-    <div class="loading-container">
-      <mat-spinner></mat-spinner>
-    </div>
-  </ng-template>
+  </table>
 
 </div>

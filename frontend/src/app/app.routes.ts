@@ -89,12 +89,12 @@ export const routes: Routes = [
 
   // Vessel Visit Notifications - Review (Port Officer)
   {
-    path: 'vessel-visit-notifications',
+    path: 'vessel-visit-notifications-pa',
     canActivate: [RoleGuard],
     data: { roles: ['PortOfficer', 'Admin'] },
     loadChildren: () =>
-      import('./pages/vessel-visit-notifications/vvn.routes')
-        .then((m) => m.VESSEL_VISIT_NOTIFICATION_ROUTES)
+    import('./pages/vessel-visit-notifications/components/pa-vvn-list/pa-vv.routes')
+      .then(m => m.PA_VVN_ROUTES)
   },
 
   // 3D Visualization - Port 3D View
