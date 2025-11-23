@@ -98,7 +98,7 @@ export class ControlPanelComponent implements OnInit {
     ]
   };
 
-  fixedFeatures = [];
+  fixedFeatures: RoleFeature[] = [];
 
   constructor(
     private http: HttpClient,
