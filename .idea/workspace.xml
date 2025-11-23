@@ -5,10 +5,8 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/frontend/src/app/services/admin.service.spec.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/cypress/e2e/auth/user.cy.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/cypress/e2e/auth/user.cy.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/schedule-viewer/schedule-viewer.spec.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/schedule-viewer/schedule-viewer.spec.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/services/auth.service.spec.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/services/auth.service.spec.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -103,7 +101,9 @@
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/System/UserControllerSystemTests.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/bin/Debug/netcoreapp5.0/DDDNetCore.deps.json" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/frontend/package-lock.json" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://C:/Users/henri/Desktop/LEI-SEM5-PI-2025-26-3DK-02/package-lock.json" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/package-lock.json" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://C:/Users/henri/Desktop/LEI-SEM5-PI-2025-26-3DK-02/package-lock.json" root0="FORCE_HIGHLIGHTING" />
   </component>
   <component name="MetaFilesCheckinStateConfiguration" checkMetaFiles="true" />
   <component name="ProjectColorInfo">{
@@ -619,7 +619,31 @@
       <option name="project" value="LOCAL" />
       <updated>1763821875825</updated>
     </task>
-    <option name="localTasksCounter" value="44" />
+    <task id="LOCAL-00044" summary="some mistakes fixed frontend still not working">
+      <option name="closed" value="true" />
+      <created>1763913630895</created>
+      <option name="number" value="00044" />
+      <option name="presentableId" value="LOCAL-00044" />
+      <option name="project" value="LOCAL" />
+      <updated>1763913630895</updated>
+    </task>
+    <task id="LOCAL-00045" summary="unit tests for us 3.2.5 #100 #135">
+      <option name="closed" value="true" />
+      <created>1763913914639</created>
+      <option name="number" value="00045" />
+      <option name="presentableId" value="LOCAL-00045" />
+      <option name="project" value="LOCAL" />
+      <updated>1763913914639</updated>
+    </task>
+    <task id="LOCAL-00046" summary="unit tests for us 3.2.1 and 3.2.2 #96 #97">
+      <option name="closed" value="true" />
+      <created>1763914325858</created>
+      <option name="number" value="00046" />
+      <option name="presentableId" value="LOCAL-00046" />
+      <option name="project" value="LOCAL" />
+      <updated>1763914325858</updated>
+    </task>
+    <option name="localTasksCounter" value="47" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -676,9 +700,6 @@
   </component>
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
-    <MESSAGE value="fixed some mistakes #98" />
-    <MESSAGE value="first logic for 3.3.3 #104" />
-    <MESSAGE value="did vessels, vesseltypes and fixed docks an storage areas us 3.3.3 #104" />
     <MESSAGE value="Did the control panel for us2.1.2 #92" />
     <MESSAGE value="backend for us 3.2.5 finally doing something #100" />
     <MESSAGE value="us 3.4.5 almost done" />
@@ -701,7 +722,10 @@
     <MESSAGE value="Configured the health endpoint #113" />
     <MESSAGE value="Changed the dei-deployment.yml #113" />
     <MESSAGE value="Finished the yml #113" />
-    <option name="LAST_COMMIT_MESSAGE" value="Finished the yml #113" />
+    <MESSAGE value="some mistakes fixed frontend still not working" />
+    <MESSAGE value="unit tests for us 3.2.5 #100 #135" />
+    <MESSAGE value="unit tests for us 3.2.1 and 3.2.2 #96 #97" />
+    <option name="LAST_COMMIT_MESSAGE" value="unit tests for us 3.2.1 and 3.2.2 #96 #97" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

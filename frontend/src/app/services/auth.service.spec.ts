@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { AuthService } from './auth.service';
+import { AuthService } from '../auth.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { PLATFORM_ID } from '@angular/core';
 import 'zone.js';
 
 describe('AuthService', () => {
@@ -11,13 +12,16 @@ describe('AuthService', () => {
     // Mock localStorage
     const store: any = {};
     spyOn(window.localStorage, 'getItem').and.callFake(key => store[key] || null);
-    spyOn(window.localStorage, 'setItem').and.callFake((k, v) => (store[k] = v));
-    spyOn(window.localStorage, 'clear').and.callFake(() => {
-      Object.keys(store).forEach(k => delete store[k]);
-    });
+    spyOn(window.localStorage, 'setItem').and.callFake((key, value) => (store[key] = value));
+    spyOn(window.localStorage, 'removeItem').and.callFake(key => delete store[key]);
+    spyOn(window.localStorage, 'clear').and.callFake(() => Object.keys(store).forEach(k => delete store[k]));
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule]
+      imports: [HttpClientTestingModule],
+      providers: [
+        { provide: PLATFORM_ID, useValue: 'browser' },
+        AuthService
+      ]
     });
 
     service = TestBed.inject(AuthService);
@@ -28,8 +32,13 @@ describe('AuthService', () => {
     httpMock.verify();
   });
 
-  // ----------------------------------------------------------------
-  it('should login and store tokens + user info', () => {
+  // --------------------
+  it('should create service', () => {
+    expect(service).toBeTruthy();
+  });
+
+  // --------------------
+  it('should login with Google and store tokens/user info', async () => {
     const mockResponse = {
       access_token: 'abc',
       refresh_token: 'def',
@@ -37,55 +46,96 @@ describe('AuthService', () => {
       email: 'test@mail.com',
       name: 'Tester',
       foto: 'pic.jpg',
-      role: 'Admin'
+      role: 'Admin',
+      status: 'Active'
     };
 
-    service.loginWithGoogle('123').subscribe();
+    const promise = service.loginWithGoogle('code123');
 
-    const req = httpMock.expectOne('/auth/google');
+    const req = httpMock.expectOne('http://localhost:5001/auth/google');
     expect(req.request.method).toBe('POST');
-
     req.flush(mockResponse);
 
-    expect(localStorage.setItem).toHaveBeenCalledWith('access_token', 'abc');
-    expect(service.getRole()).toBe('Admin');
+    const result = await promise;
+
+    expect(result.access_token).toBe('abc');
+    expect(service.token).toBe('abc');
+    expect(service.refreshToken).toBe('def');
+    expect(service.email).toBe('test@mail.com');
+    expect(service.userName).toBe('Tester');
+    expect(service.foto).toBe('pic.jpg');
+    expect(service.role).toBe('Admin');
+    expect(service.status).toBe('Active');
+    expect(service.isLoggedIn).toBeTrue();
   });
 
-  // ----------------------------------------------------------------
-  it('should load user and update subjects', () => {
-    const mockUser = {
-      email: 'x@test.com',
-      name: 'User X',
-      foto: 'img.png',
-      role: 'PortOfficer'
-    };
 
-    let emittedRole: string | null = null;
-    service.role$.subscribe(role => (emittedRole = role));
 
-    service.loadUser('fakeToken').subscribe();
+  // --------------------
+  it('should refresh access token', async () => {
+    service.setToken('oldToken', 'refreshToken', 'User', 'email@test.com', 'foto.png', 'Admin', 'Active');
 
-    const req = httpMock.expectOne('/auth/google/user');
+    const promise = service.refreshAccessToken();
+
+    const req = httpMock.expectOne('http://localhost:5001/auth/google/refresh');
     expect(req.request.method).toBe('POST');
+    expect(req.request.body.refreshToken).toBe('refreshToken');
 
-    req.flush(mockUser);
+    req.flush({ access_token: 'newToken', refresh_token: 'newRefresh' });
 
-    expect(emittedRole as any).toBe('PortOfficer');
+    await promise;
+
+    expect(service.token).toBe('newToken');
+    expect(service.refreshToken).toBe('newRefresh');
   });
 
-  // ----------------------------------------------------------------
-  it('should logout correctly', () => {
-    service.logout();
-
-    expect(localStorage.clear).toHaveBeenCalled();
-  });
-
-  // ----------------------------------------------------------------
+  // --------------------
   it('should detect login status', () => {
-    expect(service.isLoggedIn()).toBe(false);
+    expect(service.isLoggedIn).toBeFalse();
 
-    (localStorage.setItem as any).call(null, 'access_token', '123');
+    service.setToken('t', 'r', 'u', 'User', 'email@test.com', 'Admin', 'Active');
 
-    expect(service.isLoggedIn()).toBe(true);
+    expect(service.isLoggedIn).toBeTrue();
+  });
+
+  // --------------------
+  it('should call request and refresh token on 401', async () => {
+    service.setToken('old', 'refresh', 'User', 'email@test.com', 'foto.png', 'Admin', 'Active');
+
+    let called = false;
+    const fakeRequest = jasmine.createSpy('request').and.callFake(() => {
+      if (!called) {
+        called = true;
+        const error: any = { status: 401 };
+        return Promise.reject(error);
+      }
+      return Promise.resolve('success');
+    });
+
+    spyOn(service, 'refreshAccessToken').and.callFake(() => Promise.resolve());
+
+    const result = await service.callWithRefresh(fakeRequest);
+    expect(result).toBe('success');
+    expect(fakeRequest).toHaveBeenCalledTimes(2);
+    expect(service.refreshAccessToken).toHaveBeenCalled();
+  });
+
+
+
+  // --------------------
+  it('should handle activation flow and remove token', () => {
+    const spyPost = spyOn(service['http'], 'post').and.returnValue({
+      subscribe: (obj: any) => obj.next({})
+    } as any);
+
+    sessionStorage.setItem('activation_token', 'token123');
+
+    service.handleActivationFlow({ idToken: 'abc' });
+
+    expect(spyPost).toHaveBeenCalledWith(
+      'http://localhost:5001/auth/google/activation/complete',
+      { token: 'token123', idToken: 'abc' }
+    );
+    expect(sessionStorage.getItem('activation_token')).toBeNull();
   });
 });
