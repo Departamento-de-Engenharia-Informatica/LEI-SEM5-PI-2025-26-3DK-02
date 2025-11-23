@@ -212,20 +212,21 @@
     <app-schedule-viewer></app-schedule-viewer>
   </div>
 
-  <!-- Debug Section atualizada -->
-  <div class="debug-section" style="margin-top: 20px; padding: 10px; background: #f5f5f5; border-radius: 5px;">
-    <h3>Debug Info:</h3>
-    <p><strong>User Data Loaded:</strong> {{ isUserDataLoaded }}</p>
-    <p><strong>Is Admin:</strong> {{ isAdmin }}</p>
-    <p><strong>Current Role:</strong> {{ currentRole }}</p>
-    <p><strong>User Info:</strong> {{ userInfo | json }}</p>
-    <p><strong>Role Features Count:</strong> {{ roleFeatures.length }}</p>
-    <p><strong>Loading User Info:</strong> {{ isLoadingUserInfo }}</p>
-    <p><strong>Loading Features:</strong> {{ isLoadingRoleFeatures }}</p>
-    <p><strong>Has Load Error:</strong> {{ hasLoadError }}</p>
+  <!-- Debug Section atualizada
+    <div class="debug-section" style="margin-top: 20px; padding: 10px; background: #f5f5f5; border-radius: 5px;">
+      <h3>Debug Info:</h3>
+      <p><strong>User Data Loaded:</strong> {{ isUserDataLoaded }}</p>
+      <p><strong>Is Admin:</strong> {{ isAdmin }}</p>
+      <p><strong>Current Role:</strong> {{ currentRole }}</p>
+      <p><strong>User Info:</strong> {{ userInfo | json }}</p>
+      <p><strong>Role Features Count:</strong> {{ roleFeatures.length }}</p>
+      <p><strong>Loading User Info:</strong> {{ isLoadingUserInfo }}</p>
+      <p><strong>Loading Features:</strong> {{ isLoadingRoleFeatures }}</p>
+      <p><strong>Has Load Error:</strong> {{ hasLoadError }}</p>
+  </div>
 
     <button (click)="reloadData()" style="margin-top: 10px; padding: 5px 10px;">
       <i class="fas fa-sync"></i> Recarregar Dados
     </button>
-  </div>
+  </div> -->
 </div>
