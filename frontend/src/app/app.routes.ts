@@ -11,7 +11,9 @@ import { AccessDeniedComponent } from './pages/access-denied/access-denied.compo
 import { RoleGuard } from './guards/role.guard';
 
 export const routes: Routes = [
-  // Home
+  // =========================================================
+  // PUBLIC ROUTES (NON-AUTHENTICATED)
+  // =========================================================
   { path: '', title: 'Port of Aberdeen', component: HomeComponent },
 
   // Activation
@@ -19,79 +21,131 @@ export const routes: Routes = [
   { path: 'activation-success', title: 'Activation Successful', component: ActivationSuccessComponent },
   { path: 'activation-error', title: 'Activation Error', component: ActivationErrorComponent },
 
-  // Control Panel
+  // =========================================================
+  // COMMON AUTHENTICATED USER ROUTES
+  // =========================================================
+  
+  // Dashboard / Control Panel (all authenticated users)
   {
     path: 'controlpanel',
     title: 'Control Panel',
     component: ControlPanelComponent,
     canActivate: [RoleGuard],
     data: {
-      roles: [
-        'Admin',
-        'PortAuthorityOfficer',
-        'ShippingAgentRepresentative',
-        'LogisticsOperator'
-      ]
+      roles: ['Admin', 'PortOfficer', 'ShippingRepresentative', 'LogisticsOperator']
     }
   },
 
-  // ---------------------------------------------------------
+  // =========================================================
   // PORT AUTHORITY OFFICER ROUTES 
-  // ---------------------------------------------------------
+  // =========================================================
 
-  // Vessel Visit Notifications (Officer side + Agents)
+  // Port Facilities - Vessel Types
   {
-    path: 'vessel-visit-notifications',
+    path: 'vessel-types',
     canActivate: [RoleGuard],
-    data: { roles: ['ShippingAgentRepresentative', 'PortAuthorityOfficer'] },
+    data: { roles: ['PortOfficer', 'Admin'] },
     loadChildren: () =>
-      import('./pages/vessel-visit-notifications/vvn.routes')
-        .then((m) => m.VESSEL_VISIT_NOTIFICATION_ROUTES)
+      import('./pages/vessel/vessel.routes').then((m) => m.vesselsRoutes)
   },
 
-  // Docks
+  // Port Facilities - Vessels
+  {
+    path: 'vessels',
+    canActivate: [RoleGuard],
+    data: { roles: ['PortOfficer', 'Admin'] },
+    loadChildren: () =>
+      import('./pages/vessel/vessel.routes').then((m) => m.vesselsRoutes)
+  },
+
+  // Port Facilities - Docks
   {
     path: 'docks',
     canActivate: [RoleGuard],
-    data: { roles: ['PortAuthorityOfficer', 'Admin'] },
+    data: { roles: ['PortOfficer', 'Admin'] },
     loadChildren: () =>
       import('./pages/docks/docks.routes').then((m) => m.DOCKS_ROUTES)
   },
 
-  // Storage Areas
+  // Port Facilities - Storage Areas
   {
     path: 'storage-areas',
     canActivate: [RoleGuard],
-    data: { roles: ['PortAuthorityOfficer', 'Admin'] },
+    data: { roles: ['PortOfficer', 'Admin'] },
     loadChildren: () =>
       import('./pages/storage-area/storage-area.routes').then((m) => m.STORAGE_AREA_ROUTES)
   },
 
-  // Shipping Agents (organizations + representatives)
+  // Shipping Agents Management - Organizations & Representatives
   {
     path: 'shipping-agents',
     canActivate: [RoleGuard],
-    data: { roles: ['PortAuthorityOfficer', 'Admin'] },
+    data: { roles: ['PortOfficer', 'Admin'] },
     loadChildren: () =>
       import('./pages/shipping-agent/shipping-agent.routes').then(
         (m) => m.SHIPPING_AGENT_ROUTES
       )
   },
 
-  // Vessels (vessel records & vessel types)
+  // Vessel Visit Notifications - Review (Port Officer)
   {
-    path: 'vessels',
+    path: 'vessel-visit-notifications',
     canActivate: [RoleGuard],
-    data: { roles: ['PortAuthorityOfficer', 'Admin'] },
+    data: { roles: ['PortOfficer', 'Admin'] },
+    loadChildren: () =>
+      import('./pages/vessel-visit-notifications/vvn.routes')
+        .then((m) => m.VESSEL_VISIT_NOTIFICATION_ROUTES)
+  },
+
+  // 3D Visualization - Port 3D View
+  {
+    path: 'port-3d',
+    canActivate: [RoleGuard],
+    data: { roles: ['PortOfficer', 'Admin'] },
     loadChildren: () =>
       import('./pages/vessel/vessel.routes').then((m) => m.vesselsRoutes)
   },
 
-  // ---------------------------------------------------------
-  // LOGISTICS OPERATOR ROUTES 
-  // ---------------------------------------------------------
+  // =========================================================
+  // SHIPPING AGENT REPRESENTATIVE ROUTES
+  // =========================================================
 
-  // Physical Resources
+  // Vessel Visit Notifications - Create/Edit/Submit (Shipping Agent)
+  {
+    path: 'my-notifications',
+    canActivate: [RoleGuard],
+    data: { roles: ['ShippingRepresentative', 'Admin'] },
+    loadChildren: () =>
+      import('./pages/vessel-visit-notifications/vvn.routes')
+        .then((m) => m.VESSEL_VISIT_NOTIFICATION_ROUTES)
+  },
+
+  // Organization Notifications (view other representatives' notifications)
+  {
+    path: 'organization-notifications',
+    canActivate: [RoleGuard],
+    data: { roles: ['ShippingRepresentative', 'Admin'] },
+    loadChildren: () =>
+      import('./pages/vessel-visit-notifications/vvn.routes')
+        .then((m) => m.VESSEL_VISIT_NOTIFICATION_ROUTES)
+  },
+
+  // =========================================================
+  // LOGISTICS OPERATOR ROUTES
+  // =========================================================
+
+  // Staff & Resources - Staff Members
+  {
+    path: 'staff-members',
+    canActivate: [RoleGuard],
+    data: { roles: ['LogisticsOperator', 'Admin'] },
+    loadChildren: () =>
+      import('./pages/physical-resources/physical-resources.routes').then(
+        (m) => m.PHYSICAL_RESOURCE_ROUTES
+      )
+  },
+
+  // Staff & Resources - Physical Resources
   {
     path: 'physical-resources',
     canActivate: [RoleGuard],
@@ -101,6 +155,95 @@ export const routes: Routes = [
         (m) => m.PHYSICAL_RESOURCE_ROUTES
       )
   },
+
+  // Staff & Resources - Qualifications
+  {
+    path: 'qualifications',
+    canActivate: [RoleGuard],
+    data: { roles: ['LogisticsOperator', 'Admin'] },
+    loadChildren: () =>
+      import('./pages/physical-resources/physical-resources.routes').then(
+        (m) => m.PHYSICAL_RESOURCE_ROUTES
+      )
+  },
+
+  // Scheduling & Planning
+  {
+    path: 'scheduling',
+    canActivate: [RoleGuard],
+    data: { roles: ['LogisticsOperator', 'Admin'] },
+    loadChildren: () =>
+      import('./pages/physical-resources/physical-resources.routes').then(
+        (m) => m.PHYSICAL_RESOURCE_ROUTES
+      )
+  },
+
+  // 3D Visualization - Operations 3D View
+  {
+    path: 'operations-3d',
+    canActivate: [RoleGuard],
+    data: { roles: ['LogisticsOperator', 'Admin'] },
+    loadChildren: () =>
+      import('./pages/vessel/vessel.routes').then((m) => m.vesselsRoutes)
+  },
+
+  // =========================================================
+  // ADMINISTRATOR ROUTES
+  // =========================================================
+
+  // User & Role Management - Users
+  {
+    path: 'users',
+    canActivate: [RoleGuard],
+    data: { roles: ['Admin'] },
+    loadChildren: () =>
+      import('./pages/vessel-visit-notifications/vvn.routes')
+        .then((m) => m.VESSEL_VISIT_NOTIFICATION_ROUTES)
+  },
+
+  // Access Control - Allowed Client Endpoints
+  {
+    path: 'access-control',
+    canActivate: [RoleGuard],
+    data: { roles: ['Admin'] },
+    loadChildren: () =>
+      import('./pages/vessel-visit-notifications/vvn.routes')
+        .then((m) => m.VESSEL_VISIT_NOTIFICATION_ROUTES)
+  },
+
+  // Public Files - Public Shared Folder
+  {
+    path: 'public-files',
+    canActivate: [RoleGuard],
+    data: { roles: ['Admin'] },
+    loadChildren: () =>
+      import('./pages/vessel-visit-notifications/vvn.routes')
+        .then((m) => m.VESSEL_VISIT_NOTIFICATION_ROUTES)
+  },
+
+  // Monitoring & Security
+  {
+    path: 'monitoring',
+    canActivate: [RoleGuard],
+    data: { roles: ['Admin'] },
+    loadChildren: () =>
+      import('./pages/vessel-visit-notifications/vvn.routes')
+        .then((m) => m.VESSEL_VISIT_NOTIFICATION_ROUTES)
+  },
+
+  // Business Continuity (MBCO)
+  {
+    path: 'business-continuity',
+    canActivate: [RoleGuard],
+    data: { roles: ['Admin'] },
+    loadChildren: () =>
+      import('./pages/vessel-visit-notifications/vvn.routes')
+        .then((m) => m.VESSEL_VISIT_NOTIFICATION_ROUTES)
+  },
+
+  // =========================================================
+  // SYSTEM ROUTES
+  // =========================================================
 
   // Access Denied
   { path: 'access-denied', component: AccessDeniedComponent },

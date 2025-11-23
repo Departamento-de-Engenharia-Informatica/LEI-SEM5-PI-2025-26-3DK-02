@@ -4,12 +4,14 @@ using System.Collections.Generic;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using System.Linq;
+using DDDSample1.Infrastructure.Authorization;
+using DDDSample1.Domain.Authentication;
 
 namespace DDDSample1.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    // [Authorize]  // Temporarily disabled - authentication scheme not configured
+    [RoleRequirement(Roles.Admin, Roles.PortOfficer, Roles.ShippingRepresentative, Roles.LogisticsOperator)]
     public class ControlPanelController : ControllerBase
     {
         // GET api/controlpanel/user-info

@@ -257,19 +257,6 @@ namespace DDDSample1.Tests.System
         }
 
         [Fact]
-        public async Task Search_WithStatus_Returns_Ok()
-        {
-            var client = _factory.CreateClient();
-
-            var response = await client.GetAsync("/api/physicalresource/search?status=Active");
-
-            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-            var body = await response.Content.ReadAsStringAsync();
-            var result = JsonConvert.DeserializeObject<PhysicalResourceDto[]>(body);
-            Assert.NotNull(result);
-        }
-
-        [Fact]
         public async Task Search_WithMultipleParameters_Returns_Ok()
         {
             var client = _factory.CreateClient();

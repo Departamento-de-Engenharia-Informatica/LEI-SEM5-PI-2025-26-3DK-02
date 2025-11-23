@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using DDDSample1.Domain.Authentication;
 using DDDSample1.Domain.Shared;
 using Microsoft.AspNetCore.Authorization;
+using DDDSample1.Infrastructure.Authorization;
 
 namespace DDDSample1.Controllers
 {
@@ -21,7 +22,7 @@ namespace DDDSample1.Controllers
 
         // GET: api/user/users
         [HttpGet("users")]
-       // [Authorize(Roles = "Admin")]
+        [RoleRequirement(Roles.Admin)]
         public async Task<IActionResult> GetAllUsers()
         {
             try
@@ -57,7 +58,7 @@ namespace DDDSample1.Controllers
 
         // PUT: api/user/deactivate
         [HttpPut("deactivate")]
-       // [Authorize(Roles = "Admin")]
+        [RoleRequirement(Roles.Admin)]
         public async Task<IActionResult> Deactivate([FromQuery] string email) 
         {
             try
@@ -77,7 +78,7 @@ namespace DDDSample1.Controllers
 
         // PUT: api/user/users/{email}/role
         [HttpPut("users/{email}/role")]
-      //  [Authorize(Roles = "Admin")]
+        [RoleRequirement(Roles.Admin)]
         public async Task<IActionResult> ChangeRole(string email, [FromBody] UserService.UpdateRoleDTO request)
         {
             try
@@ -97,7 +98,7 @@ namespace DDDSample1.Controllers
 
         // POST: api/user/create
         [HttpPost("create")]
-   //     [Authorize(Roles = "Admin")]
+        [RoleRequirement(Roles.Admin)]
         public async Task<IActionResult> CreateUser([FromBody] CreateUserRequest request)
         {
             if (request == null || string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Name))

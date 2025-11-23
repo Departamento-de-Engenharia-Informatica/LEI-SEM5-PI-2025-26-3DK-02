@@ -26,7 +26,7 @@ describe('User Role Assignment - WORKING TESTS ONLY', () => {
   });
 
   it('US3.2.5-TC1: Admin can access control panel with user management', () => {
-    //  ESTE FUNCIONA - Control panel carrega
+
     cy.contains('Control Panel').should('be.visible');
     cy.contains('Gestão de Utilizadores').should('be.visible');
     cy.get('app-admin-functions').should('exist');
@@ -35,14 +35,14 @@ describe('User Role Assignment - WORKING TESTS ONLY', () => {
   });
 
   it('US3.2.5-TC2: Admin can access user creation form', () => {
-    //  ESTE FUNCIONA - Formulário de criação existe
+
     cy.contains('Criar Novo Utilizador').should('be.visible');
 
-    // Preenche o formulário (sem submeter)
+
     cy.get('input[type="email"]').first().type('test@example.com');
     cy.get('input[type="text"]').first().type('Test User');
 
-    // Verifica que os campos foram preenchidos
+
     cy.get('input[type="email"]').first().should('have.value', 'test@example.com');
     cy.get('input[type="text"]').first().should('have.value', 'Test User');
 
@@ -50,7 +50,7 @@ describe('User Role Assignment - WORKING TESTS ONLY', () => {
   });
 
   it('US3.2.5-TC3: Control panel displays admin user info', () => {
-    // Verifica informações básicas do user admin
+
     cy.contains('Admin User').should('be.visible');
     cy.contains('admin@example.com').should('be.visible');
     cy.contains('Admin').should('be.visible');
@@ -59,11 +59,10 @@ describe('User Role Assignment - WORKING TESTS ONLY', () => {
   });
 
   it('US3.2.5-TC4: Basic admin functions are present', () => {
-    // Verifica que o componente admin functions existe
-    // (mesmo que a tabela não carregue por falta de dados)
+
     cy.get('app-admin-functions').should('be.visible');
 
-    // Verifica que há pelo menos algum conteúdo no admin functions
+
     cy.get('app-admin-functions').then(($component) => {
       if ($component.text().includes('Nenhum utilizador')) {
         cy.log('️ No users found - showing empty state');
@@ -78,18 +77,16 @@ describe('User Role Assignment - WORKING TESTS ONLY', () => {
   });
 
   it('US3.2.5-TC5: Complete user management feature is accessible', () => {
-    // Teste de aceitação final - verifica que a funcionalidade está acessível
 
-    // 1. Control panel acessível
     cy.contains('Control Panel').should('be.visible');
 
-    // 2. Secção de gestão de utilizadores visível
+
     cy.contains('Gestão de Utilizadores').should('be.visible');
 
-    // 3. Componente admin functions presente
+
     cy.get('app-admin-functions').should('exist');
 
-    // 4. Formulário de criação de user acessível
+
     cy.contains('Criar Novo Utilizador').should('be.visible');
 
     cy.log(' SUCCESS: User Story 3.2.5 - All critical functionality is accessible!');
@@ -99,7 +96,7 @@ describe('User Role Assignment - WORKING TESTS ONLY', () => {
   });
 });
 
-// TESTES ADICIONAIS para quando houver dados
+
 describe('User Role Assignment - WITH MOCKED DATA', () => {
 
 

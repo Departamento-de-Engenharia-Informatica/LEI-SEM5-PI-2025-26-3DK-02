@@ -10,15 +10,17 @@ export const authHeaderInterceptor: HttpInterceptorFn = (req, next) => {
     return next(req);
   }
 
-  // Read user info from localStorage
+  // Read JWT access token and user info from localStorage
+  const accessToken = localStorage.getItem('accessToken');
   const email = localStorage.getItem('email');
   const name = localStorage.getItem('userName') || localStorage.getItem('name');
   const role = localStorage.getItem('role');
 
-  // Clone request and add custom headers if data exists
-  if (email || name || role) {
+  // Clone request and add Authorization header with JWT token if available
+  if (accessToken || email || name || role) {
     req = req.clone({
       setHeaders: {
+        ...(accessToken ? { 'Authorization': `Bearer ${accessToken}` } : {}),
         ...(email ? { 'X-User-Email': email } : {}),
         ...(name ? { 'X-User-Name': name } : {}),
         ...(role ? { 'X-User-Role': role } : {})
