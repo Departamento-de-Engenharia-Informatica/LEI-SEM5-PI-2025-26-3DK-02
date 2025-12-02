@@ -15,12 +15,12 @@ export const VESSEL_VISIT_NOTIFICATION_ROUTES: Routes = [
     loadComponent: () =>
       import('./components/vvn-create/vvn-create.component')
         .then(m => m.VvnCreateComponent)
-  }/*,
+  },
 
   {
     path: 'edit/:id',
     loadComponent: () =>
       import('./components/vvn-edit/vvn-edit.component')
         .then(m => m.VvnEditComponent)
-  }*/
+  }
 ];
