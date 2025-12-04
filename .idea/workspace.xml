@@ -5,7 +5,11 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/frontend/src/app/services/controlpanel.component.spec.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/cypress.config.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/cypress.config.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/cypress/e2e/spec.cy.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/cypress/e2e/spec.cy.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/app.spec.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/app.spec.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/schedule-viewer/schedule-viewer.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/schedule-viewer/schedule-viewer.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -152,42 +156,7 @@
       <recent name="C:\Users\PC\Desktop\LEI-SEM5-PI-2025-26-3DK-02\backend" />
     </key>
   </component>
-  <component name="RunManager" selected="Karma.AdminService">
-    <configuration name="all tests in user.cy.ts (1)" type="JavaScriptTestRunnerCypress" temporary="true">
-      <node-interpreter value="project" />
-      <cypress-package value="$PROJECT_DIR$/frontend/node_modules/cypress" />
-      <working-dir value="$PROJECT_DIR$/frontend" />
-      <cypress-options value="-q" />
-      <envs />
-      <scope-kind value="TEST_FILE" />
-      <test-file value="$PROJECT_DIR$/frontend/cypress/e2e/auth/user.cy.ts" />
-      <method v="2" />
-    </configuration>
-    <configuration name="all tests in user.cy.ts (2)" type="JavaScriptTestRunnerCypress">
-      <node-interpreter value="project" />
-      <cypress-package value="$PROJECT_DIR$/frontend/node_modules/cypress" />
-      <working-dir value="$PROJECT_DIR$/frontend" />
-      <cypress-options value="-q" />
-      <envs />
-      <scope-kind value="TEST_FILE" />
-      <test-file value="$PROJECT_DIR$/frontend/cypress/e2e/auth/user.cy.ts" />
-      <method v="2" />
-    </configuration>
-    <configuration name="all tests in user.cy.ts (3)" type="JavaScriptTestRunnerCypress" temporary="true">
-      <node-interpreter value="project" />
-      <cypress-package value="$PROJECT_DIR$/frontend/node_modules/cypress" />
-      <working-dir value="$PROJECT_DIR$/frontend" />
-      <cypress-options value="-q" />
-      <envs />
-      <scope-kind value="TEST" />
-      <test-file value="$PROJECT_DIR$/frontend/cypress/e2e/auth/user.cy.ts" />
-      <test-names>
-        <test-name value="User Story 3.2.5 - User Role Assignment and Management" />
-        <test-name value="SUT = Sistema - Complete User Management Flow" />
-        <test-name value="TC1: Admin can view all users with IAM attributes and internal roles" />
-      </test-names>
-      <method v="2" />
-    </configuration>
+  <component name="RunManager">
     <configuration name="all tests in user.cy.ts" type="JavaScriptTestRunnerCypress" temporary="true">
       <node-interpreter value="project" />
       <cypress-package value="$PROJECT_DIR$/frontend/node_modules/cypress" />
@@ -196,36 +165,10 @@
       <envs />
       <scope-kind value="TEST_FILE" />
       <test-file value="$PROJECT_DIR$/frontend/cypress/e2e/auth/user.cy.ts" />
-      <method v="2" />
-    </configuration>
-    <configuration name="all tests in user.cy.ts" type="JavaScriptTestRunnerCypress" temporary="true">
-      <node-interpreter value="project" />
-      <working-dir value="$PROJECT_DIR$/frontend" />
-      <cypress-options value="-q" />
-      <envs />
-      <scope-kind value="TEST_FILE" />
-      <test-file value="$PROJECT_DIR$/frontend/cypress/e2e/auth/user.cy.ts" />
-      <method v="2" />
-    </configuration>
-    <configuration name="AdminService" type="JavaScriptTestRunnerKarma" temporary="true" nameIsGenerated="true">
-      <config-file value="" />
-      <karma-package-dir value="$PROJECT_DIR$/frontend/node_modules/@angular/cli" />
-      <working-directory value="$PROJECT_DIR$" />
-      <node-interpreter value="project" />
-      <envs />
-      <scope-kind value="SUITE" />
-      <test-file-path value="$PROJECT_DIR$/frontend/src/app/services/admin.service.spec.ts" />
-      <test-names>
-        <test-name value="AdminService" />
-      </test-names>
       <method v="2" />
     </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="Karma.AdminService" />
-        <item itemvalue="Cypress.all tests in user.cy.ts (3)" />
-        <item itemvalue="Cypress.all tests in user.cy.ts" />
-        <item itemvalue="Cypress.all tests in user.cy.ts (1)" />
         <item itemvalue="Cypress.all tests in user.cy.ts" />
       </list>
     </recent_temporary>
@@ -273,6 +216,10 @@
       <workItem from="1763634057808" duration="5590000" />
       <workItem from="1763680819769" duration="6144000" />
       <workItem from="1763724706759" duration="1011000" />
+      <workItem from="1764061601682" duration="1150000" />
+      <workItem from="1764232662603" duration="5433000" />
+      <workItem from="1764238957137" duration="3449000" />
+      <workItem from="1764761710438" duration="1050000" />
     </task>
     <task id="LOCAL-00001" summary="sgrai setup done #102">
       <option name="closed" value="true" />
@@ -749,6 +696,10 @@
           <properties exception="System.Threading.ThreadAbortException" breakIfHandledByOtherCode="false" displayValue="System.Threading.ThreadAbortException" />
           <option name="timeStamp" value="3" />
         </breakpoint>
+        <line-breakpoint enabled="true" type="javascript">
+          <url>file://$PROJECT_DIR$/frontend/cypress/e2e/spec.cy.ts</url>
+          <option name="timeStamp" value="5" />
+        </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>
   </component>
