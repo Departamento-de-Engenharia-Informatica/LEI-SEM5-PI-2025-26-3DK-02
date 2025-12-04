@@ -4,13 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/cypress.config.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/cypress.config.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/cypress/e2e/spec.cy.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/cypress/e2e/spec.cy.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/app.spec.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/app.spec.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/schedule-viewer/schedule-viewer.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/schedule-viewer/schedule-viewer.html" afterDir="false" />
-    </list>
+    <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -220,6 +214,7 @@
       <workItem from="1764232662603" duration="5433000" />
       <workItem from="1764238957137" duration="3449000" />
       <workItem from="1764761710438" duration="1050000" />
+      <workItem from="1764836514510" duration="313000" />
     </task>
     <task id="LOCAL-00001" summary="sgrai setup done #102">
       <option name="closed" value="true" />
@@ -597,7 +592,15 @@
       <option name="project" value="LOCAL" />
       <updated>1763917515873</updated>
     </task>
-    <option name="localTasksCounter" value="48" />
+    <task id="LOCAL-00048" summary="minor errors fixed">
+      <option name="closed" value="true" />
+      <created>1764836542527</created>
+      <option name="number" value="00048" />
+      <option name="presentableId" value="LOCAL-00048" />
+      <option name="project" value="LOCAL" />
+      <updated>1764836542527</updated>
+    </task>
+    <option name="localTasksCounter" value="49" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -654,7 +657,6 @@
   </component>
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
-    <MESSAGE value="backend for us 3.2.5 finally doing something #100" />
     <MESSAGE value="us 3.4.5 almost done" />
     <MESSAGE value="us 3.2.5 finally done #100" />
     <MESSAGE value="3.4.5 almost done" />
@@ -679,7 +681,8 @@
     <MESSAGE value="unit tests for us 3.2.5 #100 #135" />
     <MESSAGE value="unit tests for us 3.2.1 and 3.2.2 #96 #97" />
     <MESSAGE value="more unit tests" />
-    <option name="LAST_COMMIT_MESSAGE" value="more unit tests" />
+    <MESSAGE value="minor errors fixed" />
+    <option name="LAST_COMMIT_MESSAGE" value="minor errors fixed" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
