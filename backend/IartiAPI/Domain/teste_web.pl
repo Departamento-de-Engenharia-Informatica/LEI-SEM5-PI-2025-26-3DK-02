@@ -20,6 +20,7 @@
 :- http_handler('/compare_strategies', cors_options_handler, [method(options)]).
 :- http_handler('/heuristic', cors_options_handler, [method(options)]).
 :- http_handler('/heuristic', heuristic_endpoint, [method(get)]).
+:- http_handler('/schedule_generic', schedule_generic_endpoint, [method(get)]).
 
 
 cors_options_handler(_Request) :-
@@ -675,3 +676,36 @@ heuristic_endpoint(Request) :-
     ;
         reply_json(_{error: 'Date cannot be in the past'})
     ).
+    
+    =========================================================
+% Endpoint para agendamento genérico com AG
+    
+    schedule_genetic_endpoint(Request) :-
+        cors_enable(Request, [origin('*')]),
+        http_parameters(Request, [
+            date(Date, [optional(true), default('2025-11-14')]),
+            generations(Gen, [default(50), integer]),
+            population(Pop, [default(20), integer]),
+            time(Time, [default(2.0), float]),
+            cranes(Cranes, [default(1), integer]) % Suporte Single ou Multi [User Story]
+        ]),
+        
+        ( is_future_or_today(Date) ->
+            get_approved_vessels(Date, Vessels),
+            ( Vessels = [] -> 
+                reply_json(_{error: 'No vessels'})
+            ;
+                retractall(vessel(_,_,_,_,_,_)),
+                assert_all_vessels(Vessels),
+                
+                % Chama o AG
+                Params = params(Gen, Pop, Time),
+                schedule_per_dock_ga(Cranes, Params, Schedule),
+                
+                % Formata resposta (reutiliza os seus construtores JSON existentes [16])
+                build_json_response(Date, Schedule, JsonResp),
+                reply_json(JsonResp)
+            )
+        ; 
+            reply_json(_{error: 'Date error'})
+        ).

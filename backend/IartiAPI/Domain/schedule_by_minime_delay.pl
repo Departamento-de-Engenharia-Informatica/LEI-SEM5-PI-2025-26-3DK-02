@@ -1,6 +1,7 @@
 % Seq com delay mais pequeno que pode ser alterada ao longo do programa
 % para evitar erros
 :-dynamic shortest_delay/2.
+:- use_module(generic_algorithm_vessels).
 
 %Metodo que retorna seq de navios com o tempo de chegada e saida
 sequence_tmp(LV, SeqVessels) :-
@@ -67,3 +68,21 @@ schedule_per_dock(Schedule) :-
         member(Dock-Vs, DockGroups),
         obtain_seq_shortest_dock(Vs, Seq, Delay)
     ), Schedule).
+    
+    % Wrapper para compatibilidade com o servidor Web
+    schedule_per_dock_ga(NumCranes, params(NG, PS, TimeLimit), Schedule) :-
+        % 1. Buscar todos os vessels ativos (factos dinâmicos carregados)
+        findall(vessel(Dock, Name, ETA, ETD, UT, LT), 
+                vessel(Dock, Name, ETA, ETD, UT, LT), 
+                AllVessels),
+        
+        % 2. Agrupar por Doca (Reutiliza lógica existente ou faz manual)
+        % (Assumindo que tens group_vessels_by_dock disponível do schedule_by_minime_delay)
+        schedule_by_minime_delay:group_vessels_by_dock(AllVessels, DockGroups),
+        
+        % 3. Aplicar o AG para cada doca
+        findall(Dock-BestSeq-BestDelay, (
+            member(Dock-DockVessels, DockGroups),
+            % Chama o predicado principal do AG
+            generic_algorithm_vessels:solve_dock_ga(DockVessels, NumCranes, NG, PS, TimeLimit, (BestSeq, BestDelay))
+        ), Schedule).

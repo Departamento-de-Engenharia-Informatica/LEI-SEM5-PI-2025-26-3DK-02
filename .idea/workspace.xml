@@ -4,7 +4,12 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="" />
+    <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/backend/IartiAPI/Domain/generic_algorithm_vessels.pl" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/IartiAPI/Domain/schedule_by_minime_delay.pl" beforeDir="false" afterPath="$PROJECT_DIR$/backend/IartiAPI/Domain/schedule_by_minime_delay.pl" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/IartiAPI/Domain/teste_web.pl" beforeDir="false" afterPath="$PROJECT_DIR$/backend/IartiAPI/Domain/teste_web.pl" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -97,10 +102,9 @@
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/System/StorageAreaSystemTests.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/System/UserControllerSystemTests.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/bin/Debug/netcoreapp5.0/DDDNetCore.deps.json" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/OEM/Program.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/frontend/package-lock.json" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://C:/Users/henri/Desktop/LEI-SEM5-PI-2025-26-3DK-02/package-lock.json" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/package-lock.json" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://C:/Users/henri/Desktop/LEI-SEM5-PI-2025-26-3DK-02/package-lock.json" root0="FORCE_HIGHLIGHTING" />
   </component>
   <component name="MetaFilesCheckinStateConfiguration" checkMetaFiles="true" />
   <component name="ProjectColorInfo">{
@@ -214,7 +218,8 @@
       <workItem from="1764232662603" duration="5433000" />
       <workItem from="1764238957137" duration="3449000" />
       <workItem from="1764761710438" duration="1050000" />
-      <workItem from="1764836514510" duration="313000" />
+      <workItem from="1764836514510" duration="1087000" />
+      <workItem from="1764887391507" duration="5365000" />
     </task>
     <task id="LOCAL-00001" summary="sgrai setup done #102">
       <option name="closed" value="true" />
@@ -600,7 +605,15 @@
       <option name="project" value="LOCAL" />
       <updated>1764836542527</updated>
     </task>
-    <option name="localTasksCounter" value="49" />
+    <task id="LOCAL-00049" summary="oem module implementation #142">
+      <option name="closed" value="true" />
+      <created>1764837097706</created>
+      <option name="number" value="00049" />
+      <option name="presentableId" value="LOCAL-00049" />
+      <option name="project" value="LOCAL" />
+      <updated>1764837097706</updated>
+    </task>
+    <option name="localTasksCounter" value="50" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -657,7 +670,6 @@
   </component>
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
-    <MESSAGE value="us 3.4.5 almost done" />
     <MESSAGE value="us 3.2.5 finally done #100" />
     <MESSAGE value="3.4.5 almost done" />
     <MESSAGE value="some errors fixed #112" />
@@ -682,7 +694,8 @@
     <MESSAGE value="unit tests for us 3.2.1 and 3.2.2 #96 #97" />
     <MESSAGE value="more unit tests" />
     <MESSAGE value="minor errors fixed" />
-    <option name="LAST_COMMIT_MESSAGE" value="minor errors fixed" />
+    <MESSAGE value="oem module implementation #142" />
+    <option name="LAST_COMMIT_MESSAGE" value="oem module implementation #142" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
