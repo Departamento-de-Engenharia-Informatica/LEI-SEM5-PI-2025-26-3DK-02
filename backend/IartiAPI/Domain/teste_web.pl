@@ -677,8 +677,9 @@ heuristic_endpoint(Request) :-
         reply_json(_{error: 'Date cannot be in the past'})
     ).
     
-    =========================================================
+% =========================================================
 % Endpoint para agendamento genérico com AG
+% =========================================================
     
     schedule_genetic_endpoint(Request) :-
         cors_enable(Request, [origin('*')]),
