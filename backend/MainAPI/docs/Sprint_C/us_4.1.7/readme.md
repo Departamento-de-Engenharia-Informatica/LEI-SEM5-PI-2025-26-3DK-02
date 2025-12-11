@@ -1,4 +1,4 @@
-# US 4.1.7 Create and Update Vessel Types
+# US 4.1.7 Create a Vessel Visit Execution
 
 ## 1. Context
 
