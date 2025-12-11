@@ -1,4 +1,3 @@
-// yard.js
 import * as THREE from 'three';
 
 const CONTAINER = { L: 6.06, W: 2.44, H: 2.59 };
@@ -18,7 +17,6 @@ const containerTextures = {
     ],
     normal: '/assets/textures/Containers/blue/CorrugateSteelnormals.jpg'
   },
-
   red: {
     color: [0xb71c1c, 0x7b1111],
     maps: [
@@ -27,7 +25,6 @@ const containerTextures = {
     ],
     normal: '/assets/textures/Containers/red/CorrugateSteelnormals.jpg'
   },
-
   yellow: {
     color: [0xe5a50a, 0xd49a00],
     maps: [
@@ -40,28 +37,24 @@ const containerTextures = {
 
 const containerColorKeys = Object.keys(containerTextures);
 
-
 /** ========= FUNÇÃO PARA CRIAR CADA CONTENTOR ========= **/
 function makeContainer() {
   const geo = new THREE.BoxGeometry(CONTAINER.L, CONTAINER.H, CONTAINER.W);
 
-  // Cor aleatória (blue/red/yellow)
+  // Cor aleatória
   const key = containerColorKeys[Math.floor(Math.random() * containerColorKeys.length)];
   const texInfo = containerTextures[key];
 
-  // Textura corrugada aleatória (1 ou 2)
+  // Textura corrugada aleatória
   const colorTexPath = texInfo.maps[Math.floor(Math.random() * texInfo.maps.length)];
   const colorMap = loader.load(colorTexPath);
   const normalMap = loader.load(texInfo.normal);
 
-  // Repetição da textura
   colorMap.wrapS = colorMap.wrapT = THREE.RepeatWrapping;
   normalMap.wrapS = normalMap.wrapT = THREE.RepeatWrapping;
-
   colorMap.repeat.set(2, 2);
   normalMap.repeat.set(2, 2);
 
-  // Tint (mantém a cor original)
   const tint = texInfo.color[Math.floor(Math.random() * texInfo.color.length)];
 
   const mat = new THREE.MeshStandardMaterial({
@@ -79,15 +72,13 @@ function makeContainer() {
   return mesh;
 }
 
-
-/** ========= CHÃO DO YARD (BETÃO SUJO + NORMAL MAP) ========= **/
-function addYardFloor(scene, y) {
+/** ========= CHÃO DO YARD (Adiciona ao grupo pai) ========= **/
+function addYardFloor(parentGroup, y) {
   const geo = new THREE.PlaneGeometry(y.envelope.x, y.envelope.z, 1, 1);
 
   const colorMap = loader.load('/assets/textures/yard/yard.jpg');
   const normalMap = loader.load('/assets/textures/yard/yardnormals.jpg');
 
-  // Repetição correta
   colorMap.wrapS = colorMap.wrapT = THREE.RepeatWrapping;
   normalMap.wrapS = normalMap.wrapT = THREE.RepeatWrapping;
 
@@ -112,17 +103,19 @@ function addYardFloor(scene, y) {
   mesh.position.set(y.position.x, 0.02, y.position.z);
   mesh.receiveShadow = true;
 
-  scene.add(mesh);
+  // Adiciona ao grupo em vez da scene diretamente
+  parentGroup.add(mesh);
 }
-
 
 /** ========= FUNÇÃO PRINCIPAL: YARD COMPLETO ========= **/
 export function addYard(scene, y) {
+  // 1. Criar um GRUPO para o Yard (chão + contentores)
+  const yardGroup = new THREE.Group();
 
-  // 1 — Adiciona o chão texturizado
-  addYardFloor(scene, y);
+  // 2. Adicionar o chão ao grupo
+  addYardFloor(yardGroup, y);
 
-  // 2 — Coloca contentores empilhados
+  // 3. Coloca contentores empilhados e adiciona ao grupo
   const total = Math.min(y.teu, MAX);
   const rows = Math.max(1, Math.floor(y.envelope.x / (CONTAINER.L + AISLE_X)));
   const cols = Math.max(1, Math.floor(y.envelope.z / (CONTAINER.W + AISLE_Z)));
@@ -135,7 +128,6 @@ export function addYard(scene, y) {
   for (let r = 0; r < rows && placed < total; r++) {
     for (let c = 0; c < cols && placed < total; c++) {
       for (let h = 0; h < 4 && placed < total; h++) {
-
         const box = makeContainer();
 
         box.position.set(
@@ -144,9 +136,15 @@ export function addYard(scene, y) {
           originZ + c * (CONTAINER.W + AISLE_Z)
         );
 
-        scene.add(box);
+        yardGroup.add(box); // Adiciona ao grupo
         placed++;
       }
     }
   }
+
+  // 4. Adiciona o grupo completo à cena
+  scene.add(yardGroup);
+
+  // 5. IMPORTANTE: Retorna o grupo para o interaction.js o detetar
+  return yardGroup;
 }

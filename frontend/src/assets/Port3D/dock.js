@@ -39,4 +39,5 @@ export function addDock(scene, dock) {
   mesh.receiveShadow = true;
 
   scene.add(mesh);
+  return mesh;
 }

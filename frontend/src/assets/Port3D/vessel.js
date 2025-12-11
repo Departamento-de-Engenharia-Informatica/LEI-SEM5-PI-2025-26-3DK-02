@@ -129,4 +129,5 @@ export function addVessel(scene, vessel) {
   group.rotation.y = Math.PI;
 
   scene.add(group);
+  return group;
 }

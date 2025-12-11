@@ -88,7 +88,7 @@ export function addWarehouse(scene, w) {
   group.add(roofMesh);
 
 
-  //  PORTAS — door.jpg + doornormals.jpg - com texturas 
+  //  PORTAS — door.jpg + doornormals.jpg - com texturas
   const doorColor = textureLoader.load('/assets/textures/door/door.jpg');
   const doorNormals = textureLoader.load('/assets/textures/door/doornormals.jpg');
 
@@ -146,4 +146,5 @@ export function addWarehouse(scene, w) {
   // POSIÇÃO FINAL
   group.position.set(w.position.x, w.position.y, w.position.z);
   scene.add(group);
+  return group;
 }

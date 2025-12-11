@@ -9,16 +9,18 @@ import { setupLighting } from './lighting.js';
 import { addVessel } from './vessel.js';
 import { addCrane } from './cranes.js';
 import { addYardCrane } from './yardCranes.js';
+// Importação do novo módulo de interação
+import { setupInteractions } from './interaction.js';
 
+// --- FUNÇÕES DE SUPORTE (Para evitar ReferenceError) ---
 
-// Função para calcular o tamanho do navio com base no VesselType
 function vesselSizeFromType(vessel) {
   const type = vessel.vesselType;
+  // Fallback seguro se os dados vierem incompletos
   if (!type || [type.maxRows, type.maxBays, type.maxTiers].some(n => n == null || n <= 0)) {
-    console.warn("VesselType inválido para vessel", vessel);
-    return { x: 10, y: 5, z: 20 }; // fallback seguro
+    return { x: 10, y: 5, z: 20 };
   }
-
+  // Dimensões padrão de contentor
   const CONTAINER_WIDTH = 2.44;
   const CONTAINER_HEIGHT = 2.59;
   const CONTAINER_LENGTH = 6.06;
@@ -30,40 +32,48 @@ function vesselSizeFromType(vessel) {
   };
 }
 
-// Carrega dados do backend e mapeia para o formato que o layout espera
+// Carrega dados do backend
 async function loadPortData() {
   try {
     const API_BASE = 'http://localhost:5001/api/port3d';
 
+    // Tenta obter token do localStorage (ajusta a chave 'token' conforme o teu sistema de login)
+    const token = localStorage.getItem('token') || localStorage.getItem('id_token');
+
+    const headers = {
+      'Content-Type': 'application/json'
+    };
+
+    // Se existir token, adiciona ao cabeçalho para evitar erro 403
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    const requestOptions = { method: 'GET', headers: headers };
+
     const [vesselsRaw, docksRaw, storageRaw] = await Promise.all([
-      fetch(`${API_BASE}/vessels/approved`).then(r => r.json()),
-      fetch(`${API_BASE}/docks`).then(r => r.json()),
-      fetch(`${API_BASE}/storageareas`).then(r => r.json())
+      fetch(`${API_BASE}/vessels/approved`, requestOptions).then(r => r.json()),
+      fetch(`${API_BASE}/docks`, requestOptions).then(r => r.json()),
+      fetch(`${API_BASE}/storageareas`, requestOptions).then(r => r.json())
     ]);
 
-    // Mapear vessels
+    // Mapeamento de dados (Vessels)
     const vessels = vesselsRaw.map(v => ({
       id: v.id,
       name: v.vesselName || v.name,
       dockId: v.assignedDockId || v.dockId || null,
-      vesselType: v.vesselType
-        ? {
-          maxRows: v.vesselType.maxRows ?? v.vesselType.MaxRows ?? 1,
-          maxBays: v.vesselType.maxBays ?? v.vesselType.MaxBays ?? 1,
-          maxTiers: v.vesselType.maxTiers ?? v.vesselType.MaxTiers ?? 1,
-          allowDocks: (v.vesselType.allowDocks ?? v.vesselType.AllowDocks ?? []).map(d => ({
-            id: d.id,
-            name: d.name,
-            length: d.length,
-            maxDraft: d.maxDraft
-          }))
-        }
-        : null,
+      vesselType: v.vesselType ? {
+        maxRows: v.vesselType.maxRows ?? 1,
+        maxBays: v.vesselType.maxBays ?? 1,
+        maxTiers: v.vesselType.maxTiers ?? 1,
+        allowDocks: (v.vesselType.allowDocks ?? []).map(d => ({
+          id: d.id, name: d.name, length: d.length, maxDraft: d.maxDraft
+        }))
+      } : null,
       size: vesselSizeFromType(v)
     }));
 
-    // Mapear docks
-    console.log('Docks recebidos:', docksRaw);
+    // Mapeamento de dados (Docks)
     const docks = docksRaw.map(d => ({
       id: d.id,
       name: d.name,
@@ -72,115 +82,129 @@ async function loadPortData() {
       stsCranes: d.stsCranes
     }));
 
-    // Mapear StorageAreas - o backend já envia como string
+    // Mapeamento de dados (Storage)
     const storageAreas = storageRaw.map(a => ({
       code: a.code,
       description: a.description,
-      type: a.type, // Já vem como string do backend: "Yard", "Warehouse", "Other"
+      type: a.type,
       maxCapacityTEU: a.maxCapacityTEU || a.capacityTEU || 1000
     }));
-
-    console.log('StorageAreas recebidas (frontend):', storageAreas);
-    console.log('Tipos encontrados:', storageAreas.map(a => ({ code: a.code, type: a.type })));
 
     return { vessels, docks, storageAreas };
 
   } catch (e) {
-    console.error('Erro ao carregar dados do backend:', e);
+    console.error('Erro ao carregar dados (Possível 403 ou API offline):', e);
+    // Retorna vazio para não crashar a app 3D
     return { vessels: [], docks: [], storageAreas: [] };
   }
 }
 
-// Função principal para iniciar a cena
+// --- APP PRINCIPAL ---
+
 async function startPort3D() {
+  console.log("A iniciar Port3D...");
+
+  // 1. Carregar dados (Agora a função existe e gere Auth)
   const portData = await loadPortData();
-  console.log(' Dados carregados:', portData);
+  console.log('Dados carregados:', portData);
 
   const container = document.getElementById('viewport');
-  console.log(' Container encontrado:', container);
-
   const ctx = createScene(container);
-  console.log(' Cena criada:', ctx);
 
+  // Limites e Controles
   applyCameraLimits(ctx.camera, ctx.controls);
-
-  // Configurar controles WASD
   const updateWASD = setupWASDControls(ctx.camera, ctx.controls);
-  console.log(' Controles WASD configurados');
 
+  // 2. Array para guardar objetos interativos (para o Raycaster)
+  const interactableObjects = [];
+
+  // Construir Layout Procedural
   const layout = buildProceduralLayout(portData);
-  console.log(' Layout gerado:', layout);
 
-  // DEBUG: Verificar dados da água
-  console.log(' Dados da ÁGUA:', {
-    size: layout.water.size,
-    position: layout.water.position,
-    exists: !!layout.water
+  // --- Adicionar Elementos à Cena ---
+
+  // 1) Água e Asfalto (Não interativos)
+  try {
+    addWater(ctx.scene, layout.water);
+    addAsphalt(ctx.scene, layout.asphalt);
+  } catch (e) { console.warn("Erro shaders água/asfalto:", e); }
+
+  // 2) Docks (Interativos US 4.2.1)
+  layout.docks.forEach(d => {
+    const mesh = addDock(ctx.scene, d);
+    if (mesh) {
+      mesh.userData = { type: 'Dock', info: d };
+      interactableObjects.push(mesh);
+    }
   });
 
-  // 1) Água - com tratamento de erro
-  try {
-    const waterMesh = addWater(ctx.scene, layout.water);
-    console.log(' Água adicionada:', waterMesh);
-  } catch (error) {
-    console.error(' Erro ao adicionar água:', error);
-  }
+  // 3) Yards (Interativos US 4.2.1)
+  layout.yards.forEach(y => {
+    const mesh = addYard(ctx.scene, y);
+    if (mesh) {
+      mesh.userData = { type: 'Yard', info: y };
+      interactableObjects.push(mesh);
+    }
+  });
 
-  // 2) Docks
-  layout.docks.forEach(d => addDock(ctx.scene, d));
-  console.log(' Docks adicionados:', layout.docks.length);
+  // 4) Warehouses (Interativos US 4.2.1)
+  layout.warehouses.forEach(w => {
+    const mesh = addWarehouse(ctx.scene, w);
+    if (mesh) {
+      mesh.userData = { type: 'Warehouse', info: w };
+      interactableObjects.push(mesh);
+    }
+  });
 
-  // 3) Asfalto
-  try {
-    const asphaltMesh = addAsphalt(ctx.scene, layout.asphalt);
-    console.log(' Asfalto adicionado:', asphaltMesh);
-  } catch (error) {
-    console.error(' Erro ao adicionar asfalto:', error);
-  }
+  // 5) Gruas STS (Interativos US 4.2.2)
+  layout.cranes.forEach(c => {
+    const mesh = addCrane(ctx.scene, c);
+    if (mesh) {
+      mesh.userData = { type: 'STS Crane', info: c };
+      interactableObjects.push(mesh);
+    }
+  });
 
-  // 4) Yards
-  layout.yards.forEach(y => addYard(ctx.scene, y));
-  console.log('Yards adicionados:', layout.yards.length);
+  // 6) Gruas Yard (Interativos US 4.2.2)
+  layout.yardCranes.forEach(yc => {
+    const mesh = addYardCrane(ctx.scene, yc);
+    if (mesh) {
+      mesh.userData = { type: 'Yard Crane', info: yc };
+      interactableObjects.push(mesh);
+    }
+  });
 
-  // 5) Warehouses
-  layout.warehouses.forEach(w => addWarehouse(ctx.scene, w));
-  console.log(' Warehouses adicionados:', layout.warehouses.length);
+  // 7) Navios (Interativos US 4.2.2)
+  layout.vessels.forEach(v => {
+    const mesh = addVessel(ctx.scene, v);
+    if (mesh) {
+      mesh.userData = { type: 'Vessel', info: v };
+      interactableObjects.push(mesh);
+    }
+  });
 
-  layout.cranes.forEach(c => addCrane(ctx.scene, c));
-  layout.yardCranes.forEach(yc => addYardCrane(ctx.scene, yc));
-  console.log(' Gruas adicionadas');
-
-  // 6) Iluminação
+  // 8) Iluminação
   setupLighting(ctx.scene, layout);
-  console.log(' Iluminação configurada');
 
-  // 7) Vessels
-  layout.vessels.forEach(v => addVessel(ctx.scene, v));
-  console.log(' Vessels adicionados:', layout.vessels.length);
+  // --- 9) CONFIGURAR INTERAÇÕES (O Passo Importante) ---
+  setupInteractions(ctx.camera, ctx.scene, ctx.renderer, ctx.controls, interactableObjects);
+  console.log(`Sistema de interação ativado para ${interactableObjects.length} objetos.`);
 
-  // 8) Câmara centrada
+  // 10) Centrar Câmara
   autoCenterCamera(ctx, layout);
-  console.log(' Câmara centrada');
 
-  // 9) Verificar se a cena tem objetos
-  console.log(' Objetos na cena:', ctx.scene.children.length);
-  console.log(' Lista de objetos:', ctx.scene.children);
-
-  // 10) Render loop atualizado com WASD
+  // 11) Render Loop
   function animate() {
     requestAnimationFrame(animate);
 
-    // Atualizar controles WASD
     if (updateWASD) updateWASD();
-
-    // Atualizar controls do OrbitControls
     if (ctx.controls) ctx.controls.update();
 
     ctx.renderer.render(ctx.scene, ctx.camera);
   }
 
   animate();
-  console.log(' Render loop iniciado');
 }
 
+// Iniciar
 startPort3D();
