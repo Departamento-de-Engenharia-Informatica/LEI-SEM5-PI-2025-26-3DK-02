@@ -4,10 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/assets/Port3D/vessel.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/assets/Port3D/vessel.js" afterDir="false" />
-    </list>
+    <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -218,15 +215,7 @@
       <workItem from="1764761710438" duration="1050000" />
       <workItem from="1764836514510" duration="1087000" />
       <workItem from="1764887391507" duration="6077000" />
-      <workItem from="1765466871888" duration="3367000" />
-    </task>
-    <task id="LOCAL-00003" summary="small mistakes corrected #108">
-      <option name="closed" value="true" />
-      <created>1762269682293</created>
-      <option name="number" value="00003" />
-      <option name="presentableId" value="LOCAL-00003" />
-      <option name="project" value="LOCAL" />
-      <updated>1762269682293</updated>
+      <workItem from="1765466871888" duration="4106000" />
     </task>
     <task id="LOCAL-00004" summary="Startup.cs de iarti feito #108">
       <option name="closed" value="true" />
@@ -612,7 +601,15 @@
       <option name="project" value="LOCAL" />
       <updated>1765469308483</updated>
     </task>
-    <option name="localTasksCounter" value="52" />
+    <task id="LOCAL-00052" summary="vessel updates">
+      <option name="closed" value="true" />
+      <created>1765470275799</created>
+      <option name="number" value="00052" />
+      <option name="presentableId" value="LOCAL-00052" />
+      <option name="project" value="LOCAL" />
+      <updated>1765470275799</updated>
+    </task>
+    <option name="localTasksCounter" value="53" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -669,7 +666,6 @@
   </component>
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
-    <MESSAGE value="some errors fixed #112" />
     <MESSAGE value="multi crane function working #112" />
     <MESSAGE value="some mistakes fixed" />
     <MESSAGE value="3.4.5 almost almost done" />
@@ -694,7 +690,8 @@
     <MESSAGE value="oem module implementation #142" />
     <MESSAGE value="iarti first implementation not working #164" />
     <MESSAGE value="us 4.2.1 us 4.2.2 done #157 #158" />
-    <option name="LAST_COMMIT_MESSAGE" value="us 4.2.1 us 4.2.2 done #157 #158" />
+    <MESSAGE value="vessel updates" />
+    <option name="LAST_COMMIT_MESSAGE" value="vessel updates" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
