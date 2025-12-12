@@ -15,27 +15,25 @@ vessel(v5, 1, 1, 2, 2, 5).
 % ----------------------------------------------------------------
 % Schedule of vessels.
 % ----------------------------------------------------------------
-vessels(5).
+:-dynamic vessels/1.
 
 % ----------------------------------------------------------------
 % parameters initialization
 % ----------------------------------------------------------------
-initialize:- NG is 2, %FALTA MODIFICAR PARA TER UMA CONDIÇÃO DE PARAGEM MELHOR DO QUE SER O USER A DIGITAR			
-    (retract(generations(_));true), asserta(generations(NG)),
-	PS is 5, %FALTA MUDAR AQUI PARA O UTILIZADOR DIGITAR O TAMANHO DA POPULAÇÃO
-	(retract(population(_));true), asserta(population(PS)),
-	P1 is 80, %FALTA METER AQUI PARA O UTILIZADOR DETERMINAR A PROBABILIDADE DE CROSSOVER (FAZER NOVAS GERAÇÕES COM COMBINAÇÕES DE INDIVÍDUO)
-	PC is P1/100, 
+initialize(Qtd_generate, Population_size, Qtd_vessels, Prob_crossover, Prob_mutation):- 
+    (retract(generations(_));true), asserta(generations(Qtd_generate)),
+	(retract(population(_));true), asserta(population(Population_size)),
+	(retract(vessels(_));true), asserta(vessels(Qtd_vessels)),
+	PC is Prob_crossover/100, 
 	(retract(prob_crossover(_));true), 	asserta(prob_crossover(PC)),
-	P2 is 5, %FALTA METER AQUI PARA O UTILIZADOR METER A PROBABILIDADE DE MUTATION (MUDAR DENTRO DO PRÓPRIO INDIVÍDUO)
-	PM is P2/100, 
-	(retract(prob_mutation(_));true), asserta(prob_mutation(PM)).
+	PM is Prob_mutation/100, 
+	(retract(prob_mutation(_));true), asserta(prob_mutation(PM)),
+	generate.
 
 % ----------------------------------------------------------------
 % Creation of initial population
 % ----------------------------------------------------------------
 generate:-
-    initialize,
     generate_population(Pop),
     write('Pop='), write(Pop), nl,
     evaluate_population(Pop,PopValue),
