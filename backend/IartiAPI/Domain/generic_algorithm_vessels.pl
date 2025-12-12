@@ -3,7 +3,8 @@
 :-dynamic prob_crossover/1.
 :-dynamic prob_mutation/1.
 
-
+:- dynamic last_best/1.
+:- dynamic g_stable/1.
 
 % ----------------------------------------------------------------
 % vessel(NavId, Dock, LoadTime, UnloadTime, ETA, ETD).
@@ -30,6 +31,8 @@ initialize(Qtd_generate, Population_size, Qtd_vessels, Prob_crossover, Prob_muta
 	(retract(prob_crossover(_));true), 	asserta(prob_crossover(PC)),
 	PM is Prob_mutation/100, 
 	(retract(prob_mutation(_));true), asserta(prob_mutation(PM)),
+	(retract(last_best(_));true), asserta(last_best(999999)),
+	(retract(g_stable(_));true), asserta(g_stable(0)),
 	generate.
 
 % ----------------------------------------------------------------
@@ -48,8 +51,8 @@ generate:-
 generate_population(Pop):-
     population(PopSize),
     vessels(NumV),
-    findall(vessel(NavId,Dock,LoadTime,UnloadTime,ETA,ETD), 
-        vessel(NavId,Dock,LoadTime,UnloadTime,ETA,ETD),
+    findall(Vessel, 
+        vessel(Vessel,_,_,_,_,_),
         VesselsList),
     generate_population(PopSize,VesselsList,NumV,Pop).
 
@@ -89,7 +92,8 @@ evaluate_population([Ind|Rest],[Ind*V|Rest1]):-
 evaluate(Seq,V):- evaluate(Seq,[],V).
 
 evaluate([ ],_,0). 
-evaluate([vessel(_, Dock, Load, Unload, ETA, ETD)|Rest], Docks, V) :-
+evaluate([T|Rest], Docks, V) :-
+    vessel(T, Dock, Load, Unload, ETA, ETD),
     get_dock_time(Dock, Docks, DockFreeTime),
     (DockFreeTime < ETA -> StartTime = ETA ; StartTime = DockFreeTime),
     FinishTime is StartTime + Load + Unload,
@@ -143,20 +147,58 @@ bchange([X|L1],[X|L2]):-bchange(L1,L2).
 % COISAS EM FALTA NESTA PARTE
 % ----------------------------------------------------------------
 % PRESERVAR INDIVÍDUO COM MENOR DELAY AO FAZER NOVA GERAÇÃO (CROSSOVER ENTRE DELAYS ALTOS)
-% EVITAR QUE O CROSSOVER SEJA SEMPRE IGUAL (OCORRE SEMPRE ENTRE O 1º e 2º CROMOSSOMO DA POPULAÇÃO, DEPOIS ENTRE O 3º E 4º, 5º E 6º, E ASSIM POR DIANTE).
 % ----------------------------------------------------------------
 
+best_of_population([_Ind*V|_], V).
+
+goal_achieved(Pop, MaxDelay) :-
+    member(_Ind*V, Pop),
+    V =< MaxDelay, !.
+    
 generate_generation(G,G,Pop):-!,
 	write('Generation '), write(G), write(':'), nl, write(Pop), nl.
-generate_generation(N,G,Pop):-
-	write('Generation '), write(N), write(':'), nl, write(Pop), nl,
-	shuffle_population(Pop, ShuffledPop),
-	crossover(ShuffledPop,NPop1),
-	mutation(NPop1,NPop),
-	evaluate_population(NPop,NPopValue),
-	order_population(NPopValue,NPopOrd),
-	N1 is N+1,
-	generate_generation(N1,G,NPopOrd).
+generate_generation(N, NG, Pop) :-
+    write('Generation '), write(N), write(':'), nl,
+    write(Pop), nl,
+    
+    % Critério 1: verificar se algum indivíduo atingiu valor aceitável
+    MaxDelay = 0,
+    ( goal_achieved(Pop, MaxDelay) ->
+        write('Terminated by goal achieved (delay <= '), write(MaxDelay), write(')'), nl,
+        !
+    ;
+    % Critério 2: verificar se população estabilizou
+    best_of_population(Pop, BestVal),
+    last_best(LastBest),
+    g_stable(GSt),
+    ( BestVal =:= LastBest -> 
+        GSt1 is GSt + 1
+    ;
+        GSt1 is 0
+    ),
+    retractall(last_best(_)), asserta(last_best(BestVal)),
+    retractall(g_stable(_)), asserta(g_stable(GSt1)),
+    GStableMax = 5,  % número de gerações consecutivas para considerar estável
+    ( GSt1 >= GStableMax ->
+        write('Terminated by population stabilization for '), write(GStableMax), write(' generations'), nl,
+        !
+    ;
+    % Critério 3: número máximo de gerações
+    generations(NG),
+    ( N >= NG ->
+        write('Terminated by generation limit ('), write(NG), write(')'), nl,
+        !
+    ;
+    
+    % Caso contrário, continuar com crossover e mutação
+    shuffle_population(Pop, ShuffledPop),
+    crossover(ShuffledPop, NPop1),
+    mutation(NPop1, NPop),
+    evaluate_population(NPop, NPopValue),
+    order_population(NPopValue, NPopOrd),
+    N1 is N + 1,
+    generate_generation(N1, NG, NPopOrd)
+    ))).
 
 shuffle_population(Pop, ShuffledPop) :-
     random_permutation(Pop, ShuffledPop).
