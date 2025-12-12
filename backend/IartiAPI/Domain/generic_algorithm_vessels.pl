@@ -77,7 +77,7 @@ remove(N,[G1|Rest],G,[G1|Rest1]):- N1 is N-1,
 % FALTA IMPLEMENTAR NESTA PARTE
 % ----------------------------------------------------------------
 % SUPORTAR MULTICRANE
-% TER EM CONTA SE OS VESSELS VÃO PARA O MESMA DOCA OU NÃO
+% TER EM CONTA SE OS VESSELS VÃO PARA A MESMA DOCA OU NÃO
 % ----------------------------------------------------------------
 
 evaluate_population([],[]).
