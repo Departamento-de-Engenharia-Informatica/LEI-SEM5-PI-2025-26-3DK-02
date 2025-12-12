@@ -2,9 +2,10 @@
 :-dynamic population/1.
 :-dynamic prob_crossover/1.
 :-dynamic prob_mutation/1.
-
-:- dynamic last_best/1.
-:- dynamic g_stable/1.
+:-dynamic maxDelay/1.
+:-dynamic last_best/1.
+:-dynamic g_stable/1.
+:-dynamic gStableMax/1.
 
 % ----------------------------------------------------------------
 % vessel(NavId, Dock, LoadTime, UnloadTime, ETA, ETD).
@@ -23,7 +24,7 @@ vessel(v5, 1, 1, 2, 2, 5).
 % ----------------------------------------------------------------
 % parameters initialization
 % ----------------------------------------------------------------
-initialize(Qtd_generate, Population_size, Qtd_vessels, Prob_crossover, Prob_mutation):- 
+initialize(Qtd_generate, Population_size, Qtd_vessels, Prob_crossover, Prob_mutation, Stable, Max):- 
     (retract(generations(_));true), asserta(generations(Qtd_generate)),
 	(retract(population(_));true), asserta(population(Population_size)),
 	(retract(vessels(_));true), asserta(vessels(Qtd_vessels)),
@@ -33,6 +34,8 @@ initialize(Qtd_generate, Population_size, Qtd_vessels, Prob_crossover, Prob_muta
 	(retract(prob_mutation(_));true), asserta(prob_mutation(PM)),
 	(retract(last_best(_));true), asserta(last_best(999999)),
 	(retract(g_stable(_));true), asserta(g_stable(0)),
+	(retract(gStableMax(_));true), asserta(gStableMax(Stable)),
+	(retract(maxDelay(_));true), asserta(maxDelay(Max)),
 	generate.
 
 % ----------------------------------------------------------------
@@ -151,19 +154,17 @@ bchange([X|L1],[X|L2]):-bchange(L1,L2).
 
 best_of_population([_Ind*V|_], V).
 
-goal_achieved(Pop, MaxDelay) :-
+goal_achieved(Pop) :-
     member(_Ind*V, Pop),
+    maxDelay(MaxDelay),
     V =< MaxDelay, !.
     
 generate_generation(G,G,Pop):-!,
 	write('Generation '), write(G), write(':'), nl, write(Pop), nl.
 generate_generation(N, NG, Pop) :-
-    write('Generation '), write(N), write(':'), nl,
-    write(Pop), nl,
-    
     % Critério 1: verificar se algum indivíduo atingiu valor aceitável
-    MaxDelay = 0,
-    ( goal_achieved(Pop, MaxDelay) ->
+    ( goal_achieved(Pop) ->
+        maxDelay(MaxDelay),
         write('Terminated by goal achieved (delay <= '), write(MaxDelay), write(')'), nl,
         !
     ;
@@ -178,9 +179,9 @@ generate_generation(N, NG, Pop) :-
     ),
     retractall(last_best(_)), asserta(last_best(BestVal)),
     retractall(g_stable(_)), asserta(g_stable(GSt1)),
-    GStableMax = 5,  % número de gerações consecutivas para considerar estável
-    ( GSt1 >= GStableMax ->
-        write('Terminated by population stabilization for '), write(GStableMax), write(' generations'), nl,
+    gStableMax(S),  % número de gerações consecutivas para considerar estável
+    ( GSt1 >= S ->
+        write('Terminated by population stabilization for '), write(S), write(' generations'), nl,
         !
     ;
     % Critério 3: número máximo de gerações
@@ -191,6 +192,8 @@ generate_generation(N, NG, Pop) :-
     ;
     
     % Caso contrário, continuar com crossover e mutação
+    write('Generation '), write(N), write(':'), nl,
+    write(Pop), nl,
     shuffle_population(Pop, ShuffledPop),
     crossover(ShuffledPop, NPop1),
     mutation(NPop1, NPop),
