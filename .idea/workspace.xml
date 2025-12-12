@@ -4,7 +4,13 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="" />
+    <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/IartiAPI/Domain/generic_algorithm_vessels.pl" beforeDir="false" afterPath="$PROJECT_DIR$/backend/IartiAPI/Domain/generic_algorithm_vessels.pl" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/.package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/.package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/OEM/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/assets/Port3D/dock.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/assets/Port3D/dock.js" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -215,15 +221,8 @@
       <workItem from="1764761710438" duration="1050000" />
       <workItem from="1764836514510" duration="1087000" />
       <workItem from="1764887391507" duration="6077000" />
-      <workItem from="1765466871888" duration="4106000" />
-    </task>
-    <task id="LOCAL-00004" summary="Startup.cs de iarti feito #108">
-      <option name="closed" value="true" />
-      <created>1762270628271</created>
-      <option name="number" value="00004" />
-      <option name="presentableId" value="LOCAL-00004" />
-      <option name="project" value="LOCAL" />
-      <updated>1762270628271</updated>
+      <workItem from="1765466871888" duration="6737000" />
+      <workItem from="1765558220709" duration="1776000" />
     </task>
     <task id="LOCAL-00005" summary="small mistake fixed #108">
       <option name="closed" value="true" />
@@ -609,7 +608,15 @@
       <option name="project" value="LOCAL" />
       <updated>1765470275799</updated>
     </task>
-    <option name="localTasksCounter" value="53" />
+    <task id="LOCAL-00053" summary="minor change">
+      <option name="closed" value="true" />
+      <created>1765483309595</created>
+      <option name="number" value="00053" />
+      <option name="presentableId" value="LOCAL-00053" />
+      <option name="project" value="LOCAL" />
+      <updated>1765483309595</updated>
+    </task>
+    <option name="localTasksCounter" value="54" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -666,7 +673,6 @@
   </component>
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
-    <MESSAGE value="multi crane function working #112" />
     <MESSAGE value="some mistakes fixed" />
     <MESSAGE value="3.4.5 almost almost done" />
     <MESSAGE value="tests for my us #98 #100" />
@@ -691,7 +697,8 @@
     <MESSAGE value="iarti first implementation not working #164" />
     <MESSAGE value="us 4.2.1 us 4.2.2 done #157 #158" />
     <MESSAGE value="vessel updates" />
-    <option name="LAST_COMMIT_MESSAGE" value="vessel updates" />
+    <MESSAGE value="minor change" />
+    <option name="LAST_COMMIT_MESSAGE" value="minor change" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

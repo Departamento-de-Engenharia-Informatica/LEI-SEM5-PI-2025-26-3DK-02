@@ -3,6 +3,8 @@
 :-dynamic prob_crossover/1.
 :-dynamic prob_mutation/1.
 
+
+
 % ----------------------------------------------------------------
 % vessel(NavId, Dock, LoadTime, UnloadTime, ETA, ETD).
 % ----------------------------------------------------------------
@@ -85,14 +87,35 @@ evaluate_population([Ind|Rest],[Ind*V|Rest1]):-
     evaluate(Ind,V),
     evaluate_population(Rest,Rest1).
 
-evaluate(Seq,V):- evaluate(Seq,0,V).
+evaluate(Seq,V):- evaluate(Seq,[],V).
 
 evaluate([ ],_,0). 
-evaluate([vessel(_, Dock, LoadTime, UnloadTime, ETA, ETD)|Rest],Inst,V):-
-    ((Inst < ETA, !, FinInst is Inst+(ETA-Inst)+LoadTime+UnloadTime) ; (FinInst is Inst+LoadTime+UnloadTime)), %FALTA SUPORTAR MULTICRANE
-    evaluate(Rest,FinInst,VRest),
-    ((FinInst =< ETD,!, VT is 0) ; (VT is FinInst-ETD)), %FALTA SUPORTAR MULTICRANE
-    V is VT+VRest.
+evaluate([vessel(_, Dock, Load, Unload, ETA, ETD)|Rest], Docks, V) :-
+    get_dock_time(Dock, Docks, DockFreeTime),
+    (DockFreeTime < ETA -> StartTime = ETA ; StartTime = DockFreeTime),
+    FinishTime is StartTime + Load + Unload,
+    (FinishTime =< ETD -> Delay = 0 ; Delay is FinishTime - ETD),
+    update_dock_time(Dock, FinishTime, Docks, UpdatedDocks),
+    evaluate(Rest, UpdatedDocks, VRest),
+    V is Delay + VRest.
+
+% ===========================================================================
+% PREDICADOS AUXILIARES (Gestão das Docas)
+% ===========================================================================
+
+% get_dock_time(+DockId, +ListDocks, -Time)
+% Se a doca não estiver na lista, assume-se que está livre no tempo 0.
+get_dock_time(_, [], 0).
+get_dock_time(Dock, [(Dock, Time)|_], Time) :- !.
+get_dock_time(Dock, [_|Rest], Time) :- 
+    get_dock_time(Dock, Rest, Time).
+
+% update_dock_time(+DockId, +NewTime, +CurrentDocks, -NewDocks)
+% Atualiza o tempo da doca se ela existir, ou adiciona-a se for nova.
+update_dock_time(Dock, Time, [], [(Dock, Time)]).
+update_dock_time(Dock, Time, [(Dock, _)|Rest], [(Dock, Time)|Rest]) :- !.
+update_dock_time(Dock, Time, [H|Rest], [H|UpdatedRest]) :- 
+    update_dock_time(Dock, Time, Rest, UpdatedRest).
     
 % ----------------------------------------------------------------
 % Order population by fitness to do the crossover and mutation
@@ -200,7 +223,8 @@ remove([_|R1],L,R2):-
 insert([],L,_,L):-!.
 insert([X|R],L,N,L2):-
     vessels(T),
-    ((N>T,!,N1 is N mod T);N1 = N),
+   
+    N1 is ((N - 1) mod T) + 1,
     insert1(X,N1,L,L1),
     N2 is N + 1,
     insert(R,L1,N2,L2).

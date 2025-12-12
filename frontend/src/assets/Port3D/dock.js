@@ -4,6 +4,10 @@ import * as THREE from 'three';
 export function addDock(scene, dock) {
   const loader = new THREE.TextureLoader();
 
+
+
+
+
   // === TEXTURAS DO BETÃO DA DOCA ===
   const colorMap = loader.load('/assets/textures/dock/dock.jpg');
   const normalMap = loader.load('/assets/textures/dock/docknormals.jpg');
