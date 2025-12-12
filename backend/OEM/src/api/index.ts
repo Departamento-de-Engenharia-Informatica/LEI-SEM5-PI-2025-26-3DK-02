@@ -1,14 +1,12 @@
 import { Router } from 'express';
-import auth from './routes/userRoute';
-import user from './routes/userRoute';
-import role from './routes/roleRoute';
+import userRoutes from './routes/userRoute';
+import roleRoutes from './routes/roleRoute';
 
 export default () => {
-	const app = Router();
+  const app = Router();
 
-	auth(app);
-	user(app);
-	role(app);
-	
-	return app
-}
+  userRoutes(app);   // attaches /auth and /users
+  roleRoutes(app);   // attaches /roles
+
+  return app;
+};

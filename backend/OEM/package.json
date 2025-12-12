@@ -61,6 +61,8 @@
     "shallow-equal-object": "^1.1.1",
     "sinon": "^7.5.0",
     "sinon-chai": "^3.3.0",
+    "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-express": "^5.0.1",
     "typedi": "^0.10.0",
     "winston": "^3.2.1"
   },

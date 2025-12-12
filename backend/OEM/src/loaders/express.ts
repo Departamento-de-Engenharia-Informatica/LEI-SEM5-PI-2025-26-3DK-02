@@ -3,6 +3,7 @@ import bodyParser from 'body-parser';
 import cors from 'cors';
 import routes from '../api';
 import config from '../../config';
+import swaggerLoader from "./swagger";
 
 export default ({ app }: { app: express.Application }) => {
   /**
@@ -16,6 +17,8 @@ export default ({ app }: { app: express.Application }) => {
     res.status(200).end();
   });
 
+ 
+  
   // Useful if you're behind a reverse proxy (Heroku, Bluemix, AWS ELB, Nginx, etc)
   // It shows the real origin IP in the heroku or Cloudwatch logs
   app.enable('trust proxy');
@@ -33,6 +36,9 @@ export default ({ app }: { app: express.Application }) => {
   // Middleware that transforms the raw string of req.body into json
   app.use(bodyParser.json());
   
+
+   // 👉 Load Swagger BEFORE routes & BEFORE 404
+  swaggerLoader({ app: app });
 
 
   // Load API routes

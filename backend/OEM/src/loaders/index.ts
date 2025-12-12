@@ -62,4 +62,9 @@ export default async ({ expressApp }) => {
 
   await expressLoader({ app: expressApp });
   Logger.info('✌️ Express loaded');
+
+  const swaggerLoader = require('./swagger').default;
+  swaggerLoader({ app: expressApp });
+
+
 };

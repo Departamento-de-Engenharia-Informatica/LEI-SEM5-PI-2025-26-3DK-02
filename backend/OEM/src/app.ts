@@ -13,18 +13,28 @@ async function startServer() {
 
   app.listen(config.port, () => {
 
-    console.log("Server listening on port: " + config.port);
+    const baseUrl = `http://localhost:${config.port}`;
+    const swaggerUrl = `${baseUrl}/api/docs`;
+
+    console.log(`
+  ################################################
+  🛡️  Server listening on port: ${config.port} 🛡️
+  ################################################
+
+  👉 API Base URL:   ${baseUrl}
+  👉 Swagger Docs:   ${swaggerUrl}
+
+    `);
 
     Logger.info(`
       ################################################
       🛡️  Server listening on port: ${config.port} 🛡️ 
       ################################################
     `);
-    })
-    .on('error', (err) => {      
-      Logger.error(err);
-      process.exit(1);
-      return;
+  })
+  .on('error', (err) => {      
+    Logger.error(err);
+    process.exit(1);
   });
 }
 
