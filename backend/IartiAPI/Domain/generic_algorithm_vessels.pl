@@ -24,7 +24,7 @@ vessel(v5, 1, 1, 2, 2, 5).
 % ----------------------------------------------------------------
 % parameters initialization
 % ----------------------------------------------------------------
-initialize(Qtd_generate, Population_size, Qtd_vessels, Prob_crossover, Prob_mutation, Stable, Max):- 
+initialize(Qtd_generate, Population_size, Qtd_vessels, Prob_crossover, Prob_mutation, Stable, Max, GensDone, Reason):- 
     (retract(generations(_));true), asserta(generations(Qtd_generate)),
 	(retract(population(_));true), asserta(population(Population_size)),
 	(retract(vessels(_));true), asserta(vessels(Qtd_vessels)),
@@ -36,20 +36,20 @@ initialize(Qtd_generate, Population_size, Qtd_vessels, Prob_crossover, Prob_muta
 	(retract(g_stable(_));true), asserta(g_stable(0)),
 	(retract(gStableMax(_));true), asserta(gStableMax(Stable)),
 	(retract(maxDelay(_));true), asserta(maxDelay(Max)),
-	generate.
+	generate(GensDone, Reason).
 
 % ----------------------------------------------------------------
 % Creation of initial population
 % ----------------------------------------------------------------
-generate:-
+generate(GensDone, Reason) :-
     generate_population(Pop),
-    write('Pop='), write(Pop), nl,
     evaluate_population(Pop,PopValue),
-    write('PopValue='),write(PopValue),nl,
     order_population(PopValue,PopOrd),
-    write('PopOrd='),write(PopOrd),nl,
     generations(NG),
-    generate_generation(0,NG,PopOrd).
+    generate_generation(0, NG, PopOrd, GensDone, Reason),
+    write('Geracoes feitas: '), write(GensDone), nl,
+    write('Razao do termino: '), write(Reason), nl.
+
 
 generate_population(Pop):-
     population(PopSize),
@@ -159,47 +159,41 @@ goal_achieved(Pop) :-
     maxDelay(MaxDelay),
     V =< MaxDelay, !.
     
-generate_generation(N, NG, Pop) :-
-    % Critério 1: verificar se algum indivíduo atingiu valor aceitável
+generate_generation(N, NG, Pop, [Pop|GensRest], Reason) :-
+    % Critério 1: objetivo atingido
     ( goal_achieved(Pop) ->
-        maxDelay(MaxDelay),
-        write('Terminated by goal achieved (delay <= '), write(MaxDelay), write(')'), nl,
-        !
+        Reason = 'Target delay achieved',
+        GensRest = []
     ;
-    % Critério 2: verificar se população estabilizou
-    best_of_population(Pop, BestVal),
-    last_best(LastBest),
-    g_stable(GSt),
-    ( BestVal =:= LastBest -> 
-        GSt1 is GSt + 1
-    ;
-        GSt1 is 0
-    ),
-    retractall(last_best(_)), asserta(last_best(BestVal)),
-    retractall(g_stable(_)), asserta(g_stable(GSt1)),
-    gStableMax(S),  % número de gerações consecutivas para considerar estável
-    ( GSt1 >= S ->
-        write('Terminated by population stabilization for '), write(S), write(' generations'), nl,
-        !
-    ;
-    % Critério 3: número máximo de gerações
-    generations(NG),
-    ( N >= NG ->
-        write('Terminated by generation limit ('), write(NG), write(')'), nl,
-        !
-    ;
-    
-    % Caso contrário, continuar com crossover e mutação
-    write('Generation '), write(N), write(':'), nl,
-    write(Pop), nl,
-    shuffle_population(Pop, ShuffledPop),
-    crossover(ShuffledPop, NPop1),
-    mutation(NPop1, NPop),
-    evaluate_population(NPop, NPopValue),
-    order_population(NPopValue, NPopOrd),
-    N1 is N + 1,
-    generate_generation(N1, NG, NPopOrd)
-    ))).
+      % Critério 2: população estabilizada
+      best_of_population(Pop, BestVal),
+      last_best(LastBest),
+      g_stable(GSt),
+      ( BestVal =:= LastBest -> GSt1 is GSt + 1 ; GSt1 is 0 ),
+      retractall(last_best(_)), asserta(last_best(BestVal)),
+      retractall(g_stable(_)), asserta(g_stable(GSt1)),
+      gStableMax(S),
+      ( GSt1 >= S ->
+          Reason = 'Population stabilized',
+          GensRest = []
+      ;
+        % Critério 3: número máximo de gerações
+        ( N >= NG ->
+            Reason = 'Maximum number of generations reached',
+            GensRest = []
+        ;
+          % Caso contrário, continuar para próxima geração
+          shuffle_population(Pop, ShuffledPop),
+          crossover(ShuffledPop, NPop1),
+          mutation(NPop1, NPop),
+          evaluate_population(NPop, NPopValue),
+          order_population(NPopValue, NPopOrd),
+          N1 is N + 1,
+          generate_generation(N1, NG, NPopOrd, GensRest, Reason)
+        )
+      )
+    ).
+
 
 shuffle_population(Pop, ShuffledPop) :-
     random_permutation(Pop, ShuffledPop).
