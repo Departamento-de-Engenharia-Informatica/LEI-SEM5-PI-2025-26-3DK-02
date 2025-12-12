@@ -46,7 +46,9 @@ generate:-
 generate_population(Pop):-
     population(PopSize),
     vessels(NumV),
-    findall(Vessel,vessel(Vessel,_,_,_,_,_),VesselsList),
+    findall(vessel(NavId,Dock,LoadTime,UnloadTime,ETA,ETD), 
+        vessel(NavId,Dock,LoadTime,UnloadTime,ETA,ETD),
+        VesselsList),
     generate_population(PopSize,VesselsList,NumV,Pop).
 
 generate_population(0,_,_,[]):-!.
@@ -55,8 +57,6 @@ generate_population(PopSize,VesselsList,NumV,[Ind|Rest]):-
     generate_population(PopSize1,VesselsList,NumV,Rest),
     generate_individual(VesselsList,NumV,Ind),
     not(member(Ind,Rest)).
-generate_population(PopSize,VesselsList,NumT,L):-
-    generate_population(PopSize,VesselsList,NumT,L).
     
 generate_individual(_, 0, []) :- !.
 generate_individual([G],1,[G]) :- !.
@@ -88,8 +88,7 @@ evaluate_population([Ind|Rest],[Ind*V|Rest1]):-
 evaluate(Seq,V):- evaluate(Seq,0,V).
 
 evaluate([ ],_,0). 
-evaluate([T|Rest],Inst,V):-
-    vessel(T, Dock, LoadTime, UnloadTime, ETA, ETD),
+evaluate([vessel(_, Dock, LoadTime, UnloadTime, ETA, ETD)|Rest],Inst,V):-
     ((Inst < ETA, !, FinInst is Inst+(ETA-Inst)+LoadTime+UnloadTime) ; (FinInst is Inst+LoadTime+UnloadTime)), %FALTA SUPORTAR MULTICRANE
     evaluate(Rest,FinInst,VRest),
     ((FinInst =< ETD,!, VT is 0) ; (VT is FinInst-ETD)), %FALTA SUPORTAR MULTICRANE
