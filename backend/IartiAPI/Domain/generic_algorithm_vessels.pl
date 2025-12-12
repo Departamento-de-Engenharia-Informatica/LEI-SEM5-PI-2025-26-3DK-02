@@ -79,7 +79,6 @@ remove(N,[G1|Rest],G,[G1|Rest1]):- N1 is N-1,
 % FALTA IMPLEMENTAR NESTA PARTE
 % ----------------------------------------------------------------
 % SUPORTAR MULTICRANE
-% TER EM CONTA SE OS VESSELS VÃO PARA A MESMA DOCA OU NÃO
 % ----------------------------------------------------------------
 
 evaluate_population([],[]).
@@ -151,12 +150,17 @@ generate_generation(G,G,Pop):-!,
 	write('Generation '), write(G), write(':'), nl, write(Pop), nl.
 generate_generation(N,G,Pop):-
 	write('Generation '), write(N), write(':'), nl, write(Pop), nl,
-	crossover(Pop,NPop1),
+	shuffle_population(Pop, ShuffledPop),
+	crossover(ShuffledPop,NPop1),
 	mutation(NPop1,NPop),
 	evaluate_population(NPop,NPopValue),
 	order_population(NPopValue,NPopOrd),
 	N1 is N+1,
 	generate_generation(N1,G,NPopOrd).
+
+shuffle_population(Pop, ShuffledPop) :-
+    random_permutation(Pop, ShuffledPop).
+
 
 generate_crossover_points(P1,P2):- generate_crossover_points1(P1,P2).
 
