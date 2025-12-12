@@ -76,6 +76,12 @@ remove(N,[G1|Rest],G,[G1|Rest1]):- N1 is N-1,
 % ----------------------------------------------------------------
 % Evaluation of population
 % ----------------------------------------------------------------
+% FALTA IMPLEMENTAR NESTA PARTE
+% ----------------------------------------------------------------
+% SUPORTAR MULTICRANE
+% TER EM CONTA SE OS VESSELS VÃO PARA O MESMA DOCA OU NÃO
+% ----------------------------------------------------------------
+
 evaluate_population([],[]).
 evaluate_population([Ind|Rest],[Ind*V|Rest1]):-
     evaluate(Ind,V),
@@ -83,7 +89,7 @@ evaluate_population([Ind|Rest],[Ind*V|Rest1]):-
 
 evaluate(Seq,V):- evaluate(Seq,0,V).
 
-evaluate([ ],_,0). %FALTA TER EM ATENÇÃO SE SÃO DOCAS DIFERENTES
+evaluate([ ],_,0). 
 evaluate([T|Rest],Inst,V):-
     vessel(T, Dock, LoadTime, UnloadTime, ETA, ETD),
     ((Inst < ETA, !, FinInst is Inst+(ETA-Inst)+LoadTime+UnloadTime) ; (FinInst is Inst+LoadTime+UnloadTime)), %FALTA SUPORTAR MULTICRANE
