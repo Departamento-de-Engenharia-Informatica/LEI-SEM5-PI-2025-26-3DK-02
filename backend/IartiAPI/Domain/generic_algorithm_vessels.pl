@@ -159,8 +159,6 @@ goal_achieved(Pop) :-
     maxDelay(MaxDelay),
     V =< MaxDelay, !.
     
-generate_generation(G,G,Pop):-!,
-	write('Generation '), write(G), write(':'), nl, write(Pop), nl.
 generate_generation(N, NG, Pop) :-
     % Critério 1: verificar se algum indivíduo atingiu valor aceitável
     ( goal_achieved(Pop) ->
