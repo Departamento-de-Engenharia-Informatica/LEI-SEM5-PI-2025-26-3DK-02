@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 
+const IS_AUTHORIZED_USER = true;
+
 /**
  * Configura as interações do utilizador (US 4.2.1 e 4.2.2).
  * - Clique para selecionar instalações ou navios/recursos.
@@ -10,11 +12,100 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
   const raycaster = new THREE.Raycaster();
   const mouse = new THREE.Vector2();
   let selectedHelper = null; // Armazena a caixa de seleção amarela
-
+  let currentSelectedObject = null;
   const canvas = renderer.domElement;
 
   // Variáveis para distinguir clique de arrasto (drag)
   let mouseDownTime = 0;
+
+  const infoOverlay = document.getElementById('infoOverlay');
+  const overlayContent = document.getElementById('overlayContent');
+
+  function generateOverlayContent(objectData) {
+    const info = objectData.info;
+    const type = objectData.type;
+
+    // Cabeçalho Geral (Dados Públicos)
+    // Utiliza 'name' ou 'code' para identificação e 'desc' ou 'description'
+    const displayName = info.name || info.code || 'Sem Nome';
+    const displayDesc = info.desc || info.description || 'Sem Descrição';
+
+    let html = `
+    <p><strong>Tipo:</strong> ${type}</p>
+    <p><strong>Nome:</strong> ${displayName}</p>
+    <p><strong>Descrição:</strong> ${displayDesc}</p>
+    <hr style="border-color: #333; margin: 10px 0;">
+  `;
+
+    // Dados Restritos/Técnicos (Disponíveis no objeto 'info')
+    if (IS_AUTHORIZED_USER) {
+      html += `<p style="color:#f0a040; font-weight:bold; margin-bottom:8px;">Dados Técnicos (Base API):</p>`;
+
+      if (type === 'Vessel') {
+        // Propriedades disponíveis: id, name, dockId, size
+        html += `
+          <p><strong>ID:</strong> ${info.id}</p>
+          <p><strong>Tamanho 3D (X/Y/Z):</strong> ${info.size ? info.size.x.toFixed(1) : '?'} / ${info.size ? info.size.y.toFixed(1) : '?'} / ${info.size ? info.size.z.toFixed(1) : '?'} m</p>
+        `;
+      }
+      else if (type === 'Dock') {
+        const dockLength = parseFloat(info.length);
+        const dockDepth = parseFloat(info.depth);
+
+        const cranes = info.STSCranes || 0;
+
+        html += `
+          <p><strong>ID:</strong> ${info.id || 'N/A'}</p>
+          <p><strong>Comprimento:</strong> ${dockLength} m</p>
+          <p><strong>Profundidade Máx:</strong> ${dockDepth} m</p>
+          <p><strong>Gruas STS:</strong> ${cranes}</p>
+        `;
+      }
+      else if (type === 'Yard' || type === 'Warehouse') {
+        // Propriedades disponíveis: code, description, type, maxCapacityTEU
+
+        html += `
+          <p><strong>Código:</strong> ${info.code}</p>
+          <p><strong>Tipo de Armazenamento:</strong> ${info.type || 'N/A'}</p>
+          <p><strong>Capacidade Máx:</strong> ${info.teu ? info.teu.toLocaleString() : 0} TEU</p>
+        `;
+      }
+      else if (type.includes('Crane')) {
+        // Propriedades disponíveis: id, type, position, size, rotation (Dados procedurais)
+
+        html += `
+          <p><strong>ID da Grua:</strong> ${info.id || 'N/A'}</p>
+          <p><strong>Tipo de Operação:</strong> ${type}</p>
+          <p><strong>Dimensões:</strong> Largura: ${info.size ? info.size.width.toFixed(1) : '?'}m / Altura: ${info.size ? info.size.height.toFixed(1) : '?'}m</p>
+        `;
+      }
+    } else {
+      html += `<p style="color:#888; font-style:italic;">Faça login como Operador para ver detalhes técnicos.</p>`;
+    }
+
+    return html;
+  }
+
+  function toggleOverlay() {
+    if (currentSelectedObject) {
+      const isVisible = !infoOverlay.classList.contains('hidden');
+      infoOverlay.classList.toggle('hidden', isVisible);
+    }
+  }
+
+  function updateOverlay(object) {
+    if (object && object.userData) {
+      overlayContent.innerHTML = generateOverlayContent(object.userData);
+    } else {
+      infoOverlay.classList.add('hidden');
+    }
+  }
+
+  window.addEventListener('keydown', (event) => {
+    if (event.key === 'i' || event.key === 'I') {
+      toggleOverlay();
+    }
+  });
 
   // Detectar quando o botão do rato baixa
   canvas.addEventListener('mousedown', () => {
@@ -52,6 +143,9 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
       if (selectedHelper) {
         scene.remove(selectedHelper);
         selectedHelper = null;
+
+        currentSelectedObject = null;
+        infoOverlay.classList.add('hidden');
       }
     }
   }
@@ -67,7 +161,9 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
   }
 
   function selectObject(object) {
-    console.log('Objeto Selecionado:', object.userData); // Debug
+    console.log(`Dados da API (Objeto ${object.userData.type}):`, object.userData.info);
+    currentSelectedObject = object;
+    updateOverlay(object);
 
     // --- 1. Feedback Visual (Highlight) ---
     if (selectedHelper) {

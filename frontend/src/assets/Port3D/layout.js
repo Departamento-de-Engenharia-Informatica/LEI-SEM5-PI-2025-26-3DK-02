@@ -165,6 +165,8 @@ export function buildProceduralLayout(portData) {
     docks.push({
       id: d.id,
       name: d.name,
+      length: length,
+      depth: depth,
       size: { x: length, y: DOCK_HEIGHT * 2, z: depth },
       position: { x: runningDockX + length / 2, y: dockY, z: 0 },
       STSCranes: d.stsCranes

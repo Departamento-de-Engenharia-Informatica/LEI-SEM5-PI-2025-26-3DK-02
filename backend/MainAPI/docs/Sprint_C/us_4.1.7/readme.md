@@ -39,7 +39,7 @@
 ### 2.3 Dependencies/References:
 
 - **US2.2.8** - Create/submit a Vessel Visit Notification (VVN)
-- **US4.3.1** - Genetic algorithm–based approach to generating optimized daily operation plans
+- **US4.1.2** - Automatically generate and store Operation Plans for all Vessel Visit Notifications (VVNs) scheduled for a given day using one of the available scheduling algorithms
 
 ### 2.4 Input and Output Data
 
