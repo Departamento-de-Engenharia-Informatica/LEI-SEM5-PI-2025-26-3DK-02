@@ -45,6 +45,7 @@ export class App {
   }
 
   logout() {
+    localStorage.removeItem('userRole');
     this.authService.logout();
   }
 
@@ -174,7 +175,7 @@ export class App {
       data.role,
       data.status
     );
-
+    localStorage.setItem('userRole', data.role);
     console.log('Login feito com sucesso:', data.name);
 
     // limpa code do URL

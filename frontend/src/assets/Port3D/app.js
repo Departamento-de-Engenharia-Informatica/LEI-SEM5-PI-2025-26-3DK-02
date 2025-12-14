@@ -184,7 +184,8 @@ async function startPort3D() {
   setupLighting(ctx.scene, layout);
 
   // --- 9) CONFIGURAR INTERAÇÕES (O Passo Importante) ---
-  setupInteractions(ctx.camera, ctx.scene, ctx.renderer, ctx.controls, interactableObjects);
+  const USER_ROLE = localStorage.getItem('userRole') || 'viewer';
+  setupInteractions(ctx.camera, ctx.scene, ctx.renderer, ctx.controls, interactableObjects, USER_ROLE);
   console.log(`Sistema de interação ativado para ${interactableObjects.length} objetos.`);
 
   // 10) Centrar Câmara

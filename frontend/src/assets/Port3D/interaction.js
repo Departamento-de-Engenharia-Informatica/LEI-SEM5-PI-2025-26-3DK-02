@@ -1,7 +1,4 @@
 import * as THREE from 'three';
-
-const IS_AUTHORIZED_USER = true;
-
 /**
  * Configura as interações do utilizador (US 4.2.1 e 4.2.2).
  * - Clique para selecionar instalações ou navios/recursos.
@@ -14,7 +11,7 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
   let selectedHelper = null; // Armazena a caixa de seleção amarela
   let currentSelectedObject = null;
   const canvas = renderer.domElement;
-
+  let isAuthorizedUser = null;
   // Variáveis para distinguir clique de arrasto (drag)
   let mouseDownTime = 0;
 
@@ -37,8 +34,14 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
     <hr style="border-color: #333; margin: 10px 0;">
   `;
 
+    if ((userRole === 'Admin') || (userRole === 'PortOfficer') || (userRole === 'LogisticsOperator')) {
+      isAuthorizedUser = true;
+    } else {
+      isAuthorizedUser = false;
+    }
+
     // Dados Restritos/Técnicos (Disponíveis no objeto 'info')
-    if (IS_AUTHORIZED_USER) {
+    if (isAuthorizedUser) {
       html += `<p style="color:#f0a040; font-weight:bold; margin-bottom:8px;">Technical Information:</p>`;
 
       if (type === 'Vessel') {
@@ -80,13 +83,11 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
         // Propriedades disponíveis: id, type, position, size, rotation (Dados procedurais)
 
         html += `
-          <p><strong>ID da Grua:</strong> ${info.id || 'N/A'}</p>
-          <p><strong>Tipo de Operação:</strong> ${type}</p>
-          <p><strong>Dimensões:</strong> Largura: ${info.size ? info.size.width.toFixed(1) : '?'}m / Altura: ${info.size ? info.size.height.toFixed(1) : '?'}m</p>
+          <p><strong>Crane ID:</strong> ${info.id || 'N/A'}</p>
+          <p><strong>Operation Type:</strong> ${type}</p>
+          <p><strong>Size:</strong> Largura: ${info.size ? info.size.width.toFixed(1) : '?'}m / Altura: ${info.size ? info.size.height.toFixed(1) : '?'}m</p>
         `;
       }
-    } else {
-      html += `<p style="color:#888; font-style:italic;">Faça login como Operador para ver detalhes técnicos.</p>`;
     }
 
     return html;
