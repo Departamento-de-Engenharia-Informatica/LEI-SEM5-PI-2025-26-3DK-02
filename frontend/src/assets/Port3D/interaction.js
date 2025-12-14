@@ -8,7 +8,7 @@ const IS_AUTHORIZED_USER = true;
  * - Feedback visual (Highlight).
  * - Movimento horizontal da câmara para focar.
  */
-export function setupInteractions(camera, scene, renderer, controls, interactableObjects) {
+export function setupInteractions(camera, scene, renderer, controls, interactableObjects, userRole) {
   const raycaster = new THREE.Raycaster();
   const mouse = new THREE.Vector2();
   let selectedHelper = null; // Armazena a caixa de seleção amarela
@@ -39,7 +39,7 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
 
     // Dados Restritos/Técnicos (Disponíveis no objeto 'info')
     if (IS_AUTHORIZED_USER) {
-      html += `<p style="color:#f0a040; font-weight:bold; margin-bottom:8px;">Dados Técnicos (Base API):</p>`;
+      html += `<p style="color:#f0a040; font-weight:bold; margin-bottom:8px;">Technical Information:</p>`;
 
       if (type === 'Vessel') {
         // Propriedades disponíveis: id, name, dockId, VesselType, size 3D
