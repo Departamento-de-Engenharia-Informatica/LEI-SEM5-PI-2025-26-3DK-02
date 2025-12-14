@@ -27,13 +27,13 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
 
     // Cabeçalho Geral (Dados Públicos)
     // Utiliza 'name' ou 'code' para identificação e 'desc' ou 'description'
-    const displayName = info.name || info.code || 'Sem Nome';
-    const displayDesc = info.desc || info.description || 'Sem Descrição';
+    const displayName = info.name || 'No Name';
+    const displayDesc = info.desc || info.description || 'No Description';
 
     let html = `
-    <p><strong>Tipo:</strong> ${type}</p>
-    <p><strong>Nome:</strong> ${displayName}</p>
-    <p><strong>Descrição:</strong> ${displayDesc}</p>
+    <p><strong>Type:</strong> ${type}</p>
+    <p><strong>Name:</strong> ${displayName}</p>
+    <p><strong>Description:</strong> ${displayDesc}</p>
     <hr style="border-color: #333; margin: 10px 0;">
   `;
 
@@ -42,10 +42,15 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
       html += `<p style="color:#f0a040; font-weight:bold; margin-bottom:8px;">Dados Técnicos (Base API):</p>`;
 
       if (type === 'Vessel') {
-        // Propriedades disponíveis: id, name, dockId, size
+        // Propriedades disponíveis: id, name, dockId, VesselType, size 3D
         html += `
           <p><strong>ID:</strong> ${info.id}</p>
-          <p><strong>Tamanho 3D (X/Y/Z):</strong> ${info.size ? info.size.x.toFixed(1) : '?'} / ${info.size ? info.size.y.toFixed(1) : '?'} / ${info.size ? info.size.z.toFixed(1) : '?'} m</p>
+          <p><strong>Operator Name:</strong> ${info.operatorName || 'N/A'}</p>
+          <p><strong>Vessel Type:</strong> ${info.vesselType.name || 'N/A'}</p>
+          <p><strong>Max Bays:</strong> ${info.vesselType.maxBays || 'N/A'}</p>
+          <p><strong>Max Rows:</strong> ${info.vesselType.maxRows || 'N/A'}</p>
+          <p><strong>Max Tiers:</strong> ${info.vesselType.maxTiers || 'N/A'}</p>
+          <p><strong>Size (X/Y/Z):</strong> ${info.size ? info.size.x.toFixed(1) : '?'} / ${info.size ? info.size.y.toFixed(1) : '?'} / ${info.size ? info.size.z.toFixed(1) : '?'} m</p>
         `;
       }
       else if (type === 'Dock') {
@@ -56,17 +61,18 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
 
         html += `
           <p><strong>ID:</strong> ${info.id || 'N/A'}</p>
-          <p><strong>Comprimento:</strong> ${dockLength} m</p>
-          <p><strong>Profundidade Máx:</strong> ${dockDepth} m</p>
-          <p><strong>Gruas STS:</strong> ${cranes}</p>
+          <p><strong>Length:</strong> ${dockLength} m</p>
+          <p><strong>Depht Máx:</strong> ${dockDepth} m</p>
+          <p><strong>STS Cranes:</strong> ${cranes}</p>
         `;
       }
       else if (type === 'Yard' || type === 'Warehouse') {
-        // Propriedades disponíveis: code, description, type, maxCapacityTEU
+        // Propriedades disponíveis: id, code, location, maxCapacityTEU, CurrentOccupancyTEU
 
         html += `
-          <p><strong>Código:</strong> ${info.code}</p>
-          <p><strong>Tipo de Armazenamento:</strong> ${info.type || 'N/A'}</p>
+          <p><strong>ID:</strong> ${info.id}</p>
+          <p><strong>Code:</strong> ${info.code}</p>
+          <p><strong>Location:</strong> ${info.location || 'N/A'}</p>
           <p><strong>Capacidade Máx:</strong> ${info.teu ? info.teu.toLocaleString() : 0} TEU</p>
         `;
       }

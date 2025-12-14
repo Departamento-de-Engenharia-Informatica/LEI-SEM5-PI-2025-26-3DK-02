@@ -62,14 +62,8 @@ async function loadPortData() {
       id: v.id,
       name: v.vesselName || v.name,
       dockId: v.assignedDockId || v.dockId || null,
-      vesselType: v.vesselType ? {
-        maxRows: v.vesselType.maxRows ?? 1,
-        maxBays: v.vesselType.maxBays ?? 1,
-        maxTiers: v.vesselType.maxTiers ?? 1,
-        allowDocks: (v.vesselType.allowDocks ?? []).map(d => ({
-          id: d.id, name: d.name, length: d.length, maxDraft: d.maxDraft
-        }))
-      } : null,
+      vesselType: v.vesselType,
+      operatorName: v.operatorName,
       size: vesselSizeFromType(v)
     }));
 
@@ -84,10 +78,13 @@ async function loadPortData() {
 
     // Mapeamento de dados (Storage)
     const storageAreas = storageRaw.map(a => ({
+      id: a.id,
       code: a.code,
       description: a.description,
+      location: a.location,
       type: a.type,
-      maxCapacityTEU: a.maxCapacityTEU || a.capacityTEU || 1000
+      maxCapacityTEU: a.maxCapacityTEU || 1000,
+      currentOccupancyTEU: a.currentOccupancyTEU
     }));
 
     return { vessels, docks, storageAreas };
