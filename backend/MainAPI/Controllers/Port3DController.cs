@@ -93,10 +93,13 @@ public class Port3DController : ControllerBase
         var areasData = await _storageRepo.GetAllAsync();
         var areas = areasData.Select(a => new
         {
+            id = a.Id.AsGuid(),
+            location = a.Location,
             code = a.Code,
             description = a.Description,
             type = a.Type.ToString(),
-            maxCapacityTEU = a.MaxCapacityTEU
+            maxCapacityTEU = a.MaxCapacityTEU,
+            currentOccupancyTEU = a.CurrentOccupancyTEU
         }).ToList();
         
         return Ok(areas);

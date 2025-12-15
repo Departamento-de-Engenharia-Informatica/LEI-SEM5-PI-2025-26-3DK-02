@@ -67,9 +67,12 @@ export function buildProceduralLayout(portData) {
     }
 
     yards.push({
+      id: sa.id,
       code: sa.code,
       desc: sa.description,
-      teu: sa.maxCapacityTEU || 100,
+      location: sa.location,
+      teu: sa.maxCapacityTEU,
+      currentOccupancyTEU: sa.currentOccupancyTEU,
       envelope: { x: env.x, z: env.z },
       position: { x: yardRowX + env.x / 2, y: 0, z: yardRowZ + env.z / 2 }
     });
@@ -101,9 +104,12 @@ export function buildProceduralLayout(portData) {
     }
 
     warehouses.push({
+      id: sa.id,
       code: sa.code,
       desc: sa.description,
+      location: sa.location,
       teu: sa.maxCapacityTEU || 100,
+      currentOccupancyTEU: sa.currentOccupancyTEU,
       size,
       position: { x: whRowX + size.x / 2, y: size.y / 2, z: whRowZ + size.z / 2 }
     });
@@ -223,6 +229,9 @@ export function buildProceduralLayout(portData) {
       id: v.id,
       name: v.name,
       size: vesselSize,
+      dockId: dockRef.id,
+      vesselType: v.vesselType,
+      operatorName: v.operatorName,
       position: {
         x: dockRef.position.x,
         y: vesselSize.y * 0.15,
