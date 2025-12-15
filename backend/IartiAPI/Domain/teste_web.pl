@@ -8,7 +8,6 @@
 :- use_module(library(http/http_client)).
 :- use_module(library(http/json)).
 :- use_module(library(http/http_cors)).
-:- use_module(schedule_heuristics).
 
 % =========================================================
 %  MIDDLEWARE CORS GLOBAL - CORREÇÃO DEFINITIVA
@@ -18,9 +17,8 @@
 % Handlers CORS para OPTIONS
 :- http_handler('/shortest_delay_auto', cors_options_handler, [method(options)]).
 :- http_handler('/compare_strategies', cors_options_handler, [method(options)]).
-:- http_handler('/heuristic', cors_options_handler, [method(options)]).
-:- http_handler('/heuristic', heuristic_endpoint, [method(get)]).
 :- http_handler('/schedule_generic', schedule_generic_endpoint, [method(get)]).
+:- http_handler('/heuristic/combined', combined_heuristic_endpoint, [method(get)]).
 
 
 cors_options_handler(_Request) :-
@@ -35,6 +33,7 @@ cors_options_handler(_Request) :-
 % =========================================================
 :- consult('schedule_by_minime_delay.pl').
 :- consult('schedule_multi_crane.pl').
+:- consult('combined_only.pl').
 
 % ---------------------------------------------------------
 % Factos dinâmicos
@@ -593,11 +592,17 @@ dict_to_vessels_corrected(Dict, Vessels) :-
     vesselsdto_to_vessels_corrected(DockId, ETA, ETD, UT, LT, VesselsDto, Vessels).
 
 % Converter vesselsDto para vessels
-vesselsdto_to_vessels_corrected(_, _, _, _, _, [], []).
+vesselsdto_to_vessels_corrected(DockId, ETA, ETD, UT, LT, [], [
+    vessel(Dock, unknown, ETA, ETD, UT, LT)
+]) :-
+    normalize_dock(DockId, Dock).
+
 vesselsdto_to_vessels_corrected(DockId, ETA, ETD, UT, LT, [VDto|Rest], [Vessel|VesselsRest]) :-
     get_dict(name, VDto, Name),
-    Vessel = vessel(DockId, Name, ETA, ETD, UT, LT),
+    normalize_dock(DockId, Dock),
+    Vessel = vessel(Dock, Name, ETA, ETD, UT, LT),
     vesselsdto_to_vessels_corrected(DockId, ETA, ETD, UT, LT, Rest, VesselsRest).
+
 
 is_for_date(DateStr, Dict) :-
     get_dict(eta, Dict, Arrival),
@@ -638,44 +643,47 @@ calculate_crane_hours_single_aux([(_, Start, End)|Rest], Acc, Total) :-
     NewAcc is Acc + HoursThis,
     calculate_crane_hours_single_aux(Rest, NewAcc, Total).
 
+% =========================
+% Dock normalization
+% =========================
+normalize_dock(DockId, dock(DockId)).
+
+
 % =========================================================
 % Endpoint da heuristica
 % =========================================================
-
-heuristic_endpoint(Request) :-
+% =========================================================
+% Endpoint Heurística COMBINED (single-crane)
+% =========================================================
+combined_heuristic_endpoint(Request) :-
     cors_enable(Request, [origin('*')]),
     http_parameters(Request, [
-        date(Date, [optional(true), default('2025-11-30')]),
-        type(TypeAtom, [optional(true), default('spt_dynamic')])
+        date(Date, [optional(true), default('2025-11-14')])
     ]),
-    atom_string(TypeAtom, TypeStr),
-    % translate type string to atom expected by module
-    ( memberchk(TypeStr, ['eat','edt','spt','mst','combined','spt_dynamic','mst_dynamic']) ->
-        atom_string(Type, TypeStr)
-    ;   % default
-        Type = spt_dynamic
-    ),
+
     ( is_future_or_today(Date) ->
         get_approved_vessels(Date, Vessels),
+
         ( Vessels = [] ->
-            reply_json(_{error: 'No approved vessels for requested date'})
+            reply_json(_{ error: 'No approved vessels for the requested date' })
         ;
-            retractall(vessel(_,_,_,_,_,_)),
-            assert_all_vessels(Vessels),
-            % run heuristics per dock
-            schedule_heuristics:heuristic_all_docks(Type, Schedule, TotalDelay, T0, T1),
-            ComputationTime is T1 - T0,
+            % Executar heurística COMBINED
+            combined_only:combined_schedule(Vessels, Schedule, TotalDelay),
+
+            % Converter schedule para JSON simples
+            combined_schedule_to_json(Schedule, JsonSchedule),
+
             reply_json(_{
                 date: Date,
-                heuristic: Type,
+                heuristic: combined,
                 totalDelay: TotalDelay,
-                computationTime: ComputationTime,
-                schedule: Schedule
+                schedule: JsonSchedule
             })
         )
     ;
-        reply_json(_{error: 'Date cannot be in the past'})
+        reply_json(_{ error: 'Date cannot be in the past' })
     ).
+
     
 % =========================================================
 % Endpoint para agendamento genérico com AG

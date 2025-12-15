@@ -1,0 +1,59 @@
+Estudo da Qualidade das Heurísticas
+Para avaliar a qualidade das heurísticas desenvolvidas (MST, SPT e Combined), foi realizado um conjunto de experiências sobre sequências de navios com complexidade crescente, variando o número de navios e as suas características operacionais.
+
+Descrição do Experimento
+O experimento consistiu na aplicação das três heurísticas a sequências de chegada distintas, com tamanhos entre 3 e 30 navios, todas associadas à mesma doca (single-crane). Para cada sequência foram calculados:
+o número total de navios;
+o atraso total resultante do agendamento produzido por cada heurística.
+O objetivo foi comparar o impacto de cada heurística na minimização do atraso total, mantendo um custo computacional baixo.
+
+Diversidade dos Dados
+As sequências de teste foram construídas de forma a garantir diversidade operacional, incluindo:
+navios com ETAs semelhantes mas ETDs diferentes, simulando competição por prioridade;
+variação nos tempos de processamento (UT + LT);
+mistura de navios com janelas temporais apertadas e outras mais flexíveis;
+sequências pequenas (3–6 navios), médias (10–20 navios) e grandes (30 navios), permitindo avaliar a escalabilidade das heurísticas.
+Esta diversidade permite observar o comportamento das heurísticas em cenários simples, intermédios e de elevada complexidade.
+
+Análise dos Resultados
+6 ?- run_experiments.
+Seq | #V | MST | SPT | COMBINED
+--------------------------------
+1    | 3   | 0   | 0   | 0
+2    | 4   | 15   | 15   | 15
+3    | 4   | 6   | 6   | 6
+4    | 4   | 0   | 0   | 0
+5    | 4   | 18   | 18   | 18
+6    | 4   | 1   | 4   | 1
+1    | 3   | 0   | 0   | 0
+2    | 4   | 15   | 15   | 15
+3    | 4   | 6   | 6   | 6
+4    | 4   | 0   | 0   | 0
+5    | 4   | 18   | 18   | 18
+6    | 4   | 1   | 4   | 1
+2    | 4   | 15   | 15   | 15
+3    | 4   | 6   | 6   | 6
+4    | 4   | 0   | 0   | 0
+5    | 4   | 18   | 18   | 18
+6    | 4   | 1   | 4   | 1
+3    | 4   | 6   | 6   | 6
+4    | 4   | 0   | 0   | 0
+5    | 4   | 18   | 18   | 18
+6    | 4   | 1   | 4   | 1
+5    | 4   | 18   | 18   | 18
+6    | 4   | 1   | 4   | 1
+6    | 4   | 1   | 4   | 1
+7    | 5   | 16   | 6   | 0
+8    | 6   | 0   | 0   | 0
+9    | 4   | 4   | 4   | 4
+10    | 10   | 112   | 112   | 56
+20    | 20   | 446   | 446   | 332
+30    | 30   | 1301   | 1301   | 1127
+true.
+Os resultados obtidos mostram que, para sequências pequenas, as três heurísticas apresentam desempenho semelhante, frequentemente com atraso total nulo. No entanto, à medida que o número de navios aumenta, surgem diferenças claras.
+Em sequências intermédias (por exemplo, 5 e 7 navios), a heurística Combined apresenta atrasos inferiores às heurísticas MST e SPT, demonstrando uma melhor capacidade de equilibrar urgência de saída, tempo de processamento e ordem de chegada.
+Nos cenários de maior dimensão, a vantagem da heurística Combined torna-se ainda mais evidente. Para 10, 20 e 30 navios, o atraso total obtido pelo Combined é significativamente inferior ao das heurísticas MST e SPT, que apresentam valores idênticos e substancialmente mais elevados. Estes resultados indicam que MST e SPT tendem a privilegiar apenas um critério local, enquanto o Combined consegue produzir soluções mais equilibradas.
+
+Conclusão
+Com base nos resultados experimentais, a heurística Combined revela-se a mais eficaz entre as heurísticas analisadas. Esta abordagem combina múltiplos critérios de decisão, evitando as limitações das heurísticas baseadas num único fator, e apresenta melhor desempenho à medida que a complexidade do problema aumenta.
+Assim, o Combined constitui a melhor opção heurística para cenários de dimensão média, oferecendo um compromisso adequado entre qualidade da solução e custo computacional, sendo particularmente adequada para integração em sistemas de planeamento automático e responsivo.
