@@ -1,12 +1,13 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class ActivationService {
 
-  // FIXED: Explicit backend URL
-  private base = 'http://localhost:5001/auth/google';
+  // Use environment configuration for backend URL
+  private base = environment.apiUrl.replace(/\/$/, '') + '/auth/google';
 
   constructor(private http: HttpClient) {}
 

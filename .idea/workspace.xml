@@ -5,11 +5,20 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/GUIA_DEPLOY_VM.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/IartiAPI/Domain/generic_algorithm_vessels.pl" beforeDir="false" afterPath="$PROJECT_DIR$/backend/IartiAPI/Domain/generic_algorithm_vessels.pl" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/.package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/.package-lock.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/package-lock.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/assets/Port3D/dock.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/assets/Port3D/dock.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/UserService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/UserService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Properties/launchSettings.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Properties/launchSettings.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Startup.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Startup.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/appsettings.Development.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/appsettings.Development.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/appsettings.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/appsettings.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/proxy.conf.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/proxy.conf.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/app.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/app.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/auth.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/auth.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/activation/activate.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/activation/activate.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/activation/activation.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/activation/activation.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/prologService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/prologService.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/environments/environment.prod.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/environments/environment.prod.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -39,7 +48,7 @@
   <component name="GithubPullRequestsUISettings">{
   &quot;selectedUrlAndAccountId&quot;: {
     &quot;url&quot;: &quot;https://github.com/Departamento-de-Engenharia-Informatica/LEI-SEM5-PI-2025-26-3DK-02.git&quot;,
-    &quot;accountId&quot;: &quot;a8c76ecc-0469-4112-92a9-f22cb702020d&quot;
+    &quot;accountId&quot;: &quot;ac4841da-afff-44b8-8b80-cac2fe1b5bac&quot;
   }
 }</component>
   <component name="HighlightingSettingsPerFile">
@@ -93,7 +102,7 @@
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Migrations/20251113225634_AddVesselsToVesselVisitNotification.Designer.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Migrations/20251113225634_AddVesselsToVesselVisitNotification.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Program.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Startup.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Startup.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/Domain/Authentication/UserServiceTests.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/Domain/GoogleAuth/GoogleAuthServiceTests.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/Domain/StorageAreaTests/StorageAreaServiceTests.cs" root0="SKIP_HIGHLIGHTING" />
@@ -102,8 +111,6 @@
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/System/QualificationSystemTests.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/System/StorageAreaSystemTests.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/System/UserControllerSystemTests.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/backend/MainAPI/bin/Debug/netcoreapp5.0/DDDNetCore.deps.json" root0="SKIP_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/backend/OEM/Program.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/frontend/package-lock.json" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/package-lock.json" root0="SKIP_HIGHLIGHTING" />
   </component>
@@ -145,7 +152,7 @@
     &quot;settings.editor.selected.configurable&quot;: &quot;com.github.copilot.settings.completions.CompletionsConfigurable&quot;,
     &quot;show.migrate.to.gradle.popup&quot;: &quot;false&quot;,
     &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;,
-    &quot;ts.external.directory.path&quot;: &quot;C:\\Users\\henri\\Desktop\\LEI-SEM5-PI-2025-26-3DK-02\\frontend\\node_modules\\typescript\\lib&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;C:\\Users\\PC\\Desktop\\LEI-SEM5-PI-2025-26-3DK-02\\frontend\\node_modules\\typescript\\lib&quot;,
     &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
 }</component>
@@ -223,6 +230,8 @@
       <workItem from="1764887391507" duration="6077000" />
       <workItem from="1765466871888" duration="6737000" />
       <workItem from="1765558220709" duration="1776000" />
+      <workItem from="1765792233427" duration="916000" />
+      <workItem from="1765826669287" duration="343000" />
     </task>
     <task id="LOCAL-00005" summary="small mistake fixed #108">
       <option name="closed" value="true" />

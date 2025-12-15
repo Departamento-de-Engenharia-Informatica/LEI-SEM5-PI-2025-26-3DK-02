@@ -1,11 +1,9 @@
 import {Component, signal} from '@angular/core';
 import {Router, RouterLink, RouterOutlet} from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { Port3DComponent } from './port3d/port3d.component';
 import { AuthService } from './auth.service';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-
-import { ScheduleViewerComponent } from './schedule-viewer/schedule-viewer';
+import { environment } from '../environments/environment';
 
 @Component({
   selector: 'app-root',
@@ -13,10 +11,8 @@ import { ScheduleViewerComponent } from './schedule-viewer/schedule-viewer';
   imports: [
     CommonModule,
     RouterOutlet,
-    Port3DComponent,
     TranslateModule,
-    RouterLink,
-    ScheduleViewerComponent
+    RouterLink
   ],
   templateUrl: './app.html',
   styleUrls: ['./app.scss']
@@ -38,7 +34,7 @@ export class App {
 
   login() {
     const clientId = '641993645473-k6qpngjvtk45tf7ias69pjav4enehd8c.apps.googleusercontent.com';
-    const redirectUri = 'http://localhost:4200/';
+    const redirectUri = environment.frontendUrl + '/';
     const scope = 'openid profile email';
     const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?response_type=code&client_id=${clientId}&redirect_uri=${redirectUri}&scope=${scope}&prompt=consent`;
     window.location.href = authUrl;
@@ -96,7 +92,7 @@ export class App {
 
       // Primeiro: trocar code por idToken (se nécessaire)
       console.log('Exchanging code for idToken...');
-      const idTokenRes = await fetch("http://localhost:5001/auth/google/exchange/idtoken", {
+      const idTokenRes = await fetch(`${environment.apiUrl}auth/google/exchange/idtoken`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code })
@@ -117,7 +113,7 @@ export class App {
       console.log('idToken received:', !!idTokenData?.idToken);
 
       // Complete activation
-      const completeRes = await fetch("http://localhost:5001/auth/google/activation/complete", {
+      const completeRes = await fetch(`${environment.apiUrl}auth/google/activation/complete`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -148,7 +144,7 @@ export class App {
 
     // ---- Normal login flow ----
     console.log('Normal login flow — exchanging code for tokens...');
-    const res = await fetch('http://localhost:5001/auth/google', {
+    const res = await fetch(`${environment.apiUrl}auth/google`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ code })
