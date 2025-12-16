@@ -12,8 +12,11 @@ namespace IartiAPI.Controllers
     {
         private readonly prolog_connection _prologConnection;
         private readonly HttpClient _httpClient;
+        private const string PrologBaseUrl = "http://localhost:5208";
 
-        public PrologController(prolog_connection prologConnection, IHttpClientFactory httpClientFactory)
+        public PrologController(
+            prolog_connection prologConnection,
+            IHttpClientFactory httpClientFactory)
         {
             _prologConnection = prologConnection;
             _httpClient = httpClientFactory.CreateClient();
@@ -25,31 +28,14 @@ namespace IartiAPI.Controllers
             var result = await _prologConnection.ProcessJsonAsync(userNumber);
             return Ok(result.RootElement);
         }
-        
+
         [HttpGet("shortest_delay")]
         public async Task<IActionResult> GetShortestDelay([FromQuery] string date)
         {
             if (string.IsNullOrWhiteSpace(date))
                 return BadRequest(new { error = "O parâmetro 'date' é obrigatório" });
 
-            string prologUrl = $"http://localhost:5208/shortest_delay?date={date}&format=json";
-
-            try
-            {
-                var response = await _httpClient.GetAsync(prologUrl);
-
-                if (!response.IsSuccessStatusCode)
-                    return StatusCode((int)response.StatusCode, new { error = "Falha ao contactar Prolog" });
-
-                var jsonString = await response.Content.ReadAsStringAsync();
-                var jsonDoc = JsonDocument.Parse(jsonString);
-
-                return Ok(jsonDoc.RootElement);
-            }
-            catch (HttpRequestException e)
-            {
-                return StatusCode(500, new { error = $"Erro ao contactar Prolog: {e.Message}" });
-            }
+            return await ProxyToProlog($"{PrologBaseUrl}/shortest_delay?date={date}");
         }
 
         [HttpGet("shortest_delay_auto")]
@@ -58,24 +44,7 @@ namespace IartiAPI.Controllers
             if (string.IsNullOrWhiteSpace(date))
                 return BadRequest(new { error = "O parâmetro 'date' é obrigatório" });
 
-            string prologUrl = $"http://localhost:5208/shortest_delay_auto?date={date}";
-
-            try
-            {
-                var response = await _httpClient.GetAsync(prologUrl);
-
-                if (!response.IsSuccessStatusCode)
-                    return StatusCode((int)response.StatusCode, new { error = "Falha ao contactar Prolog" });
-
-                var jsonString = await response.Content.ReadAsStringAsync();
-                var jsonDoc = JsonDocument.Parse(jsonString);
-
-                return Ok(jsonDoc.RootElement);
-            }
-            catch (HttpRequestException e)
-            {
-                return StatusCode(500, new { error = $"Erro ao contactar Prolog: {e.Message}" });
-            }
+            return await ProxyToProlog($"{PrologBaseUrl}/shortest_delay_auto?date={date}");
         }
 
         [HttpGet("compare_strategies")]
@@ -84,54 +53,61 @@ namespace IartiAPI.Controllers
             if (string.IsNullOrWhiteSpace(date))
                 return BadRequest(new { error = "O parâmetro 'date' é obrigatório" });
 
-            string prologUrl = $"http://localhost:5208/compare_strategies?date={date}";
-
-            try
-            {
-                var response = await _httpClient.GetAsync(prologUrl);
-
-                if (!response.IsSuccessStatusCode)
-                    return StatusCode((int)response.StatusCode, new { error = "Falha ao contactar Prolog" });
-
-                var jsonString = await response.Content.ReadAsStringAsync();
-                var jsonDoc = JsonDocument.Parse(jsonString);
-
-                return Ok(jsonDoc.RootElement);
-            }
-            catch (HttpRequestException e)
-            {
-                return StatusCode(500, new { error = $"Erro ao contactar Prolog: {e.Message}" });
-            }
+            return await ProxyToProlog($"{PrologBaseUrl}/compare_strategies?date={date}");
         }
 
         [HttpGet("heuristic")]
-        public async Task<IActionResult> GetHeuristic([FromQuery] string type, [FromQuery] string date)
+        public async Task<IActionResult> GetHeuristic(
+            [FromQuery] string type,
+            [FromQuery] string date)
+        {
+            if (string.IsNullOrWhiteSpace(date))
+                return BadRequest(new { error = "O parâmetro 'date' é obrigatório" });
+
+            if (string.IsNullOrWhiteSpace(type))
+                type = "spt_dynamic";
+
+            return await ProxyToProlog(
+                $"{PrologBaseUrl}/heuristic?date={date}&type={type}"
+            );
+        }
+
+        [HttpGet("schedule_auto")]
+        public async Task<IActionResult> GetAutoSchedule(
+            [FromQuery] string date,
+            [FromQuery] double time_limit = 5)
         {
             if (string.IsNullOrWhiteSpace(date))
                 return BadRequest(new { error = "O parâmetro 'date' é obrigatório" });
         
-            if (string.IsNullOrWhiteSpace(type))
-                type = "spt_dynamic";
-        
-            string prologUrl = $"http://localhost:5208/heuristic?date={date}&type={type}";
-        
+            return await ProxyToProlog(
+                $"{PrologBaseUrl}/schedule_auto?date={date}&time_limit={time_limit}"
+            );
+        }
+
+        // 🔽 Centralized Prolog call
+        private async Task<IActionResult> ProxyToProlog(string url)
+        {
             try
             {
-                var response = await _httpClient.GetAsync(prologUrl);
-        
+                var response = await _httpClient.GetAsync(url);
+
                 if (!response.IsSuccessStatusCode)
-                    return StatusCode((int)response.StatusCode, new { error = "Falha ao contactar Prolog" });
-        
-                var jsonString = await response.Content.ReadAsStringAsync();
-        
-                return Content(jsonString, "application/json");
+                    return StatusCode(
+                        (int)response.StatusCode,
+                        new { error = "Falha ao contactar Prolog" }
+                    );
+
+                var json = await response.Content.ReadAsStringAsync();
+                return Content(json, "application/json");
             }
             catch (HttpRequestException e)
             {
-                return StatusCode(500, new { error = $"Erro ao contactar Prolog: {e.Message}" });
+                return StatusCode(500, new
+                {
+                    error = $"Erro ao contactar Prolog: {e.Message}"
+                });
             }
         }
-
-        
     }
 }

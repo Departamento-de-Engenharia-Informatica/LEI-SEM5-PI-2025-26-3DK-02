@@ -55,3 +55,18 @@ delay_combined([(vessel(_,_,_,ETD,_,_),_,End)|R], D) :-
     ( Dep > ETD -> L is Dep - ETD ; L = 0 ),
     delay_combined(R, D2),
     D is L + D2.
+% =========================================================
+% Medição do tempo de computação (Heurística Combinada) 
+% =========================================================
+    combined_with_time(Vessels, Schedule, Delay, Time) :-
+    measure_time(
+        combined_schedule(Vessels, Schedule, Delay),
+        Time
+    ).
+
+measure_time(Goal, TimeSeconds) :-
+    statistics(walltime, [_|_]),
+    call(Goal),
+    statistics(walltime, [_|[TimeMs]]),
+    TimeSeconds is TimeMs / 1000.
+

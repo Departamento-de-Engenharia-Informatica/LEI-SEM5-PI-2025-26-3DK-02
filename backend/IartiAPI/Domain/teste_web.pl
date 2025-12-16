@@ -19,6 +19,7 @@
 :- http_handler('/compare_strategies', cors_options_handler, [method(options)]).
 :- http_handler('/schedule_generic', schedule_generic_endpoint, [method(get)]).
 :- http_handler('/heuristic/combined', combined_heuristic_endpoint, [method(get)]).
+:- consult('auto_selection.pl').
 
 
 cors_options_handler(_Request) :-
@@ -718,3 +719,46 @@ combined_heuristic_endpoint(Request) :-
         ; 
             reply_json(_{error: 'Date error'})
         ).
+% =========================================================
+% Endpoint AUTO-SELECTION
+% =========================================================
+schedule_auto_endpoint(Request) :-
+    cors_enable(Request, [origin('*')]),
+
+    http_parameters(Request, [
+        date(Date, [optional(true), default('2025-11-14')]),
+        time_limit(TimeLimit, [optional(true), number, default(5)])
+    ]),
+
+    ( is_future_or_today(Date) ->
+        get_approved_vessels(Date, Vessels),
+
+        ( Vessels = [] ->
+            reply_json(_{ error: 'No approved vessels for the requested date' })
+        ;
+            % === AUTO SELECTION ===
+            auto_schedule(
+                Vessels,
+                _{ time_limit: TimeLimit },
+                Result
+            ),
+
+            % Converter resultado para JSON
+            Result = result{
+                algorithm: Algorithm,
+                schedule: Schedule,
+                delay: Delay,
+                time: Time
+            },
+
+            reply_json(_{
+                date: Date,
+                algorithm: Algorithm,
+                totalDelay: Delay,
+                computationTime: Time,
+                schedule: Schedule
+            })
+        )
+    ;
+        reply_json(_{ error: 'Date cannot be in the past' })
+    ).
