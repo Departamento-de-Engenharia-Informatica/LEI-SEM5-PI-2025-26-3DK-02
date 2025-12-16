@@ -61,7 +61,7 @@ namespace DDDSample1.Domain.Authentication
             var activationLink = $"{frontendUrl}/activate?email={Uri.EscapeDataString(email)}&token={activationToken}";
             await _unitOfWork.CommitAsync();
 
-            var activationLink = $"http://localhost:4200/activate?email={Uri.EscapeDataString(email)}&token={activationToken}";
+            var activationLink = $"http://10.9.21.149:5000/activate?email={Uri.EscapeDataString(email)}&token={activationToken}";
             _emailService.SendActivationEmail(email, activationLink);
 
             return ToDto(newUser);
