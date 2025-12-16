@@ -1,6 +1,7 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Component, Inject, PLATFORM_ID } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-activate',
@@ -31,9 +32,8 @@ export class ActivateComponent {
     if (isPlatformBrowser(this.platformId)) {
       sessionStorage.setItem("activation_token", token);
     }
-
     // Step 1 — Validate token with backend
-    const res = await fetch("http://localhost:5001/auth/google/activation/validate", {
+    const res = await fetch(`${environment.apiUrl}auth/google/activation/validate`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ token })
@@ -49,7 +49,7 @@ export class ActivateComponent {
     // Step 2 — Redirect to Google OAuth (browser-only)
     if (isPlatformBrowser(this.platformId)) {
       const clientId = "641993645473-k6qpngjvtk45tf7ias69pjav4enehd8c.apps.googleusercontent.com";
-      const redirectUri = "http://localhost:4200/";
+      const redirectUri = environment.frontendUrl + "/";
       const scope = "openid profile email";
 
       const googleUrl =
@@ -57,6 +57,7 @@ export class ActivateComponent {
         `&client_id=${clientId}` +
         `&redirect_uri=${redirectUri}` +
         `&scope=${scope}` +
+
         `&prompt=consent` +
         `&state=activation`;
 

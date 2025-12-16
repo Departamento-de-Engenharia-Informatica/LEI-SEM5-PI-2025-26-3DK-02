@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using DDDSample1.Domain.Authentication;
 using DDDSample1.Domain.Shared;
+using Microsoft.Extensions.Configuration;
 
 namespace DDDSample1.Domain.Authentication
 {
@@ -11,13 +12,15 @@ namespace DDDSample1.Domain.Authentication
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IAppUserRepository _userRepository;
-        private readonly IEmailService _emailService; 
+        private readonly IEmailService _emailService;
+        private readonly IConfiguration _configuration;
 
-        public UserService(IUnitOfWork unitOfWork, IAppUserRepository userRepository, IEmailService emailService)
+        public UserService(IUnitOfWork unitOfWork, IAppUserRepository userRepository, IEmailService emailService, IConfiguration configuration)
         {
             _unitOfWork = unitOfWork;
             _userRepository = userRepository;
             _emailService = emailService;
+            _configuration = configuration;
         }
 
         // DTOS 
@@ -54,7 +57,8 @@ namespace DDDSample1.Domain.Authentication
             var activationToken = GenerateActivationToken();
             newUser.SetActivationToken(activationToken, DateTime.UtcNow.AddHours(24));
 
-            await _userRepository.AddAsync(newUser);
+            var frontendUrl = _configuration["Frontend:BaseUrl"] ?? "http://localhost:4200";
+            var activationLink = $"{frontendUrl}/activate?email={Uri.EscapeDataString(email)}&token={activationToken}";
             await _unitOfWork.CommitAsync();
 
             var activationLink = $"http://localhost:4200/activate?email={Uri.EscapeDataString(email)}&token={activationToken}";
@@ -111,15 +115,17 @@ namespace DDDSample1.Domain.Authentication
         // 6. Para: [HttpPut("activate-with-token")]
         public async Task<string> ActivateUserWithTokenAsync(string token)
         {
+            var frontendUrl = _configuration["Frontend:BaseUrl"] ?? "http://localhost:4200";
+            
             // Encontrar user com este token
-            var allUsers = await _userRepository.GetAllAsync();
+                return $"{frontendUrl}/activate?status=error";
             var user = allUsers.FirstOrDefault(u => u.ValidateActivationToken(token));
 
             if (user == null)
                 return "http://localhost:4200/activate?status=error";
 
             user.Activate();
-            user.ClearActivationToken();
+            return $"{frontendUrl}/activate?status=success";
             await _userRepository.UpdateAsync(user);
             await _unitOfWork.CommitAsync();
 

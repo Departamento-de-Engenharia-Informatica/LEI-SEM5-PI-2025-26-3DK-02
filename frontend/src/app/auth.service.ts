@@ -2,11 +2,12 @@ import { Inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { lastValueFrom } from 'rxjs';
 import { isPlatformBrowser } from '@angular/common';
+import { environment } from '../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
 
-  private API_BASE = 'http://localhost:5001';
+  private API_BASE = environment.apiUrl.replace(/\/$/, '');
   private isBrowser: boolean;
 
   // Tokens
@@ -225,7 +226,7 @@ export class AuthService {
 
   redirectToGoogle() {
     const clientId = 'YOUR_GOOGLE_CLIENT_ID';
-    const redirectUri = 'http://localhost:4200';
+    const redirectUri = environment.frontendUrl;
 
     const googleAuthUrl =
       'https://accounts.google.com/o/oauth2/v2/auth?' +

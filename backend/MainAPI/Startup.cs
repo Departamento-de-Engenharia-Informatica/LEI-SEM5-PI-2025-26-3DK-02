@@ -1,4 +1,4 @@
-﻿using DDDSample1.Domain.Authentication;
+﻿﻿using DDDSample1.Domain.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
@@ -141,9 +141,11 @@ namespace DDDSample1
             {
                 options.AddDefaultPolicy(builder =>
                 {
-                    builder.WithOrigins("http://localhost:4200") 
+                    var frontendUrl = Configuration["Frontend:BaseUrl"] ?? "http://localhost:4200";
+                    builder.WithOrigins(frontendUrl, "http://localhost:4200", "http://10.9.21.149:5001") 
                         .AllowAnyHeader()
-                        .AllowAnyMethod();
+                        .AllowAnyMethod()
+                        .AllowCredentials();
                 });
             });
         }
