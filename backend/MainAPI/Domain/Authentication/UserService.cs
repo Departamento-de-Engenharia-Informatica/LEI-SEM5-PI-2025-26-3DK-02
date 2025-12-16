@@ -57,11 +57,14 @@ namespace DDDSample1.Domain.Authentication
             var activationToken = GenerateActivationToken();
             newUser.SetActivationToken(activationToken, DateTime.UtcNow.AddHours(24));
 
-            var frontendUrl = _configuration["Frontend:BaseUrl"] ?? "http://localhost:4200";
-            var activationLink = $"{frontendUrl}/activate?email={Uri.EscapeDataString(email)}&token={activationToken}";
+            // Persist the new user before sending the activation email
+            await _userRepository.AddAsync(newUser);
             await _unitOfWork.CommitAsync();
 
-            var activationLink = $"http://10.9.21.149:5000/activate?email={Uri.EscapeDataString(email)}&token={activationToken}";
+            // Build activation link using configuration (falls back to localhost)
+            var frontendUrl = _configuration["Frontend:BaseUrl"] ?? "http://localhost:4200";
+            var activationLink = $"{frontendUrl}/activate?email={Uri.EscapeDataString(email)}&token={activationToken}";
+
             _emailService.SendActivationEmail(email, activationLink);
 
             return ToDto(newUser);
@@ -116,20 +119,20 @@ namespace DDDSample1.Domain.Authentication
         public async Task<string> ActivateUserWithTokenAsync(string token)
         {
             var frontendUrl = _configuration["Frontend:BaseUrl"] ?? "http://localhost:4200";
-            
-            // Encontrar user com este token
-                return $"{frontendUrl}/activate?status=error";
+
+            // Procurar todos os utilizadores e tentar localizar pelo token
+            var allUsers = await _userRepository.GetAllAsync();
             var user = allUsers.FirstOrDefault(u => u.ValidateActivationToken(token));
 
             if (user == null)
-                return "http://localhost:4200/activate?status=error";
+                return $"{frontendUrl}/activate?status=error";
 
             user.Activate();
-            return $"{frontendUrl}/activate?status=success";
+            user.ClearActivationToken();
             await _userRepository.UpdateAsync(user);
             await _unitOfWork.CommitAsync();
 
-            return "http://localhost:4200/activate?status=success";
+            return $"{frontendUrl}/activate?status=success";
         }
 
 

@@ -6,6 +6,7 @@ using Xunit;
 using Moq;
 using DDDSample1.Domain.Authentication;
 using DDDSample1.Domain.Shared;
+using Microsoft.Extensions.Configuration;
 
 namespace DDDSample1.Tests.Domain.Authentication
 {
@@ -21,7 +22,8 @@ namespace DDDSample1.Tests.Domain.Authentication
             _mockUnitOfWork = new Mock<IUnitOfWork>();
             _mockUserRepository = new Mock<IAppUserRepository>();
             _mockEmailService = new Mock<IEmailService>();
-            _userService = new UserService(_mockUnitOfWork.Object, _mockUserRepository.Object, _mockEmailService.Object);
+            var config = new ConfigurationBuilder().Build();
+            _userService = new UserService(_mockUnitOfWork.Object, _mockUserRepository.Object, _mockEmailService.Object, config);
         }
 
         [Fact]

@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using DDDSample1.Domain.Authentication;
 using DDDSample1.Domain.Shared;
 using DDDSample1.Controllers;
+using Microsoft.Extensions.Configuration;
 
 
 namespace DDDSample1.Tests.Integration.Controllers
@@ -26,7 +27,9 @@ namespace DDDSample1.Tests.Integration.Controllers
             _mockEmailService = new Mock<IEmailService>();
             _mockUnitOfWork = new Mock<IUnitOfWork>();
             
-            _userService = new UserService(_mockUnitOfWork.Object, _mockUserRepository.Object, _mockEmailService.Object);
+            // Provide a minimal IConfiguration to satisfy the UserService constructor
+            var config = new ConfigurationBuilder().Build();
+            _userService = new UserService(_mockUnitOfWork.Object, _mockUserRepository.Object, _mockEmailService.Object, config);
             _controller = new UserController(_userService);
         }
 
