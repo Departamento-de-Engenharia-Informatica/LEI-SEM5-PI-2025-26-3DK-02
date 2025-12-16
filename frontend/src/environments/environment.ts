@@ -1,5 +1,5 @@
 export const environment = {
   production: false,
-  apiUrl: "http://localhost:5000/",
-  frontendUrl: "http://localhost:4200"
+  apiUrl: "http://10.9.21.149:5000/",
+  frontendUrl: "http://10.9.21.149:5001/"
 };
