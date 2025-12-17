@@ -6,26 +6,24 @@ import {
 } from '@angular/ssr/node';
 import express from 'express';
 import { join } from 'node:path';
+import fs from 'fs';
+import http from 'http';
+import https from 'https';
 
+// Path to the compiled browser application
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
+// Create an Express application and Angular SSR engine
 const app = express();
 const angularApp = new AngularNodeAppEngine();
 
 /**
- * Example Express Rest API endpoints can be defined here.
- * Uncomment and define endpoints as necessary.
- *
- * Example:
- * ```ts
- * app.get('/api/{*splat}', (req, res) => {
- *   // Handle API request
- * });
- * ```
+ * Example Express REST API endpoints can be defined here.
+ * Uncomment and implement if you need custom server endpoints.
  */
 
 /**
- * Serve static files from /browser
+ * Serve static files from the browser distribution folder.
  */
 app.use(
   express.static(browserDistFolder, {
@@ -49,17 +47,46 @@ app.use((req, res, next) => {
 
 /**
  * Start the server if this module is the main entry point, or it is ran via PM2.
- * The server listens on the port defined by the `PORT` environment variable, or defaults to 4000.
+ * If SSL_KEY_PATH and SSL_CERT_PATH environment variables are provided,
+ * the server will start in HTTPS mode on HTTPS_PORT. Otherwise it falls back to HTTP.
  */
 if (isMainModule(import.meta.url) || process.env['pm_id']) {
-  const port = process.env['PORT'] || 4000;
-  app.listen(port, (error) => {
-    if (error) {
-      throw error;
-    }
+  const port = parseInt(process.env['PORT'] || '4000', 10);
+  const httpsPortEnv = process.env['HTTPS_PORT'];
+  const httpsPort = httpsPortEnv ? parseInt(httpsPortEnv, 10) : null;
+  const keyPath = process.env['SSL_KEY_PATH'];
+  const certPath = process.env['SSL_CERT_PATH'];
 
-    console.log(`Node Express server listening on http://localhost:${port}`);
-  });
+  // If all HTTPS variables are provided, attempt to start an HTTPS server.
+  if (httpsPort && keyPath && certPath) {
+    try {
+      const options = {
+        key: fs.readFileSync(keyPath),
+        cert: fs.readFileSync(certPath),
+      };
+      https.createServer(options, app).listen(httpsPort, (error?: Error) => {
+        if (error) {
+          throw error;
+        }
+        console.log(
+          `Node Express HTTPS server listening on https://localhost:${httpsPort}`,
+        );
+      });
+    } catch (e) {
+      console.error('Failed to start HTTPS server. Falling back to HTTP:', e);
+      http.createServer(app).listen(port, () => {
+        console.log(`Node Express server listening on http://localhost:${port}`);
+      });
+    }
+  } else {
+    // No HTTPS configuration provided; start HTTP server.
+    app.listen(port, (error?: Error) => {
+      if (error) {
+        throw error;
+      }
+      console.log(`Node Express server listening on http://localhost:${port}`);
+    });
+  }
 }
 
 /**
