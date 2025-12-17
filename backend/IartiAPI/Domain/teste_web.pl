@@ -19,8 +19,7 @@
 :- http_handler('/compare_strategies', cors_options_handler, [method(options)]).
 :- http_handler('/schedule_generic', schedule_generic_endpoint, [method(get)]).
 :- http_handler('/heuristic/combined', combined_heuristic_endpoint, [method(get)]).
-:- consult('auto_selection.pl').
-
+:- http_handler('/planning/operation-plans/auto',cors_options_handler, [method(options)]).
 
 cors_options_handler(_Request) :-
     format('Access-Control-Allow-Origin: *~n'),
@@ -30,11 +29,12 @@ cors_options_handler(_Request) :-
     format('~n').
 
 % =========================================================
-%  Consultar módulos
+%  Consultar modulos
 % =========================================================
 :- consult('schedule_by_minime_delay.pl').
 :- consult('schedule_multi_crane.pl').
 :- consult('combined_only.pl').
+:- consult('auto_selection.pl').
 
 % ---------------------------------------------------------
 % Factos dinâmicos
@@ -52,6 +52,7 @@ cors_options_handler(_Request) :-
 :- http_handler('/shortest_delay', shortest_delay_endpoint, [method(get)]).
 :- http_handler('/shortest_delay_auto', shortest_delay_auto_endpoint, [method(get)]).
 :- http_handler('/compare_strategies', compare_strategies_endpoint, [method(get)]).
+:- http_handler('/planning/operation-plans/auto',schedule_auto_endpoint,[method(get)]).
 
 % =========================================================
 %  Inicialização do servidor HTTP
@@ -159,7 +160,7 @@ shortest_delay_auto_endpoint(Request) :-
         assert_all_vessels(Vessels)
     ),
     
-    % CORREÇÃO: Usar schedule_auto do módulo multi-crane
+    % CORREÇÃO: Usar schedule_auto do modulo multi-crane
     ( catch(schedule_auto(SeqAuto, TotalDelay, MaxCranesUsed), 
             Error, 
             (format(user_error, 'ERROR in multi-crane auto: ~w~n', [Error]),
@@ -719,46 +720,37 @@ combined_heuristic_endpoint(Request) :-
         ; 
             reply_json(_{error: 'Date error'})
         ).
+
 % =========================================================
-% Endpoint AUTO-SELECTION
+% Endpoint AUTO Operation Plans 
 % =========================================================
 schedule_auto_endpoint(Request) :-
     cors_enable(Request, [origin('*')]),
-
     http_parameters(Request, [
-        date(Date, [optional(true), default('2025-11-14')]),
+        date(Date, [required(true)]),
         time_limit(TimeLimit, [optional(true), number, default(5)])
     ]),
 
-    ( is_future_or_today(Date) ->
-        get_approved_vessels(Date, Vessels),
+    % 1. Buscar VVNs aprovados
+    get_approved_vessels(Date, Vessels),
 
-        ( Vessels = [] ->
-            reply_json(_{ error: 'No approved vessels for the requested date' })
-        ;
-            % === AUTO SELECTION ===
-            auto_schedule(
-                Vessels,
-                _{ time_limit: TimeLimit },
-                Result
-            ),
-
-            % Converter resultado para JSON
-            Result = result{
-                algorithm: Algorithm,
-                schedule: Schedule,
-                delay: Delay,
-                time: Time
-            },
-
-            reply_json(_{
-                date: Date,
-                algorithm: Algorithm,
-                totalDelay: Delay,
-                computationTime: Time,
-                schedule: Schedule
-            })
-        )
+    ( Vessels = [] ->
+        reply_json(_{ error: 'No approved VVNs for this date' })
     ;
-        reply_json(_{ error: 'Date cannot be in the past' })
+        % 2. Auto-selection + execução
+        auto_schedule(
+            Vessels,
+            _{ time_limit: TimeLimit },
+            Result
+        ),
+
+        format(user_error, 'AUTO RESULT = ~p~n', [Result]),
+
+        % 3. Converter para formato OEM
+        result_to_oem_json(Date, Result, OEMJson),
+
+        % 4. Responder em JSON (OEM-ready)
+        reply_json(OEMJson)
     ).
+
+

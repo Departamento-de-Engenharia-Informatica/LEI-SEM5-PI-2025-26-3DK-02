@@ -72,18 +72,19 @@ namespace IartiAPI.Controllers
             );
         }
 
-        [HttpGet("schedule_auto")]
-        public async Task<IActionResult> GetAutoSchedule(
+        [HttpGet("planning/operation-plans/auto")]
+        public async Task<IActionResult> GetAutoOperationPlans(
             [FromQuery] string date,
             [FromQuery] double time_limit = 5)
         {
             if (string.IsNullOrWhiteSpace(date))
-                return BadRequest(new { error = "O parâmetro 'date' é obrigatório" });
+                return BadRequest(new { error = "date is required" });
         
             return await ProxyToProlog(
-                $"{PrologBaseUrl}/schedule_auto?date={date}&time_limit={time_limit}"
+                $"{PrologBaseUrl}/planning/operation-plans/auto?date={date}&time_limit={time_limit}"
             );
         }
+
 
         // 🔽 Centralized Prolog call
         private async Task<IActionResult> ProxyToProlog(string url)
