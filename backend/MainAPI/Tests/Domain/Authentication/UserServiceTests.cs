@@ -17,12 +17,24 @@ namespace DDDSample1.Tests.Domain.Authentication
         private readonly Mock<IEmailService> _mockEmailService;
         private readonly UserService _userService;
 
+        // Use a deterministic frontend URL for tests so assertions don't depend on environment files
+        private const string TestFrontendUrl = "http://10.9.21.149:5001";
+
         public UserServiceTests()
         {
             _mockUnitOfWork = new Mock<IUnitOfWork>();
             _mockUserRepository = new Mock<IAppUserRepository>();
             _mockEmailService = new Mock<IEmailService>();
-            var config = new ConfigurationBuilder().Build();
+
+            var inMemorySettings = new Dictionary<string, string>
+            {
+                { "Frontend:BaseUrl", TestFrontendUrl }
+            };
+
+            var config = new ConfigurationBuilder()
+                .AddInMemoryCollection(inMemorySettings)
+                .Build();
+
             _userService = new UserService(_mockUnitOfWork.Object, _mockUserRepository.Object, _mockEmailService.Object, config);
         }
 
@@ -171,7 +183,7 @@ namespace DDDSample1.Tests.Domain.Authentication
 
             // Assert
             Assert.NotNull(sentActivationLink);
-            Assert.Contains("http://localhost:4200/activate", sentActivationLink);
+            Assert.Contains(TestFrontendUrl + "/activate", sentActivationLink);
             Assert.Contains(Uri.EscapeDataString(email), sentActivationLink);
         }
 
@@ -192,7 +204,7 @@ namespace DDDSample1.Tests.Domain.Authentication
         //     // Since we can't easily mock ValidateActivationToken, let's test the happy path
         //     // where the service finds a user and activates it
         //     // We'll verify the update was called instead of checking the exact URL
-        //
+        //     
         //     // Act
         //     var result = await _userService.ActivateUserWithTokenAsync(token);
         //
@@ -215,7 +227,7 @@ namespace DDDSample1.Tests.Domain.Authentication
             var result = await _userService.ActivateUserWithTokenAsync(token);
 
             // Assert
-            Assert.Equal("http://localhost:4200/activate?status=error", result);
+            Assert.Equal(TestFrontendUrl + "/activate?status=error", result);
         }
 
         [Fact]
