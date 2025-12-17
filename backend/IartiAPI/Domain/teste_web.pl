@@ -19,7 +19,7 @@
 :- http_handler('/compare_strategies', cors_options_handler, [method(options)]).
 :- http_handler('/schedule_generic', schedule_generic_endpoint, [method(get)]).
 :- http_handler('/heuristic/combined', combined_heuristic_endpoint, [method(get)]).
-:- http_handler('/planning/operation-plans/auto',cors_options_handler, [method(options)]).
+
 
 cors_options_handler(_Request) :-
     format('Access-Control-Allow-Origin: *~n'),
