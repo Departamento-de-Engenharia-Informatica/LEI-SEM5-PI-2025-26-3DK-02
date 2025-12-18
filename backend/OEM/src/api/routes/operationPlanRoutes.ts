@@ -1,34 +1,126 @@
-import { Router } from 'express';
-import { Container } from 'typedi';
+import { Router } from "express";
+import { celebrate, Joi } from "celebrate";
+import { Container } from "typedi";
+import config from "../../../config";
 
-import IOperationPlanController from '../../controllers/IControllers/IOperationPlanController';
-import config from '../../../config';
+import IOperationPlanController from "../../controllers/IControllers/IOperationPlanController";
 
 const route = Router();
 
 export default (app: Router) => {
-  app.use('/operation-plans', route);
+  app.use("/operation-plans", route);
 
-  const controller = Container.get(
+  const ctrl = Container.get(
     config.controllers.operationPlan.name
   ) as IOperationPlanController;
 
-
-  // CREATE Operation Plan (called after IartiAPI result)
-
-  route.post('/', (req, res, next) =>
-    controller.createOperationPlan(req, res, next)
+  /**
+   * @openapi
+   * /api/operation-plans:
+   *   post:
+   *     tags:
+   *       - Operation Plans
+   *     summary: Create an operation plan
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             properties:
+   *               date:
+   *                 type: string
+   *                 example: 2026-11-05
+   *               algorithm:
+   *                 type: string
+   *                 example: multi-crane-auto
+   *               totalDelay:
+   *                 type: number
+   *               createdBy:
+   *                 type: string
+   *                 example: system
+   *               operations:
+   *                 type: array
+   *                 items:
+   *                   type: object
+   *                   properties:
+   *                     dock:
+   *                       type: string
+   *                     vesselName:
+   *                       type: string
+   *                     startTime:
+   *                       type: number
+   *                     endTime:
+   *                       type: number
+   *                     cranesUsed:
+   *                       type: number
+   *     responses:
+   *       201:
+   *         description: Operation Plan created successfully
+   *       400:
+   *         description: Validation error
+   */
+  route.post(
+    "/",
+    celebrate({
+      body: Joi.object({
+        date: Joi.string().required(),
+        algorithm: Joi.string().required(),
+        totalDelay: Joi.number().required(),
+        createdBy: Joi.string().optional(),
+        operations: Joi.array().items(
+          Joi.object({
+            dock: Joi.string().required(),
+            vesselName: Joi.string().required(),
+            startTime: Joi.number().required(),
+            endTime: Joi.number().required(),
+            cranesUsed: Joi.number().optional(),
+          })
+        ).required(),
+      }),
+    }),
+    (req, res, next) =>
+      ctrl.createOperationPlan(req, res, next)
   );
 
-  // GET ALL Operation Plans
-
-  route.get('/', (req, res, next) =>
-    controller.getAll(req, res, next)
+  /**
+   * @openapi
+   * /api/operation-plans:
+   *   get:
+   *     tags:
+   *       - Operation Plans
+   *     summary: Get all operation plans
+   *     responses:
+   *       200:
+   *         description: List of operation plans
+   */
+  route.get(
+    "/",
+    (req, res, next) =>
+      ctrl.getAll(req, res, next)
   );
 
-  // GET Operation Plans by Date
-
-  route.get('/date/:date', (req, res, next) =>
-    controller.getByDate(req, res, next)
+  /**
+   * @openapi
+   * /api/operation-plans/date/{date}:
+   *   get:
+   *     tags:
+   *       - Operation Plans
+   *     summary: Get operation plans by date
+   *     parameters:
+   *       - in: path
+   *         name: date
+   *         required: true
+   *         schema:
+   *           type: string
+   *         example: 2026-11-05
+   *     responses:
+   *       200:
+   *         description: Operation plans for a given date
+   */
+  route.get(
+    "/date/:date",
+    (req, res, next) =>
+      ctrl.getByDate(req, res, next)
   );
 };

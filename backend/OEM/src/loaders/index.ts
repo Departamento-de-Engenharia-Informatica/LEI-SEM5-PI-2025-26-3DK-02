@@ -21,6 +21,12 @@ export default async ({ expressApp }) => {
     schema: '../persistence/schemas/roleSchema',
   };
 
+  const operationPlanSchema = {
+  name: 'operationPlanSchema',
+  schema: '../persistence/schemas/operationPlanSchema',
+};
+  
+
   const roleController = {
     name: config.controllers.role.name,
     path: config.controllers.role.path
@@ -41,23 +47,46 @@ export default async ({ expressApp }) => {
     path: config.services.role.path
   }
 
+  
+
+const operationPlanController = {
+  name: config.controllers.operationPlan.name,
+  path: config.controllers.operationPlan.path
+};
+
+const operationPlanRepo = {
+  name: config.repos.operationPlan.name,
+  path: config.repos.operationPlan.path
+};
+
+const operationPlanService = {
+  name: config.services.operationPlan.name,
+  path: config.services.operationPlan.path
+};
+
+
   await dependencyInjectorLoader({
-    mongoConnection,
-    schemas: [
-      userSchema,
-      roleSchema
-    ],
-    controllers: [
-      roleController
-    ],
-    repos: [
-      roleRepo,
-      userRepo
-    ],
-    services: [
-      roleService
-    ]
-  });
+  mongoConnection,
+  schemas: [
+    userSchema,
+    roleSchema,
+    operationPlanSchema  
+  ],
+  controllers: [
+    roleController,
+    operationPlanController  
+  ],
+  repos: [
+    roleRepo,
+    userRepo,
+    operationPlanRepo  
+  ],
+  services: [
+    roleService,
+    operationPlanService   
+  ]
+});
+
   Logger.info('✌️ Schemas, Controllers, Repositories, Services, etc. loaded');
 
   await expressLoader({ app: expressApp });

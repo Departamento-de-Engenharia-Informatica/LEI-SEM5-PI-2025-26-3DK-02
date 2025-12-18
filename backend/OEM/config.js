@@ -41,27 +41,54 @@ export default {
   },
 
   controllers: {
-    role: {
-      name: "RoleController",
-      path: "../controllers/roleController"
-    }
+  role: {
+    name: "RoleController",
+    path: "../controllers/roleController"
   },
+  operationPlan: {
+    name: "OperationPlanController",
+    path: "../controllers/operationPlanController"
+  }
+},
 
-  repos: {
-    role: {
-      name: "RoleRepo",
-      path: "../repos/roleRepo"
-    },
-    user: {
-      name: "UserRepo",
-      path: "../repos/userRepo"
-    }
+schemas: {
+  user: {
+    name: "userSchema",
+    schema: "../persistence/schemas/userSchema"
   },
+  role: {
+    name: "roleSchema",
+    schema: "../persistence/schemas/roleSchema"
+  },
+  operationPlan: {
+    name: "operationPlanSchema",
+    schema: "../persistence/schemas/operationPlanSchema"
+  }
+},
 
-  services: {
-    role: {
-      name: "RoleService",
-      path: "../services/roleService"
-    }
+repos: {
+  role: {
+    name: "RoleRepo",
+    path: "../repos/roleRepo"
   },
+  user: {
+    name: "UserRepo",
+    path: "../repos/userRepo"
+  },
+  operationPlan: {
+    name: "OperationPlanRepo",
+    path: "../repos/operationPlanRepo"
+  }
+},
+
+services: {
+  role: {
+    name: "RoleService",
+    path: "../services/roleService"
+  },
+  operationPlan: {
+    name: "OperationPlanService",
+    path: "../services/operationPlanService"
+  }
+},
 };

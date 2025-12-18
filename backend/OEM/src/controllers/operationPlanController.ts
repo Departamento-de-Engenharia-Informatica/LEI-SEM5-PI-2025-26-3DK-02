@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import { Inject, Service } from "typedi";
+import config from "../../config";
 
 import IOperationPlanController from "./IControllers/IOperationPlanController";
 import IOperationPlanService from "../services/IServices/IOperationPlanService";
@@ -10,8 +11,8 @@ export default class OperationPlanController
   implements IOperationPlanController {
 
   constructor(
-    @Inject("OperationPlanService")
-    private operationPlanService: IOperationPlanService
+    @Inject(config.services.operationPlan.name)
+    private operationPlanServiceInstance: IOperationPlanService
   ) {}
 
   public async createOperationPlan(
@@ -23,14 +24,17 @@ export default class OperationPlanController
       const dto = req.body as IOperationPlanDTO;
       const createdBy = req.body.createdBy ?? "system";
 
-      const result =
-        await this.operationPlanService.createOperationPlan(dto, createdBy);
+      const planOrError =
+        await this.operationPlanServiceInstance.createOperationPlan(
+          dto,
+          createdBy
+        );
 
-      if (result.isFailure) {
-        return res.status(400).json({ error: result.errorValue() });
+      if (planOrError.isFailure) {
+        return res.status(400).send();
       }
 
-      return res.status(201).json(result.getValue());
+      return res.status(201).json(planOrError.getValue());
 
     } catch (e) {
       return next(e);
@@ -43,13 +47,14 @@ export default class OperationPlanController
     next: NextFunction
   ) {
     try {
-      const result = await this.operationPlanService.getAll();
+      const plansOrError =
+        await this.operationPlanServiceInstance.getAll();
 
-      if (result.isFailure) {
-        return res.status(400).json({ error: result.errorValue() });
+      if (plansOrError.isFailure) {
+        return res.status(400).send();
       }
 
-      return res.status(200).json(result.getValue());
+      return res.status(200).json(plansOrError.getValue());
 
     } catch (e) {
       return next(e);
@@ -62,16 +67,14 @@ export default class OperationPlanController
     next: NextFunction
   ) {
     try {
-      const { date } = req.params;
+      const plansOrError =
+        await this.operationPlanServiceInstance.getByDate(req.params.date);
 
-      const result =
-        await this.operationPlanService.getByDate(date);
-
-      if (result.isFailure) {
-        return res.status(400).json({ error: result.errorValue() });
+      if (plansOrError.isFailure) {
+        return res.status(400).send();
       }
 
-      return res.status(200).json(result.getValue());
+      return res.status(200).json(plansOrError.getValue());
 
     } catch (e) {
       return next(e);
