@@ -11,5 +11,10 @@ export default interface IOperationPlanService {
   getAll(): Promise<Result<IOperationPlanDTO[]>>;
 
   getByDate(date: string): Promise<Result<IOperationPlanDTO[]>>;
+
+  updateOperationPlan(
+    dto: IOperationPlanDTO,
+    updatedBy: string
+  ): Promise<Result<IOperationPlanDTO>>;
 }
 
