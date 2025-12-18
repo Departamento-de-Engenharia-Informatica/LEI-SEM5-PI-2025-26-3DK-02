@@ -227,7 +227,7 @@ async generateAutoOperationPlan() {
   this.schedule.set(null);
 
   try {
-    // Generate plan (IartiAPI)
+    // Generate plan from IartiAPI
     const iartiResult = await this.prolog.getAutoSchedule(this.date);
 
     if (iartiResult.error) {
@@ -235,22 +235,38 @@ async generateAutoOperationPlan() {
       return;
     }
 
-    // Map to OEM format
-    const oemPlan = this.mapIartiToOEM(iartiResult);
-
-    // Persist in OEM
-    await this.operationPlanService.save(oemPlan);
-
-    // Show result
+    // Show preview ONLY
     this.schedule.set(iartiResult);
     this.strategy.set('auto');
 
   } catch (e) {
-    this.error.set('Failed to generate and save operation plan');
+    this.error.set('Failed to generate operation plan');
   } finally {
     this.loading.set(false);
   }
 }
+
+async saveAutoOperationPlan() {
+  if (!this.schedule()) return;
+
+  this.loading.set(true);
+  this.error.set(null);
+
+  try {
+    const oemPlan = this.mapIartiToOEM(this.schedule());
+
+    await this.operationPlanService.save(oemPlan);
+
+    alert('Operation Plan saved successfully');
+
+  } catch (e) {
+    this.error.set('Failed to save operation plan');
+  } finally {
+    this.loading.set(false);
+  }
+}
+
+
 
 
 
