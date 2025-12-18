@@ -5,20 +5,11 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/GUIA_DEPLOY_VM.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/OEM/src/controllers/IControllers/IOperationController.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/OEM/src/controllers/operationController.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/UserService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/UserService.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Properties/launchSettings.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Properties/launchSettings.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Startup.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Startup.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/MainAPI/appsettings.Development.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/appsettings.Development.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/MainAPI/appsettings.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/appsettings.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/proxy.conf.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/proxy.conf.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/app.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/app.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/auth.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/auth.service.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/activation/activate.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/activation/activate.component.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/activation/activation.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/activation/activation.service.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/prologService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/prologService.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/environments/environment.prod.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/environments/environment.prod.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/OEM/src/dto/IOperationDTO.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/dto/IOperationDTO.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/OEM/src/services/IServices/IOperationService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/services/IServices/IOperationService.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -111,8 +102,10 @@
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/System/QualificationSystemTests.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/System/StorageAreaSystemTests.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/System/UserControllerSystemTests.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/bin/Debug/netcoreapp5.0/DDDNetCore.deps.json" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/frontend/package-lock.json" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/package-lock.json" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://C:/Users/henri/Desktop/LEI-SEM5-PI-2025-26-3DK-02/package-lock.json" root0="FORCE_HIGHLIGHTING" />
   </component>
   <component name="MetaFilesCheckinStateConfiguration" checkMetaFiles="true" />
   <component name="ProjectColorInfo">{
@@ -123,39 +116,39 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Cypress.all tests in user.cy.ts (1).executor&quot;: &quot;Run&quot;,
-    &quot;Cypress.all tests in user.cy.ts (3).executor&quot;: &quot;Run&quot;,
-    &quot;Cypress.all tests in user.cy.ts.executor&quot;: &quot;Run&quot;,
-    &quot;DefaultHtmlFileTemplate&quot;: &quot;HTML File&quot;,
-    &quot;DefaultPlantUmlFileTemplate&quot;: &quot;UML Sequence&quot;,
-    &quot;Karma.AdminService.executor&quot;: &quot;Run&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;Vitest.AdminService.executor&quot;: &quot;Run&quot;,
-    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultAutoModeForALLUsers.v1&quot;: &quot;true&quot;,
-    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
-    &quot;dart.analysis.tool.window.visible&quot;: &quot;false&quot;,
-    &quot;database.data.extractors.current.export.id&quot;: &quot;Markdown-Groovy.md.groovy&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
-    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/Users/PC/Desktop/LEI-SEM5-PI-2025-26-3DK-02&quot;,
-    &quot;list.type.of.created.stylesheet&quot;: &quot;SCSS&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;com.github.copilot.settings.completions.CompletionsConfigurable&quot;,
-    &quot;show.migrate.to.gradle.popup&quot;: &quot;false&quot;,
-    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;,
-    &quot;ts.external.directory.path&quot;: &quot;C:\\Users\\PC\\Desktop\\LEI-SEM5-PI-2025-26-3DK-02\\frontend\\node_modules\\typescript\\lib&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Cypress.all tests in user.cy.ts (1).executor": "Run",
+    "Cypress.all tests in user.cy.ts (3).executor": "Run",
+    "Cypress.all tests in user.cy.ts.executor": "Run",
+    "DefaultHtmlFileTemplate": "HTML File",
+    "DefaultPlantUmlFileTemplate": "UML Sequence",
+    "Karma.AdminService.executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "Vitest.AdminService.executor": "Run",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultAutoModeForALLUsers.v1": "true",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
+    "dart.analysis.tool.window.visible": "false",
+    "database.data.extractors.current.export.id": "Markdown-Groovy.md.groovy",
+    "git-widget-placeholder": "main",
+    "junie.onboarding.icon.badge.shown": "true",
+    "last_opened_file_path": "C:/Users/PC/Desktop/LEI-SEM5-PI-2025-26-3DK-02",
+    "list.type.of.created.stylesheet": "SCSS",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "com.github.copilot.settings.completions.CompletionsConfigurable",
+    "show.migrate.to.gradle.popup": "false",
+    "to.speed.mode.migration.done": "true",
+    "ts.external.directory.path": "C:\\Users\\henri\\Desktop\\LEI-SEM5-PI-2025-26-3DK-02\\frontend\\node_modules\\typescript\\lib",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
       <recent name="C:\Users\PC\Desktop\LEI-SEM5-PI-2025-26-3DK-02" />
@@ -232,14 +225,6 @@
       <workItem from="1765558220709" duration="1776000" />
       <workItem from="1765792233427" duration="916000" />
       <workItem from="1765826669287" duration="343000" />
-    </task>
-    <task id="LOCAL-00005" summary="small mistake fixed #108">
-      <option name="closed" value="true" />
-      <created>1762271159984</created>
-      <option name="number" value="00005" />
-      <option name="presentableId" value="LOCAL-00005" />
-      <option name="project" value="LOCAL" />
-      <updated>1762271159984</updated>
     </task>
     <task id="LOCAL-00006" summary="domain model first update">
       <option name="closed" value="true" />
@@ -625,7 +610,15 @@
       <option name="project" value="LOCAL" />
       <updated>1765483309595</updated>
     </task>
-    <option name="localTasksCounter" value="54" />
+    <task id="LOCAL-00054" summary="some updates in us 4.1.2 #143">
+      <option name="closed" value="true" />
+      <created>1766099530563</created>
+      <option name="number" value="00054" />
+      <option name="presentableId" value="LOCAL-00054" />
+      <option name="project" value="LOCAL" />
+      <updated>1766099530563</updated>
+    </task>
+    <option name="localTasksCounter" value="55" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -682,7 +675,6 @@
   </component>
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
-    <MESSAGE value="some mistakes fixed" />
     <MESSAGE value="3.4.5 almost almost done" />
     <MESSAGE value="tests for my us #98 #100" />
     <MESSAGE value="water texture and mistakes fixed" />
@@ -707,7 +699,8 @@
     <MESSAGE value="us 4.2.1 us 4.2.2 done #157 #158" />
     <MESSAGE value="vessel updates" />
     <MESSAGE value="minor change" />
-    <option name="LAST_COMMIT_MESSAGE" value="minor change" />
+    <MESSAGE value="some updates in us 4.1.2 #143" />
+    <option name="LAST_COMMIT_MESSAGE" value="some updates in us 4.1.2 #143" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
