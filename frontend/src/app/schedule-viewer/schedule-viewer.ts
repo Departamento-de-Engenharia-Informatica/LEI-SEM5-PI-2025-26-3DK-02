@@ -2,6 +2,8 @@ import { Component, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PrologService } from '../prologService'; // Nome corrigido
 import { FormsModule } from '@angular/forms';
+import { OperationPlanService } from '../operation-plan.service';
+
 
 @Component({
   selector: 'app-schedule-viewer',
@@ -18,11 +20,12 @@ export class ScheduleViewerComponent {
   error = signal<string | null>(null);
 
   // Novos signals para controlar a estratégia
-  strategy = signal<'single' | 'multi' | 'comparison'>('single');
+  strategy = signal<'single' | 'multi' | 'comparison' | 'auto'>('single');
   comparisonData = signal<any>(null);
 
   // CORREÇÃO: Usar inject() em vez de constructor injection
   private prolog = inject(PrologService);
+  private operationPlanService = inject(OperationPlanService);
 
   // SINGLE-CRANE (método original)
   async getSchedule() {
@@ -195,5 +198,61 @@ export class ScheduleViewerComponent {
 
   this.loading.set(false);
 }
+
+private mapIartiToOEM(iarti: any) {
+  return {
+    date: iarti.date,
+    algorithm: iarti.algorithm ?? 'auto',
+    totalDelay: iarti.totalDelay,
+    operations: iarti.schedule.flatMap((dock: any) =>
+      dock.vessels.map((v: any) => ({
+        dock: dock.dock,
+        vesselName: v.vessel.name,
+        startTime: v.startTime,
+        endTime: v.endTime,
+        cranesUsed: v.cranesUsed ?? 1
+      }))
+    )
+  };
+}
+
+async generateAutoOperationPlan() {
+  if (!this.date) {
+    alert("Select a date first!");
+    return;
+  }
+
+  this.loading.set(true);
+  this.error.set(null);
+  this.schedule.set(null);
+
+  try {
+    // Generate plan (IartiAPI)
+    const iartiResult = await this.prolog.getAutoSchedule(this.date);
+
+    if (iartiResult.error) {
+      this.error.set(iartiResult.error);
+      return;
+    }
+
+    // Map to OEM format
+    const oemPlan = this.mapIartiToOEM(iartiResult);
+
+    // Persist in OEM
+    await this.operationPlanService.save(oemPlan);
+
+    // Show result
+    this.schedule.set(iartiResult);
+    this.strategy.set('auto');
+
+  } catch (e) {
+    this.error.set('Failed to generate and save operation plan');
+  } finally {
+    this.loading.set(false);
+  }
+}
+
+
+
 
 }

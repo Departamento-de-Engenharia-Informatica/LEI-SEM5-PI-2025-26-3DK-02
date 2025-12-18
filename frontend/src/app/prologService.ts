@@ -63,4 +63,12 @@ export class PrologService {
       return { error: 'Failed to fetch heuristic' };
     }
   }
+
+  async getAutoSchedule(date: string): Promise<any> {
+  const response = await fetch(
+    `${this.baseUrl}/planning/operation-plans/auto?date=${date}`
+  );
+  return await response.json();
+}
+
 }
