@@ -77,4 +77,17 @@ export default class OperationPlanRepo implements IOperationPlanRepo {
 
     return !!record;
   }
+
+  // =====================================================
+// FIND ALL
+// =====================================================
+  public async findAll(): Promise<OperationPlan[]> {
+    const records = await this.operationPlanSchema.find();
+  
+    return records.map(record =>
+      OperationPlanMap.toDomain(record)
+    );
+  }
+
+  
 }
