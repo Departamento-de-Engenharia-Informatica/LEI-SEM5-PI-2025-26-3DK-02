@@ -21,6 +21,11 @@
               [disabled]="loading()">
         Compare Strategies
       </button>  -->
+      <button (click)="generateAutoOperationPlan()"
+              [class.active]="strategy() === 'auto'"
+              [disabled]="loading()">
+        Auto Schedule
+      </button>
     </div>
   </div>
 
@@ -149,5 +154,15 @@
         <p>No schedule data available for the selected date</p>
       </div>
     </ng-template>
+
+    <!-- SAVE OPERATION PLAN (only for AUTO) -->
+      <div class="save-box" *ngIf="strategy() === 'auto'">
+        <button class="save-btn"
+                (click)="saveAutoOperationPlan()"
+                [disabled]="loading()">
+          Save Operation Plan
+        </button>
+      </div>
+
   </div>
 </div>
