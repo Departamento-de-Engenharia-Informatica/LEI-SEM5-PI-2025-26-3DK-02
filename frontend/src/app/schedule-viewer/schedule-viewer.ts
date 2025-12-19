@@ -267,8 +267,110 @@ async saveAutoOperationPlan() {
 }
 
 
+  protected async updateOperationPlan() {
+    if (!this.schedule()) {
+      alert('No schedule loaded to update!');
+      return;
+    }
+
+    const changeReason = prompt('Enter reason for this change:');
+
+    if (!changeReason || changeReason.trim() === '') {
+      alert('Change reason is required!');
+      return;
+    }
+
+    this.loading.set(true);
+    this.error.set(null);
+
+    try {
+      const currentSchedule = this.schedule();
+
+      // Mapeia para o formato de update
+      const updateData = {
+        id: currentSchedule.id, // assumindo que o schedule tem um ID
+        date: currentSchedule.date,
+        algorithm: currentSchedule.algorithm ?? 'auto',
+        totalDelay: currentSchedule.totalDelay,
+        operations: currentSchedule.schedule?.flatMap((dock: any) =>
+          dock.vessels.map((v: any) => ({
+            dock: dock.dock,
+            vesselName: v.vessel.name,
+            startTime: v.startTime,
+            endTime: v.endTime,
+            cranesUsed: v.cranesUsed ?? 1
+          }))
+        ),
+        changeReason: changeReason,
+        updatedBy: 'current-user' // ou pegar do serviço de auth
+      };
+
+      await this.operationPlanService.update(updateData);
+
+      alert('Operation Plan updated successfully!');
+
+    } catch (e: any) {
+      this.error.set(e.message || 'Failed to update operation plan');
+      alert('Error: ' + this.error());
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  protected async saveUpdatedOperationPlan() {
+    if (!this.schedule()) {
+      alert('No schedule loaded!');
+      return;
+    }
 
 
+    const hasChanges = confirm('Do you want to save the current changes?');
 
+    if (!hasChanges) return;
 
+    const changeReason = prompt('Enter reason for saving these changes:');
+
+    if (!changeReason || changeReason.trim() === '') {
+      alert('Change reason is required!');
+      return;
+    }
+
+    this.loading.set(true);
+    this.error.set(null);
+
+    try {
+      const currentSchedule = this.schedule();
+
+      const saveData = {
+        id: currentSchedule.id,
+        date: currentSchedule.date,
+        algorithm: currentSchedule.algorithm ?? 'auto',
+        totalDelay: currentSchedule.totalDelay,
+        operations: currentSchedule.schedule?.flatMap((dock: any) =>
+          dock.vessels.map((v: any) => ({
+            dock: dock.dock,
+            vesselName: v.vessel.name,
+            startTime: v.startTime,
+            endTime: v.endTime,
+            cranesUsed: v.cranesUsed ?? 1
+          }))
+        ),
+        changeReason: changeReason,
+        updatedBy: 'current-user'
+      };
+
+      await this.operationPlanService.update(saveData);
+
+      alert('Changes saved successfully!');
+
+      // Opcional: recarregar o schedule
+      // await this.getSchedule();
+
+    } catch (e: any) {
+      this.error.set(e.message || 'Failed to save changes');
+      alert('Error: ' + this.error());
+    } finally {
+      this.loading.set(false);
+    }
+  }
 }

@@ -28,4 +28,20 @@ export class OperationPlanService {
     const response = await fetch(this.baseUrl);
     return response.json();
   }
+
+  // operation-plan.service.ts
+  async update(data: any): Promise<any> {
+    const response = await fetch(`${this.baseUrl}/${data.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Update failed');
+    }
+
+    return response.json();
+  }
 }
