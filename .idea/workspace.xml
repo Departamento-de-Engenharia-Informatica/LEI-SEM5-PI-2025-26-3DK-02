@@ -6,6 +6,98 @@
   <component name="ChangeListManager">
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Domain_Model.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/Level1/Logical_View/logical_diagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/Level1/Logical_View/logical_diagram.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/Level1/Scenarios_View/use_case_diagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/Level2/Implementation_View/Implementation_diagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/Level2/Logical_View/Logical_diagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/Level2/physical_view/Physical_diagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/Level3/Implementation_view/Implementation_View.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/Level3/Implementation_view/Implementation_View_extended.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/Level3/Logical_View/logical_view_level3.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/Level3/Logical_View/logical_view_level3.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/Level3/Logical_View/txt.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/Level3/Process_View/txt.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.1/SequenceDiagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.1/SystemSequenceDiagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.1/readme.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.10/SequenceDiagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.10/SystemSequenceDiagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.10/readme.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.11/puml/ClassDiagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.11/puml/SequenceDiagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.11/puml/SystemSequenceDiagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.11/readme.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.11/svg/ClassDiagram.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.11/svg/SequenceDiagram.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.11/svg/SystemSequenceDiagram.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.12/puml/ClassDiagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.12/puml/SequenceDiagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.12/puml/SequenceDiagram_Update.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.12/puml/SystemSequenceDiagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.12/readme.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.12/svg/ClassDiagram.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.12/svg/SequenceDiagram.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.12/svg/SequenceDiagram_Update.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.12/svg/SystemSequenceDiagram.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.13/SequenceDiagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.13/SystemSequenceDiagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.13/readme.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.2/SequenceDiagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.2/SystemSequenceDiagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.2/readme.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.3/SequenceDiagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.3/SequenceDiagram.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.3/SystemSequenceDiagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.3/SystemSequenceDiagram.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.3/readme.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.4/puml/ClassDiagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.4/puml/SequenceDiagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.4/puml/SystemSequenceDiagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.4/readme.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.4/svg/CD.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.4/svg/SequenceDiagram.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.4/svg/SystemSequenceDiagram.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.5/C4_Diagrams/DocumentationLevels.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.5/C4_Diagrams/SequenceDiagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.5/C4_Diagrams/SystemSequenceDiagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.5/readme.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.6/SSD.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.6/SequenceDiagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.6/readme.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.7/SequenceDiagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.7/SequenceDiagram.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.7/SystemSequenceDiagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.7/SystemSequenceDiagram.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.7/readme.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.8/SequenceDiagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.8/SequenceDiagram.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.8/SystemSequenceDiagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.8/SystemSequenceDiagram.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.8/readme.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.9/SD.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.9/SSD.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_A/US_2.2.9/readme.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/Level1/Logical_View/logical_diagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/Level1/Scenarios_View/use_case_diagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/Level2/Implementation_View/Implementation_diagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/Level2/Logical_View/Logical_diagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/Level2/physical_view/Physical_diagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/Level3/Implementation_view/Implementation_View.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/Level3/Logical_View/logical_view_level3.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/Level3/Logical_View/logical_view_level3.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/Level3/Process_View/txt.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/us_3.2.1_3.2.2/SequenceDiagram.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/us_3.2.3/sd_us_3.2.3.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/us_3.2.4/puml/SD.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/us_3.2.4/puml/SSD.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/us_3.2.4/readme.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/us_3.2.4/svg/SD.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/us_3.2.4/svg/SSD.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_B/us_3.2.5/SD.puml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/Sprint_C/us_4.1.7/readme.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/docs/glossary.md" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -32,12 +124,12 @@
     &quot;assignee&quot;: &quot;vicentemartins2804&quot;
   }
 }</component>
-  <component name="GithubPullRequestsUISettings">{
-  &quot;selectedUrlAndAccountId&quot;: {
-    &quot;url&quot;: &quot;https://github.com/Departamento-de-Engenharia-Informatica/LEI-SEM5-PI-2025-26-3DK-02.git&quot;,
-    &quot;accountId&quot;: &quot;ac4841da-afff-44b8-8b80-cac2fe1b5bac&quot;
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/Departamento-de-Engenharia-Informatica/LEI-SEM5-PI-2025-26-3DK-02.git",
+    "accountId": "a8c76ecc-0469-4112-92a9-f22cb702020d"
   }
-}</component>
+}]]></component>
   <component name="HighlightingSettingsPerFile">
     <setting file="file://$PROJECT_DIR$/Migrations/20251030083529_InitialCreate.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/IartiAPI/Controllers/prologController.cs" root0="FORCE_HIGHLIGHTING" />
@@ -151,23 +243,6 @@
       <recent name="C:\Users\PC\Desktop\LEI-SEM5-PI-2025-26-3DK-02\backend" />
     </key>
   </component>
-  <component name="RunManager">
-    <configuration name="all tests in user.cy.ts" type="JavaScriptTestRunnerCypress" temporary="true">
-      <node-interpreter value="project" />
-      <cypress-package value="$PROJECT_DIR$/frontend/node_modules/cypress" />
-      <working-dir value="$PROJECT_DIR$/frontend" />
-      <cypress-options value="-q" />
-      <envs />
-      <scope-kind value="TEST_FILE" />
-      <test-file value="$PROJECT_DIR$/frontend/cypress/e2e/auth/user.cy.ts" />
-      <method v="2" />
-    </configuration>
-    <recent_temporary>
-      <list>
-        <item itemvalue="Cypress.all tests in user.cy.ts" />
-      </list>
-    </recent_temporary>
-  </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
@@ -221,22 +296,7 @@
       <workItem from="1765558220709" duration="1776000" />
       <workItem from="1765792233427" duration="916000" />
       <workItem from="1765826669287" duration="343000" />
-    </task>
-    <task id="LOCAL-00011" summary="tryed to fixe reload problem still not working #98">
-      <option name="closed" value="true" />
-      <created>1762882852254</created>
-      <option name="number" value="00011" />
-      <option name="presentableId" value="LOCAL-00011" />
-      <option name="project" value="LOCAL" />
-      <updated>1762882852254</updated>
-    </task>
-    <task id="LOCAL-00012" summary="finally us 3.2.3 done #98">
-      <option name="closed" value="true" />
-      <created>1762940964117</created>
-      <option name="number" value="00012" />
-      <option name="presentableId" value="LOCAL-00012" />
-      <option name="project" value="LOCAL" />
-      <updated>1762940964117</updated>
+      <workItem from="1766171099294" duration="2276000" />
     </task>
     <task id="LOCAL-00013" summary="fixed some mistakes #98">
       <option name="closed" value="true" />
@@ -614,7 +674,23 @@
       <option name="project" value="LOCAL" />
       <updated>1766103725599</updated>
     </task>
-    <option name="localTasksCounter" value="60" />
+    <task id="LOCAL-00060" summary="4.1.4 put route #145">
+      <option name="closed" value="true" />
+      <created>1766171276665</created>
+      <option name="number" value="00060" />
+      <option name="presentableId" value="LOCAL-00060" />
+      <option name="project" value="LOCAL" />
+      <updated>1766171276666</updated>
+    </task>
+    <task id="LOCAL-00061" summary="4.1.4 html #145">
+      <option name="closed" value="true" />
+      <created>1766172652474</created>
+      <option name="number" value="00061" />
+      <option name="presentableId" value="LOCAL-00061" />
+      <option name="project" value="LOCAL" />
+      <updated>1766172652474</updated>
+    </task>
+    <option name="localTasksCounter" value="62" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -671,8 +747,6 @@
   </component>
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
-    <MESSAGE value="some more documentation" />
-    <MESSAGE value="global documentation updated" />
     <MESSAGE value="logical and physical diagrams" />
     <MESSAGE value="domain model quick update" />
     <MESSAGE value="Changed the .NET to version 8 #113" />
@@ -696,7 +770,9 @@
     <MESSAGE value="us 4.1.4 #145" />
     <MESSAGE value="more implementations of us 4.1.4 #145" />
     <MESSAGE value="minor erros change" />
-    <option name="LAST_COMMIT_MESSAGE" value="minor erros change" />
+    <MESSAGE value="4.1.4 put route #145" />
+    <MESSAGE value="4.1.4 html #145" />
+    <option name="LAST_COMMIT_MESSAGE" value="4.1.4 html #145" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
