@@ -1,0 +1,151 @@
+@startuml
+title Sequence Diagram – US_2.2.9 (Change / Complete Vessel Visit Notification)
+
+actor "Shipping Agent Representative" as User
+
+participant "VesselVisitNotificationsController" as Controller
+participant "VesselVisitNotificationService" as Service
+participant "IVesselVisitNotificationRepository" as Repo
+participant "UnitOfWork" as UoW
+participant "VesselVisitNotification" as vvn
+
+activate User
+
+' === Update ETA + ETD ===
+User -> Controller: PUT /api/vesselvisitnotifications/{id}/etaetd { ETA, ETD }
+activate Controller
+Controller -> Service: UpdateETAETDAsync(id, newETA, newETD)
+activate Service
+Service -> Repo: GetByIdWithIncludesAsync(id)
+activate Repo
+Repo --> Service: vvn
+deactivate Repo
+Service -> vvn: ChangeETA(newETA)
+activate vvn
+vvn --> Service: success
+deactivate vvn
+Service -> vvn: ChangeETD(newETD)
+activate vvn
+vvn --> Service: success
+deactivate vvn
+Service -> UoW: CommitAsync()
+activate UoW
+UoW --> Service: Commit OK
+deactivate UoW
+Service --> Controller: VesselVisitNotificationDto
+deactivate Service
+Controller --> User: 200 OK {VesselVisitNotificationDto}
+deactivate Controller
+
+' === Update Special Instructions ===
+User -> Controller: PUT /api/vesselvisitnotifications/{id}/special-instructions { instructions }
+activate Controller
+Controller -> Service: UpdateSpecialInstructionsAsync(id, instructions)
+activate Service
+Service -> Repo: GetByIdWithIncludesAsync(id)
+activate Repo
+Repo --> Service: vvn
+deactivate Repo
+Service -> vvn: ChangeSpecialInstructions(instructions)
+activate vvn
+vvn --> Service: success
+deactivate vvn
+Service -> UoW: CommitAsync()
+activate UoW
+UoW --> Service: Commit OK
+deactivate UoW
+Service --> Controller: VesselVisitNotificationDto
+deactivate Service
+Controller --> User: 200 OK {VesselVisitNotificationDto}
+deactivate Controller
+
+' === Toggle Dangerous Cargo ===
+User -> Controller: PUT /api/vesselvisitnotifications/{id}/toggle-dangerous-cargo
+activate Controller
+Controller -> Service: ToggleDangerousCargoAsync(id)
+activate Service
+Service -> Repo: GetByIdWithIncludesAsync(id)
+activate Repo
+Repo --> Service: vvn
+deactivate Repo
+Service -> vvn: ChangeDangerousCargo()
+activate vvn
+vvn --> Service: success
+deactivate vvn
+Service -> UoW: CommitAsync()
+activate UoW
+UoW --> Service: Commit OK
+deactivate UoW
+Service --> Controller: VesselVisitNotificationDto
+deactivate Service
+Controller --> User: 200 OK {VesselVisitNotificationDto}
+deactivate Controller
+
+' === Add Cargo Manifest ===
+User -> Controller: POST /api/vesselvisitnotifications/{id}/cargo-manifests { CargoManifestDto }
+activate Controller
+Controller -> Service: AddCargoManifestAsync(id, cmDto)
+activate Service
+Service -> Repo: GetByIdWithIncludesAsync(id)
+activate Repo
+Repo --> Service: vvn
+deactivate Repo
+Service -> vvn: AddCargoManifest(new CargoManifest(...))
+activate vvn
+vvn --> Service: success
+deactivate vvn
+Service -> UoW: CommitAsync()
+activate UoW
+UoW --> Service: Commit OK
+deactivate UoW
+Service --> Controller: VesselVisitNotificationDto
+deactivate Service
+Controller --> User: 200 OK {VesselVisitNotificationDto}
+deactivate Controller
+
+' === Remove Cargo Manifest ===
+User -> Controller: DELETE /api/vesselvisitnotifications/{id}/cargo-manifests/{type}
+activate Controller
+Controller -> Service: RemoveCargoManifestAsync(id, type)
+activate Service
+Service -> Repo: GetByIdWithIncludesAsync(id)
+activate Repo
+Repo --> Service: vvn
+deactivate Repo
+Service -> vvn: RemoveCargoManifest(manifestOfType)
+activate vvn
+vvn --> Service: success
+deactivate vvn
+Service -> UoW: CommitAsync()
+activate UoW
+UoW --> Service: Commit OK
+deactivate UoW
+Service --> Controller: VesselVisitNotificationDto
+deactivate Service
+Controller --> User: 200 OK {VesselVisitNotificationDto}
+deactivate Controller
+
+' === Submit Notification ===
+User -> Controller: PUT /api/vesselvisitnotifications/{id}/submit
+activate Controller
+Controller -> Service: SubmitVesselVisitAsync(id)
+activate Service
+Service -> Repo: GetByIdWithIncludesAsync(id)
+activate Repo
+Repo --> Service: vvn
+deactivate Repo
+Service -> vvn: Submit()
+activate vvn
+vvn --> Service: success
+deactivate vvn
+Service -> UoW: CommitAsync()
+activate UoW
+UoW --> Service: Commit OK
+deactivate UoW
+Service --> Controller: VesselVisitNotificationDto
+deactivate Service
+Controller --> User: 200 OK {VesselVisitNotificationDto}
+deactivate Controller
+
+deactivate User
+@enduml

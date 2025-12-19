@@ -1,0 +1,93 @@
+@startuml
+title SD - US 2.2.10 
+actor "Shipping Agent Representative" as Agent
+participant "VesselVisitNotificationController" as Controller
+participant "VesselVisitNotificationService" as Service
+participant "VesselVisitNotificationRepository" as Repo
+participant "DbContext" as Db
+
+Agent -> Controller : GET /api/vesselVisitNotifications?filters
+activate Controller
+activate Agent
+alt Get all notifications
+    Controller -> Service : GetAllNotifications()
+    activate Service
+    Service -> Repo : FindAllByOrganization()
+    activate Repo
+    Repo -> Db : Execute LINQ / SQL
+    activate Db
+    Db --> Repo : ResultSet
+    deactivate Db
+    Repo --> Service : List<VesselVisitNotificationDTO>
+    deactivate Repo
+    Service --> Controller : DTO list
+    deactivate Service
+    Controller --> Agent : HTTP 200 OK + JSON
+end
+
+alt Filter by vessel
+    Controller -> Service : GetByVessel(vesselId)
+    activate Service
+    Service -> Repo : FindByVessel(vesselId)
+    activate Repo
+    Repo -> Db : Execute LINQ / SQL
+    activate Db
+    Db --> Repo : ResultSet
+    deactivate Db
+    Repo --> Service : List<VesselVisitNotificationDTO>
+    deactivate Repo
+    Service --> Controller : DTO list
+    deactivate Service
+    Controller --> Agent : HTTP 200 OK + JSON
+end
+
+alt Filter by status
+    Controller -> Service : GetByStatus(status)
+    activate Service
+    Service -> Repo : FindByStatus(status)
+    activate Repo
+    Repo -> Db : Execute LINQ / SQL
+    activate Db
+    Db --> Repo : ResultSet
+    deactivate Db
+    Repo --> Service : List<VesselVisitNotificationDTO>
+    deactivate Repo
+    Service --> Controller : DTO list
+    deactivate Service
+    Controller --> Agent : HTTP 200 OK + JSON
+end
+
+alt Filter by representative
+    Controller -> Service : GetByRepresentative(repId)
+    activate Service
+    Service -> Repo : FindByRepresentative(repId)
+    activate Repo
+    Repo -> Db : Execute LINQ / SQL
+    activate Db
+    Db --> Repo : ResultSet
+    deactivate Db
+    Repo --> Service : List<VesselVisitNotificationDTO>
+    deactivate Repo
+    Service --> Controller : DTO list
+    deactivate Service
+    Controller --> Agent : HTTP 200 OK + JSON
+end
+
+alt Filter by date/time
+    Controller -> Service : GetByDateRange(startDate, endDate)
+    activate Service
+    Service -> Repo : FindByDateRange(startDate, endDate)
+    activate Repo
+    Repo -> Db : Execute LINQ / SQL
+    activate Db
+    Db --> Repo : ResultSet
+    deactivate Db
+    Repo --> Service : List<VesselVisitNotificationDTO>
+    deactivate Repo
+    Service --> Controller : DTO list
+    deactivate Service
+    Controller --> Agent : HTTP 200 OK + JSON
+end
+
+deactivate Controller
+@enduml

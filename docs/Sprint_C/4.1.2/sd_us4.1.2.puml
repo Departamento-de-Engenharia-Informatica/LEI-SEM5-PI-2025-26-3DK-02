@@ -1,0 +1,127 @@
+@startuml
+title SD – Geração Automática de Operation Plans (User Story 4.1.2)
+
+actor Operator
+
+participant UI as "SPA UI"
+participant SPAClient as "prologService.ts"
+participant PlannerAPI as "Planning API"
+participant Auth
+participant Orchestrator
+participant VvnFetcher
+participant ExternalVVN
+participant AlgSelector
+participant Heuristics
+participant Genetic
+participant PrologEngine
+participant MultiCrane
+participant PreviewBuilder
+participant Converter
+participant AuditPub
+participant OEMCtrl
+participant OEMSvc
+participant OEMRepo
+database OEMDB
+participant AuditLog
+participant MessageBus
+
+== Preview flow ==
+
+Operator -> UI : Seleciona data + algoritmo\nSolicita preview
+activate UI
+UI -> SPAClient : request(date, algorithm, preview=true)
+SPAClient -> PlannerAPI : POST /planning/generate
+activate PlannerAPI
+
+PlannerAPI -> Auth : validateToken()
+Auth --> PlannerAPI : OK
+
+PlannerAPI -> Orchestrator : startGeneration(date, algorithm, preview=true)
+activate Orchestrator
+
+Orchestrator -> VvnFetcher : fetchApprovedVVNs(date)
+activate VvnFetcher
+VvnFetcher -> ExternalVVN : GET /status/Approved
+ExternalVVN --> VvnFetcher : VVNs[]
+VvnFetcher --> Orchestrator : vessels[]
+deactivate VvnFetcher
+
+Orchestrator -> AlgSelector : selectAlgorithm(algorithm)
+
+alt Heuristic
+    AlgSelector -> Heuristics : execute()
+    activate Heuristics
+    Heuristics --> Orchestrator : schedule
+    deactivate Heuristics
+else Genetic
+    AlgSelector -> Genetic : runGA()
+    activate Genetic
+    Genetic --> Orchestrator : bestSchedule
+    deactivate Genetic
+else Prolog
+    AlgSelector -> PrologEngine : evaluate()
+    activate PrologEngine
+    PrologEngine --> Orchestrator : schedule
+    deactivate PrologEngine
+end
+
+opt Multi-crane
+    Orchestrator -> MultiCrane : expandSchedule()
+    activate MultiCrane
+    MultiCrane --> Orchestrator : multiSchedule
+    deactivate MultiCrane
+end
+
+Orchestrator -> PreviewBuilder : buildPreview(schedule)
+activate PreviewBuilder
+PreviewBuilder --> PlannerAPI : previewDTO
+deactivate PreviewBuilder
+
+PlannerAPI --> SPAClient : 200 previewDTO
+SPAClient --> UI : Mostrar preview
+deactivate Orchestrator
+deactivate PlannerAPI
+
+== Save flow ==
+
+Operator -> UI : Confirma salvar Operation Plan
+UI -> SPAClient : saveOperationPlan()
+SPAClient -> PlannerAPI : POST /planning/generate?save=true
+activate PlannerAPI
+
+PlannerAPI -> Orchestrator : startGeneration(preview=false)
+activate Orchestrator
+
+Orchestrator -> Converter : toOEMDTO(schedule, metadata)
+activate Converter
+Converter --> Orchestrator : oemDTO
+deactivate Converter
+
+Orchestrator -> AuditPub : publish(plan_ready)
+activate AuditPub
+AuditPub -> AuditLog : write audit
+AuditPub -> MessageBus : OperationPlanCreated
+AuditPub --> Orchestrator : ack
+deactivate AuditPub
+
+Orchestrator -> OEMCtrl : createOperationPlan(oemDTO)
+activate OEMCtrl
+OEMCtrl -> OEMSvc : validate + apply rules
+activate OEMSvc
+OEMSvc -> OEMRepo : save()
+activate OEMRepo
+OEMRepo -> OEMDB : insert/update
+OEMDB --> OEMRepo : persisted
+OEMRepo --> OEMSvc : savedPlan
+deactivate OEMRepo
+OEMSvc --> OEMCtrl : DTO
+deactivate OEMSvc
+OEMCtrl --> PlannerAPI : 201 savedDTO
+deactivate OEMCtrl
+
+PlannerAPI --> SPAClient : 201 savedDTO
+SPAClient --> UI : Mostrar sucesso
+deactivate Orchestrator
+deactivate PlannerAPI
+
+@enduml

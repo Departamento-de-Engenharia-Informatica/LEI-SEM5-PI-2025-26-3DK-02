@@ -1,0 +1,92 @@
+@startuml 
+title Level 3 - Logical View
+
+skinparam componentStyle rectangle
+skinparam rectangle {
+    BackgroundColor<<RestAPI>> LightBlue
+    BackgroundColor<<DatabaseAPI>> LightBlue
+    BackgroundColor<<Routing>> Cyan
+    BackgroundColor<<Database>> Cyan
+    BackgroundColor<<Authentication>> Cyan
+    BackgroundColor<<Controller>> LightGreen
+    BackgroundColor<<Repository>> LightGreen
+    BackgroundColor<<Service>> LightCoral
+    BackgroundColor<<Domain>> Orange
+    BorderColor Black
+    FontSize 11
+}
+
+skinparam interface {
+    BackgroundColor White
+    BorderColor Black
+}
+
+() "RestAPI" as RestAPI
+() "DBAPI" as DatabaseAPI
+() "IAMAPI" as IAMAPI
+
+package "dotNetBackend" {
+    
+    package "FrameworksAndDriversLayer" <<container (C4)>> #438DD5 {
+        
+        component "Routing\n(ASP.NET Core)" as Routing <<Routing>> {
+        }
+        
+        component "Authentication\n(JWT + Middleware)" as Authentication <<Authentication>> {
+        }
+        
+        component "DataBase\n(Entity Framework Core\nSQL Server/InMemory)" as Database <<Database>> {
+        }
+    }
+
+    package "InterfaceAdaptersLayer" <<container (C4)>> #438DD5 {
+        
+        component "Controllers" as Controller <<Controller>> {
+        }
+        
+        component "Repositories" as Repository <<Repository>> {
+        }
+    }
+
+    package "ApplicationBusinessRules" <<container (C4)>> #438DD5 {
+        
+        component "Services" as Service <<Service>> {
+        }
+    }
+
+    package "BusinessRules" <<container (C4)>> #438DD5 {
+        
+        component "Domain Model\n(Aggregates + ValueObjects)" as Domain <<Domain>> {
+        }
+    }
+
+    () "ControllerAPI" as ControllerAPI
+    () "PersistenceAPI" as PersistenceAPI
+    () "AppServiceAPI" as AppServiceAPI
+    () "RepoAPI" as RepoAPI
+    () "DomainAPI" as DomainAPI
+    () "AuthAPI" as AuthAPI
+
+    RestAPI -down- Routing
+    Routing -down-( ControllerAPI
+    ControllerAPI -down- Controller
+    
+    IAMAPI -down- Authentication
+    Authentication -down- AuthAPI
+    AuthAPI )-down- Controller
+    
+    Controller -down-( AppServiceAPI
+    AppServiceAPI -down- Service
+    
+    Service -down-( DomainAPI
+    DomainAPI -down- Domain
+    
+    Service -right-( RepoAPI
+    Repository -up- RepoAPI      
+
+    Repository -up-( PersistenceAPI
+    PersistenceAPI -up- Database
+    
+    DatabaseAPI -down- Database
+}
+@enduml

@@ -1,0 +1,58 @@
+@startuml
+title System Sequence Diagram – US_2.2.3
+
+actor "Port Authority Officer" as User
+
+participant "Dock System" as System
+
+activate User
+' === Create Dock ===
+User -> System: CreateDock(CreateDockDTO)
+activate System
+System --> User: DockDTO / error
+deactivate System
+
+' === Update Dock Name ===
+User -> System: UpdateName(dockId, newName)
+activate System
+System --> User: updated DockDTO / error
+deactivate System
+
+' === Update Dock Location ===
+User -> System: UpdateLocation(dockId, newLocation)
+activate System
+System --> User: updated DockDTO / error
+deactivate System
+
+' === Update Dock Dimensions ===
+User -> System: UpdateDimensions(dockId, length, depth, maxDraft)
+activate System
+System --> User: updated DockDTO / error
+deactivate System
+
+' === Update STS Cranes ===
+User -> System: UpdateSTSCranes(dockId, newSTSCranes)
+activate System
+System --> User: updated DockDTO / error
+deactivate System
+
+' === Add Vessel Type ===
+User -> System: AddVesselType(dockId, vesselTypeId)
+activate System
+System --> User: updated DockDTO / error
+deactivate System
+
+' === Remove Vessel Type ===
+User -> System: RemoveVesselType(dockId, vesselTypeId)
+activate System
+System --> User: updated DockDTO / error
+deactivate System
+
+' === Change Dock Status ===
+User -> System: ChangeStatus(dockId)
+activate System
+System --> User: updated DockDTO / error
+deactivate System
+deactivate User
+
+@enduml

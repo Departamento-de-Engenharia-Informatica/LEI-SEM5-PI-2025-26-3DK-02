@@ -1,0 +1,53 @@
+@startuml
+title Sequence Diagram - Register Shipping Agent Organization (US 2.2.5)
+
+actor Officer as "Port Authority Officer"
+
+participant "ShippingAgentController" as Controller
+participant "ShippingAgentService" as Service
+participant "IShippingAgentRepresentativeRepository" as RepRepo
+participant "IShippingAgentRepository" as AgentRepo
+participant "UnitOfWork" as UoW
+participant "Database" as DB
+
+Officer -> Controller: POST /api/shippingagent/register {CreatingShippingAgentDto}
+activate Controller
+
+Controller -> Service: RegisterAsync(dto)
+activate Service
+
+loop for each RepresentativeId
+    Service -> RepRepo: GetByIdAsync(repId)
+    activate RepRepo
+    RepRepo -> DB: SELECT * FROM Representatives WHERE Id = repId
+    activate DB
+    DB --> RepRepo: Representative data
+    deactivate DB
+    RepRepo --> Service: Representative object
+    deactivate RepRepo
+end
+
+Service -> AgentRepo: AddAsync(ShippingAgent)
+activate AgentRepo
+AgentRepo -> DB: INSERT INTO Shipping_Agent (...)
+activate DB
+DB --> AgentRepo: Insert OK
+deactivate DB
+AgentRepo --> Service: ShippingAgent persisted
+deactivate AgentRepo
+
+Service -> UoW: CommitAsync()
+activate UoW
+UoW -> DB: SaveChanges()
+activate DB
+DB --> UoW: Commit OK
+deactivate DB
+UoW --> Service: Transaction committed
+deactivate UoW
+
+Service --> Controller: ShippingAgentDto
+deactivate Service
+
+Controller --> Officer: HTTP 201 Created {ShippingAgentDto}
+deactivate Controller
+@enduml
