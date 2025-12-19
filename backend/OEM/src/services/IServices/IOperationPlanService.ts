@@ -13,8 +13,14 @@ export default interface IOperationPlanService {
   getByDate(date: string): Promise<Result<IOperationPlanDTO[]>>;
 
   updateOperationPlan(
-    dto: IOperationPlanDTO,
-    updatedBy: string
+    id: string,
+    fieldsToUpdate: Partial<IOperationPlanDTO>,
+    auditData: {
+      timestamp: number;
+      updatedBy: string;
+      changeReason: string;
+      fieldsChanged: string[];
+    }
   ): Promise<Result<IOperationPlanDTO>>;
 }
 

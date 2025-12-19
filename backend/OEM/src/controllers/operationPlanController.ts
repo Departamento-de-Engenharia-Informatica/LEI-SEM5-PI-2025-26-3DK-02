@@ -6,6 +6,7 @@ import IOperationPlanController from "./IControllers/IOperationPlanController";
 import IOperationPlanService from "../services/IServices/IOperationPlanService";
 import IOperationPlanDTO from "../dto/IOperationPlanDTO";
 
+
 @Service()
 export default class OperationPlanController
   implements IOperationPlanController {
@@ -41,6 +42,61 @@ export default class OperationPlanController
     }
   }
 
+    public async updateOperationPlan(
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ) {
+        try {
+            const dto = req.body as IOperationPlanDTO;
+            const updatedBy = dto.updatedBy ?? "system";
+            const changeReason = dto.changeReason;
+
+            // Validação: motivo obrigatório
+            if (!changeReason || changeReason.trim() === "") {
+                return res.status(400).json({
+                    error: "Change reason is required"
+                });
+            }
+
+            const fieldsToUpdate: Partial<IOperationPlanDTO> = {};
+            if (dto.date !== undefined) fieldsToUpdate.date = dto.date;
+            if (dto.algorithm !== undefined) fieldsToUpdate.algorithm = dto.algorithm;
+            if (dto.totalDelay !== undefined) fieldsToUpdate.totalDelay = dto.totalDelay;
+            if (dto.operations !== undefined) fieldsToUpdate.operations = dto.operations;
+
+            // Validação: pelo menos um campo para atualizar
+            if (Object.keys(fieldsToUpdate).length === 0) {
+                return res.status(400).json({
+                    error: "No fields to update"
+                });
+            }
+
+            // Prepara dados de auditoria
+            const auditData = {
+                timestamp: Date.now(),
+                updatedBy,
+                changeReason,
+                fieldsChanged: Object.keys(fieldsToUpdate)
+            };
+
+            const resultOrError = await this.operationPlanServiceInstance
+                .updateOperationPlan(dto.domainId, fieldsToUpdate, auditData);
+
+            if (resultOrError.isFailure) {
+                return res.status(400).json({
+                    error: resultOrError.errorValue()
+                });
+            }
+
+            return res.status(200).json(resultOrError.getValue());
+
+        } catch (e) {
+            return next(e);
+        }
+    }
+        
+  
   public async getAll(
     req: Request,
     res: Response,
