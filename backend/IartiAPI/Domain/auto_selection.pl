@@ -25,6 +25,7 @@ auto_schedule(Vessels, Options, Result) :-
     run_algorithm(Algorithm, Vessels, Schedule, Delay, Time),
 
     Result = result{
+        vvnId: VVNId,
         algorithm: Algorithm,
         schedule:  Schedule,
         delay:     Delay,
