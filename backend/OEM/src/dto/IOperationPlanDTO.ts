@@ -6,4 +6,6 @@ export default interface IOperationPlanDTO {
   algorithm: string;
   totalDelay: number;
   operations: IOperationDTO[];
+  updatedBy?: string;
+  changeReason?: string;
 }

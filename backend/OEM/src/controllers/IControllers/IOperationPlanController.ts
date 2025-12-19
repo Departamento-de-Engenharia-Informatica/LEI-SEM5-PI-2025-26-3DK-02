@@ -19,4 +19,10 @@ export default interface IOperationPlanController {
     res: Response,
     next: NextFunction
   ): Promise<Response | void>;
+  
+  updateOperationPlan(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<Response | void>;
 }
