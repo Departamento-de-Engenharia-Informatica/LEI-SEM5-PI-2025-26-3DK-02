@@ -11,6 +11,7 @@ interface OperationProps {
   startTime: number;
   endTime: number;
   cranesUsed: number;
+  
 }
 
 export class Operation extends Entity<OperationProps> {
