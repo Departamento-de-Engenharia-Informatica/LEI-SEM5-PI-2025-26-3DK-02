@@ -30,6 +30,7 @@ participant MessageBus
 Operator -> UI : Seleciona data + algoritmo\nSolicita preview
 activate UI
 UI -> SPAClient : request(date, algorithm, preview=true)
+activate SPAClient
 SPAClient -> PlannerAPI : POST /planning/generate
 activate PlannerAPI
 
