@@ -28,9 +28,9 @@ export default (app: Router) => {
    *           schema:
    *             type: object
    *             properties:
-   *              vvnId:
-   *               type: string
-   *              example: vvn-12345
+   *               vvnId:
+   *                type: string
+   *                example: vvn-12345
    *               date:
    *                 type: string
    *                 example: 2026-11-05
