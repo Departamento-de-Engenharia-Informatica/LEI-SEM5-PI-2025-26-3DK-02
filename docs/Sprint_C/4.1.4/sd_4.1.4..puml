@@ -1,0 +1,183 @@
+@startuml US_4.1.4_Update_Operation_Plan
+
+title US 4.1.4 - Update Operation Plan\nManual update of VVN Operation Plan with validation and audit logging
+
+actor "Logistics Operator" as User
+participant "ScheduleViewerComponent\n(UI)" as UI
+participant "OperationPlanService\n(Angular)" as AngularService
+participant "API Route\nPUT /:id" as Route
+participant "OperationPlanController" as Controller
+participant "OperationPlanService" as Service
+participant "OperationPlanRepo" as Repo
+participant "OperationPlanMap" as Mapper
+participant "OperationPlan\n(Domain)" as Domain
+database "MongoDB" as DB
+
+== User Initiates Update ==
+User -> UI: clicks "Update Plan"
+activate UI
+
+UI -> User: prompt("Enter reason for change")
+User --> UI: returns changeReason
+
+alt changeReason is empty
+    UI -> User: alert("Change reason required!")
+    deactivate UI
+else changeReason provided
+    
+    UI -> UI: prepares update data\n{id, date, algorithm, operations,\nchangeReason, updatedBy}
+    
+    UI -> AngularService: update(data)
+    activate AngularService
+    
+    == HTTP Request ==
+    AngularService -> Route: PUT /api/operation-plans/:id\n{fieldsToUpdate, changeReason, updatedBy}
+    activate Route
+    
+    Route -> Route: celebrate validation\n(Joi schema)
+    
+    alt validation fails
+        Route --> AngularService: 400 Bad Request
+        AngularService --> UI: throws Error
+        UI -> User: alert("Validation error")
+    else validation passes
+        
+        Route -> Controller: updateOperationPlan(req, res, next)
+        activate Controller
+        
+        == Controller Processing ==
+        Controller -> Controller: extract planId from req.params.id
+        Controller -> Controller: extract dto from req.body
+        Controller -> Controller: validate changeReason
+        
+        alt changeReason empty
+            Controller --> Route: 400 {error: "Change reason required"}
+            Route --> AngularService: 400 response
+            AngularService --> UI: error
+            UI -> User: alert error
+        else changeReason valid
+            
+            Controller -> Controller: extract fieldsToUpdate\n(date, algorithm, totalDelay, operations)
+            
+            alt no fields to update
+                Controller --> Route: 400 {error: "No fields to update"}
+                Route --> AngularService: 400 response
+                AngularService --> UI: error
+                UI -> User: alert error
+            else has fields to update
+                
+                Controller -> Controller: prepare auditData\n{timestamp, updatedBy,\nchangeReason, fieldsChanged}
+                
+                Controller -> Service: updateOperationPlan(planId,\nfieldsToUpdate, auditData)
+                activate Service
+                
+                == Service Layer Processing ==
+                Service -> Service: create OperationPlanId(planId)
+                
+                Service -> Repo: findById(operationPlanId)
+                activate Repo
+                
+                Repo -> DB: findOne({domainId: planId})
+                activate DB
+                DB --> Repo: planRecord
+                deactivate DB
+                
+                alt plan not found
+                    Repo --> Service: null
+                    deactivate Repo
+                    Service --> Controller: Result.fail("Plan not found")
+                    Controller --> Route: 400 {error: "not found"}
+                    Route --> AngularService: 400 response
+                    AngularService --> UI: error
+                    UI -> User: alert error
+                else plan found
+                    
+                    Repo -> Mapper: toDomain(planRecord)
+                    activate Mapper
+                    Mapper -> Domain: OperationPlan.create(...)
+                    activate Domain
+                    Domain --> Mapper: planOrError
+                    deactivate Domain
+                    
+                    Mapper -> Mapper: restore auditLogs\nif they exist
+                    Mapper --> Repo: existingPlan
+                    deactivate Mapper
+                    
+                    Repo --> Service: existingPlan
+                    deactivate Repo
+                    
+                    == Apply Updates ==
+                    Service -> Service: apply fieldsToUpdate to\nexistingPlan.props
+                    
+                    alt operations updated
+                        Service -> Service: convert IOperationDTO[]\nto Operation[] entities
+                        
+                        loop for each operation DTO
+                            Service -> Domain: Operation.create(opDto)
+                            activate Domain
+                            Domain --> Service: operationOrError
+                            deactivate Domain
+                        end
+                        
+                        alt any operation invalid
+                            Service --> Controller: Result.fail("Invalid operation")
+                            Controller --> Route: 400 {error}
+                            Route --> AngularService: 400 response
+                            AngularService --> UI: error
+                            UI -> User: alert error
+                        else all operations valid
+                            Service -> Service: assign operations to\nexistingPlan.props.operations
+                        end
+                    end
+                    
+                    == Add Audit Log ==
+                    Service -> Domain: existingPlan.addAuditLog(auditData)
+                    activate Domain
+                    Domain -> Domain: push to _auditLogs[]
+                    Domain --> Service: void
+                    deactivate Domain
+                    
+                    == Persist Changes ==
+                    Service -> Repo: save(existingPlan)
+                    activate Repo
+                    
+                    Repo -> Mapper: toPersistence(existingPlan)
+                    activate Mapper
+                    Mapper --> Repo: persistence object\n{domainId, date, algorithm,\ntotalDelay, operations, auditLogs}
+                    deactivate Mapper
+                    
+                    Repo -> DB: updateOne({domainId},\npersistence)
+                    activate DB
+                    DB --> Repo: update result
+                    deactivate DB
+                    
+                    Repo --> Service: existingPlan
+                    deactivate Repo
+                    
+                    == Return Updated DTO ==
+                    Service -> Mapper: toDTO(existingPlan)
+                    activate Mapper
+                    Mapper --> Service: updatedDTO
+                    deactivate Mapper
+                    
+                    Service --> Controller: Result.ok(updatedDTO)
+                    deactivate Service
+                    
+                    Controller --> Route: 200 {updatedDTO}
+                    deactivate Controller
+                    
+                    Route --> AngularService: 200 response
+                    deactivate Route
+                    
+                    AngularService --> UI: updatedDTO
+                    deactivate AngularService
+                    
+                    UI -> User: alert("Plan updated successfully!")
+                    deactivate UI
+                end
+            end
+        end
+    end
+end
+
+@enduml
