@@ -7,4 +7,10 @@ export interface IOperationPlanPersistence {
   totalDelay: number;
   createdBy: string;
   operations: IOperationPersistence[];
+    auditLogs?: Array<{
+        timestamp: number;
+        updatedBy: string;
+        changeReason: string;
+        fieldsChanged: string[];
+    }>;
 }

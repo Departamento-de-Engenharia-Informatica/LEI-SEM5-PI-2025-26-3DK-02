@@ -94,32 +94,31 @@ export default (app: Router) => {
    *       200:
    *         description: List of operation plans
    */
-  
-  route.put(
-    "/",
-    celebrate({
-      body: Joi.object({
-        date: Joi.string().optional(),
-        algorithm: Joi.string().optional(),
-        totalDelay: Joi.number().optional(),
-        updatedBy: Joi.string().optional(),
-        changeReason: Joi.string().required(),
-        operations: Joi.array().items(
-          Joi.object({
-            id: Joi.string().required(),
-            dock: Joi.string().optional(),
-            vesselName: Joi.string().optional(),
-            startTime: Joi.number().optional(),
-            endTime: Joi.number().optional(),
-            cranesUsed: Joi.number().optional(),
-          })
-        ).optional(),
-      }),
-    }),
-    (req, res, next) =>
-      ctrl.updateOperationPlan(req, res, next)
-  );    
-  
+
+    route.put(
+        "/:id",  
+        celebrate({
+            body: Joi.object({
+                id: Joi.string().optional(), // ← o ID vem do path, não do body
+                date: Joi.string().optional(),
+                algorithm: Joi.string().optional(),
+                totalDelay: Joi.number().optional(),
+                updatedBy: Joi.string().optional(),
+                changeReason: Joi.string().required(),
+                operations: Joi.array().items(
+                    Joi.object({
+                        dock: Joi.string().optional(),
+                        vesselName: Joi.string().optional(),
+                        startTime: Joi.number().optional(),
+                        endTime: Joi.number().optional(),
+                        cranesUsed: Joi.number().optional(),
+                    })
+                ).optional(),
+            }),
+        }),
+        (req, res, next) =>
+            ctrl.updateOperationPlan(req, res, next)
+    );
   
   
   route.get(

@@ -48,6 +48,7 @@ export default class OperationPlanController
         next: NextFunction
     ) {
         try {
+            const planId = req.params.id; 
             const dto = req.body as IOperationPlanDTO;
             const updatedBy = dto.updatedBy ?? "system";
             const changeReason = dto.changeReason;
@@ -81,7 +82,7 @@ export default class OperationPlanController
             };
 
             const resultOrError = await this.operationPlanServiceInstance
-                .updateOperationPlan(dto.domainId, fieldsToUpdate, auditData);
+                .updateOperationPlan(planId, fieldsToUpdate, auditData); 
 
             if (resultOrError.isFailure) {
                 return res.status(400).json({
@@ -95,7 +96,6 @@ export default class OperationPlanController
             return next(e);
         }
     }
-        
   
   public async getAll(
     req: Request,

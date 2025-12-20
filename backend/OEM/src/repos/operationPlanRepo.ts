@@ -4,7 +4,7 @@ import config from "../../config";
 
 import IOperationPlanRepo from "../services/IRepos/IOperationPlan";
 import { OperationPlan } from "../domain/operationPlan";
-import { OperationPlanId } from "../domain/operationPlanId";
+import { OperationPlanId } from "../domain/operationPlanID";
 import { OperationPlanMap } from "../mappers/OperationPlanMap";
 import { IOperationPlanPersistence } from "../dataschema/IOperationPlanPersistence";
 
