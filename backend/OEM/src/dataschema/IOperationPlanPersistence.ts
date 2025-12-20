@@ -2,6 +2,7 @@ import { IOperationPersistence } from './IOperationPersistence';
 
 export interface IOperationPlanPersistence {
   domainId: string;
+  vvnId: string;
   date: string;
   algorithm: string;
   totalDelay: number;

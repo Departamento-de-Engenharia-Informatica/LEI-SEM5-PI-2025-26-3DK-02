@@ -16,6 +16,7 @@ interface AuditLog {
 }
 
 interface OperationPlanProps {
+    vvnId: string;
     date: string;
     algorithm: string;
     totalDelay: number;
@@ -31,6 +32,10 @@ export class OperationPlan extends AggregateRoot<OperationPlanProps> {
 
     get id(): UniqueEntityID {
         return this._id;
+    }
+
+    get vvnId(): string {
+        return this.props.vvnId;
     }
 
     get operationPlanId(): OperationPlanId {
@@ -80,6 +85,9 @@ export class OperationPlan extends AggregateRoot<OperationPlanProps> {
         createdBy: string,
         id?: UniqueEntityID
     ): Result<OperationPlan> {
+      if (!dto.vvnId) {
+          return Result.fail<OperationPlan>("OperationPlan must reference a VVN");
+        }
 
         if (!dto.date) {
             return Result.fail<OperationPlan>("OperationPlan must have a date");
@@ -109,7 +117,8 @@ export class OperationPlan extends AggregateRoot<OperationPlanProps> {
         const operations = operationsOrError.map(o => o.getValue());
 
         const plan = new OperationPlan(
-            {
+            {   
+                vvnId: dto.vvnId,
                 date: dto.date,
                 algorithm: dto.algorithm,
                 totalDelay: dto.totalDelay,

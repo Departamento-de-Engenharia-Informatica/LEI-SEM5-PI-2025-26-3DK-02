@@ -29,6 +29,12 @@ const OperationPlanSchema = new mongoose.Schema(
             required: true,
             index: true
         },
+        vvnId: {
+            type: String,
+            required: true,
+            index: true,
+            unique: true
+        },
 
         date: {
             type: String,

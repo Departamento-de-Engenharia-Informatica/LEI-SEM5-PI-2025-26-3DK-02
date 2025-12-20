@@ -201,6 +201,7 @@ export class ScheduleViewerComponent {
 
 private mapIartiToOEM(iarti: any) {
   return {
+    vvnId: iarti.vvnId,
     date: iarti.date,
     algorithm: iarti.algorithm ?? 'auto',
     totalDelay: iarti.totalDelay,

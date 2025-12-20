@@ -14,6 +14,7 @@ export class OperationPlanMap extends Mapper<OperationPlan> {
     public static toDTO(plan: OperationPlan): IOperationPlanDTO {
         return {
             domainId: plan.operationPlanId.toString(),
+            vvnId: plan.vvnId,
             date: plan.date,
             algorithm: plan.algorithm,
             totalDelay: plan.totalDelay,
@@ -30,6 +31,7 @@ export class OperationPlanMap extends Mapper<OperationPlan> {
     public static toDomain(raw: IOperationPlanPersistence): OperationPlan {
         const planOrError = OperationPlan.create(
             {
+                vvnId: raw.vvnId,
                 date: raw.date,
                 algorithm: raw.algorithm,
                 totalDelay: raw.totalDelay,
@@ -63,6 +65,7 @@ export class OperationPlanMap extends Mapper<OperationPlan> {
     public static toPersistence(plan: OperationPlan): IOperationPlanPersistence {
         return {
             domainId: plan.operationPlanId.toString(),
+            vvnId: plan.vvnId,
             date: plan.date,
             algorithm: plan.algorithm,
             totalDelay: plan.totalDelay,
