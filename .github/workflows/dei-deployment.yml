@@ -1,4 +1,4 @@
-name: US3.5.1 - Deploy
+name: US3.5.1 - Deploy Total (Backend & Frontend)
 
 on:
   schedule:
@@ -17,54 +17,70 @@ jobs:
       - name: Checkout do Código
         uses: actions/checkout@v4
 
-      # 2. Ambiente .NET
+      # --- BLOCO BACKEND (.NET) ---
       - name: Configurar Ambiente .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
 
-      # 3. Restaurar dependências
-      - name: Restaurar dependências
+      - name: Restaurar dependências Backend
         run: dotnet restore backend/MainAPI/DDDNetCore.csproj
 
-      # 4. Build
       - name: Compilar Backend
         run: dotnet build backend/MainAPI/DDDNetCore.csproj -c Release --no-restore
 
-      # 5. Executar Testes
-      - name: Executar Testes
+      - name: Executar Testes Backend
         run: dotnet test backend/MainAPI/DDDNetCore.csproj --logger trx --results-directory ./test_results
 
-      # 6. Guardar resultados dos testes
-      - name: Guardar Resultados dos Testes
-        uses: actions/upload-artifact@v4
-        with:
-          name: TestResults
-          path: ./test_results
-
-      # 7. Publish (sem testes)
       - name: Publicar Backend
-        run: dotnet publish backend/MainAPI/DDDNetCore.csproj -c Release --no-restore -o publish_output
+        run: dotnet publish backend/MainAPI/DDDNetCore.csproj -c Release --no-restore -o publish_backend
 
-      # 8. Criar nome da release formatado
+      # --- BLOCO FRONTEND (Node.js/Angular) ---
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Instalar Dependências Frontend
+        working-directory: ./frontend
+        run: npm install
+
+      - name: Build Frontend (SSR/Production)
+        working-directory: ./frontend
+        run: npm run build -- --configuration production
+
+      # --- PREPARAÇÃO DE RELEASE ---
       - name: Criar Nome da Release
         id: vars
         run: echo "RELEASE_NAME=$(date +'%d-%m-%Y--%Hh%Mm%Ss')" >> $GITHUB_OUTPUT
 
-      # 9. Enviar ficheiros para a VM
-      - name: Enviar Ficheiros para a VM
+      # --- ENVIO PARA A VM ---
+      # Envia o Backend
+      - name: Enviar Backend para a VM
         uses: appleboy/scp-action@v0.1.7
         with:
           host: "vsgate-ssh.dei.isep.ipp.pt"
           port: 10405
           username: ${{ secrets.DEI_SSH_USER }}
           key: ${{ secrets.DEI_SSH_PRIVATE_KEY }}
-          source: "publish_output/**"
+          source: "publish_backend/**"
           target: "/root/mainapi/releases/${{ steps.vars.outputs.RELEASE_NAME }}/"
           strip_components: 1
 
-      # 10. Ativar release, reiniciar serviço e validar healthcheck
-      - name: Ativar Release e Validar Serviço
+      # Envia o Frontend (Pasta dist)
+      - name: Enviar Frontend para a VM
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: "vsgate-ssh.dei.isep.ipp.pt"
+          port: 10405
+          username: ${{ secrets.DEI_SSH_USER }}
+          key: ${{ secrets.DEI_SSH_PRIVATE_KEY }}
+          source: "frontend/dist/**"
+          target: "/root/frontend/releases/${{ steps.vars.outputs.RELEASE_NAME }}/"
+          strip_components: 1
+
+      # --- ATIVAÇÃO E RESTART ---
+      - name: Ativar Releases e Reiniciar Serviços
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: "vsgate-ssh.dei.isep.ipp.pt"
@@ -72,32 +88,39 @@ jobs:
           username: ${{ secrets.DEI_SSH_USER }}
           key: ${{ secrets.DEI_SSH_PRIVATE_KEY }}
           script: |
-            DEPLOY_DIR="/root/mainapi/releases/${{ steps.vars.outputs.RELEASE_NAME }}"
-            CURRENT_LINK="/root/mainapi/current"
-
-            echo "Atualizando symlink"
-            ln -sfn $DEPLOY_DIR $CURRENT_LINK
-            
-            echo "Reiniciando serviço"
+            # 1. Atualizar Backend
+            echo "A atualizar Backend..."
+            ln -sfn /root/mainapi/releases/${{ steps.vars.outputs.RELEASE_NAME }} /root/mainapi/current
             systemctl restart mainapi
 
-            echo "A aguardar arranque..."
-            sleep 10
+            # 2. Atualizar Frontend
+            echo "A atualizar Frontend..."
+            # Garante que a pasta existe antes do link
+            mkdir -p /root/frontend/releases
+            ln -sfn /root/frontend/releases/${{ steps.vars.outputs.RELEASE_NAME }} /root/frontend/current
+            systemctl restart frontend
 
-            echo "Testando endpoint /health..."
-            TEST_RESULT=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:5000/health)
+            echo "A aguardar 15 segundos para os serviços estabilizarem..."
+            sleep 15
 
-            if [ "$TEST_RESULT" -eq 200 ]; then
-                echo "Serviço OK (HTTP 200)"
-            else
-                echo "Serviço falhou (HTTP $TEST_RESULT)"
-                systemctl status mainapi
-                exit 1
-            fi
+            # 3. Validação
+            echo "Testando Backend (Porta 5000)..."
+            curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:5000/health | grep 200 || (echo "Erro Backend" && exit 1)
 
-      # 11. Arquivar build
-      - name: Arquivar Build da Release
+            echo "Testando Frontend (Porta 5001)..."
+            curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:5001 | grep 200 || (echo "Erro Frontend" && exit 1)
+            
+            echo "Deploy concluído com sucesso!"
+
+      # --- ARQUIVO ---
+      - name: Guardar Resultados dos Testes
+        uses: actions/upload-artifact@v4
+        with:
+          name: TestResults
+          path: ./test_results
+
+      - name: Arquivar Build da Release (Backend)
         uses: actions/upload-artifact@v4
         with:
           name: MainApi-Release-${{ steps.vars.outputs.RELEASE_NAME }}
-          path: ./publish_output
+          path: ./publish_backend
