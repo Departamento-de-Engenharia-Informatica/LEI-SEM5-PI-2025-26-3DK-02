@@ -1,5 +1,5 @@
 export const environment = {
   production: true,
   apiUrl: "https://10.9.21.149.nip.io/api/",
-  frontendUrl: "https://10.9.21.149.nip.io/"
+  frontendUrl: "https://10.9.21.149.nip.io"
 };
