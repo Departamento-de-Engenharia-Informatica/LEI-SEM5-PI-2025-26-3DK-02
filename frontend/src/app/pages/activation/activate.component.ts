@@ -49,7 +49,7 @@ export class ActivateComponent {
     // Step 2 — Redirect to Google OAuth (browser-only)
     if (isPlatformBrowser(this.platformId)) {
       const clientId = "641993645473-k6qpngjvtk45tf7ias69pjav4enehd8c.apps.googleusercontent.com";
-      const redirectUri = environment.frontendUrl + "/";
+      const redirectUri = environment.frontendUrl;
       const scope = "openid profile email";
 
       const googleUrl =

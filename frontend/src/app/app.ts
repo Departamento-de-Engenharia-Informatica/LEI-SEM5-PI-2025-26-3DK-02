@@ -34,7 +34,7 @@ export class App {
 
   login() {
     const clientId = '641993645473-k6qpngjvtk45tf7ias69pjav4enehd8c.apps.googleusercontent.com';
-    const redirectUri = environment.frontendUrl + '/';
+    const redirectUri = environment.frontendUrl;
     const scope = 'openid profile email';
     const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?response_type=code&client_id=${clientId}&redirect_uri=${redirectUri}&scope=${scope}&prompt=consent`;
     window.location.href = authUrl;

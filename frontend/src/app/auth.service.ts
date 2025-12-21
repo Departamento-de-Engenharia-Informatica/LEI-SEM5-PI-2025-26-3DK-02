@@ -225,7 +225,7 @@ export class AuthService {
 
 
   redirectToGoogle() {
-    const clientId = 'YOUR_GOOGLE_CLIENT_ID';
+    const clientId = '641993645473-k6qpngjvtk45tf7ias69pjav4enehd8c.apps.googleusercontent.com';
     const redirectUri = environment.frontendUrl;
 
     const googleAuthUrl =
