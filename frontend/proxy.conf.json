@@ -1,6 +1,6 @@
 {
   "/api": {
-    "target": "http://localhost:5000",
+    "target": "https://10.9.21.149.nip.io",
     "secure": false,
     "changeOrigin": true,
     "logLevel": "debug"
