@@ -74,7 +74,8 @@ export class ControlPanelComponent implements OnInit {
       { name: 'Agentes de Shipping', description: 'Gerir organizações e representantes', route: '/shipping-agents', icon: '🏢' },
       { name: 'Recursos Físicos', description: 'Gerir recursos físicos', route: '/physical-resources', icon: '🏗️' },
       { name: 'Notificações de Visitas', description: 'Rever e aprovar notificações', route: '/vessel-visit-notifications', icon: '📋' },
-      { name: 'Porto 3D', description: 'Visualização 3D do porto', route: '/port-3d', icon: '🌐' }
+      { name: 'Porto 3D', description: 'Visualização 3D do porto', route: '/port-3d', icon: '🌐' },
+      {name: 'Resource Summary', description: 'Resumo de utilização de recursos', route: '/resource-summary', icon: '📊'}
     ],
     'PortOfficer': [
       { name: 'Embarcações', description: 'Criar, atualizar e listar embarcações', route: '/vessels', icon: '🚢' },
@@ -83,7 +84,8 @@ export class ControlPanelComponent implements OnInit {
       { name: 'Áreas de Armazenamento', description: 'Gerir áreas de armazenamento', route: '/storage-areas', icon: '📦' },
       { name: 'Agentes de Shipping', description: 'Gerir organizações e representantes', route: '/shipping-agents', icon: '🏢' },
       { name: 'Notificações de Visitas', description: 'Rever, aprovar e rejeitar notificações', route: '/vessel-visit-notifications', icon: '📋' },
-      { name: 'Porto 3D', description: 'Visualização 3D do porto', route: '/port-3d', icon: '🌐' }
+      { name: 'Porto 3D', description: 'Visualização 3D do porto', route: '/port-3d', icon: '🌐' },
+      {name: 'Resource Summary', description: 'Resumo de utilização de recursos', route: '/resource-summary', icon: '📊'}
     ],
     'ShippingRepresentative': [
       { name: 'Minhas Notificações', description: 'Criar e gerir as minhas notificações', route: '/my-notifications', icon: '📝' },
@@ -94,7 +96,8 @@ export class ControlPanelComponent implements OnInit {
       { name: 'Recursos Físicos', description: 'Gerir recursos físicos e equipamentos', route: '/physical-resources', icon: '🏗️' },
       { name: 'Qualificações', description: 'Gerir qualificações do pessoal', route: '/qualifications', icon: '🎓' },
       { name: 'Agendamento', description: 'Gerar e comparar horários', route: '/scheduling', icon: '📅' },
-      { name: 'Operações 3D', description: 'Visualização 3D de operações', route: '/operations-3d', icon: '🌐' }
+      { name: 'Operações 3D', description: 'Visualização 3D de operações', route: '/operations-3d', icon: '🌐' },
+      {name: 'Resource Summary', description: 'Resumo de utilização de recursos', route: '/resource-summary', icon: '📊'}
     ]
   };
 
@@ -128,11 +131,11 @@ export class ControlPanelComponent implements OnInit {
     this.authService.role$.subscribe(role => {
       const currentRole = role || localStorage.getItem('role') || 'Unknown';
       this.currentRole = currentRole;
-      
+
       // Obtém os menus para o role atual
       const menus = this.roleMenus[currentRole as keyof typeof this.roleMenus] || [];
       this.roleFeatures = menus;
-      
+
       console.log(`Features carregadas para role ${currentRole}:`, menus);
     });
   }

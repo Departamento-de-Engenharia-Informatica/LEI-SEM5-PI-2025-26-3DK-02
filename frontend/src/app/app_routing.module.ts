@@ -36,8 +36,18 @@ const routes: Routes = [
     path: 'vessel-visit-notifications',
     canActivate: [RoleGuard],
     data: { roles: ['ShippingAgentRepresentative','PortAuthorityOfficer'] },
-    loadChildren: () => import('./pages/vessel-visit-notifications/vvn.routes')
-      .then(m => m.VESSEL_VISIT_NOTIFICATION_ROUTES)
+    loadChildren: () =>
+      import('./pages/vessel-visit-notifications/vvn.routes')
+        .then(m => m.VESSEL_VISIT_NOTIFICATION_ROUTES)
+  },
+
+  {
+    path: 'resource-summary',
+    canActivate: [RoleGuard],
+    data: { roles: ['LogisticsOperator', 'PortAuthorityOfficer','Admin'] },
+    loadChildren: () =>
+      import('./pages/resource-summary/resource-summary.routes')
+        .then(m => m.RESOURCE_SUMMARY_ROUTES)
   },
 
   { path: 'access-denied', component: AccessDeniedComponent },
@@ -45,6 +55,7 @@ const routes: Routes = [
 
   { path: '**', redirectTo: 'controlpanel' }
 ];
+
 
 @NgModule({
   imports: [RouterModule.forRoot(routes)],
