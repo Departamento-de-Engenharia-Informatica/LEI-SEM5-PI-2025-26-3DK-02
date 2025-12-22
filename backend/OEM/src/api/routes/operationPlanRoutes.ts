@@ -153,4 +153,55 @@ export default (app: Router) => {
     (req, res, next) =>
       ctrl.getByDate(req, res, next)
   );
+
+    /**
+     * @openapi
+     * /api/operation-plans/resource-summary:
+     *   get:
+     *     tags:
+     *       - Operation Plans
+     *     summary: Get resource allocation summary for a given period
+     *     parameters:
+     *       - in: query
+     *         name: resourceType
+     *         required: true
+     *         schema:
+     *           type: string
+     *           example: crane
+     *       - in: query
+     *         name: resourceId
+     *         required: true
+     *         schema:
+     *           type: string
+     *           example: crane-3
+     *       - in: query
+     *         name: startDate
+     *         required: true
+     *         schema:
+     *           type: string
+     *           example: 2026-11-01
+     *       - in: query
+     *         name: endDate
+     *         required: true
+     *         schema:
+     *           type: string
+     *           example: 2026-11-30
+     *     responses:
+     *       200:
+     *         description: Resource allocation summary
+     */
+    route.get(
+        "/resource-summary",
+        celebrate({
+            query: Joi.object({
+                resourceType: Joi.string().required(),
+                resourceId: Joi.string().required(),
+                startDate: Joi.string().required(),
+                endDate: Joi.string().required(),
+            }),
+        }),
+        (req, res, next) =>
+            ctrl.getResourceAllocationSummary(req, res, next)
+    );
+
 };

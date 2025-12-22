@@ -138,4 +138,40 @@ export default class OperationPlanController
       return next(e);
     }
   }
+
+    public async getResourceAllocationSummary(
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ) {
+        try {
+            const { resourceType, resourceId, startDate, endDate } = req.query;
+
+            if (!resourceType || !resourceId || !startDate || !endDate) {
+                return res.status(400).json({
+                    error: "resourceType, resourceId, startDate and endDate are required"
+                });
+            }
+
+            const resultOrError =
+                await this.operationPlanServiceInstance.getResourceAllocationSummary(
+                    resourceType as string,
+                    resourceId as string,
+                    startDate as string,
+                    endDate as string
+                );
+
+            if (resultOrError.isFailure) {
+                return res.status(400).json({
+                    error: resultOrError.errorValue()
+                });
+            }
+
+            return res.status(200).json(resultOrError.getValue());
+
+        } catch (e) {
+            return next(e);
+        }
+    }
+
 }

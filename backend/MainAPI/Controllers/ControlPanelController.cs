@@ -90,6 +90,7 @@ namespace DDDSample1.Controllers
             Feature("Nova Notificação", "Criar nova VVN.", "/vvn/create"),
             Feature("As Minhas Notificações", "Consultar VVN submetidas.", "/vvn/my-requests"),
             Feature("Shipping Agents", "Gerir agentes.", "/shipping-agent"),
+            Feature("Resource Summary", "Resumo de utilização de recursos.", "/resource-summary"),
         };
 
         private List<Dictionary<string, string>> PortAuthorityFeatures() => new()
@@ -100,13 +101,15 @@ namespace DDDSample1.Controllers
             Feature("Operating Staff", "Gerir trabalhadores.", "/operating-staff"),
             Feature("Relatórios", "Relatórios operacionais.", "/reports"),
             Feature("Visualização 3D Porto", "Ver porto em 3D", "/port-3d"),
+            Feature("Resource Summary", "Resumo de utilização de recursos.", "/resource-summary"),
         };
 
         private List<Dictionary<string, string>> LogisticsFeatures() => new()
         {
             Feature("Physical Resources", "Gerir recursos e máquinas.", "/physical-resources"),
             Feature("Qualifications", "Gerir certificações.", "/qualifications"),
-            Feature("Visualização 3D Porto", "Ver porto em 3D", "/port-3d")
+            Feature("Visualização 3D Porto", "Ver porto em 3D", "/port-3d"),
+            Feature("Resource Summary", "Resumo de utilização de recursos.", "/resource-summary"),
         };
 
         private List<Dictionary<string, string>> ShippingAgentFeatures() => new()

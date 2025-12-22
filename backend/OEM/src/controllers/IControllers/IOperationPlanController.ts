@@ -25,4 +25,11 @@ export default interface IOperationPlanController {
     res: Response,
     next: NextFunction
   ): Promise<Response | void>;
+
+  getResourceUtilization(
+      req: Request,
+      res: Response,
+      next: NextFunction
+  ): Promise<void>;
+
 }
