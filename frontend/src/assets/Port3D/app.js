@@ -35,7 +35,7 @@ function vesselSizeFromType(vessel) {
 // Carrega dados do backend
 async function loadPortData() {
   try {
-    const API_BASE = 'http://localhost:5001/api/port3d';
+    const API_BASE = 'https://10.9.21.149.nip.io/api/port3d';
 
     // Tenta obter token do localStorage (ajusta a chave 'token' conforme o teu sistema de login)
     const token = localStorage.getItem('token') || localStorage.getItem('id_token');
