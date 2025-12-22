@@ -57,4 +57,20 @@ export default class OperationPlanRepo implements IOperationPlanRepo {
     const records = await this.operationPlanSchema.find();
     return records.map(OperationPlanMap.toDomain);
   }
+
+  public async findByDateRange(
+      startDate: string,
+      endDate: string
+  ): Promise<OperationPlan[]> {
+
+    const records = await this.operationPlanSchema.find({
+      date: {
+        $gte: startDate,
+        $lte: endDate
+      }
+    });
+
+    return records.map(OperationPlanMap.toDomain);
+  }
+
 }
