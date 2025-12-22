@@ -12,7 +12,7 @@ namespace IartiAPI.Controllers
     {
         private readonly prolog_connection _prologConnection;
         private readonly HttpClient _httpClient;
-        private const string PrologBaseUrl = "http://localhost:5208";
+        private const string PrologBaseUrl = "http://localhost:5209";
 
         public PrologController(
             prolog_connection prologConnection,

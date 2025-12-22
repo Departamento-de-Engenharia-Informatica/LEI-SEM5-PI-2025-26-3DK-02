@@ -35,6 +35,7 @@ cors_options_handler(_Request) :-
 :- consult('schedule_multi_crane.pl').
 :- consult('combined_only.pl').
 :- consult('auto_selection.pl').
+:- consult('result_oem.pl').
 
 % ---------------------------------------------------------
 % Factos dinâmicos
@@ -543,17 +544,23 @@ total_delay([_-_-Delay | Rest], TotalDelay) :-
 % BUSCAR DADOS DA API EXTERNA
 % =========================================================
 get_approved_vessels(DateStr, Vessels) :-
-    API_URL = 'http://localhost:5001/api/VesselVisitNotifications/status/Approved',
+    API_URL = 'http://localhost:5000/api/VesselVisitNotifications/status/Approved',
+
     catch(
-        http_get(API_URL, JsonResp, [json_object(dict)]),
-        _E,
-        JsonResp = _{}),
-    (   is_list(JsonResp) 
-    ->  include(is_for_date(DateStr), JsonResp, Filtered),
-        format(user_error, 'Filtered VVNs: ~w~n', [length(Filtered)]),
-        dicts_to_vessels_corrected(Filtered, Vessels)
-    ;   Vessels = []
-    ).
+        http_get(API_URL, JsonList, [json(JsonList), json_object(dict)]),
+        E,
+        (
+            format(user_error, 'ERROR calling VVN API: ~w~n', [E]),
+            JsonList = []
+        )
+    ),
+
+    include(is_for_date(DateStr), JsonList, Filtered),
+    format(user_error, 'Filtered VVNs: ~w~n', [length(Filtered)]),
+
+    dicts_to_vessels_corrected(Filtered, Vessels).
+
+
 
 % Converter dados corretamente
 dicts_to_vessels_corrected([], []).
@@ -606,10 +613,13 @@ vesselsdto_to_vessels_corrected(DockId, ETA, ETD, UT, LT, [VDto|Rest], [Vessel|V
     vesselsdto_to_vessels_corrected(DockId, ETA, ETD, UT, LT, Rest, VesselsRest).
 
 
-is_for_date(DateStr, Dict) :-
+is_for_date(DateAtom, Dict) :-
     get_dict(eta, Dict, Arrival),
-    sub_atom(Arrival, 0, 10, _, ArrivalDate),
-    ArrivalDate = DateStr.
+    atom_string(DateAtom, DateStr),
+    sub_string(Arrival, 0, 10, _, DateStr).
+
+
+
 
 % =========================================================
 % FUNÇÕES AUXILIARES PARA MULTI-CRANE
@@ -731,26 +741,50 @@ schedule_auto_endpoint(Request) :-
         time_limit(TimeLimit, [optional(true), number, default(5)])
     ]),
 
-    % 1. Buscar VVNs aprovados
     get_approved_vessels(Date, Vessels),
 
-    ( Vessels = [] ->
+    (   Vessels = [] ->
         reply_json(_{ error: 'No approved VVNs for this date' })
-    ;
-        % 2. Auto-selection + execução
-        auto_schedule(
-            Vessels,
-            _{ time_limit: TimeLimit },
-            Result
-        ),
 
-        format(user_error, 'AUTO RESULT = ~p~n', [Result]),
+    ;   catch(
+            (
+                auto_schedule(Vessels, _{ time_limit: TimeLimit }, RawSchedule),
+                term_string(RawSchedule, ScheduleStr),
 
-        % 3. Converter para formato OEM
-        result_to_oem_json(Date, Result, OEMJson),
-
-        % 4. Responder em JSON (OEM-ready)
-        reply_json(OEMJson)
+                reply_json(_{
+                    operationDate: Date,
+                    algorithm: auto,
+                    timeLimit: TimeLimit,
+                    schedule: ScheduleStr
+                })
+            ),
+            Error,
+            reply_json(_{
+                error: 'Auto scheduling failed',
+                details: Error
+            })
+        )
     ).
 
+
+
+% Normalização do resultado AUTO
+
+normalize_auto_result(
+    RawSchedule,
+    TimeLimit,
+    result{
+        algorithm: auto,
+        schedule: RawSchedule,
+        delay: TotalDelay,
+        time: TimeLimit
+    }
+) :-
+    safe_total_delay(RawSchedule, TotalDelay).
+
+safe_total_delay(Schedule, TotalDelay) :-
+    (   catch(calculate_total_delay_single(Schedule, TotalDelay), _, fail)
+    ->  true
+    ;   TotalDelay = 0
+    ).
 
