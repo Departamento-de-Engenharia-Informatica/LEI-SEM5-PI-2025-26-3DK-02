@@ -12,7 +12,6 @@ import IOperationPlanRepo from "../services/IRepos/IOperationPlan";
 import { Operation } from "../domain/operation";
 import { OperationPlanId } from "../domain/operationPlanID";
 
-
 @Service()
 export default class OperationPlanService
     implements IOperationPlanService {
@@ -66,14 +65,12 @@ export default class OperationPlanService
         try {
 
             const operationPlanId = new OperationPlanId(planId);
-            // Buscar o plano existente
             const existingPlan = await this.operationPlanRepo.findById(operationPlanId);
 
             if (!existingPlan) {
                 return Result.fail<IOperationPlanDTO>(`Operation plan with id ${planId} not found`);
             }
 
-            // Aplicar as mudanças
             if (fieldsToUpdate.date !== undefined) {
                 existingPlan.props.date = fieldsToUpdate.date;
             }
@@ -84,23 +81,16 @@ export default class OperationPlanService
                 existingPlan.props.totalDelay = fieldsToUpdate.totalDelay;
             }
             if (fieldsToUpdate.operations !== undefined) {
-                // Converter DTOs para entidades Operation
                 const operationsOrError = fieldsToUpdate.operations.map(opDto =>
                     Operation.create(opDto)
                 );
-
-                // Verificar se houve erro na conversão
                 const hasError = operationsOrError.find(o => o.isFailure);
                 if (hasError) {
                     return Result.fail<IOperationPlanDTO>("Invalid operation in update");
                 }
-
-                // Extrair as entidades válidas
-                const operations = operationsOrError.map(o => o.getValue());
-                existingPlan.props.operations = operations;
+                existingPlan.props.operations = operationsOrError.map(o => o.getValue());
             }
 
-            // Adicionar informações de auditoria
             existingPlan.addAuditLog({
                 timestamp: auditData.timestamp,
                 updatedBy: auditData.updatedBy,
@@ -108,15 +98,55 @@ export default class OperationPlanService
                 fieldsChanged: auditData.fieldsChanged
             });
 
-            // Salvar no repositório
             await this.operationPlanRepo.save(existingPlan);
-
-            // Retornar DTO atualizado
-            const updatedDTO = OperationPlanMap.toDTO(existingPlan);
-            return Result.ok<IOperationPlanDTO>(updatedDTO);
+            return Result.ok<IOperationPlanDTO>(OperationPlanMap.toDTO(existingPlan));
 
         } catch (error) {
             return Result.fail<IOperationPlanDTO>(`Failed to update operation plan: ${error.message}`);
+        }
+    }
+
+    // ---------------------------
+    // NOVO MÉTODO PARA US 4.1.6
+    // ---------------------------
+    public async getResourceAllocationSummary(
+        resourceType: 'DOCK' | 'CRANE',
+        resourceId: string,
+        startDate: string,
+        endDate: string
+    ): Promise<Result<{ resourceType: string; resourceId: string; totalAllocatedTime: number; numberOfOperations: number; }>> {
+
+        try {
+            const plans = await this.operationPlanRepo.findByDateRange(startDate, endDate);
+
+            let totalAllocatedTime = 0;
+            let numberOfOperations = 0;
+
+            for (const plan of plans) {
+                for (const op of plan.operations) {
+                    const duration = op.endTime - op.startTime;
+
+                    if (resourceType === 'DOCK' && op.dock === resourceId) {
+                        totalAllocatedTime += duration;
+                        numberOfOperations++;
+                    }
+
+                    if (resourceType === 'CRANE') {
+                        totalAllocatedTime += duration * op.cranesUsed;
+                        numberOfOperations++;
+                    }
+                }
+            }
+
+            return Result.ok({
+                resourceType,
+                resourceId,
+                totalAllocatedTime,
+                numberOfOperations
+            });
+
+        } catch (error) {
+            return Result.fail(`Failed to calculate resource allocation: ${error.message}`);
         }
     }
 }
