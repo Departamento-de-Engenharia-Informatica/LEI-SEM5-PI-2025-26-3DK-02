@@ -8,14 +8,12 @@
       <p>Carregando informações do usuário...</p>
       <p class="loading-subtext">Isto pode demorar alguns segundos</p>
 
-      <!-- Botão de recarregar se estiver demorando muito -->
       <button *ngIf="hasLoadError" class="btn-retry" (click)="reloadData()">
         <i class="fas fa-redo"></i>
         Tentar Novamente
       </button>
     </div>
   </div>
-
 
   <!-- Error State -->
   <div *ngIf="hasLoadError && !isLoadingUserInfo" class="error-container">
@@ -65,13 +63,11 @@
     <h2><i class="fas fa-user-plus"></i> Criar Novo Utilizador</h2>
 
     <div class="user-creation-card">
-      <!-- Success Message -->
       <div *ngIf="createUserSuccess" class="alert alert-success">
         <i class="fas fa-check-circle"></i>
         {{ createUserSuccess }}
       </div>
 
-      <!-- Error Message -->
       <div *ngIf="createUserError" class="alert alert-error">
         <i class="fas fa-exclamation-circle"></i>
         {{ createUserError }}
@@ -166,15 +162,12 @@
       Carregando funcionalidades...
     </div>
 
-    <!-- FULL GRID -->
+    <!-- Features Grid -->
     <div class="features-grid" *ngIf="!isLoadingRoleFeatures">
-
-      <!-- DYNAMIC FEATURES (from API) -->
       <a *ngFor="let feature of roleFeatures"
          [routerLink]="feature.route"
          class="feature-card"
          routerLinkActive="active">
-        <div class="feature-icon"></div>
         <div class="feature-content">
           <h3>{{ feature.name }}</h3>
           <p>{{ feature.description }}</p>
@@ -182,7 +175,7 @@
         <div class="feature-arrow"><i class="fas fa-arrow-right"></i></div>
       </a>
 
-      <!-- FIXED FEATURES (always visible) -->
+      <!-- Fixed features (opcional) -->
       <a *ngFor="let f of fixedFeatures"
          [routerLink]="f.route"
          class="feature-card">
@@ -193,7 +186,7 @@
         <div class="feature-arrow"><i class="fas fa-arrow-right"></i></div>
       </a>
 
-      <!-- SCHEDULE CARD -->
+      <!-- Schedule Card -->
       <div class="feature-card schedule-card" (click)="showSchedule = !showSchedule">
         <div class="feature-content">
           <h3>{{ 'CONTROL.SCHEDULE.TITLE' | translate }}</h3>
@@ -203,33 +196,11 @@
           <i class="fas" [class.fa-arrow-down]="showSchedule" [class.fa-arrow-right]="!showSchedule"></i>
         </div>
       </div>
-
     </div>
   </div>
 
-  <!-- SCHEDULE SECTION -->
+  <!-- Schedule Section -->
   <div *ngIf="showSchedule && isUserDataLoaded" class="schedule-container">
     <app-schedule-viewer></app-schedule-viewer>
   </div>
-
-
-
-
-  <!-- Debug Section atualizada
-    <div class="debug-section" style="margin-top: 20px; padding: 10px; background: #f5f5f5; border-radius: 5px;">
-      <h3>Debug Info:</h3>
-      <p><strong>User Data Loaded:</strong> {{ isUserDataLoaded }}</p>
-      <p><strong>Is Admin:</strong> {{ isAdmin }}</p>
-      <p><strong>Current Role:</strong> {{ currentRole }}</p>
-      <p><strong>User Info:</strong> {{ userInfo | json }}</p>
-      <p><strong>Role Features Count:</strong> {{ roleFeatures.length }}</p>
-      <p><strong>Loading User Info:</strong> {{ isLoadingUserInfo }}</p>
-      <p><strong>Loading Features:</strong> {{ isLoadingRoleFeatures }}</p>
-      <p><strong>Has Load Error:</strong> {{ hasLoadError }}</p>
-  </div>
-
-    <button (click)="reloadData()" style="margin-top: 10px; padding: 5px 10px;">
-      <i class="fas fa-sync"></i> Recarregar Dados
-    </button>
-  </div> -->
 </div>

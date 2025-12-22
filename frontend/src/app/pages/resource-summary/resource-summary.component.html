@@ -1,0 +1,43 @@
+<div>
+  <h2>Resource Allocation Summary</h2>
+
+  <label>
+    Resource Type:
+    <select [(ngModel)]="resourceType">
+      <option value="DOCK">Dock</option>
+      <option value="CRANE">Crane</option>
+    </select>
+  </label>
+
+  <label>
+    Resource ID:
+    <input [(ngModel)]="resourceId" type="text" />
+  </label>
+
+  <label>
+    Start Date:
+    <input [(ngModel)]="startDate" type="date" />
+  </label>
+
+  <label>
+    End Date:
+    <input [(ngModel)]="endDate" type="date" />
+  </label>
+
+  <button (click)="fetchSummary()">Fetch Summary</button>
+
+  <table *ngIf="summary as s">
+    <tr>
+      <th>Resource Type</th>
+      <th>Resource ID</th>
+      <th>Total Allocated Time</th>
+      <th>Number of Operations</th>
+    </tr>
+    <tr>
+      <td>{{ s.resourceType }}</td>
+      <td>{{ s.resourceId }}</td>
+      <td>{{ s.totalAllocatedTime }}</td>
+      <td>{{ s.numberOfOperations }}</td>
+    </tr>
+  </table>
+</div>
