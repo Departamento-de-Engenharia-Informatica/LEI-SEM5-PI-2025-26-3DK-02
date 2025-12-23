@@ -1,0 +1,71 @@
+import { Request, Response, NextFunction } from "express";
+import { Inject, Service } from "typedi";
+import config from "../../config";
+
+import IVVEController from "./IControllers/IVVEController";
+import IVVEService from "../services/IServices/IVVEService";
+import IVVEDTO from "../dto/IVesselVisitExecutionDTO";
+import { ParamsDictionary } from "express-serve-static-core";
+import { ParsedQs } from "qs";
+
+@Service()
+export default class VesselVisitExecutionController implements IVVEController {
+
+    constructor(
+        @Inject(config.services.vve.name)
+        private vveServiceInstance: IVVEService
+    ) {
+    }
+
+    public async createVVE(req: Request, res: Response, next: NextFunction) {
+        try {
+            // O DTO vem no corpo do pedido (vvnId, vesselIdentifier, actualArrivalTime)
+            const dto = req.body as IVVEDTO;
+
+            const vveOrError = await this.vveServiceInstance.createVVE(dto);
+
+            if (vveOrError.isFailure) {
+                // Seguindo o seu padrão de retornar 400 em caso de falha de negócio
+                return res.status(400).json({ error: vveOrError.errorValue() });
+            }
+
+            // Retorna 201 Created para sucesso na criação
+            return res.status(201).json(vveOrError.getValue());
+
+        } catch (e) {
+            return next(e);
+        }
+    }
+
+    public async getAllVVEs(req: Request, res: Response, next: NextFunction) {
+        try {
+            const vvesOrError = await this.vveServiceInstance.getAllVves();
+
+            if (vvesOrError.isFailure) {
+                return res.status(400).send();
+            }
+
+            return res.status(200).json(vvesOrError.getValue());
+
+        } catch (e) {
+            return next(e);
+        }
+    }
+
+    public async getVVEByVvnId(req: Request, res: Response, next: NextFunction) {
+        try {
+            const vvnId = req.params.vvnId;
+
+            const vveOrError = await this.vveServiceInstance.getVVEByVvnId(vvnId);
+
+            if (vveOrError.isFailure) {
+                return res.status(404).json({ error: vveOrError.errorValue() });
+            }
+
+            return res.status(200).json(vveOrError.getValue());
+
+        } catch (e) {
+            return next(e);
+        }
+    }
+}
