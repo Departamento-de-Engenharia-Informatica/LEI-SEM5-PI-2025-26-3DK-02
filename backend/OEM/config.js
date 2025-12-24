@@ -48,7 +48,12 @@ export default {
   operationPlan: {
     name: "OperationPlanController",
     path: "../controllers/operationPlanController"
-  }
+  }, 
+      vve: {
+          name: "VesselVisitExecutionController",
+          path: "../controllers/VesselVisitExecutionController"
+      }
+      
 },
 
 schemas: {
@@ -63,7 +68,11 @@ schemas: {
   operationPlan: {
     name: "operationPlanSchema",
     schema: "../persistence/schemas/operationPlanSchema"
-  }
+  },
+    vve: {
+        name: "vveSchema",
+        schema: "../persistence/schemas/VesselVisitExecutionSchema"
+    }
 },
 
 repos: {
@@ -78,7 +87,11 @@ repos: {
   operationPlan: {
     name: "OperationPlanRepo",
     path: "../repos/operationPlanRepo"
-  }
+  },
+    vve: {
+        name: "VesselVisitExecutionRepo",
+        path: "../repos/VesselVisitExecutionRepo"
+    }
 },
 
 services: {
@@ -89,6 +102,10 @@ services: {
   operationPlan: {
     name: "OperationPlanService",
     path: "../services/operationPlanService"
-  }
+  },
+    vve: {
+        name: "VesselVisitExecutionService",
+        path: "../services/VVEService"
+    }
 },
 };

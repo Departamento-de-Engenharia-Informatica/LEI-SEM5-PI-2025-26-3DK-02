@@ -64,26 +64,50 @@ const operationPlanService = {
   path: config.services.operationPlan.path
 };
 
+    const vveSchema = {
+        name: config.schemas.vve.name,
+        schema: config.schemas.vve.schema,
+    };
+
+    const vveController = {
+        name: config.controllers.vve.name,
+        path: config.controllers.vve.path
+    };
+
+    const vveRepo = {
+        name: config.repos.vve.name,
+        path: config.repos.vve.path
+    };
+
+    const vveService = {
+        name: config.services.vve.name,
+        path: config.services.vve.path
+    };
+
 
   await dependencyInjectorLoader({
   mongoConnection,
   schemas: [
     userSchema,
     roleSchema,
-    operationPlanSchema  
+    operationPlanSchema,
+      vveSchema 
   ],
   controllers: [
     roleController,
-    operationPlanController  
+    operationPlanController,
+      vveController
   ],
   repos: [
     roleRepo,
     userRepo,
-    operationPlanRepo  
+    operationPlanRepo,
+    vveRepo  
   ],
   services: [
     roleService,
-    operationPlanService   
+    operationPlanService,
+    vveService  
   ]
 });
 
