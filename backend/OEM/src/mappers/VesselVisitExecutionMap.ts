@@ -9,6 +9,7 @@ export class VesselVisitExecutionMap extends Mapper<VesselVisitExecution> {
     // Converte a Entidade para DTO (Enviar para a SPA)
     public static toDTO(vve: VesselVisitExecution): IVVEDTO {
         return {
+            domainId: vve.id.toString(),
             vvnId: vve.vvnId,
             vesselIdentifier: vve.vesselIdentifier,
             actualArrivalTime: vve.actualArrivalTime.toISOString(),

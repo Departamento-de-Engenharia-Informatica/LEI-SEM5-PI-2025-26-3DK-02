@@ -1,4 +1,5 @@
 export default interface IVVEDTO {
+    domainId?: string;          
     vvnId: string;              
     vesselIdentifier: string;   
     actualArrivalTime: string;  

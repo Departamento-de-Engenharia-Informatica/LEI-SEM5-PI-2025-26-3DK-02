@@ -47,7 +47,7 @@ export default (app: Router) => {
      *   get:
      *     tags:
      *       - VesselVisitExecution
-     *     summary: Procurar execução por ID da Nomeação (VVN)
+     *     summary: Procurar execuções por ID da Nomeação (VVN)
      *     parameters:
      *       - in: path
      *         name: vvnId
@@ -56,9 +56,30 @@ export default (app: Router) => {
      *           type: string
      *     responses:
      *       200:
-     *         description: Registo encontrado.
+     *         description: Lista de execuções encontrada.
+     *         content:
+     *           application/json:
+     *             schema:
+     *               type: array
+     *               items:
+     *                 type: object
+     *                 properties:
+     *                   domainId:
+     *                     type: string
+     *                   vvnId:
+     *                     type: string
+     *                   vesselIdentifier:
+     *                     type: string
+     *                   actualArrivalTime:
+     *                     type: string
+     *                     format: date-time
+     *                   creatorUserId:
+     *                     type: string
+     *                   status:
+     *                     type: string
+     *                     example: "In Progress"
      *       404:
-     *         description: Execução não encontrada para esta VVN.
+     *         description: Nenhuma execução encontrada para esta VVN.
      */
     route.get('/:vvnId', (req, res, next) => ctrl.getVVEByVvnId(req, res, next));
 

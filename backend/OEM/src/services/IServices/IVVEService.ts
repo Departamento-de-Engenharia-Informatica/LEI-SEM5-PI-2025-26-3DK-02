@@ -6,7 +6,7 @@ export default interface IVVEService {
     createVVE(vveDTO: IVVEDTO): Promise<Result<IVVEDTO>>;
 
     // Útil para a SPA verificar se já existe uma execução
-    getVVEByVvnId(vvnId: string): Promise<Result<IVVEDTO>>;
+    getVVEByVvnId(vvnId: string): Promise<Result<IVVEDTO[]>>;
     
     getAllVves(): Promise<Result<IVVEDTO[]>>;
 }

@@ -45,10 +45,15 @@ export default class VesselVisitExecutionRepo implements IVVERepo {
     }
 
     // Requisito: Verificar se já existe uma execução para uma VVN
-    public async findByVvnId(vvnId: string): Promise<VesselVisitExecution | null> {
-        const record = await this.vveSchema.findOne({ vvnId: vvnId });
-        return record ? VesselVisitExecutionMap.toDomain(record) : null;
+    public async findByVvnId(vvnId: string): Promise<VesselVisitExecution[]> {
+        const records = await this.vveSchema.find({ vvnId: vvnId });
+
+        // Converte cada documento para entidade de domínio e remove possíveis nulos
+        return records
+            .map(record => VesselVisitExecutionMap.toDomain(record))
+            .filter(r => r !== null) as VesselVisitExecution[];
     }
+
 
     public async exists(vve: VesselVisitExecution): Promise<boolean> {
         const record = await this.vveSchema.findOne({
