@@ -1,6 +1,6 @@
 import { Repo } from "../../core/infra/Repo";
 import { OperationPlan } from "../../domain/operationPlan";
-import { OperationPlanId } from "../../domain/operationPlanId";
+import { OperationPlanId } from "../../domain/operationPlanID";
 
 export default interface IOperationPlanRepo extends Repo<OperationPlan> {
   save(plan: OperationPlan): Promise<OperationPlan>;
@@ -11,7 +11,7 @@ export default interface IOperationPlanRepo extends Repo<OperationPlan> {
   
   
 }
-
+/*
 @Service()
 export default class OperationPlanRepo implements IOperationPlanRepo {
 
@@ -67,4 +67,4 @@ export default class OperationPlanRepo implements IOperationPlanRepo {
   }
 }
 
-
+*/
