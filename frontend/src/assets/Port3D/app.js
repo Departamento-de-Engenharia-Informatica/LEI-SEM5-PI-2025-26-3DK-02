@@ -35,7 +35,8 @@ function vesselSizeFromType(vessel) {
 // Carrega dados do backend
 async function loadPortData() {
   try {
-    const API_BASE = 'https://10.9.21.149.nip.io/api/port3d';
+    // Use relative path so dev server proxy forwards to local backend (proxy.conf.json)
+    const API_BASE = '/api/port3d';
 
     // Tenta obter token do localStorage (ajusta a chave 'token' conforme o teu sistema de login)
     const token = localStorage.getItem('token') || localStorage.getItem('id_token');
@@ -51,14 +52,27 @@ async function loadPortData() {
 
     const requestOptions = { method: 'GET', headers: headers };
 
+    // Helper: return parsed JSON if response is OK, otherwise return an empty array
+    const fetchArraySafe = async (url, opts) => {
+      try {
+        const res = await fetch(url, opts);
+        if (!res.ok) return [];
+        const json = await res.json();
+        return Array.isArray(json) ? json : (json ? [json] : []);
+      } catch (e) {
+        console.warn('fetchArraySafe failed for', url, e);
+        return [];
+      }
+    };
+
     const [vesselsRaw, docksRaw, storageRaw] = await Promise.all([
-      fetch(`${API_BASE}/vessels/approved`, requestOptions).then(r => r.json()),
-      fetch(`${API_BASE}/docks`, requestOptions).then(r => r.json()),
-      fetch(`${API_BASE}/storageareas`, requestOptions).then(r => r.json())
+      fetchArraySafe(`${API_BASE}/vessels/approved`, requestOptions),
+      fetchArraySafe(`${API_BASE}/docks`, requestOptions),
+      fetchArraySafe(`${API_BASE}/storageareas`, requestOptions)
     ]);
 
     // Mapeamento de dados (Vessels)
-    const vessels = vesselsRaw.map(v => ({
+    const vessels = (vesselsRaw || []).map(v => ({
       id: v.id,
       name: v.vesselName || v.name,
       dockId: v.assignedDockId || v.dockId || null,
@@ -68,7 +82,7 @@ async function loadPortData() {
     }));
 
     // Mapeamento de dados (Docks)
-    const docks = docksRaw.map(d => ({
+    const docks = (docksRaw || []).map(d => ({
       id: d.id,
       name: d.name,
       length: d.lengthMeters || d.length || 100,
@@ -77,7 +91,7 @@ async function loadPortData() {
     }));
 
     // Mapeamento de dados (Storage)
-    const storageAreas = storageRaw.map(a => ({
+    const storageAreas = (storageRaw || []).map(a => ({
       id: a.id,
       code: a.code,
       description: a.description,

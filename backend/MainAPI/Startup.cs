@@ -79,6 +79,8 @@ namespace DDDSample1
             ConfigureMyServices(services);
             
             services.AddHealthChecks();
+            // Register HttpClient for image proxying and external calls
+            services.AddHttpClient();
 
             // Configure JWT Authentication
             services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

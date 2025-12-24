@@ -1,5 +1,6 @@
 export const environment = {
   production: false,
-  apiUrl: "https://10.9.21.149.nip.io/api/",
-  frontendUrl: "https://10.9.21.149.nip.io/"
+  // Use relative paths so the dev server's proxy (proxy.conf.json) forwards /api to the local backend
+  apiUrl: "/api/",
+  frontendUrl: "/"
 };
