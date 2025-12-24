@@ -171,6 +171,10 @@ namespace DDDSample1
                 app.UseHsts();
             }
 
+            // Serve static files (wwwroot) and default files (index.html) before auth middleware
+            app.UseDefaultFiles();
+            app.UseStaticFiles();
+
             app.UseRouting();
             
             app.UseCors();
