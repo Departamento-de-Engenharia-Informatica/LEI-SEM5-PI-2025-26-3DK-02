@@ -1,6 +1,13 @@
 import { Routes } from '@angular/router';
-import { ResourceSummaryComponent } from './resource-summary.component';
+
 
 export const RESOURCE_SUMMARY_ROUTES: Routes = [
-  { path: '', component: ResourceSummaryComponent }
+  {
+    path: '',
+    loadComponent: () =>
+      import('./resource-summary.component')
+        .then(m => m.ResourceSummaryComponent),
+    data: { roles: ['LogisticsOperator', 'PortAuthorityOfficer', 'Admin'] }
+  }
 ];
+

@@ -44,11 +44,12 @@ const routes: Routes = [
   {
     path: 'resource-summary',
     canActivate: [RoleGuard],
-    data: { roles: ['LogisticsOperator', 'PortAuthorityOfficer','Admin'] },
+    data: { roles: ['Admin','PortAuthorityOfficer','LogisticsOperator'] },
     loadChildren: () =>
       import('./pages/resource-summary/resource-summary.routes')
         .then(m => m.RESOURCE_SUMMARY_ROUTES)
   },
+
 
   { path: 'access-denied', component: AccessDeniedComponent },
   { path: 'activate', component: ActivateComponent },

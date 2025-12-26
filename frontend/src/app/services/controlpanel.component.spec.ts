@@ -27,7 +27,7 @@ describe('ControlPanelComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
-        ControlPanelComponent // ✅ Import standalone component aqui
+        ControlPanelComponent // Import standalone component aqui
       ],
       providers: [
         { provide: AuthService, useValue: authSpy },
