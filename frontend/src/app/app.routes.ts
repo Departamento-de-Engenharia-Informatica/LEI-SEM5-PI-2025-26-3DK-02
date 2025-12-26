@@ -24,7 +24,7 @@ export const routes: Routes = [
   // =========================================================
   // COMMON AUTHENTICATED USER ROUTES
   // =========================================================
-  
+
   // Dashboard / Control Panel (all authenticated users)
   {
     path: 'controlpanel',
@@ -37,7 +37,7 @@ export const routes: Routes = [
   },
 
   // =========================================================
-  // PORT AUTHORITY OFFICER ROUTES 
+  // PORT AUTHORITY OFFICER ROUTES
   // =========================================================
 
   // Port Facilities - Vessel Types
@@ -104,6 +104,16 @@ export const routes: Routes = [
     data: { roles: ['PortOfficer', 'Admin'] },
     loadChildren: () =>
       import('./pages/vessel/vessel.routes').then((m) => m.vesselsRoutes)
+  },
+
+  // Staff & Resources - Resource Summary
+  {
+    path: 'resource-summary',
+    canActivate: [RoleGuard],
+    data: { roles: ['PortOfficer', 'LogisticsOperator', 'Admin'] },
+    loadChildren: () =>
+      import('./pages/resource-summary/resource-summary.routes')
+        .then((m) => m.RESOURCE_SUMMARY_ROUTES)
   },
 
   // =========================================================
@@ -185,6 +195,16 @@ export const routes: Routes = [
     data: { roles: ['LogisticsOperator', 'Admin'] },
     loadChildren: () =>
       import('./pages/vessel/vessel.routes').then((m) => m.vesselsRoutes)
+  },
+  
+  // Staff & Resources - Resource Summary
+  {
+    path: 'resource-summary',
+    canActivate: [RoleGuard],
+    data: { roles: ['LogisticsOperator', 'PortOfficer', 'Admin'] },
+    loadChildren: () =>
+      import('./pages/resource-summary/resource-summary.routes')
+        .then((m) => m.RESOURCE_SUMMARY_ROUTES)
   },
 
   // =========================================================
