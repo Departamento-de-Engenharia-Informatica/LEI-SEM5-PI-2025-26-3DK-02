@@ -1,43 +1,78 @@
-<div>
-  <h2>Resource Allocation Summary</h2>
+<mat-card class="resource-summary-card">
+  <mat-card-title>Resource Allocation Summary</mat-card-title>
 
-  <label>
-    Resource Type:
-    <select [(ngModel)]="resourceType">
-      <option value="DOCK">Dock</option>
-      <option value="CRANE">Crane</option>
-    </select>
-  </label>
+  <form>
+    <div class="form-grid">
 
-  <label>
-    Resource ID:
-    <input [(ngModel)]="resourceId" type="text" />
-  </label>
+      <!-- Resource Type -->
+      <mat-form-field appearance="outline">
+        <mat-label>Resource Type</mat-label>
+        <mat-select [(ngModel)]="resourceType" name="resourceType" required>
+          <mat-option value="DOCK">Dock</mat-option>
+          <mat-option value="CRANE">Crane</mat-option>
+        </mat-select>
+      </mat-form-field>
 
-  <label>
-    Start Date:
-    <input [(ngModel)]="startDate" type="date" />
-  </label>
+      <!-- Resource ID -->
+      <mat-form-field appearance="outline">
+        <mat-label>Resource ID</mat-label>
+        <input matInput [(ngModel)]="resourceId" name="resourceId" placeholder="Ex: Dock1" required />
+        <mat-error *ngIf="!resourceId && !loading">Campo obrigatório</mat-error>
+      </mat-form-field>
 
-  <label>
-    End Date:
-    <input [(ngModel)]="endDate" type="date" />
-  </label>
+      <!-- Start Date -->
+      <mat-form-field appearance="outline">
+        <mat-label>Start Date</mat-label>
+        <input matInput [(ngModel)]="startDate" name="startDate" type="date" required />
+        <mat-error *ngIf="!startDate && !loading">Campo obrigatório</mat-error>
+      </mat-form-field>
 
-  <button (click)="fetchSummary()">Fetch Summary</button>
+      <!-- End Date -->
+      <mat-form-field appearance="outline">
+        <mat-label>End Date</mat-label>
+        <input matInput [(ngModel)]="endDate" name="endDate" type="date" required />
+        <mat-error *ngIf="!endDate && !loading">Campo obrigatório</mat-error>
+      </mat-form-field>
 
-  <table *ngIf="summary as s">
-    <tr>
-      <th>Resource Type</th>
-      <th>Resource ID</th>
-      <th>Total Allocated Time</th>
-      <th>Number of Operations</th>
-    </tr>
-    <tr>
-      <td>{{ s.resourceType }}</td>
-      <td>{{ s.resourceId }}</td>
-      <td>{{ s.totalAllocatedTime }}</td>
-      <td>{{ s.numberOfOperations }}</td>
-    </tr>
+    </div>
+
+    <div class="helper-text" *ngIf="!resourceId || !startDate || !endDate">
+      Preencha todos os campos antes de buscar o resumo
+    </div>
+
+    <button mat-flat-button color="primary"
+            (click)="fetchSummary()"
+            [disabled]="loading || !resourceId || !startDate || !endDate">
+      {{ loading ? 'Carregando...' : 'Fetch Summary' }}
+    </button>
+  </form>
+
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <table mat-table [dataSource]="summary ? [summary] : []" class="mat-elevation-z8" *ngIf="summary">
+    <ng-container matColumnDef="resourceType">
+      <th mat-header-cell *matHeaderCellDef> Resource Type </th>
+      <td mat-cell *matCellDef="let s"> {{ s.resourceType }} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="resourceId">
+      <th mat-header-cell *matHeaderCellDef> Resource ID </th>
+      <td mat-cell *matCellDef="let s"> {{ s.resourceId }} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="totalAllocatedTime">
+      <th mat-header-cell *matHeaderCellDef> Total Allocated Time </th>
+      <td mat-cell *matCellDef="let s"> {{ s.totalAllocatedTime }} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="numberOfOperations">
+      <th mat-header-cell *matHeaderCellDef> Number of Operations </th>
+      <td mat-cell *matCellDef="let s"> {{ s.numberOfOperations }} </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
   </table>
-</div>
+</mat-card>
