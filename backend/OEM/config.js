@@ -74,6 +74,12 @@ export default {
       name: "vveSchema",
       schema: "../persistence/schemas/VesselVisitExecutionSchema"
     }
+
+    resourceSummary: {
+      name: "resourceSummarySchema",
+      schema: "../persistence/schemas/resourceSummarySchema"
+    }
+    
   },
 
   repos: {
