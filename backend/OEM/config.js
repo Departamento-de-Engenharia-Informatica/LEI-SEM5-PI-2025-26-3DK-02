@@ -5,8 +5,6 @@ process.env.NODE_ENV = process.env.NODE_ENV || 'development';
 
 const envFound = dotenv.config();
 if (!envFound) {
-  // This error should crash whole process
-
   throw new Error("⚠️  Couldn't find .env file  ⚠️");
 }
 
@@ -14,7 +12,7 @@ export default {
   /**
    * Your favorite port : optional change to 4000 by JRT
    */
-  port: parseInt(process.env.PORT, 10) || 4000, 
+  port: parseInt(process.env.PORT, 10) || 4000,
 
   /**
    * That long string from mlab
@@ -41,71 +39,82 @@ export default {
   },
 
   controllers: {
-  role: {
-    name: "RoleController",
-    path: "../controllers/roleController"
-  },
-  operationPlan: {
-    name: "OperationPlanController",
-    path: "../controllers/operationPlanController"
-  }, 
-      vve: {
-          name: "VesselVisitExecutionController",
-          path: "../controllers/VesselVisitExecutionController"
-      }
-      
-},
-
-schemas: {
-  user: {
-    name: "userSchema",
-    schema: "../persistence/schemas/userSchema"
-  },
-  role: {
-    name: "roleSchema",
-    schema: "../persistence/schemas/roleSchema"
-  },
-  operationPlan: {
-    name: "operationPlanSchema",
-    schema: "../persistence/schemas/operationPlanSchema"
-  },
+    role: {
+      name: "RoleController",
+      path: "../controllers/roleController"
+    },
+    operationPlan: {
+      name: "OperationPlanController",
+      path: "../controllers/operationPlanController"
+    },
     vve: {
-        name: "vveSchema",
-        schema: "../persistence/schemas/VesselVisitExecutionSchema"
+      name: "VesselVisitExecutionController",
+      path: "../controllers/VesselVisitExecutionController"
+    },
+    resourceSummary: {
+      name: "ResourceSummaryController",
+      path: "../controllers/resourceSummaryController"
     }
-},
+  },
 
-repos: {
-  role: {
-    name: "RoleRepo",
-    path: "../repos/roleRepo"
-  },
-  user: {
-    name: "UserRepo",
-    path: "../repos/userRepo"
-  },
-  operationPlan: {
-    name: "OperationPlanRepo",
-    path: "../repos/operationPlanRepo"
-  },
+  schemas: {
+    user: {
+      name: "userSchema",
+      schema: "../persistence/schemas/userSchema"
+    },
+    role: {
+      name: "roleSchema",
+      schema: "../persistence/schemas/roleSchema"
+    },
+    operationPlan: {
+      name: "operationPlanSchema",
+      schema: "../persistence/schemas/operationPlanSchema"
+    },
     vve: {
-        name: "VesselVisitExecutionRepo",
-        path: "../repos/VesselVisitExecutionRepo"
+      name: "vveSchema",
+      schema: "../persistence/schemas/VesselVisitExecutionSchema"
     }
-},
+  },
 
-services: {
-  role: {
-    name: "RoleService",
-    path: "../services/roleService"
-  },
-  operationPlan: {
-    name: "OperationPlanService",
-    path: "../services/operationPlanService"
-  },
+  repos: {
+    role: {
+      name: "RoleRepo",
+      path: "../repos/roleRepo"
+    },
+    user: {
+      name: "UserRepo",
+      path: "../repos/userRepo"
+    },
+    operationPlan: {
+      name: "OperationPlanRepo",
+      path: "../repos/operationPlanRepo"
+    },
     vve: {
-        name: "VesselVisitExecutionService",
-        path: "../services/VVEService"
+      name: "VesselVisitExecutionRepo",
+      path: "../repos/VesselVisitExecutionRepo"
+    },
+    resourceSummary: {
+      name: "ResourceSummaryRepo",
+      path: "../repos/resourceSummaryRepo"
     }
-},
+  },
+
+  services: {
+    role: {
+      name: "RoleService",
+      path: "../services/roleService"
+    },
+    operationPlan: {
+      name: "OperationPlanService",
+      path: "../services/operationPlanService"
+    },
+    vve: {
+      name: "VesselVisitExecutionService",
+      path: "../services/VVEService"
+    },
+    resourceSummary: {
+      name: "ResourceSummaryService",
+      path: "../services/resourceSummaryService"
+    }
+  }
 };
