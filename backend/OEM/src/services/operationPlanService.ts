@@ -13,30 +13,19 @@ import { Operation } from "../domain/operation";
 import { OperationPlanId } from "../domain/operationPlanID";
 
 @Service()
-export default class OperationPlanService
-    implements IOperationPlanService {
-
+export default class OperationPlanService implements IOperationPlanService {
     constructor(
         @Inject(config.repos.operationPlan.name)
         private operationPlanRepo: IOperationPlanRepo
     ) {}
 
-    public async createOperationPlan(
-        dto: IOperationPlanDTO,
-        createdBy: string
-    ): Promise<Result<IOperationPlanDTO>> {
-
+    public async createOperationPlan(dto: IOperationPlanDTO, createdBy: string): Promise<Result<IOperationPlanDTO>> {
         const planOrError = OperationPlan.create(dto, createdBy);
-
-        if (planOrError.isFailure) {
-            return Result.fail(planOrError.errorValue());
-        }
+        if (planOrError.isFailure) return Result.fail(planOrError.errorValue());
 
         const plan = planOrError.getValue();
         await this.operationPlanRepo.save(plan);
-
-        const planDTO = OperationPlanMap.toDTO(plan);
-        return Result.ok(planDTO);
+        return Result.ok(OperationPlanMap.toDTO(plan));
     }
 
     public async getAll(): Promise<Result<IOperationPlanDTO[]>> {
@@ -44,9 +33,7 @@ export default class OperationPlanService
         return Result.ok(plans.map(OperationPlanMap.toDTO));
     }
 
-    public async getByDate(
-        date: string
-    ): Promise<Result<IOperationPlanDTO[]>> {
+    public async getByDate(date: string): Promise<Result<IOperationPlanDTO[]>> {
         const plans = await this.operationPlanRepo.findByDate(date);
         return Result.ok(plans.map(OperationPlanMap.toDTO));
     }
@@ -61,64 +48,41 @@ export default class OperationPlanService
             fieldsChanged: string[];
         }
     ): Promise<Result<IOperationPlanDTO>> {
-
         try {
-
             const operationPlanId = new OperationPlanId(planId);
             const existingPlan = await this.operationPlanRepo.findById(operationPlanId);
+            if (!existingPlan) return Result.fail(`Operation plan with id ${planId} not found`);
 
-            if (!existingPlan) {
-                return Result.fail<IOperationPlanDTO>(`Operation plan with id ${planId} not found`);
-            }
+            // Atualiza campos
+            if (fieldsToUpdate.date !== undefined) existingPlan.props.date = fieldsToUpdate.date;
+            if (fieldsToUpdate.algorithm !== undefined) existingPlan.props.algorithm = fieldsToUpdate.algorithm;
+            if (fieldsToUpdate.totalDelay !== undefined) existingPlan.props.totalDelay = fieldsToUpdate.totalDelay;
 
-            if (fieldsToUpdate.date !== undefined) {
-                existingPlan.props.date = fieldsToUpdate.date;
-            }
-            if (fieldsToUpdate.algorithm !== undefined) {
-                existingPlan.props.algorithm = fieldsToUpdate.algorithm;
-            }
-            if (fieldsToUpdate.totalDelay !== undefined) {
-                existingPlan.props.totalDelay = fieldsToUpdate.totalDelay;
-            }
             if (fieldsToUpdate.operations !== undefined) {
-                const operationsOrError = fieldsToUpdate.operations.map(opDto =>
-                    Operation.create(opDto)
-                );
+                const operationsOrError = fieldsToUpdate.operations.map(opDto => Operation.create(opDto));
                 const hasError = operationsOrError.find(o => o.isFailure);
-                if (hasError) {
-                    return Result.fail<IOperationPlanDTO>("Invalid operation in update");
-                }
+                if (hasError) return Result.fail("Invalid operation in update");
                 existingPlan.props.operations = operationsOrError.map(o => o.getValue());
             }
 
-            existingPlan.addAuditLog({
-                timestamp: auditData.timestamp,
-                updatedBy: auditData.updatedBy,
-                changeReason: auditData.changeReason,
-                fieldsChanged: auditData.fieldsChanged
-            });
-
+            existingPlan.addAuditLog(auditData);
             await this.operationPlanRepo.save(existingPlan);
-            return Result.ok<IOperationPlanDTO>(OperationPlanMap.toDTO(existingPlan));
+            return Result.ok(OperationPlanMap.toDTO(existingPlan));
 
         } catch (error) {
-            return Result.fail<IOperationPlanDTO>(`Failed to update operation plan: ${error.message}`);
+            return Result.fail(`Failed to update operation plan: ${error.message}`);
         }
     }
 
-    // ---------------------------
-    // NOVO MÉTODO PARA US 4.1.6
-    // ---------------------------
+    // US 4.1.6
     public async getResourceAllocationSummary(
         resourceType: 'DOCK' | 'CRANE',
         resourceId: string,
         startDate: string,
         endDate: string
-    ): Promise<Result<{ resourceType: string; resourceId: string; totalAllocatedTime: number; numberOfOperations: number; }>> {
-
+    ): Promise<Result<{ resourceType: string; resourceId: string; totalAllocatedTime: number; numberOfOperations: number }>> {
         try {
             const plans = await this.operationPlanRepo.findByDateRange(startDate, endDate);
-
             let totalAllocatedTime = 0;
             let numberOfOperations = 0;
 
@@ -138,12 +102,7 @@ export default class OperationPlanService
                 }
             }
 
-            return Result.ok({
-                resourceType,
-                resourceId,
-                totalAllocatedTime,
-                numberOfOperations
-            });
+            return Result.ok({ resourceType, resourceId, totalAllocatedTime, numberOfOperations });
 
         } catch (error) {
             return Result.fail(`Failed to calculate resource allocation: ${error.message}`);
