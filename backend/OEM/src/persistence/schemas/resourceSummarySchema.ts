@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+/*import mongoose from 'mongoose';
 import { IResourceSummaryPersistence } from '../../dataschema/IResourceSummaryPersistence';
 
 const ResourceUsageSchema = new mongoose.Schema(
@@ -62,3 +62,4 @@ const ResourceSummarySchema = new mongoose.Schema(
 );
 
 export default mongoose.model<IResourceSummaryPersistence>('ResourceSummary', ResourceSummarySchema);
+*/

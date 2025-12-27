@@ -1,4 +1,4 @@
-import IOperationPlanRepo from "./IRepos/IOperationPlan";
+/*import IOperationPlanRepo from "./IRepos/IOperationPlan";
 import { IResourceUtilizationDTO } from "../dto/IResourceSummaryDTO";
 
 export class ResourceSummaryService {
@@ -47,3 +47,4 @@ export class ResourceSummaryService {
         };
     }
 }
+*/

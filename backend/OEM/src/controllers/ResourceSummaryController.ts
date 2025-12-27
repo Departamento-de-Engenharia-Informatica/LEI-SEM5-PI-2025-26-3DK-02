@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from 'express';
+/*import { Request, Response, NextFunction } from 'express';
 import { Inject, Service } from 'typedi';
 import IResourceSummaryController from './IResourceSummaryController';
 import ResourceSummaryService from '../services/ResourceSummaryService';
@@ -70,3 +70,4 @@ export default class ResourceSummaryController implements IResourceSummaryContro
         }
     }
 }
+*/

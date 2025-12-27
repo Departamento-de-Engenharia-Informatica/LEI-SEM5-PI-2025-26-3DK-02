@@ -1,4 +1,4 @@
-import { Router } from 'express';
+/*import { Router } from 'express';
 import { Container } from 'typedi';
 import IResourceSummaryController from '../../controllers/IControllers/IResourceSummaryController';
 import config from '../../../config';
@@ -62,5 +62,7 @@ export default (app: Router) => {
      *       500:
      *         description: Erro interno do servidor
      */
+    /*
     route.get('', (req, res, next) => ctrl.getResourceSummary(req, res, next));
 };
+*/

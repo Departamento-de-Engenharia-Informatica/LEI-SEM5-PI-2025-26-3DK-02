@@ -1,4 +1,4 @@
-import { Service, Inject } from "typedi";
+/*import { Service, Inject } from "typedi";
 import mongoose from "mongoose";
 import config from "../../config";
 
@@ -42,3 +42,4 @@ export default class ResourceSummaryRepo implements IResourceSummaryRepo {
         return records.map(ResourceSummaryMap.toDomain);
     }
 }
+*/

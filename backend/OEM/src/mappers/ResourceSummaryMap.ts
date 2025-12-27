@@ -1,4 +1,4 @@
-import { ResourceSummary } from '../domain/resourceSummary';
+/*import { ResourceSummary } from '../domain/resourceSummary';
 import { IResourceSummaryPersistence } from '../dataschema/IResourceSummaryPersistence';
 
 export class ResourceSummaryMap {
@@ -36,3 +36,4 @@ export class ResourceSummaryMap {
         };
     }
 }
+*/

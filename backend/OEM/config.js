@@ -50,11 +50,11 @@ export default {
     vve: {
       name: "VesselVisitExecutionController",
       path: "../controllers/VesselVisitExecutionController"
-    },
+    }/*,
     resourceSummary: {
       name: "ResourceSummaryController",
       path: "../controllers/resourceSummaryController"
-    }
+    }*/
   },
 
   schemas: {
@@ -75,10 +75,10 @@ export default {
       schema: "../persistence/schemas/VesselVisitExecutionSchema"
     }
 
-    resourceSummary: {
+    /*resourceSummary: {
       name: "resourceSummarySchema",
       schema: "../persistence/schemas/resourceSummarySchema"
-    }
+    }*/
     
   },
 
@@ -98,11 +98,11 @@ export default {
     vve: {
       name: "VesselVisitExecutionRepo",
       path: "../repos/VesselVisitExecutionRepo"
-    },
+    }/*,
     resourceSummary: {
       name: "ResourceSummaryRepo",
       path: "../repos/resourceSummaryRepo"
-    }
+    }*/
   },
 
   services: {
@@ -117,10 +117,10 @@ export default {
     vve: {
       name: "VesselVisitExecutionService",
       path: "../services/VVEService"
-    },
+    }/*,
     resourceSummary: {
       name: "ResourceSummaryService",
       path: "../services/resourceSummaryService"
-    }
+    }*/
   }
 };
