@@ -196,16 +196,7 @@ export const routes: Routes = [
     loadChildren: () =>
       import('./pages/vessel/vessel.routes').then((m) => m.vesselsRoutes)
   },
-  
-  // Staff & Resources - Resource Summary
-  {
-    path: 'resource-summary',
-    canActivate: [RoleGuard],
-    data: { roles: ['LogisticsOperator', 'PortOfficer', 'Admin'] },
-    loadChildren: () =>
-      import('./pages/resource-summary/resource-summary.routes')
-        .then((m) => m.RESOURCE_SUMMARY_ROUTES)
-  },
+
 
   // =========================================================
   // ADMINISTRATOR ROUTES

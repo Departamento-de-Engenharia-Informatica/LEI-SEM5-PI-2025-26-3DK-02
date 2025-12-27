@@ -3,7 +3,7 @@ import userRoutes from './routes/userRoute';
 import roleRoutes from './routes/roleRoute';
 import operationPlanRoutes from './routes/operationPlanRoutes';
 import vveRoutes from './routes/vveRoute';
-import resourceSummaryRoutes from './routes/resourceSummaryRoute'; // <- novo
+import resourceSummaryRoutes from './routes/resource-summary.routes'; 
 import "../controllers/operationPlanController";
 
 export default () => {

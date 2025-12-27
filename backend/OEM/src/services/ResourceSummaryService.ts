@@ -1,7 +1,7 @@
 import IOperationPlanRepo from "./IRepos/IOperationPlan";
-import { IResourceUtilizationDTO } from "../dto/IResourceUtilizationDTO";
+import { IResourceUtilizationDTO } from "../dto/IResourceSummaryDTO";
 
-export class ResourceUtilizationService {
+export class ResourceSummaryService {
 
     constructor(
         private operationPlanRepo: IOperationPlanRepo

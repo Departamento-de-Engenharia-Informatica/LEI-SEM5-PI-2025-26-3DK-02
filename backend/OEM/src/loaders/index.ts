@@ -13,6 +13,8 @@ export default async ({ expressApp }) => {
     const roleSchema = { name: 'roleSchema', schema: '../persistence/schemas/roleSchema' };
     const operationPlanSchema = { name: 'operationPlanSchema', schema: '../persistence/schemas/operationPlanSchema' };
     const vveSchema = { name: config.schemas.vve.name, schema: config.schemas.vve.schema };
+    const resourceSummarySchema = {name: 'resourceSummarySchema', schema: '../persistence/schemas/resourceSummarySchema'
+    };
 
 
     const roleController = { name: config.controllers.role.name, path: config.controllers.role.path };
@@ -33,7 +35,7 @@ export default async ({ expressApp }) => {
 
     await dependencyInjectorLoader({
         mongoConnection,
-        schemas: [userSchema, roleSchema, operationPlanSchema, vveSchema],
+        schemas: [userSchema, roleSchema, operationPlanSchema, vveSchema, resourceSummarySchema],
         controllers: [roleController, operationPlanController, vveController, resourceSummaryController],
         repos: [roleRepo, userRepo, operationPlanRepo, vveRepo, resourceSummaryRepo],
         services: [roleService, operationPlanService, vveService, resourceSummaryService],
