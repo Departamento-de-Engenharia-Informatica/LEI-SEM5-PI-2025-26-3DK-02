@@ -1,73 +1,51 @@
-/*import { Request, Response, NextFunction } from 'express';
+import { Request, Response, NextFunction } from 'express';
 import { Inject, Service } from 'typedi';
-import IResourceSummaryController from './IResourceSummaryController';
+import config from '../../config';
+import IResourceSummaryController from './IControllers/IResourceSummaryController';
 import ResourceSummaryService from '../services/ResourceSummaryService';
 
 @Service()
 export default class ResourceSummaryController implements IResourceSummaryController {
 
     constructor(
-        @Inject('resourceSummaryService')
-        private resourceSummaryService: ResourceSummaryService
+        @Inject(config.services.resourceSummary.name) private service: ResourceSummaryService
     ) {}
 
-    // GET /api/operation-plans/resource-summary
-    public async getAll(req: Request, res: Response, next: NextFunction): Promise<void> {
+    public async getResourceSummary(req: Request, res: Response, next: NextFunction): Promise<Response> {
         try {
-            const summaries = await this.resourceSummaryService.getAll();
-            res.status(200).json(summaries);
-        } catch (e) {
-            next(e);
-        }
-    }
+            const { resourceType, resourceId, startDate, endDate } = req.query;
 
-    // GET /api/operation-plans/resource-summary/:id
-    public async getById(req: Request, res: Response, next: NextFunction): Promise<void> {
-        try {
-            const { id } = req.params;
-            const summary = await this.resourceSummaryService.getById(id);
-
-            if (!summary) {
-                res.status(404).json({ message: 'Resource Summary not found' });
-                return;
+            // ValidaÃ§Ã£o bÃ¡sica
+            if (!resourceType || !resourceId || !startDate || !endDate) {
+                return res.status(400).json({
+                    message: 'Missing required parameters: resourceType, resourceId, startDate, endDate'
+                });
             }
 
-            res.status(200).json(summary);
-        } catch (e) {
-            next(e);
-        }
-    }
+            const result = await this.service.getSummary(
+                resourceType as string,
+                resourceId as string,
+                startDate as string,
+                endDate as string
+            );
 
-    // POST /api/operation-plans/resource-summary
-    public async create(req: Request, res: Response, next: NextFunction): Promise<void> {
-        try {
-            const result = await this.resourceSummaryService.create(req.body);
-            res.status(201).json(result);
-        } catch (e) {
-            next(e);
-        }
-    }
+            if (result.isFailure) {
+                return res.status(400).json({ message: result.errorValue() });
+            }
 
-    // PUT /api/operation-plans/resource-summary/:id
-    public async update(req: Request, res: Response, next: NextFunction): Promise<void> {
-        try {
-            const { id } = req.params;
-            const result = await this.resourceSummaryService.update(id, req.body);
-            res.status(200).json(result);
-        } catch (e) {
-            next(e);
-        }
-    }
+            const dto = result.getValue();
 
-    // DELETE /api/operation-plans/resource-summary/:id
-    public async delete(req: Request, res: Response, next: NextFunction): Promise<void> {
-        try {
-            const { id } = req.params;
-            await this.resourceSummaryService.delete(id);
-            res.status(204).send();
+            // Se nÃ£o houver operaÃ§Ãµes, retorna 404
+            if (dto.numberOfOperations === 0) {
+                return res.status(404).json({
+                    message: 'No saved Operation Plans found for the specified criteria'
+                });
+            }
+
+            return res.status(200).json(dto);
+
         } catch (e) {
-            next(e);
+            return next(e);
         }
     }
 }
-*/

@@ -1,50 +1,44 @@
-/*import IOperationPlanRepo from "./IRepos/IOperationPlan";
-import { IResourceUtilizationDTO } from "../dto/IResourceSummaryDTO";
+import { Service, Inject } from 'typedi';
+import config from '../../config';
+import { Result } from '../core/logic/Result';
+import IResourceSummaryRepo from './IRepos/IResourceSummaryRepo';
+import IResourceSummaryService from './IServices/IResourceSummaryService'; 
+import { IResourceSummaryDTO } from '../dto/IResourceSummaryDTO';
+import { ResourceSummaryMap } from '../mappers/ResourceSummaryMap';
 
-export class ResourceSummaryService {
+@Service()
+export default class ResourceSummaryService implements IResourceSummaryService { 
 
     constructor(
-        private operationPlanRepo: IOperationPlanRepo
+        @Inject(config.repos.resourceSummary.name) private repo: IResourceSummaryRepo
     ) {}
 
-    async getUtilization(
-        resourceType: 'DOCK' | 'CRANE',
+    public async getSummary(
+        resourceType: string,
         resourceId: string,
         startDate: string,
         endDate: string
-    ): Promise<IResourceUtilizationDTO> {
+    ): Promise<Result<IResourceSummaryDTO>> {
 
-        const plans = await this.operationPlanRepo.findByDateRange(
-            startDate,
-            endDate
-        );
+        try {
+            const start = new Date(startDate);
+            const end = new Date(endDate);
 
-        let totalAllocatedTime = 0;
-        let numberOfOperations = 0;
-
-        for (const plan of plans) {
-            for (const op of plan.operations) {
-
-                const duration = op.endTime - op.startTime;
-
-                if (resourceType === 'DOCK' && op.dock === resourceId) {
-                    totalAllocatedTime += duration;
-                    numberOfOperations++;
-                }
-
-                if (resourceType === 'CRANE') {
-                    totalAllocatedTime += duration * op.cranesUsed;
-                    numberOfOperations++;
-                }
+            if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+                return Result.fail<IResourceSummaryDTO>('Invalid date format');
             }
-        }
 
-        return {
-            resourceType,
-            resourceId,
-            totalAllocatedTime,
-            numberOfOperations
-        };
+            if (start > end) {
+                return Result.fail<IResourceSummaryDTO>('Start date must be before end date');
+            }
+
+            const summary = await this.repo.getSummary(resourceType, resourceId, start, end);
+            const dto = ResourceSummaryMap.toDTO(summary);
+
+            return Result.ok<IResourceSummaryDTO>(dto);
+
+        } catch (e) {
+            return Result.fail<IResourceSummaryDTO>(e.message);
+        }
     }
 }
-*/

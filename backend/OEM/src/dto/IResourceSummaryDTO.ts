@@ -1,6 +1,8 @@
 export interface IResourceSummaryDTO {
-    resourceType: 'DOCK' | 'CRANE';
+    resourceType: string;
     resourceId: string;
     totalAllocatedTime: number;
     numberOfOperations: number;
+    startDate?: string;
+    endDate?: string;
 }

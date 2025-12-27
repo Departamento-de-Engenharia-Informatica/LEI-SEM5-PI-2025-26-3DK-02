@@ -10,6 +10,7 @@
         <mat-select [(ngModel)]="resourceType" name="resourceType" required>
           <mat-option value="DOCK">Dock</mat-option>
           <mat-option value="CRANE">Crane</mat-option>
+          <mat-option value="STAFF">Staff</mat-option> <!-- ← ADICIONAR Staff -->
         </mat-select>
       </mat-form-field>
 
@@ -47,32 +48,37 @@
     </button>
   </form>
 
+  <!-- Error Message -->
   <div *ngIf="errorMessage" class="error-message">
     {{ errorMessage }}
   </div>
 
-  <table mat-table [dataSource]="summary ? [summary] : []" class="mat-elevation-z8" *ngIf="summary">
-    <ng-container matColumnDef="resourceType">
-      <th mat-header-cell *matHeaderCellDef> Resource Type </th>
-      <td mat-cell *matCellDef="let s"> {{ s.resourceType }} </td>
-    </ng-container>
+  <!-- Results Table -->
+  <div *ngIf="summary && !errorMessage" class="results-section">
+    <h3>Results</h3>
+    <table mat-table [dataSource]="[summary]" class="mat-elevation-z8">
+      <ng-container matColumnDef="resourceType">
+        <th mat-header-cell *matHeaderCellDef> Resource Type </th>
+        <td mat-cell *matCellDef="let s"> {{ s.resourceType }} </td>
+      </ng-container>
 
-    <ng-container matColumnDef="resourceId">
-      <th mat-header-cell *matHeaderCellDef> Resource ID </th>
-      <td mat-cell *matCellDef="let s"> {{ s.resourceId }} </td>
-    </ng-container>
+      <ng-container matColumnDef="resourceId">
+        <th mat-header-cell *matHeaderCellDef> Resource ID </th>
+        <td mat-cell *matCellDef="let s"> {{ s.resourceId }} </td>
+      </ng-container>
 
-    <ng-container matColumnDef="totalAllocatedTime">
-      <th mat-header-cell *matHeaderCellDef> Total Allocated Time </th>
-      <td mat-cell *matCellDef="let s"> {{ s.totalAllocatedTime }} </td>
-    </ng-container>
+      <ng-container matColumnDef="totalAllocatedTime">
+        <th mat-header-cell *matHeaderCellDef> Total Allocated Time (min) </th>
+        <td mat-cell *matCellDef="let s"> {{ s.totalAllocatedTime | number:'1.2-2' }} </td>
+      </ng-container>
 
-    <ng-container matColumnDef="numberOfOperations">
-      <th mat-header-cell *matHeaderCellDef> Number of Operations </th>
-      <td mat-cell *matCellDef="let s"> {{ s.numberOfOperations }} </td>
-    </ng-container>
+      <ng-container matColumnDef="numberOfOperations">
+        <th mat-header-cell *matHeaderCellDef> Number of Operations </th>
+        <td mat-cell *matCellDef="let s"> {{ s.numberOfOperations }} </td>
+      </ng-container>
 
-    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-  </table>
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+  </div>
 </mat-card>

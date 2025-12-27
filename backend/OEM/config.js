@@ -5,7 +5,7 @@ process.env.NODE_ENV = process.env.NODE_ENV || 'development';
 
 const envFound = dotenv.config();
 if (!envFound) {
-  throw new Error("⚠️  Couldn't find .env file  ⚠️");
+  throw new Error("Couldn't find .env file ");
 }
 
 export default {
@@ -17,12 +17,12 @@ export default {
   /**
    * That long string from mlab
    */
-  databaseURL: process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/test",
+  databaseURL: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/test',
 
   /**
    * Your secret sauce
    */
-  jwtSecret: process.env.JWT_SECRET || "my sakdfho2390asjod$%jl)!sdjas0i secret",
+  jwtSecret: process.env.JWT_SECRET || 'my sakdfho2390asjod$%jl)!sdjas0i secret',
 
   /**
    * Used by winston logger
@@ -50,11 +50,11 @@ export default {
     vve: {
       name: "VesselVisitExecutionController",
       path: "../controllers/VesselVisitExecutionController"
-    }/*,
+    },
     resourceSummary: {
       name: "ResourceSummaryController",
-      path: "../controllers/resourceSummaryController"
-    }*/
+      path: "../controllers/ResourceSummaryController"
+    }
   },
 
   schemas: {
@@ -73,12 +73,9 @@ export default {
     vve: {
       name: "vveSchema",
       schema: "../persistence/schemas/VesselVisitExecutionSchema"
-    }
+    },
 
-    /*resourceSummary: {
-      name: "resourceSummarySchema",
-      schema: "../persistence/schemas/resourceSummarySchema"
-    }*/
+
     
   },
 
@@ -98,11 +95,11 @@ export default {
     vve: {
       name: "VesselVisitExecutionRepo",
       path: "../repos/VesselVisitExecutionRepo"
-    }/*,
+    },
     resourceSummary: {
       name: "ResourceSummaryRepo",
       path: "../repos/resourceSummaryRepo"
-    }*/
+    }
   },
 
   services: {
@@ -117,10 +114,10 @@ export default {
     vve: {
       name: "VesselVisitExecutionService",
       path: "../services/VVEService"
-    }/*,
+    },
     resourceSummary: {
       name: "ResourceSummaryService",
-      path: "../services/resourceSummaryService"
-    }*/
+      path: "../services/ResourceSummaryService"
+    }
   }
 };

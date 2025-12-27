@@ -1,39 +1,42 @@
-/*import { ResourceSummary } from '../domain/resourceSummary';
-import { IResourceSummaryPersistence } from '../dataschema/IResourceSummaryPersistence';
+import { Mapper } from '../core/infra/Mapper';
+import { ResourceSummary } from '../domain/resourceSummary';
+import { IResourceSummaryDTO } from '../dto/IResourceSummaryDTO';
+import { IResourcesSummaryPersistence } from '../dataschema/IResourcesSummaryPersistence';
 
-export class ResourceSummaryMap {
-    static toDomain(raw: IResourceSummaryPersistence): ResourceSummary {
-        return new ResourceSummary({
-            domainId: raw.domainId,
-            vvnId: raw.vvnId,
-            date: raw.date,
-            totalResourcesUsed: raw.totalResourcesUsed,
-            createdBy: raw.createdBy,
-            resources: raw.resources.map(r => ({
-                resourceId: r.resourceId,
-                resourceName: r.resourceName,
-                hoursUsed: r.hoursUsed,
-                cost: r.cost
-            })),
-            auditLogs: raw.auditLogs
-        });
+export class ResourceSummaryMap implements Mapper<ResourceSummary> {
+
+    public static toDTO(resourceSummary: ResourceSummary): IResourceSummaryDTO {
+        return {
+            resourceType: resourceSummary.resourceType,
+            resourceId: resourceSummary.resourceId,
+            totalAllocatedTime: resourceSummary.totalAllocatedTime,
+            numberOfOperations: resourceSummary.numberOfOperations,
+            startDate: resourceSummary.startDate?.toISOString(),
+            endDate: resourceSummary.endDate?.toISOString()
+        };
     }
 
-    static toPersistence(resourceSummary: ResourceSummary): IResourceSummaryPersistence {
+    public static toDomain(raw: IResourcesSummaryPersistence): ResourceSummary {
+        const resourceSummaryOrError = ResourceSummary.create({
+            resourceType: raw.resourceType,
+            resourceId: raw.resourceId,
+            totalAllocatedTime: raw.totalAllocatedTime,
+            numberOfOperations: raw.numberOfOperations,
+            startDate: raw.startDate,
+            endDate: raw.endDate
+        });
+
+        return resourceSummaryOrError.isSuccess ? resourceSummaryOrError.getValue() : null;
+    }
+
+    public static toPersistence(resourceSummary: ResourceSummary): IResourcesSummaryPersistence {
         return {
-            domainId: resourceSummary.domainId,
-            vvnId: resourceSummary.vvnId,
-            date: resourceSummary.date,
-            totalResourcesUsed: resourceSummary.totalResourcesUsed,
-            createdBy: resourceSummary.createdBy,
-            resources: resourceSummary.resources.map(r => ({
-                resourceId: r.resourceId,
-                resourceName: r.resourceName,
-                hoursUsed: r.hoursUsed,
-                cost: r.cost
-            })),
-            auditLogs: resourceSummary.auditLogs
+            resourceType: resourceSummary.resourceType,
+            resourceId: resourceSummary.resourceId,
+            totalAllocatedTime: resourceSummary.totalAllocatedTime,
+            numberOfOperations: resourceSummary.numberOfOperations,
+            startDate: resourceSummary.startDate,
+            endDate: resourceSummary.endDate
         };
     }
 }
-*/

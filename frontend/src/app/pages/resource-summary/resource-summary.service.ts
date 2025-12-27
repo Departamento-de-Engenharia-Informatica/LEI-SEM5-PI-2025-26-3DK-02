@@ -1,16 +1,11 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-
-export interface ResourceSummary {
-  resourceType: string;
-  resourceId: string;
-  totalAllocatedTime: number;
-  numberOfOperations: number;
-}
+import { ResourceSummary } from './resource-summary.model';
 
 @Injectable({ providedIn: 'root' })
 export class ResourceSummaryService {
+  private apiUrl = '/api/resource-summary';
 
   constructor(private http: HttpClient) {}
 
@@ -21,7 +16,7 @@ export class ResourceSummaryService {
     endDate: string
   ): Observable<ResourceSummary> {
     return this.http.get<ResourceSummary>(
-      '/api/operation-plans/resource-summary',
+      this.apiUrl,
       { params: { resourceType, resourceId, startDate, endDate } }
     );
   }

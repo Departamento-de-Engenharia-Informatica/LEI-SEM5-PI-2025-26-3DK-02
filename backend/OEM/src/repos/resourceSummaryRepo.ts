@@ -1,45 +1,95 @@
-/*import { Service, Inject } from "typedi";
-import mongoose from "mongoose";
-import config from "../../config";
+import { Service, Inject } from 'typedi';
+import { Document, Model } from 'mongoose';
+import { IOperationPlanPersistence } from '../dataschema/IOperationPlanPersistence';
+import { ResourceSummary } from '../domain/resourceSummary';
 
-import IResourceSummaryRepo from "../services/IRepos/IResourceSummaryRepo";
-import { ResourceSummary } from "../domain/resourceSummary";
-import { ResourceSummaryMap } from "../mappers/ResourceSummaryMap";
-import { IResourceSummaryPersistence } from "../dataschema/IResourceSummaryPersistence";
+export interface IResourceSummaryRepo {
+    getSummary(
+        resourceType: string,
+        resourceId: string,
+        startDate: Date,
+        endDate: Date
+    ): Promise<ResourceSummary>;
+}
 
 @Service()
 export default class ResourceSummaryRepo implements IResourceSummaryRepo {
 
     constructor(
-        @Inject(config.schemas.resourceSummary.name)
-        private resourceSummarySchema: mongoose.Model<
-            IResourceSummaryPersistence & mongoose.Document
-        >
+        @Inject('operationPlanModel') private operationPlanModel: Model<IOperationPlanPersistence & Document>
     ) {}
 
-    public async save(summary: ResourceSummary): Promise<ResourceSummary> {
-        const query = { domainId: summary.id.toString() };
-        const existing = await this.resourceSummarySchema.findOne(query);
+    public async getSummary(
+        resourceType: string,
+        resourceId: string,
+        startDate: Date,
+        endDate: Date
+    ): Promise<ResourceSummary> {
 
-        const persistence = ResourceSummaryMap.toPersistence(summary);
+        // Aggregate EXISTING Operation Plans
+        const result = await this.operationPlanModel.aggregate([
+            {
+                // Match saved operation plans in the date range
+                $match: {
+                    startDate: { $gte: startDate },
+                    endDate: { $lte: endDate },
+                    status: 'SAVED' // Only saved plans (per AC)
+                }
+            },
+            {
+                // Unwind resources array to filter by specific resource
+                $unwind: '$resources'
+            },
+            {
+                // Match specific resource type and ID
+                $match: {
+                    'resources.resourceType': resourceType,
+                    'resources.resourceId': resourceId
+                }
+            },
+            {
+                // Group and calculate totals
+                $group: {
+                    _id: {
+                        resourceType: '$resources.resourceType',
+                        resourceId: '$resources.resourceId'
+                    },
+                    totalAllocatedTime: {
+                        $sum: {
+                            $divide: [
+                                { $subtract: ['$endDate', '$startDate'] },
+                                60000 // Convert milliseconds to minutes
+                            ]
+                        }
+                    },
+                    numberOfOperations: { $sum: 1 }
+                }
+            }
+        ]);
 
-        if (!existing) {
-            const created = await this.resourceSummarySchema.create(persistence);
-            return ResourceSummaryMap.toDomain(created);
+        // If no results, return empty summary
+        if (!result || result.length === 0) {
+            const emptyOrError = ResourceSummary.create({
+                resourceType,
+                resourceId,
+                totalAllocatedTime: 0,
+                numberOfOperations: 0,
+                startDate,
+                endDate
+            });
+            return emptyOrError.getValue();
         }
 
-        await this.resourceSummarySchema.updateOne(query, persistence);
-        return summary;
-    }
+        const data = result[0];
+        const summaryOrError = ResourceSummary.create({
+            resourceType,
+            resourceId,
+            totalAllocatedTime: Math.round(data.totalAllocatedTime * 100) / 100, // Round to 2 decimals
+            numberOfOperations: data.numberOfOperations,
+            startDate,
+            endDate
+        });
 
-    public async findByDomainId(domainId: string): Promise<ResourceSummary | null> {
-        const record = await this.resourceSummarySchema.findOne({ domainId });
-        return record ? ResourceSummaryMap.toDomain(record) : null;
-    }
-
-    public async findAll(): Promise<ResourceSummary[]> {
-        const records = await this.resourceSummarySchema.find();
-        return records.map(ResourceSummaryMap.toDomain);
+        return summaryOrError.getValue();
     }
 }
-*/

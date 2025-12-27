@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { HttpClientModule } from '@angular/common/http';
-import { ResourceSummaryService, ResourceSummary } from './resource-summary.service';
+import { ResourceSummaryService } from './resource-summary.service';
+import { ResourceSummary } from './resource-summary.model'; // ← Importar do model
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -16,7 +16,6 @@ import { MatTableModule } from '@angular/material/table';
   imports: [
     FormsModule,
     CommonModule,
-    HttpClientModule,
     MatCardModule,
     MatFormFieldModule,
     MatInputModule,
@@ -28,7 +27,7 @@ import { MatTableModule } from '@angular/material/table';
   styleUrls: ['./resource-summary.component.scss']
 })
 export class ResourceSummaryComponent {
-  resourceType: 'DOCK' | 'CRANE' = 'DOCK';
+  resourceType: 'DOCK' | 'CRANE' | 'STAFF' = 'DOCK';
   resourceId: string = '';
   startDate: string = '';
   endDate: string = '';
@@ -55,16 +54,16 @@ export class ResourceSummaryComponent {
     this.service.getSummary(this.resourceType, this.resourceId, this.startDate, this.endDate)
       .subscribe({
         next: res => {
-          if (!res || !res.numberOfOperations) {
-            this.errorMessage = 'Nenhum plano de operação encontrado para os filtros selecionados';
-            this.summary = undefined;
-          } else {
-            this.summary = res;
-          }
+          this.summary = res;
           this.loading = false;
         },
         error: err => {
-          this.errorMessage = 'Erro ao buscar resumo: ' + (err.error?.message || err.message || '');
+          if (err.status === 404) {
+            this.errorMessage = 'Nenhum plano de operação encontrado para os filtros selecionados';
+          } else {
+            this.errorMessage = 'Erro ao buscar resumo: ' + (err.error?.message || err.message || 'Erro desconhecido');
+          }
+          this.summary = undefined;
           this.loading = false;
         }
       });
