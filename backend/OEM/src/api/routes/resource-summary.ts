@@ -17,7 +17,7 @@ export default (app: Router) => {
      *     tags:
      *       - ResourceSummary
      *     summary: Retorna o resumo de alocaÃ§Ã£o de um recurso (Dock, Crane ou Staff)
-     *     description: Agrega dados de Operation Plans salvos para calcular tempo total alocado e nÃºmero de operaÃ§Ãµes de um recurso especÃ­fico num perÃ­odo
+     *     description: Agrega dados de Operation Plans salvos para calcular tempo total alocado e número de operações de um recurso específico num período
      *     parameters:
      *       - in: query
      *         name: resourceType
@@ -31,14 +31,14 @@ export default (app: Router) => {
      *         required: true
      *         schema:
      *           type: string
-     *         description: Identificador Ãºnico do recurso
+     *         description: Identificador único do recurso
      *       - in: query
      *         name: startDate
      *         required: true
      *         schema:
      *           type: string
      *           format: date
-     *         description: Data inicial do perÃ­odo (formato ISO 8601 - YYYY-MM-DD)
+     *         description: Data inicial do período (formato ISO 8601 - YYYY-MM-DD)
      *         example: "2024-01-01"
      *       - in: query
      *         name: endDate
@@ -46,7 +46,7 @@ export default (app: Router) => {
      *         schema:
      *           type: string
      *           format: date
-     *         description: Data final do perÃ­odo (formato ISO 8601 - YYYY-MM-DD)
+     *         description: Data final do período (formato ISO 8601 - YYYY-MM-DD)
      *         example: "2024-12-31"
      *     responses:
      *       200:
@@ -68,7 +68,7 @@ export default (app: Router) => {
      *                   example: 1440
      *                 numberOfOperations:
      *                   type: number
-     *                   description: NÃºmero de operaÃ§Ãµes que utilizaram este recurso
+     *                   description: Número de operações que utilizaram este recurso
      *                   example: 15
      *                 startDate:
      *                   type: string
@@ -79,7 +79,7 @@ export default (app: Router) => {
      *                   format: date-time
      *                   example: "2024-12-31T23:59:59.999Z"
      *       400:
-     *         description: ParÃ¢metros invÃ¡lidos ou datas em formato incorreto
+     *         description: Parâmetros inválidos ou datas em formato incorreto
      *         content:
      *           application/json:
      *             schema:
@@ -89,7 +89,7 @@ export default (app: Router) => {
      *                   type: string
      *                   example: "Invalid date format"
      *       404:
-     *         description: Nenhum Operation Plan encontrado para os critÃ©rios especificados
+     *         description: Nenhum Operation Plan encontrado para os critérios especificados
      *       500:
      *         description: Erro interno do servidor
      */

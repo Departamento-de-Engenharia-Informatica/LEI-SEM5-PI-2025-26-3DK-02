@@ -4,14 +4,6 @@ import { IOperationPlanPersistence } from '../dataschema/IOperationPlanPersisten
 import { ResourceSummary } from '../domain/resourceSummary';
 import config from "../../config";
 
-export interface IResourceSummaryRepo {
-    getSummary(
-        resourceType: string,
-        resourceId: string,
-        startDate: Date,
-        endDate: Date
-    ): Promise<ResourceSummary>;
-}
 
 @Service()
 export default class ResourceSummaryRepo implements IResourceSummaryRepo {
