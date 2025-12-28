@@ -1,0 +1,43 @@
+<mat-card class="vve-card">
+  <mat-card-header>
+    <mat-card-title>Registar Chegada de Navio (VVE)</mat-card-title>
+  </mat-card-header>
+
+  <mat-card-content>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="form-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>ID da Nomeação (vvnId)</mat-label>
+          <input matInput formControlName="vvnId" placeholder="Ex: VVN-2025-001">
+          <mat-error *ngIf="form.get('vvnId')?.invalid">O ID da Nomeação é obrigatório</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Identificador do Navio</mat-label>
+          <input matInput formControlName="vesselIdentifier" placeholder="Ex: IMO 1234567">
+          <mat-error *ngIf="form.get('vesselIdentifier')?.invalid">O identificador é obrigatório</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Data de Chegada Real</mat-label>
+          <input matInput type="datetime-local" formControlName="actualArrivalTime">
+          <mat-error *ngIf="form.get('actualArrivalTime')?.invalid">A data de chegada é obrigatória</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="error-msg" *ngIf="error">
+        <mat-icon inline>error</mat-icon> {{ error }}
+      </div>
+
+      <div class="actions">
+        <button mat-stroked-button type="button" (click)="goBack()">
+          Cancelar
+        </button>
+        <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || loading">
+          <mat-spinner diameter="20" *ngIf="loading"></mat-spinner>
+          <span *ngIf="!loading">Registar Chegada</span>
+        </button>
+      </div>
+    </form>
+  </mat-card-content>
+</mat-card>
