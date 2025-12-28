@@ -82,4 +82,10 @@ export class AuthService {
   getName() { return this.safeGet('name'); }
   getFoto() { return this.safeGet('foto'); }
   isLoggedIn() { return !!this.safeGet('access_token'); }
+
+
+  // Retorna o token de acesso (usado pelo interceptor)
+  getAccessToken(): string | null {
+    return this.safeGet('access_token');
+  }
 }

@@ -290,6 +290,27 @@ export class ControlPanelComponent implements OnInit {
     }
   }
 
+  // Retorna a URL da foto a usar no template.
+  // Se for uma URL externa (http/https), usa o Image Proxy do backend para evitar hotlinking bloqueado.
+  getPhotoUrl(): string {
+    // Prioridade: authService foto -> userInfo.foto -> default
+    const foto = this.authService.getFoto() || (this.userInfo as any)?.foto || '';
+    if (!foto) return 'assets/default-avatar.png';
+
+    try {
+      const lower = foto.toLowerCase();
+      const isExternal = lower.startsWith('http://') || lower.startsWith('https://');
+      if (isExternal) {
+        // encode and use backend proxy which we added at /api/imageproxy
+        return `/api/imageproxy?url=${encodeURIComponent(foto)}`;
+      }
+    } catch {
+      // ignore and fallback to raw foto
+    }
+
+    return foto;
+  }
+
   isFieldInvalid(fieldName: string): boolean {
     const field = this.createUserForm.get(fieldName);
     return field ? field.invalid && (field.touched || field.dirty) : false;
@@ -297,14 +318,16 @@ export class ControlPanelComponent implements OnInit {
 
   getFieldError(fieldName: string): string {
     const field = this.createUserForm.get(fieldName);
-    if (field?.errors) {
-      if (field.errors['required']) {
-        return 'Este campo é obrigatório';
-      }
-      if (field.errors['email']) {
-        return 'Email inválido';
-      }
+    if (!field || !field.errors) return '';
+
+    if (field.errors['required']) {
+      return 'Este campo é obrigatório';
     }
+
+    if (field.errors['email']) {
+      return 'Email inválido';
+    }
+
     return '';
   }
 }

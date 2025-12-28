@@ -5,17 +5,13 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/frontend/src/interceptors/auth.interceptor.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/api/routes/operationPlanRoutes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/api/routes/operationPlanRoutes.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/controllers/operationController.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/controllers/operationController.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/controllers/operationPlanController.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/controllers/operationPlanController.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/dataschema/IOperationPlanPersistence.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/dataschema/IOperationPlanPersistence.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/domain/operationPlan.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/domain/operationPlan.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/dto/IOperationDTO.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/dto/IOperationDTO.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/mappers/OperationPlanMap.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/mappers/OperationPlanMap.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/persistence/schemas/operationPlanSchema.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/persistence/schemas/operationPlanSchema.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/repos/operationPlanRepo.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/repos/operationPlanRepo.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/services/operationPlanService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/services/operationPlanService.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Controllers/ImageProxyController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Controllers/ImageProxyController.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Controllers/Port3DController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Controllers/Port3DController.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/control-panel/controlpanel.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/control-panel/controlpanel.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/control-panel/controlpanel.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/control-panel/controlpanel.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/services/auth.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/services/auth.service.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -28,8 +24,8 @@
         <option value="JavaScript File" />
         <option value="HTML File" />
         <option value="SCSS File" />
-        <option value="TypeScript File" />
         <option value="UML Sequence" />
+        <option value="TypeScript File" />
       </list>
     </option>
   </component>
@@ -45,7 +41,7 @@
   <component name="GithubPullRequestsUISettings"><![CDATA[{
   "selectedUrlAndAccountId": {
     "url": "https://github.com/Departamento-de-Engenharia-Informatica/LEI-SEM5-PI-2025-26-3DK-02.git",
-    "accountId": "a8c76ecc-0469-4112-92a9-f22cb702020d"
+    "accountId": "ac4841da-afff-44b8-8b80-cac2fe1b5bac"
   }
 }]]></component>
   <component name="HighlightingSettingsPerFile">
@@ -55,10 +51,12 @@
     <setting file="file://$PROJECT_DIR$/backend/IartiAPI/Program.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/IartiAPI/Startup.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/AuthController.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/ControlPanelController.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/ControlPanelController.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/DockController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/HealthController.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/ImageProxyController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/PhysicalResourceController.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/Port3DController.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/UserController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/VesselController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/AppUser.cs" root0="SKIP_HIGHLIGHTING" />
@@ -93,7 +91,7 @@
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Infraestructure/Vessel/VesselRepository.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Infraestructure/VesselVisitNotifications/VesselVisitNotificationRepository.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Infrastructure/Authorization/AuthorizationMiddleware.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Infrastructure/Authorization/RoleRequirementAttribute.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Infrastructure/Authorization/RoleRequirementAttribute.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Migrations/20251110200953_AddRefreshTokenColumns.Designer.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Migrations/20251110200953_AddRefreshTokenColumns.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Migrations/20251113225634_AddVesselsToVesselVisitNotification.Designer.cs" root0="SKIP_HIGHLIGHTING" />
@@ -103,15 +101,16 @@
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/Domain/Authentication/UserServiceTests.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/Domain/GoogleAuth/GoogleAuthServiceTests.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/Domain/StorageAreaTests/StorageAreaServiceTests.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/Domain/VesselTypeTests/VesselTypeServiceTests.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/Domain/VesselVisitNotification/VesselVisitNotificationServiceTests.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/Integration/RBACIntegrationTests.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/System/OperatingStaffSystemTests.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/System/QualificationSystemTests.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/System/StorageAreaSystemTests.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/System/UserControllerSystemTests.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/backend/MainAPI/bin/Debug/netcoreapp5.0/DDDNetCore.deps.json" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/bin/Debug/net8.0/DDDNetCore.deps.json" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/frontend/package-lock.json" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/package-lock.json" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://C:/Users/henri/Desktop/LEI-SEM5-PI-2025-26-3DK-02/package-lock.json" root0="FORCE_HIGHLIGHTING" />
   </component>
   <component name="MetaFilesCheckinStateConfiguration" checkMetaFiles="true" />
   <component name="ProjectColorInfo">{
@@ -151,7 +150,7 @@
     &quot;settings.editor.selected.configurable&quot;: &quot;com.github.copilot.settings.completions.CompletionsConfigurable&quot;,
     &quot;show.migrate.to.gradle.popup&quot;: &quot;false&quot;,
     &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;,
-    &quot;ts.external.directory.path&quot;: &quot;C:\\Users\\henri\\Desktop\\LEI-SEM5-PI-2025-26-3DK-02\\frontend\\node_modules\\typescript\\lib&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;C:\\Users\\PC\\Desktop\\LEI-SEM5-PI-2025-26-3DK-02\\frontend\\node_modules\\typescript\\lib&quot;,
     &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
 }</component>
@@ -215,30 +214,7 @@
       <workItem from="1765792233427" duration="916000" />
       <workItem from="1765826669287" duration="343000" />
       <workItem from="1766171099294" duration="6334000" />
-    </task>
-    <task id="LOCAL-00016" summary="Did the control panel for us2.1.2 #92">
-      <option name="closed" value="true" />
-      <created>1763229393072</created>
-      <option name="number" value="00016" />
-      <option name="presentableId" value="LOCAL-00016" />
-      <option name="project" value="LOCAL" />
-      <updated>1763229393072</updated>
-    </task>
-    <task id="LOCAL-00017" summary="backend for us 3.2.5 finally doing something #100">
-      <option name="closed" value="true" />
-      <created>1763429641109</created>
-      <option name="number" value="00017" />
-      <option name="presentableId" value="LOCAL-00017" />
-      <option name="project" value="LOCAL" />
-      <updated>1763429641109</updated>
-    </task>
-    <task id="LOCAL-00018" summary="us 3.2.5 finally done #100">
-      <option name="closed" value="true" />
-      <created>1763490821118</created>
-      <option name="number" value="00018" />
-      <option name="presentableId" value="LOCAL-00018" />
-      <option name="project" value="LOCAL" />
-      <updated>1763490821118</updated>
+      <workItem from="1766939540364" duration="2038000" />
     </task>
     <task id="LOCAL-00019" summary="us 3.4.5 almost done">
       <option name="closed" value="true" />
@@ -608,7 +584,31 @@
       <option name="project" value="LOCAL" />
       <updated>1766175440305</updated>
     </task>
-    <option name="localTasksCounter" value="65" />
+    <task id="LOCAL-00065" summary="Minor error #113">
+      <option name="closed" value="true" />
+      <created>1766574623731</created>
+      <option name="number" value="00065" />
+      <option name="presentableId" value="LOCAL-00065" />
+      <option name="project" value="LOCAL" />
+      <updated>1766574623732</updated>
+    </task>
+    <task id="LOCAL-00066" summary="Minor error #113">
+      <option name="closed" value="true" />
+      <created>1766575651590</created>
+      <option name="number" value="00066" />
+      <option name="presentableId" value="LOCAL-00066" />
+      <option name="project" value="LOCAL" />
+      <updated>1766575651590</updated>
+    </task>
+    <task id="LOCAL-00067" summary="Minor error #113">
+      <option name="closed" value="true" />
+      <created>1766575799434</created>
+      <option name="number" value="00067" />
+      <option name="presentableId" value="LOCAL-00067" />
+      <option name="project" value="LOCAL" />
+      <updated>1766575799434</updated>
+    </task>
+    <option name="localTasksCounter" value="68" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -665,7 +665,6 @@
   </component>
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
-    <MESSAGE value="Added a health check endpoint #113" />
     <MESSAGE value="Configured the health endpoint #113" />
     <MESSAGE value="Changed the dei-deployment.yml #113" />
     <MESSAGE value="Finished the yml #113" />
@@ -690,7 +689,8 @@
     <MESSAGE value="docs now out of the backend" />
     <MESSAGE value="docs now out of backend pt2" />
     <MESSAGE value="us 4.1.2 documentation done" />
-    <option name="LAST_COMMIT_MESSAGE" value="us 4.1.2 documentation done" />
+    <MESSAGE value="Minor error #113" />
+    <option name="LAST_COMMIT_MESSAGE" value="Minor error #113" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
