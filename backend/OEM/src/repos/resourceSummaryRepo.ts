@@ -3,14 +3,6 @@ import { Document, Model } from 'mongoose';
 import { IOperationPlanPersistence } from '../dataschema/IOperationPlanPersistence';
 import { ResourceSummary } from '../domain/resourceSummary';
 
-export interface IResourceSummaryRepo {
-    getSummary(
-        resourceType: string,
-        resourceId: string,
-        startDate: Date,
-        endDate: Date
-    ): Promise<ResourceSummary>;
-}
 
 @Service()
 export default class ResourceSummaryRepo implements IResourceSummaryRepo {

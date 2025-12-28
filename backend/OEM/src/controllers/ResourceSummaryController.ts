@@ -15,7 +15,7 @@ export default class ResourceSummaryController implements IResourceSummaryContro
         try {
             const { resourceType, resourceId, startDate, endDate } = req.query;
 
-            // ValidaÃ§Ã£o bÃ¡sica
+            
             if (!resourceType || !resourceId || !startDate || !endDate) {
                 return res.status(400).json({
                     message: 'Missing required parameters: resourceType, resourceId, startDate, endDate'
@@ -35,7 +35,7 @@ export default class ResourceSummaryController implements IResourceSummaryContro
 
             const dto = result.getValue();
 
-            // Se nÃ£o houver operaÃ§Ãµes, retorna 404
+          
             if (dto.numberOfOperations === 0) {
                 return res.status(404).json({
                     message: 'No saved Operation Plans found for the specified criteria'
