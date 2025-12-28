@@ -3,6 +3,7 @@ import mongoose, { Document, Model } from 'mongoose';
 import { IOperationPlanPersistence } from '../dataschema/IOperationPlanPersistence';
 import { ResourceSummary } from '../domain/resourceSummary';
 import config from "../../config";
+import IResourceSummaryRepo from '../services/IRepos/IResourceSummaryRepo';
 
 
 @Service()
