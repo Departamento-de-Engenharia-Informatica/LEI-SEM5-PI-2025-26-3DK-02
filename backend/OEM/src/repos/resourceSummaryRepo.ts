@@ -1,7 +1,8 @@
 import { Service, Inject } from 'typedi';
-import { Document, Model } from 'mongoose';
+import mongoose, { Document, Model } from 'mongoose';
 import { IOperationPlanPersistence } from '../dataschema/IOperationPlanPersistence';
 import { ResourceSummary } from '../domain/resourceSummary';
+import config from "../../config";
 
 export interface IResourceSummaryRepo {
     getSummary(
@@ -16,8 +17,11 @@ export interface IResourceSummaryRepo {
 export default class ResourceSummaryRepo implements IResourceSummaryRepo {
 
     constructor(
-        @Inject('operationPlanModel') private operationPlanModel: Model<IOperationPlanPersistence & Document>
-    ) {}
+        @Inject(config.schemas.operationPlan.name)
+        private operationPlanSchema: mongoose.Model<
+          IOperationPlanPersistence & mongoose.Document
+        >
+      ) {}
 
     public async getSummary(
         resourceType: string,
@@ -27,7 +31,7 @@ export default class ResourceSummaryRepo implements IResourceSummaryRepo {
     ): Promise<ResourceSummary> {
 
         // Aggregate EXISTING Operation Plans
-        const result = await this.operationPlanModel.aggregate([
+        const result = await this.operationPlanSchema.aggregate([
             {
                 // Match saved operation plans in the date range
                 $match: {

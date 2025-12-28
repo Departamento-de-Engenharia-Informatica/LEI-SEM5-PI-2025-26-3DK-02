@@ -71,3 +71,4 @@ const OperationPlanSchema = new mongoose.Schema(
         timestamps: true
     }
 );
+export default mongoose.model<IOperationPlanPersistence & mongoose.Document>('OperationPlan', OperationPlanSchema);

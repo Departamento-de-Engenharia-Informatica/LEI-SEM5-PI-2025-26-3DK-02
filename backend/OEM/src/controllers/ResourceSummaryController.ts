@@ -45,7 +45,7 @@ export default class ResourceSummaryController implements IResourceSummaryContro
             return res.status(200).json(dto);
 
         } catch (e) {
-            return next(e);
+            next(e);
         }
     }
 }
