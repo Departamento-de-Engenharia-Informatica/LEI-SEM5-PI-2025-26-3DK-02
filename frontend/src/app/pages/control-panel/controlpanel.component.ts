@@ -130,14 +130,23 @@ export class ControlPanelComponent implements OnInit {
     // Carrega features baseadas no role atual
     // role$ é um Observable<string | null>, então precisamos nos inscrever nele
     this.authService.role$.subscribe(role => {
-      const currentRole = role || localStorage.getItem('role') || 'Unknown';
-      this.currentRole = currentRole;
+      // normalize aliases to canonical keys used in roleMenus
+      const rawRole = role || localStorage.getItem('role') || 'Unknown';
+      const aliasMap: Record<string, string> = {
+        'PortAuthorityOfficer': 'PortOfficer',
+        'PortOfficer': 'PortOfficer',
+        'ShippingAgentRepresentative': 'ShippingRepresentative',
+        'ShippingRepresentative': 'ShippingRepresentative'
+      };
+      const normalized = aliasMap[rawRole] || rawRole;
 
-      // Obtém os menus para o role atual
-      const menus = this.roleMenus[currentRole as keyof typeof this.roleMenus] || [];
+      this.currentRole = rawRole;
+
+      // Obtém os menus para o role atual (usando key normalizada)
+      const menus = this.roleMenus[normalized as keyof typeof this.roleMenus] || [];
       this.roleFeatures = menus;
 
-      console.log(`Features carregadas para role ${currentRole}:`, menus);
+      console.log(`Features carregadas para role (raw) ${rawRole}, (normalized) ${normalized}:`, menus);
     });
   }
 

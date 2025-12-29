@@ -84,8 +84,18 @@ export class AuthService {
   isLoggedIn() { return !!this.safeGet('access_token'); }
 
 
-  // Retorna o token de acesso (usado pelo interceptor)
-  getAccessToken(): string | null {
-    return this.safeGet('access_token');
+  // Return a canonical/normalized role string used across the app routing
+  getCanonicalRole(): string | null {
+    const raw = this.getRole();
+    if (!raw) return null;
+    const map: Record<string, string> = {
+      'PortOfficer': 'PortAuthorityOfficer',
+      'PortAuthorityOfficer': 'PortAuthorityOfficer',
+      'ShippingRepresentative': 'ShippingAgentRepresentative',
+      'ShippingAgentRepresentative': 'ShippingAgentRepresentative',
+      'Admin': 'Admin',
+      'LogisticsOperator': 'LogisticsOperator'
+    };
+    return map[raw] || raw;
   }
 }
