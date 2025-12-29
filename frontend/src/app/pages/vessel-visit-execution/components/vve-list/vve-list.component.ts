@@ -5,6 +5,7 @@ import { MatTableModule } from '@angular/material/table';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatTableDataSource } from '@angular/material/table';
 
 import { VveService } from '../../services/vve.service';
 import { VesselVisitExecutionDto } from '../../models/vve.dto';
@@ -30,8 +31,8 @@ import { VesselVisitExecutionDto } from '../../models/vve.dto';
 export class VveListComponent implements OnInit {
   private vveService = inject(VveService);
 
-  // Propriedades usadas no template
-  vves: VesselVisitExecutionDto[] = [];
+  // Usando MatTableDataSource para garantir que a tabela detecte mudanças
+  vves = new MatTableDataSource<VesselVisitExecutionDto>();
 
   displayedColumns: string[] = [
     'domainId',
@@ -51,10 +52,9 @@ export class VveListComponent implements OnInit {
     this.vveService.getAll().subscribe({
       next: (data) => {
         console.log('VVEs recebidos:', data);
-        this.vves = data;
+        this.vves.data = data;
       },
       error: (err) => console.error('Erro ao carregar VVEs', err)
     });
   }
-
 }
