@@ -8,7 +8,7 @@
   </mat-card-header>
 
   <mat-card-content>
-    <table mat-table [dataSource]="vves">
+    <table mat-table [dataSource]="vves" class="mat-elevation-z0">
 
       <ng-container matColumnDef="vvnId">
         <th mat-header-cell *matHeaderCellDef> ID Nomeação </th>
@@ -29,7 +29,7 @@
       <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
 
       <tr class="mat-row" *matNoDataRow>
-        <td class="mat-cell" colspan="3" class="no-results">
+        <td class="mat-cell no-results" [attr.colspan]="displayedColumns.length">
           Nenhum registo de chegada encontrado.
         </td>
       </tr>

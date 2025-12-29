@@ -12,9 +12,16 @@ import { VesselVisitExecutionDto } from '../../models/vve.dto';
 @Component({
   selector: 'app-vve-list',
   standalone: true,
-  imports: [CommonModule, RouterModule, MatTableModule, MatCardModule, MatButtonModule, MatIconModule],
-  templateUrl: './vve-list.component.html',
-  styles: [`.list-card { margin: 2rem; } .spacer { flex: 1 1 auto; } table { width: 100%; mt: 1rem; }`]
+  imports: [
+    CommonModule,
+    RouterModule,
+    MatTableModule,
+    MatCardModule,
+    MatButtonModule,
+    MatIconModule
+  ],
+  templateUrl: 'vve-list.component.html',
+  styleUrls: ['vve-list.component.scss']
 })
 export class VveListComponent implements OnInit {
   private vveService = inject(VveService);
@@ -29,8 +36,8 @@ export class VveListComponent implements OnInit {
   loadVves(): void {
     this.vveService.getAll().subscribe({
       next: (data) => {
-        this.vves = data,
-          console.log('VVEs recebidos:', data);
+        this.vves = data;
+        console.log('VVEs carregados com sucesso:', this.vves);
       },
       error: (err) => console.error('Erro ao carregar VVEs', err)
     });
