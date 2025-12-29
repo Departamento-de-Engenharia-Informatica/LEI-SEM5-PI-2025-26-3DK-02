@@ -19,8 +19,20 @@ import { VesselVisitExecutionDto } from '../../models/vve.dto';
 export class VveListComponent implements OnInit {
   private vveService = inject(VveService);
 
+  export class VveListComponent implements OnInit {
+  private vveService = inject(VveService);
+
   vves: VesselVisitExecutionDto[] = [];
-  displayedColumns: string[] = ['vvnId', 'vesselIdentifier', 'actualArrivalTime'];
+
+  displayedColumns: string[] = [
+    'domainId',
+    'vvnId',
+    'vesselIdentifier',
+    'actualArrivalTime',
+    'creatorUserId',
+    'status',
+    'operations'
+  ];
 
   ngOnInit(): void {
     this.loadVves();

@@ -70,3 +70,13 @@ button[color="primary"] {
 mat-icon {
   vertical-align: middle;
 }
+
+.status-badge {
+  padding: 4px 10px;
+  background: #e8f5e9;
+  color: #2e7d32;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+}
