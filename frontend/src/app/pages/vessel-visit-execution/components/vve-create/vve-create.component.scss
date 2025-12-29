@@ -1,25 +1,14 @@
 .vve-card {
   max-width: 600px;
-  margin: 40px auto;
-  margin-top: 120px;
-
-  padding: 24px;
-  border-radius: 16px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-  background: #fff;
-}
-
-mat-card-title {
-  font-size: 1.5rem;
-  font-weight: 600;
-  margin-bottom: 1rem;
-  color: #333;
+  margin: 2rem auto;
+  padding: 1rem;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
 .form-grid {
   display: flex;
   flex-direction: column;
-  gap: 1.2rem;
+  gap: 1.5rem;
   margin-top: 1.5rem;
 }
 
@@ -28,30 +17,26 @@ mat-card-title {
   justify-content: flex-end;
   gap: 1rem;
   margin-top: 2.5rem;
-  padding-top: 1.5rem;
+  padding-top: 1rem;
   border-top: 1px solid #eee;
+}
+
+.error-msg {
+  background-color: #ffebee;
+  color: #c62828;
+  padding: 0.75rem;
+  border-radius: 4px;
+  margin: 1.5rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
 }
 
 button[type="submit"] {
   min-width: 150px;
-  height: 45px;
-  border-radius: 8px;
-  font-weight: 500;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-}
-
-.error-msg {
-  background-color: #fff1f0;
-  border: 1px solid #ffa39e;
-  color: #cf1322;
-  padding: 12px;
-  border-radius: 8px;
-  margin: 1.5rem 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.9rem;
 }
