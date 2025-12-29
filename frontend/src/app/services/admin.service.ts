@@ -21,7 +21,7 @@ export class AdminService {
   constructor(private http: HttpClient) {}
 
   getUsers(): Observable<UserDTO[]> {
-    return this.http.get<UserDTO[]>(`${this.baseUrl}/users`);
+    return this.http.get<UserDTO[]>(`${this.baseUrl}users`);
   }
 
   createUser(userData: { email: string; name: string; foto?: string }): Observable<any> {
