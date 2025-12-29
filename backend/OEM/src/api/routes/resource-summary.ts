@@ -16,7 +16,7 @@ export default (app: Router) => {
      *   get:
      *     tags:
      *       - ResourceSummary
-     *     summary: Retorna o resumo de alocaÃ§Ã£o de um recurso (Dock, Crane ou Staff)
+     *     summary: Retorna o resumo de alocaçãoo de um recurso (Dock, Crane ou Staff)
      *     description: Agrega dados de Operation Plans salvos para calcular tempo total alocado e número de operações de um recurso específico num período
      *     parameters:
      *       - in: query
