@@ -1,0 +1,40 @@
+<div class="missing-plans">
+  <h2>Missing Operation Plans</h2>
+
+  <div *ngIf="loading()" class="loading">Loading...</div>
+
+  <div *ngIf="!loading()">
+    <div *ngFor="let date of dates()">
+      <section class="date-group">
+        <div class="header">
+          <h3>{{ date }} ({{ groupedByDate()[date].length }})</h3>
+          <button mat-raised-button color="primary" (click)="regenerateForDate(date)">Regenerate Plans for {{ date }}</button>
+        </div>
+
+        <table mat-table [dataSource]="groupedByDate()[date]" class="mat-elevation-z1">
+          <ng-container matColumnDef="vessel">
+            <th mat-header-cell *matHeaderCellDef>Vessel</th>
+            <td mat-cell *matCellDef="let v">{{ v.vesselsDto?.[0]?.name || '—' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="eta">
+            <th mat-header-cell *matHeaderCellDef>ETA</th>
+            <td mat-cell *matCellDef="let v">{{ v.eta }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="etd">
+            <th mat-header-cell *matHeaderCellDef>ETD</th>
+            <td mat-cell *matCellDef="let v">{{ v.etd }}</td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="['vessel','eta','etd']"></tr>
+          <tr mat-row *matRowDef="let row; columns: ['vessel','eta','etd'];"></tr>
+        </table>
+      </section>
+    </div>
+
+    <div *ngIf="dates().length === 0">
+      <p>No missing operation plans found.</p>
+    </div>
+  </div>
+</div>

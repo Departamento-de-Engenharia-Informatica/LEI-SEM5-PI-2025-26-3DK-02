@@ -14,7 +14,7 @@
       <mat-label>Pesquisar...</mat-label>
       <input matInput
              [value]="search()"
-             (input)="search.set($event.target.value)">
+             (input)="search.set($any($event.target).value)">
       <button mat-icon-button matSuffix *ngIf="search()"
               (click)="search.set('')">
         <mat-icon>close</mat-icon>
@@ -48,6 +48,15 @@
         </mat-option>
       </mat-select>
     </mat-form-field>
+
+    <!-- Toggle: show only VVNs without Operation Plan -->
+    <div class="filter-box" style="display:flex; align-items:center;">
+      <mat-slide-toggle
+        (change)="toggleShowMissing($event.checked)"
+        [checked]="showMissingOnly()">
+        Mostrar apenas VVNs sem Plano
+      </mat-slide-toggle>
+    </div>
 
   </div>
 

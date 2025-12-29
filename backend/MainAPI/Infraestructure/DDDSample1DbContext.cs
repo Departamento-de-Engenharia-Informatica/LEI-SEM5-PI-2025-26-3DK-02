@@ -50,6 +50,7 @@ namespace DDDSample1.Infrastructure
 
         public DbSet<DDDSample1.Domain.Vessels.Vessel> Vessels { get; set; }
         public DbSet<VesselVisitNotification> VesselVisitNotifications { get; set; }
+        public DbSet<DDDSample1.Domain.OperationPlans.OperationPlan> OperationPlans { get; set; }
 
         public DbSet<DDDSample1.Domain.Qualifications.Qualification> Qualifications { get; set; }
         public DbSet<CargoManifest> CargoManifests { get; set; }
@@ -119,6 +120,19 @@ namespace DDDSample1.Infrastructure
             modelBuilder.ApplyConfiguration(new VesselVisitDecisionLogEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new ShippingAgentEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new AppUserEntityTypeConfiguration());
+
+            // OperationPlan config: simple mapping (table name OperationPlans)
+            modelBuilder.Entity<DDDSample1.Domain.OperationPlans.OperationPlan>(b =>
+            {
+                b.ToTable("OperationPlans");
+                b.HasKey(op => op.Id);
+                b.Property<Guid>("VvnId");
+                b.Property<string>("PlanData");
+                b.Property<DateTime>("CreatedAt");
+                b.Property<string>("CreatedBy");
+                b.Property<string>("AlgorithmUsed");
+                b.Property<int>("Version");
+            });
 
             modelBuilder.Entity<VesselVisitNotification>()
                 .Property(v => v.SecurityMembers)

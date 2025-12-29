@@ -13,6 +13,8 @@ import { MaterialModule } from '../../../../../shared/material.module';
 import { VvnService } from '../../services/vvn.service';
 import { VesselVisitNotificationDto } from '../../models/vvn.dto';
 import { FeedbackService } from '../../../../../shared/services/feedback.service';
+import { OperationPlanService } from '../../services/operation-plan.service';
+import { Observable } from 'rxjs';
 
 import {
   ShippingAgentRepresentativeService,
@@ -31,6 +33,7 @@ import { DockService, DockDTO } from '../../../docks/services/dock.service';
 export class VvnListComponent implements OnInit {
 
   private vvnService = inject(VvnService);
+  private opService = inject(OperationPlanService);
   private repService = inject(ShippingAgentRepresentativeService);
   private dockService = inject(DockService);
   private router = inject(Router);
@@ -41,6 +44,8 @@ export class VvnListComponent implements OnInit {
   search = signal('');
   statusFilter = signal<'all' | string>('all');
   repFilter = signal<'all' | string>('all');
+  // When true, show only VVNs without operation plan (calls API /missing)
+  showMissingOnly = signal(false);
 
   vvns = signal<VesselVisitNotificationDto[]>([]);
   representatives = signal<ShippingAgentRepresentativeDto[]>([]);
@@ -62,6 +67,11 @@ export class VvnListComponent implements OnInit {
   ngOnInit(): void {
     this.loadRepresentatives();
     this.loadDocks();
+  }
+
+  toggleShowMissing(val: boolean) {
+    this.showMissingOnly.set(val);
+    this.loadVvns();
   }
 
   // ============================
@@ -111,12 +121,15 @@ export class VvnListComponent implements OnInit {
   loadVvns(): void {
     this.loading.set(true);
 
-    this.vvnService.getAll().subscribe({
-      next: (res) => {
+    const obs: Observable<any> = this.showMissingOnly() ? this.opService.getMissingVVNs() : this.vvnService.getAll();
+
+    obs.subscribe({
+      next: (res: any) => {
+        // normalize types: both endpoints return objects with vesselsDto, eta, etd, id, etc.
         this.vvns.set(res ?? []);
         this.loading.set(false);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.loading.set(false);
         this.feedback.showError(err, 'Erro ao carregar VVN.');
       }
@@ -142,7 +155,6 @@ export class VvnListComponent implements OnInit {
     const status = this.statusFilter();
     const repEmail = this.repFilter();
     const repMap = this.repMap();
-    const dockMap = this.dockMap();
 
     return list.filter(vvn => {
       const repEmailReal = repMap[vvn.shippingAgentRepresentativeId] ?? '';

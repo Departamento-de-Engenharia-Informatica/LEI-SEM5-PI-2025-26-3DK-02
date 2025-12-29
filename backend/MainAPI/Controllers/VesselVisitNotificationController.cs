@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using DDDSample1.Domain.Shared;
 using DDDSample1.Domain.VesselVisitNotifications;
+using DDDSample1.Domain.OperationPlans;
 using Microsoft.EntityFrameworkCore; 
 
 namespace DDDSample1.Controllers
@@ -13,10 +14,12 @@ namespace DDDSample1.Controllers
     public class VesselVisitNotificationsController : ControllerBase
     {
         private readonly VesselVisitNotificationService _service;
+        private readonly OperationPlanService _opService;
 
-        public VesselVisitNotificationsController(VesselVisitNotificationService service)
+        public VesselVisitNotificationsController(VesselVisitNotificationService service, OperationPlanService opService)
         {
             _service = service;
+            _opService = opService;
         }
 
         [HttpGet]
@@ -256,7 +259,20 @@ namespace DDDSample1.Controllers
             // Retorna JSON apenas para testar visualmente
             return Ok(result);
         }
-            
+        
+        [HttpGet("missing")]
+        public async Task<ActionResult<IEnumerable<VesselVisitNotificationDto>>> GetMissing([FromQuery] DateTime? start, [FromQuery] DateTime? end)
+        {
+            try
+            {
+                var list = await _opService.GetMissingVVNsAsync(start, end);
+                return Ok(list);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { Message = ex.Message });
+            }
+        }
     }    
     
     public class UpdateETAETDDTO

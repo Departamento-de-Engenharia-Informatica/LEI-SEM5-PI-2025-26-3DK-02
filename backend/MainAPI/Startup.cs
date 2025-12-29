@@ -40,7 +40,8 @@ using Microsoft.AspNetCore.Mvc;
 
 using DDDSample1.Domain.PhysicalResources;
 using DDDSample1.Infrastructure.PhysicalResources;
-using DDDSample1.Infrastructure.Authorization;
+using DDDSample1.Infrastructure.OperationPlans;
+using DDDSample1.Domain.OperationPlans;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
@@ -223,6 +224,9 @@ namespace DDDSample1
             
             services.AddTransient<IVesselVisitNotificationRepository, VesselVisitNotificationRepository>();
             services.AddTransient<VesselVisitNotificationService>();
+
+            services.AddTransient<IOperationPlanRepository, OperationPlanRepository>();
+            services.AddTransient<OperationPlanService>();
 
             services.AddTransient<IStorageAreaRepository, StorageAreaRepository>();
             services.AddTransient<StorageAreaService>();
