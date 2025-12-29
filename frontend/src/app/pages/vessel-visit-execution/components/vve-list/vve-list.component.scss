@@ -23,6 +23,7 @@ table {
   width: 100%;
   border-radius: 8px;
   overflow: hidden;
+  border-collapse: collapse;
 }
 
 .no-results {
@@ -30,10 +31,16 @@ table {
   padding: 40px !important;
   color: #666;
   font-style: italic;
+  font-size: 1.1rem;
 }
 
 .mat-mdc-header-cell {
   background-color: #f8f9fa;
   font-weight: bold;
   color: #333;
+  padding: 16px !important;
+}
+
+.mat-mdc-cell {
+  padding: 16px !important;
 }
