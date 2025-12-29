@@ -33,7 +33,9 @@ export class VveListComponent implements OnInit {
   displayedColumns: string[] = [
     'vvnId',
     'vesselIdentifier',
-    'actualArrivalTime'
+    'actualArrivalTime',
+    'creatorUserId',
+    'domainId'
   ];
 
   ngOnInit(): void {
