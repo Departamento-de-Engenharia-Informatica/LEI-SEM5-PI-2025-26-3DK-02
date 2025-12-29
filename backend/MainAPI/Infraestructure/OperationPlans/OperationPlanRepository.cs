@@ -26,12 +26,20 @@ namespace DDDSample1.Infrastructure.OperationPlans
 
         public async Task<List<OperationPlan>> FindByDateAsync(DateTime date)
         {
-            // Assumes PlanData or related VVN contains date; we'll match by VVN's ETA/ArrivalDate via join
-            // Simple approach: find VVN ids for that date and then find operation plans for those VVNs
-            var vvnIds = await _context.VesselVisitNotifications
-                .Where(v => v.ETA.Date == date.Date || v.ETD.Date == date.Date)
+            // ETA/ETD are stored as strings in the VVN entity, so EF cannot translate .Date
+            // into SQL. Load the VVNs into memory and filter by parsed dates, then
+            // find operation plans that reference those VVN ids.
+            var vvns = await _context.VesselVisitNotifications.ToListAsync();
+            var vvnIds = vvns
+                .Where(v => {
+                    if (string.IsNullOrWhiteSpace(v.ETA) && string.IsNullOrWhiteSpace(v.ETD)) return false;
+                    DateTime etaParsed, etdParsed;
+                    var matchEta = DateTime.TryParse(v.ETA, out etaParsed) && etaParsed.Date == date.Date;
+                    var matchEtd = DateTime.TryParse(v.ETD, out etdParsed) && etdParsed.Date == date.Date;
+                    return matchEta || matchEtd;
+                })
                 .Select(v => v.Id.AsGuid())
-                .ToListAsync();
+                .ToList();
 
             return await _dbSet.Where(op => vvnIds.Contains(EF.Property<Guid>(op, "VvnId"))).ToListAsync();
         }

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using DDDSample1.Domain.Shared;
 using DDDSample1.Domain.VesselVisitNotifications;
+using System.Text.Json;
 
 namespace DDDSample1.Domain.OperationPlans
 {
@@ -12,35 +13,56 @@ namespace DDDSample1.Domain.OperationPlans
         private readonly IUnitOfWork _unitOfWork;
         private readonly IOperationPlanRepository _opRepo;
         private readonly IVesselVisitNotificationRepository _vvnRepo;
+        private readonly VesselVisitNotificationService _vvnService;
 
         public OperationPlanService(
             IUnitOfWork unitOfWork,
             IOperationPlanRepository opRepo,
-            IVesselVisitNotificationRepository vvnRepo)
+            IVesselVisitNotificationRepository vvnRepo,
+            VesselVisitNotificationService vvnService)
         {
             _unitOfWork = unitOfWork;
             _opRepo = opRepo;
             _vvnRepo = vvnRepo;
+            _vvnService = vvnService;
         }
 
         public async Task<List<VesselVisitNotificationDto>> GetMissingVVNsAsync(DateTime? start, DateTime? end)
         {
-            var all = await _vvnRepo.GetAllWithIncludesAsync();
-            var filtered = all.AsQueryable();
+            // Use the service's DTO mapping to get DTOs and avoid depending on a non-existent ToDto() on the domain entity.
+            var allDtos = await _vvnService.GetAllAsync();
+
+            // Filter by optional start/end dates (ETA/ETD parsing). Use LINQ-to-Objects (AsEnumerable)
+            // so we can use TryParse and statement-bodied lambdas without expression-tree restrictions.
+            var filtered = allDtos.AsEnumerable();
             if (start.HasValue)
-                filtered = filtered.Where(v => DateTime.Parse(v.ETA).Date >= start.Value.Date);
+            {
+                filtered = filtered.Where(d => {
+                    if (DateTime.TryParse(d.ETA, out var etaDt)) return etaDt.Date >= start.Value.Date;
+                    if (DateTime.TryParse(d.ETD, out var etdDt)) return etdDt.Date >= start.Value.Date;
+                    return false;
+                });
+            }
             if (end.HasValue)
-                filtered = filtered.Where(v => DateTime.Parse(v.ETA).Date <= end.Value.Date);
+            {
+                filtered = filtered.Where(d => {
+                    if (DateTime.TryParse(d.ETA, out var etaDt)) return etaDt.Date <= end.Value.Date;
+                    if (DateTime.TryParse(d.ETD, out var etdDt)) return etdDt.Date <= end.Value.Date;
+                    return false;
+                });
+            }
 
             var result = new List<VesselVisitNotificationDto>();
-            foreach (var v in filtered)
+            foreach (var dto in filtered)
             {
-                var op = await _opRepo.FindByVvnIdAsync(v.Id.AsGuid());
+                if (!Guid.TryParse(dto.Id, out var dtoGuid)) continue;
+                var op = await _opRepo.FindByVvnIdAsync(dtoGuid);
                 if (op == null)
                 {
-                    result.Add(v.ToDto());
+                    result.Add(dto);
                 }
             }
+
             return result;
         }
 
@@ -64,7 +86,11 @@ namespace DDDSample1.Domain.OperationPlans
                 }
 
                 // Generate a simple placeholder plan. Integration with real scheduler should replace this.
-                var planData = $"{\"generated\":true, \"vvnId\": \"{vvn.Id.AsString()}\", \"algorithm\": \"{algorithmId}\"}";
+                var planData = JsonSerializer.Serialize(new {
+                    generated = true,
+                    vvnId = vvn.Id.AsString(),
+                    algorithm = algorithmId
+                });
 
                 if (existing != null && overwrite)
                 {
@@ -98,4 +124,3 @@ namespace DDDSample1.Domain.OperationPlans
         public string Algorithm { get; set; }
     }
 }
-

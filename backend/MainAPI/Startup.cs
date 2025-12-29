@@ -1,4 +1,5 @@
 ﻿using DDDSample1.Domain.Authentication;
+using DDDSample1.Infrastructure.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
