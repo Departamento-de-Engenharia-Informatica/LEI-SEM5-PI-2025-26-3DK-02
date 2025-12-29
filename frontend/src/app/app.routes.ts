@@ -212,6 +212,15 @@ export const routes: Routes = [
         .then((m) => m.VESSEL_VISIT_NOTIFICATION_ROUTES)
   },
 
+  {
+    path: 'vve',
+    title: 'Vessel Visit Execution',
+    canActivate: [RoleGuard],
+    data: { roles: ['PortOfficer', 'Admin'] },
+    loadChildren: () =>
+      import('./pages/vessel-visit-execution/vve.routes').then(m => m.VVE_ROUTES)
+  },
+
   // Access Control - Allowed Client Endpoints
   {
     path: 'access-control',

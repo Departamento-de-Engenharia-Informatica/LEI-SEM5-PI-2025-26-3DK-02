@@ -8,101 +8,173 @@ import IOperationPlanController from "../../controllers/IControllers/IOperationP
 const route = Router();
 
 export default (app: Router) => {
-  app.use("/operation-plans", route);
+    app.use("/operation-plans", route);
 
-  const ctrl = Container.get(
-    config.controllers.operationPlan.name
-  ) as IOperationPlanController;
+    const ctrl = Container.get(
+        config.controllers.operationPlan.name
+    ) as IOperationPlanController;
 
-  /**
-   * @openapi
-   * /api/operation-plans:
-   *   post:
-   *     tags:
-   *       - Operation Plans
-   *     summary: Create an operation plan
-   *     requestBody:
-   *       required: true
-   *       content:
-   *         application/json:
-   *           schema:
-   *             type: object
-   *             properties:
-   *               vvnId:
-   *                type: string
-   *                example: vvn-12345
-   *               date:
-   *                 type: string
-   *                 example: 2026-11-05
-   *               algorithm:
-   *                 type: string
-   *                 example: multi-crane-auto
-   *               totalDelay:
-   *                 type: number
-   *               createdBy:
-   *                 type: string
-   *                 example: system
-   *               operations:
-   *                 type: array
-   *                 items:
-   *                   type: object
-   *                   properties:
-   *                     dock:
-   *                       type: string
-   *                     vesselName:
-   *                       type: string
-   *                     startTime:
-   *                       type: number
-   *                     endTime:
-   *                       type: number
-   *                     cranesUsed:
-   *                       type: number
-   *     responses:
-   *       201:
-   *         description: Operation Plan created successfully
-   *       400:
-   *         description: Validation error
-   */
-  route.post(
-    "/",
-    celebrate({
-      body: Joi.object({
-        date: Joi.string().required(),
-        algorithm: Joi.string().required(),
-        totalDelay: Joi.number().required(),
-        createdBy: Joi.string().optional(),
-        operations: Joi.array().items(
-          Joi.object({
-            dock: Joi.string().required(),
-            vesselName: Joi.string().required(),
-            startTime: Joi.number().required(),
-            endTime: Joi.number().required(),
-            cranesUsed: Joi.number().optional(),
-          })
-        ).required(),
-      }),
-    }),
-    (req, res, next) =>
-      ctrl.createOperationPlan(req, res, next)
-  );
-
-  /**
-   * @openapi
-   * /api/operation-plans:
-   *   get:
-   *     tags:
-   *       - Operation Plans
-   *     summary: Get all operation plans
-   *     responses:
-   *       200:
-   *         description: List of operation plans
-   */
-
-    route.put(
-        "/:id",  
+    /**
+     * @openapi
+     * /api/operation-plans:
+     *   post:
+     *     tags:
+     *       - Operation Plans
+     *     summary: Create an operation plan
+     *     requestBody:
+     *       required: true
+     *       content:
+     *         application/json:
+     *           schema:
+     *             type: object
+     *             properties:
+     *               date:
+     *                 type: string
+     *                 example: 2026-11-05
+     *               algorithm:
+     *                 type: string
+     *                 example: multi-crane-auto
+     *               totalDelay:
+     *                 type: number
+     *               createdBy:
+     *                 type: string
+     *                 example: system
+     *               operations:
+     *                 type: array
+     *                 items:
+     *                   type: object
+     *                   properties:
+     *                     dock:
+     *                       type: string
+     *                     vesselName:
+     *                       type: string
+     *                     startTime:
+     *                       type: number
+     *                     endTime:
+     *                       type: number
+     *                     cranesUsed:
+     *                       type: number
+     *     responses:
+     *       201:
+     *         description: Operation Plan created successfully
+     *       400:
+     *         description: Validation error
+     */
+    route.post(
+        "/",
         celebrate({
             body: Joi.object({
-                id: Joi.string().optional(), // ← o ID vem do path, não do body
+                date: Joi.string().required(),
+                algorithm: Joi.string().required(),
+                totalDelay: Joi.number().required(),
+                createdBy: Joi.string().optional(),
+                operations: Joi.array().items(
+                    Joi.object({
+                        dock: Joi.string().required(),
+                        vesselName: Joi.string().required(),
+                        startTime: Joi.number().required(),
+                        endTime: Joi.number().required(),
+                        cranesUsed: Joi.number().optional(),
+                    })
+                ).required(),
+            }),
+        }),
+        (req, res, next) =>
+            ctrl.createOperationPlan(req, res, next)
+    );
+
+    /**
+     * @openapi
+     * /api/operation-plans/{id}:
+     *   put:
+     *     tags:
+     *       - Operation Plans
+     *     summary: Update an operation plan
+     *     parameters:
+     *       - in: path
+     *         name: id
+     *         required: true
+     *         schema:
+     *           type: string
+     *         description: The operation plan domain ID
+     *         example: 507f1f77bcf86cd799439011
+     *     requestBody:
+     *       required: true
+     *       content:
+     *         application/json:
+     *           schema:
+     *             type: object
+     *             required:
+     *               - changeReason
+     *             properties:
+     *               date:
+     *                 type: string
+     *                 example: 2026-11-06
+     *               algorithm:
+     *                 type: string
+     *                 example: multi-crane-auto
+     *               totalDelay:
+     *                 type: number
+     *                 example: 150
+     *               updatedBy:
+     *                 type: string
+     *                 example: john.doe
+     *               changeReason:
+     *                 type: string
+     *                 example: Vessel arrival time changed
+     *               operations:
+     *                 type: array
+     *                 items:
+     *                   type: object
+     *                   properties:
+     *                     dock:
+     *                       type: string
+     *                       example: A1
+     *                     vesselName:
+     *                       type: string
+     *                       example: MSC Oscar
+     *                     startTime:
+     *                       type: number
+     *                       example: 8.5
+     *                     endTime:
+     *                       type: number
+     *                       example: 12.5
+     *                     cranesUsed:
+     *                       type: number
+     *                       example: 3
+     *     responses:
+     *       200:
+     *         description: Operation Plan updated successfully
+     *         content:
+     *           application/json:
+     *             schema:
+     *               type: object
+     *               properties:
+     *                 domainId:
+     *                   type: string
+     *                 date:
+     *                   type: string
+     *                 algorithm:
+     *                   type: string
+     *                 totalDelay:
+     *                   type: number
+     *                 operations:
+     *                   type: array
+     *       400:
+     *         description: Validation error or plan not found
+     *         content:
+     *           application/json:
+     *             schema:
+     *               type: object
+     *               properties:
+     *                 error:
+     *                   type: string
+     *                   example: Change reason is required
+     */
+    route.put(
+        "/:id",
+        celebrate({
+            body: Joi.object({
                 date: Joi.string().optional(),
                 algorithm: Joi.string().optional(),
                 totalDelay: Joi.number().optional(),
@@ -122,36 +194,45 @@ export default (app: Router) => {
         (req, res, next) =>
             ctrl.updateOperationPlan(req, res, next)
     );
-  
-  
-  route.get(
-    "/",
-    (req, res, next) =>
-      ctrl.getAll(req, res, next)
-  );
 
-  /**
-   * @openapi
-   * /api/operation-plans/date/{date}:
-   *   get:
-   *     tags:
-   *       - Operation Plans
-   *     summary: Get operation plans by date
-   *     parameters:
-   *       - in: path
-   *         name: date
-   *         required: true
-   *         schema:
-   *           type: string
-   *         example: 2026-11-05
-   *     responses:
-   *       200:
-   *         description: Operation plans for a given date
-   */
-  route.get(
-    "/date/:date",
-    (req, res, next) =>
-      ctrl.getByDate(req, res, next)
-  );
+    /**
+     * @openapi
+     * /api/operation-plans:
+     *   get:
+     *     tags:
+     *       - Operation Plans
+     *     summary: Get all operation plans
+     *     responses:
+     *       200:
+     *         description: List of operation plans
+     */
+    route.get(
+        "/",
+        (req, res, next) =>
+            ctrl.getAll(req, res, next)
+    );
 
+    /**
+     * @openapi
+     * /api/operation-plans/date/{date}:
+     *   get:
+     *     tags:
+     *       - Operation Plans
+     *     summary: Get operation plans by date
+     *     parameters:
+     *       - in: path
+     *         name: date
+     *         required: true
+     *         schema:
+     *           type: string
+     *         example: 2026-11-05
+     *     responses:
+     *       200:
+     *         description: Operation plans for a given date
+     */
+    route.get(
+        "/date/:date",
+        (req, res, next) =>
+            ctrl.getByDate(req, res, next)
+    );
 };

@@ -75,7 +75,8 @@ export class ControlPanelComponent implements OnInit {
       { name: 'Recursos Físicos', description: 'Gerir recursos físicos', route: '/physical-resources', icon: '🏗️' },
       { name: 'Notificações de Visitas', description: 'Rever e aprovar notificações', route: '/vessel-visit-notifications', icon: '📋' },
       { name: 'Porto 3D', description: 'Visualização 3D do porto', route: '/port-3d', icon: '🌐' },
-      {name: 'Resource Summary', description: 'Resumo de utilização de recursos', route: '/resource-summary', icon: '📊'}
+      {name: 'Resource Summary', description: 'Resumo de utilização de recursos', route: '/resource-summary', icon: '📊'},
+      {name: 'Vessel Visit Execution', description: 'Chegada real dos navios ao porto', route: '/vve', icon: '📊'}
     ],
     'PortOfficer': [
       { name: 'Embarcações', description: 'Criar, atualizar e listar embarcações', route: '/vessels', icon: '🚢' },

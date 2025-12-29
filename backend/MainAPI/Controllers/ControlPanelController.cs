@@ -91,6 +91,7 @@ namespace DDDSample1.Controllers
             Feature("As Minhas Notificações", "Consultar VVN submetidas.", "/vvn/my-requests"),
             Feature("Shipping Agents", "Gerir agentes.", "/shipping-agent"),
             Feature("Resource Summary", "Resumo de utilização de recursos.", "/resource-summary"),
+            Feature("Vessel Visit Execution", "Verificação de chegada em tempo real", "/vve"),
         };
 
         private List<Dictionary<string, string>> PortAuthorityFeatures() => new()
