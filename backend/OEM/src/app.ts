@@ -18,7 +18,7 @@ async function startServer() {
 
     console.log(`
   ################################################
-  🛡️  Server listening on port: ${config.port} 🛡️
+  ️  Server listening on port: ${config.port} 
   ################################################
 
   👉 API Base URL:   ${baseUrl}
@@ -28,7 +28,7 @@ async function startServer() {
 
     Logger.info(`
       ################################################
-      🛡️  Server listening on port: ${config.port} 🛡️ 
+        Server listening on port: ${config.port} 
       ################################################
     `);
   })
