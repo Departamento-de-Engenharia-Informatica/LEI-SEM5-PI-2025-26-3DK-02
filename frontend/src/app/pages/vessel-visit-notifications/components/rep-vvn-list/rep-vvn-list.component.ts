@@ -7,6 +7,8 @@ import {
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MaterialModule } from '../../../../../shared/material.module';
 
@@ -26,7 +28,7 @@ import { DockService, DockDTO } from '../../../docks/services/dock.service';
 @Component({
   selector: 'app-vvn-list',
   standalone: true,
-  imports: [CommonModule, MaterialModule],
+  imports: [CommonModule, MaterialModule, MatSlideToggleModule, FormsModule],
   templateUrl: './rep-vvn-list.component.html',
   styleUrls: ['./rep-vvn-list.component.scss']
 })

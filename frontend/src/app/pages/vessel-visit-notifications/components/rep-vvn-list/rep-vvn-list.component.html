@@ -52,8 +52,8 @@
     <!-- Toggle: show only VVNs without Operation Plan -->
     <div class="filter-box" style="display:flex; align-items:center;">
       <mat-slide-toggle
-        (change)="toggleShowMissing($event.checked)"
-        [checked]="showMissingOnly()">
+        [ngModel]="showMissingOnly()"
+        (ngModelChange)="toggleShowMissing($event)">
         Mostrar apenas VVNs sem Plano
       </mat-slide-toggle>
     </div>
@@ -137,7 +137,7 @@
 
     <!-- TABLE RENDER -->
     <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    <tr mat-row *matRowDef="columns: displayedColumns"></tr>
 
   </table>
 

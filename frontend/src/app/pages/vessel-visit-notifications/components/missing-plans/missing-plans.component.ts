@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { MaterialModule } from '../../../../../shared/material.module';
 import { OperationPlanService } from '../../services/operation-plan.service';
 import { FeedbackService } from '../../../../../shared/services/feedback.service';
-import { Observable } from 'rxjs';
 
 @Component({
   selector: 'app-missing-plans',
