@@ -9,8 +9,8 @@ export function addDock(scene, dock) {
 
 
   // === TEXTURAS DO BETÃO DA DOCA ===
-  const colorMap = loader.load('/assets/textures/dock/dock.jpg');
-  const normalMap = loader.load('/assets/textures/dock/docknormals.jpg');
+  const colorMap = loader.load('assets/textures/dock/dock.jpg');
+  const normalMap = loader.load('assets/textures/dock/docknormals.jpg');
 
   colorMap.wrapS = colorMap.wrapT = THREE.RepeatWrapping;
   normalMap.wrapS = normalMap.wrapT = THREE.RepeatWrapping;

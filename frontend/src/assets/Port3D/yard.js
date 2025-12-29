@@ -12,26 +12,26 @@ const containerTextures = {
   blue: {
     color: [0x118ab2, 0x0f6d91],
     maps: [
-      '/assets/textures/Containers/blue/CorrugateSteel1.jpg',
-      '/assets/textures/Containers/blue/CorrugateSteel2.jpg'
+      'assets/textures/Containers/blue/CorrugateSteel1.jpg',
+      'assets/textures/Containers/blue/CorrugateSteel2.jpg'
     ],
-    normal: '/assets/textures/Containers/blue/CorrugateSteelnormals.jpg'
+    normal: 'assets/textures/Containers/blue/CorrugateSteelnormals.jpg'
   },
   red: {
     color: [0xb71c1c, 0x7b1111],
     maps: [
-      '/assets/textures/Containers/red/CorrugateSteel1.jpg',
-      '/assets/textures/Containers/red/CorrugateSteel2.jpg'
+      'assets/textures/Containers/red/CorrugateSteel1.jpg',
+      'assets/textures/Containers/red/CorrugateSteel2.jpg'
     ],
-    normal: '/assets/textures/Containers/red/CorrugateSteelnormals.jpg'
+    normal: 'assets/textures/Containers/red/CorrugateSteelnormals.jpg'
   },
   yellow: {
     color: [0xe5a50a, 0xd49a00],
     maps: [
-      '/assets/textures/Containers/yellow/CorrugateSteel1.jpg',
-      '/assets/textures/Containers/yellow/CorrugateSteel2.jpg'
+      'assets/textures/Containers/yellow/CorrugateSteel1.jpg',
+      'assets/textures/Containers/yellow/CorrugateSteel2.jpg'
     ],
-    normal: '/assets/textures/Containers/yellow/CorrugateSteelnormals.jpg'
+    normal: 'assets/textures/Containers/yellow/CorrugateSteelnormals.jpg'
   }
 };
 
@@ -76,8 +76,8 @@ function makeContainer() {
 function addYardFloor(parentGroup, y) {
   const geo = new THREE.PlaneGeometry(y.envelope.x, y.envelope.z, 1, 1);
 
-  const colorMap = loader.load('/assets/textures/yard/yard.jpg');
-  const normalMap = loader.load('/assets/textures/yard/yardnormals.jpg');
+  const colorMap = loader.load('assets/textures/yard/yard.jpg');
+  const normalMap = loader.load('assets/textures/yard/yardnormals.jpg');
 
   colorMap.wrapS = colorMap.wrapT = THREE.RepeatWrapping;
   normalMap.wrapS = normalMap.wrapT = THREE.RepeatWrapping;

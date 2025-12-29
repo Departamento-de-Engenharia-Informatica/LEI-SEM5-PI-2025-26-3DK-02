@@ -73,7 +73,7 @@ function createProceduralVessel(group, vessel) {
   const textureLoader = new THREE.TextureLoader();
 
   // Tenta carregar texturas se existirem, senão fica branco/cinza
-  const metalTex = textureLoader.load('/assets/textures/Metal/Metal1.jpg');
+  const metalTex = textureLoader.load('assets/textures/Metal/Metal1.jpg');
   metalTex.wrapS = metalTex.wrapT = THREE.RepeatWrapping;
 
   const matHull = new THREE.MeshStandardMaterial({

@@ -16,7 +16,7 @@ export function addWater(scene, water) {
 
   try {
     // Carregar textura de normais
-    const waterNormals = textureLoader.load('/assets/textures/water/waternormals.jpg');
+    const waterNormals = textureLoader.load('assets/textures/water/waternormals.jpg');
     waterNormals.wrapS = waterNormals.wrapT = THREE.RepeatWrapping;
 
     // Ajustar repeat para a água grande

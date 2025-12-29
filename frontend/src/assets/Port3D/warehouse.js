@@ -7,8 +7,8 @@ export function addWarehouse(scene, w) {
 
 
   //  PAREDES — warehouse.jpg + warehousenormals.jpg
-  const wallColor = textureLoader.load('/assets/textures/warehouse/warehouse.jpg');
-  const wallNormals = textureLoader.load('/assets/textures/warehouse/warehousenormals.jpg');
+  const wallColor = textureLoader.load('assets/textures/warehouse/warehouse.jpg');
+  const wallNormals = textureLoader.load('assets/textures/warehouse/warehousenormals.jpg');
 
   wallColor.wrapS = wallColor.wrapT = THREE.RepeatWrapping;
   wallNormals.wrapS = wallNormals.wrapT = THREE.RepeatWrapping;
@@ -33,8 +33,8 @@ export function addWarehouse(scene, w) {
 
 
   //  TELHADO — roof.jpg + roofnormals.jpg
-  const roofColor = textureLoader.load('/assets/textures/warehouse/roof.jpg');
-  const roofNormals = textureLoader.load('/assets/textures/warehouse/roofnormals.jpg');
+  const roofColor = textureLoader.load('assets/textures/warehouse/roof.jpg');
+  const roofNormals = textureLoader.load('assets/textures/warehouse/roofnormals.jpg');
 
   roofColor.wrapS = roofColor.wrapT = THREE.RepeatWrapping;
   roofNormals.wrapS = roofNormals.wrapT = THREE.RepeatWrapping;
@@ -89,8 +89,8 @@ export function addWarehouse(scene, w) {
 
 
   //  PORTAS — door.jpg + doornormals.jpg - com texturas
-  const doorColor = textureLoader.load('/assets/textures/door/door.jpg');
-  const doorNormals = textureLoader.load('/assets/textures/door/doornormals.jpg');
+  const doorColor = textureLoader.load('assets/textures/door/door.jpg');
+  const doorNormals = textureLoader.load('assets/textures/door/doornormals.jpg');
 
   doorColor.wrapS = doorColor.wrapT = THREE.RepeatWrapping;
   doorNormals.wrapS = doorNormals.wrapT = THREE.RepeatWrapping;
@@ -120,8 +120,8 @@ export function addWarehouse(scene, w) {
 
 
   // BASE — base.jpg + basenormals.jpg
-  const baseColor = textureLoader.load('/assets/textures/base/base.jpg');
-  const baseNormals = textureLoader.load('/assets/textures/base/basenormals.jpg');
+  const baseColor = textureLoader.load('assets/textures/base/base.jpg');
+  const baseNormals = textureLoader.load('assets/textures/base/basenormals.jpg');
 
   baseColor.wrapS = baseColor.wrapT = THREE.RepeatWrapping;
   baseNormals.wrapS = baseNormals.wrapT = THREE.RepeatWrapping;

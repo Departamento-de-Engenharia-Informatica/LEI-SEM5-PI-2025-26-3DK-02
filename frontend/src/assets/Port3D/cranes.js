@@ -9,8 +9,8 @@ export function addCrane(scene, crane) {
   // ============================================================
   // TEXTURAS METÁLICAS (aplicadas na maioria das partes)
   // ============================================================
-  const metalColor = textureLoader.load('/assets/textures/Metal/Metal1.jpg');
-  const metalNormals = textureLoader.load('/assets/textures/Metal/metalnormals.jpg');
+  const metalColor = textureLoader.load('assets/textures/Metal/Metal1.jpg');
+  const metalNormals = textureLoader.load('assets/textures/Metal/metalnormals.jpg');
 
   metalColor.wrapS = metalColor.wrapT = THREE.RepeatWrapping;
   metalNormals.wrapS = metalNormals.wrapT = THREE.RepeatWrapping;
