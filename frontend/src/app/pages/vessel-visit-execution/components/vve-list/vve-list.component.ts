@@ -12,16 +12,25 @@ import { VesselVisitExecutionDto } from '../../models/vve.dto';
 @Component({
   selector: 'app-vve-list',
   standalone: true,
-  imports: [CommonModule, RouterModule, MatTableModule, MatCardModule, MatButtonModule, MatIconModule],
+  imports: [
+    CommonModule,
+    RouterModule,
+    MatTableModule,
+    MatCardModule,
+    MatButtonModule,
+    MatIconModule
+  ],
   templateUrl: './vve-list.component.html',
-  styles: [`.list-card { margin: 2rem; } .spacer { flex: 1 1 auto; } table { width: 100%; mt: 1rem; }`]
+  styles: [
+    `.list-card { margin: 2rem; }
+    .spacer { flex: 1 1 auto; }
+    table { width: 100%; margin-top: 1rem; }`
+  ]
 })
 export class VveListComponent implements OnInit {
   private vveService = inject(VveService);
 
-  export class VveListComponent implements OnInit {
-  private vveService = inject(VveService);
-
+  // Propriedades usadas no template
   vves: VesselVisitExecutionDto[] = [];
 
   displayedColumns: string[] = [
