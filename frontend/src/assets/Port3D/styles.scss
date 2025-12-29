@@ -14,11 +14,12 @@ html, body {
 }
 
 #viewport {
-  min-height: 600px !important;
-  width: 100% !important;
-  background-color: black; /* Se ficar preto, a div existe, mas a cena não renderiza */
+  width: 100vw;
+  height: 100vh; /* Usa viewport height para garantir que ocupa o ecrã todo */
   display: block;
-  position: relative;
+  position: fixed; /* Fixa o porto ao fundo */
+  top: 0;
+  left: 0;
 }
 
 canvas {
