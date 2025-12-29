@@ -49,8 +49,12 @@ export class VveListComponent implements OnInit {
 
   loadVves(): void {
     this.vveService.getAll().subscribe({
-      next: (data) => this.vves = data,
+      next: (data) => {
+        console.log('VVEs recebidos:', data);
+        this.vves = data;
+      },
       error: (err) => console.error('Erro ao carregar VVEs', err)
     });
   }
+
 }
