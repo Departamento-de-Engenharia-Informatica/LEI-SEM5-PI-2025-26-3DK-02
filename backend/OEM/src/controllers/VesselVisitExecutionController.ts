@@ -68,4 +68,31 @@ export default class VesselVisitExecutionController implements IVVEController {
             return next(e);
         }
     }
+
+    public async updateVVE(req: Request, res: Response, next: NextFunction) {
+        try {
+            // O DTO completo vem no corpo do pedido
+            const dto = req.body as IVVEDTO;
+
+            // O operatorId pode vir do header, auth token, ou body
+            const operatorId = req.headers["x-operator-id"] as string;
+            if (!operatorId) {
+                return res.status(400).json({ error: "Operator ID is required" });
+            }
+
+            // Chamar o service
+            const result = await this.vveServiceInstance.updateVVE(dto, operatorId);
+
+            if (result.isFailure) {
+                return res.status(400).json({ error: result.errorValue() });
+            }
+
+            // Retornar o DTO atualizado
+            return res.status(200).json(result.getValue());
+
+        } catch (error) {
+            return next(error);
+        }
+    }
+
 }

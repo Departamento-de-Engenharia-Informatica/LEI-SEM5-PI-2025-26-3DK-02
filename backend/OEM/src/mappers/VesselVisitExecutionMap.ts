@@ -3,6 +3,7 @@ import { VesselVisitExecution } from "../domain/vesselVisitExecution";
 import IVVEDTO from "../dto/IVesselVisitExecutionDTO";
 import { IVVEPersistence } from "../dataschema/IVVEPersistence";
 import { UniqueEntityID } from "../core/domain/UniqueEntityID";
+import { ExecutedOperationMap } from "./ExecutedOperationMap";
 
 export class VesselVisitExecutionMap extends Mapper<VesselVisitExecution> {
 
@@ -14,7 +15,10 @@ export class VesselVisitExecutionMap extends Mapper<VesselVisitExecution> {
             vesselIdentifier: vve.vesselIdentifier,
             actualArrivalTime: vve.actualArrivalTime.toISOString(),
             creatorUserId: vve.creatorUserId,
-            status: vve.status
+            status: vve.status,
+            executedOperations: vve.executedOperations.map(op =>
+                ExecutedOperationMap.toDTO(op)
+            )
         };
     }
 
@@ -24,8 +28,23 @@ export class VesselVisitExecutionMap extends Mapper<VesselVisitExecution> {
             {
                 vvnId: raw.vvnId,
                 vesselIdentifier: raw.vesselIdentifier,
-                actualArrivalTime: raw.actualArrivalTime.toISOString(), 
-                creatorUserId: raw.creatorUserId
+                actualArrivalTime: raw.actualArrivalTime.toISOString(),
+                creatorUserId: raw.creatorUserId,
+                status: raw.status,
+                executedOperations: raw.executedOperations?.map(opRaw => ({
+                    domainId: opRaw.domainId,
+                    plannedOperationId: opRaw.plannedOperationId,
+                    dock: opRaw.dock,
+                    vesselName: opRaw.vesselName,
+                    plannedStartTime: opRaw.plannedStartTime,
+                    plannedEndTime: opRaw.plannedEndTime,
+                    actualStartTime: opRaw.actualStartTime,
+                    actualEndTime: opRaw.actualEndTime,
+                    cranesUsed: opRaw.cranesUsed,
+                    status: opRaw.status,
+                    executedBy: opRaw.executedBy,
+                    timestamp: opRaw.timestamp.toISOString()
+                })) || []
             },
             new UniqueEntityID(raw.domainId)
         );
@@ -43,7 +62,10 @@ export class VesselVisitExecutionMap extends Mapper<VesselVisitExecution> {
             vesselIdentifier: vve.vesselIdentifier,
             actualArrivalTime: vve.actualArrivalTime,
             creatorUserId: vve.creatorUserId,
-            status: vve.status
+            status: vve.status,
+            executedOperations: vve.executedOperations.map(op =>
+                ExecutedOperationMap.toPersistence(op)
+            )
         };
     }
 }

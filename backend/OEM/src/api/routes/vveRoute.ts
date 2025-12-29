@@ -117,4 +117,39 @@ export default (app: Router) => {
      *         description: Erro ao processar o pedido.
      */
     route.get('', (req, res, next) => ctrl.getAllVVEs(req, res, next));
+
+
+    /**
+     * @openapi
+     * /api/vve:
+     *   put:
+     *     tags:
+     *       - VesselVisitExecution
+     *     summary: Atualizar operações executadas de um VVE em progresso
+     *     description: Permite que o operador logístico atualize start/end times e recursos utilizados das operações.
+     *     parameters:
+     *       - in: header
+     *         name: x-operator-id
+     *         required: true
+     *         schema:
+     *           type: string
+     *         description: ID do operador que está executando a atualização.
+     *     requestBody:
+     *       required: true
+     *       content:
+     *         application/json:
+     *           schema:
+     *             $ref: '#/components/schemas/IVVEDTO'
+     *     responses:
+     *       200:
+     *         description: VVE atualizada com sucesso.
+     *         content:
+     *           application/json:
+     *             schema:
+     *               $ref: '#/components/schemas/IVVEDTO'
+     *       400:
+     *         description: Falha de validação ou VVE não encontrada.
+     */
+    route.put('', (req, res, next) => ctrl.updateVVE(req, res, next));
+
 };

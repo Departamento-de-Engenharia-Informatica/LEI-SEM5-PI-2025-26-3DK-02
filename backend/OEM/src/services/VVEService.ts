@@ -60,4 +60,73 @@ export default class VesselVisitExecutionService implements IVVEService {
         return Result.ok<IVVEDTO[]>(vveDTOs);
     }
 
+    public async updateVVE(
+        vveDTO: IVVEDTO,
+        operatorId: string
+    ): Promise<Result<IVVEDTO>> {
+
+        try {
+           
+            if (!vveDTO.domainId) {
+                return Result.fail<IVVEDTO>("VVE domainId is required");
+            }
+
+        
+            const vve = await this.vveRepo.findByDomainId(vveDTO.domainId);
+
+            if (!vve) {
+                return Result.fail<IVVEDTO>("Vessel Visit Execution not found");
+            }
+
+           
+            if (vve.status !== "In Progress") {
+                return Result.fail<IVVEDTO>(
+                    "Only an in-progress VVE can be updated"
+                );
+            }
+
+           
+            if (vveDTO.executedOperations) {
+                for (const opDTO of vveDTO.executedOperations) {
+
+                    if (!opDTO.domainId) {
+                        return Result.fail<IVVEDTO>(
+                            "ExecutedOperation domainId is required"
+                        );
+                    }
+
+                    const updateResult = vve.updateExecutedOperation(
+                        opDTO.domainId,
+                        {
+                            actualStartTime: opDTO.actualStartTime,
+                            actualEndTime: opDTO.actualEndTime,
+                            cranesUsed: opDTO.cranesUsed
+                        },
+                        operatorId
+                    );
+
+                    if (updateResult.isFailure) {
+                        return Result.fail<IVVEDTO>(
+                            updateResult.errorValue()
+                        );
+                    }
+                }
+            }
+
+            
+            await this.vveRepo.save(vve);
+
+           
+            return Result.ok<IVVEDTO>(
+                VesselVisitExecutionMap.toDTO(vve)
+            );
+
+        } catch (error) {
+            return Result.fail<IVVEDTO>(
+                `Failed to update VVE: ${error.message}`
+            );
+        }
+    }
+
+
 }
