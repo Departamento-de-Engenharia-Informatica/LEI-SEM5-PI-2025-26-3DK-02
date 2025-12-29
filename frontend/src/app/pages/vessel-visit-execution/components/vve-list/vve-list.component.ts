@@ -40,7 +40,7 @@ export class VveListComponent implements OnInit {
     'actualArrivalTime',
     'creatorUserId',
     'status',
-    'operations'
+    'executedOperations'
   ];
 
   ngOnInit(): void {
