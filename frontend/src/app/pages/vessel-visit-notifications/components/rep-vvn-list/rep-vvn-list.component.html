@@ -137,7 +137,8 @@
 
     <!-- TABLE RENDER -->
     <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-    <tr mat-row *matRowDef="columns: displayedColumns"></tr>
+    <!-- Use valid micro-syntax: provide a let binding before columns. Use _row to make clear it's intentionally unused. -->
+    <tr mat-row *matRowDef="let _row; columns: displayedColumns"></tr>
 
   </table>
 
