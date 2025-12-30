@@ -152,4 +152,62 @@ export default (app: Router) => {
      */
     route.put('', (req, res, next) => ctrl.updateVVE(req, res, next));
 
+        /**
+     * @openapi
+     * /api/vve/{vveId}/berth:
+     *   patch:
+     *     tags:
+     *       - VesselVisitExecution
+     *     summary: Atualizar hora real de atracação e cais utilizado
+     *     description: |
+     *       Permite ao operador logístico atualizar a hora real de atracação
+     *       e o cais efetivamente utilizado por um navio.
+     *       Caso o cais real difira do planeado, é registado automaticamente
+     *       um aviso para efeitos de auditoria.
+     *     parameters:
+     *       - in: path
+     *         name: vveId
+     *         required: true
+     *         schema:
+     *           type: string
+     *         description: ID da execução da visita do navio (VVE).
+     *       - in: header
+     *         name: x-operator-id
+     *         required: true
+     *         schema:
+     *           type: string
+     *         description: ID do operador que está a executar a atualização.
+     *     requestBody:
+     *       required: true
+     *       content:
+     *         application/json:
+     *           schema:
+     *             type: object
+     *             required:
+     *               - actualBerthTime
+     *               - actualDockId
+     *             properties:
+     *               actualBerthTime:
+     *                 type: string
+     *                 format: date-time
+     *                 example: "2025-01-15T09:40:00Z"
+     *               actualDockId:
+     *                 type: string
+     *                 example: "DOCK-7"
+     *     responses:
+     *       200:
+     *         description: Berth time e cais atualizados com sucesso.
+     *         content:
+     *           application/json:
+     *             schema:
+     *               $ref: '#/components/schemas/IVVEDTO'
+     *       400:
+     *         description: Falha de validação ou VVE não encontrada.
+     */
+    route.patch(
+        '/:vveId/berth',
+        (req, res, next) => ctrl.updateBerthAndDock(req, res, next)
+    );
+
+
 };

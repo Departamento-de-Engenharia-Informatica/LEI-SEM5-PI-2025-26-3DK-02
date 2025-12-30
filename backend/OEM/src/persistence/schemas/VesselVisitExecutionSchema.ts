@@ -51,6 +51,22 @@ const VesselVisitExecutionSchema = new mongoose.Schema(
             required: true
         },
 
+        // 🔹 ADDED (4.1.8)
+        plannedDockId: {
+            type: String,
+            required: true
+        },
+
+        actualBerthTime: {
+            type: Date,
+            required: false
+        },
+
+        actualDockId: {
+            type: String,
+            required: false
+        },
+
         creatorUserId: {
             type: String,
             required: true
@@ -64,6 +80,27 @@ const VesselVisitExecutionSchema = new mongoose.Schema(
 
         executedOperations: {
             type: [ExecutedOperationSchema],
+            required: false,
+            default: []
+        },
+
+        // 🔹 ADDED (4.1.8)
+        auditLogs: {
+            type: [
+                {
+                    timestamp: { type: Number, required: true },
+                    updatedBy: { type: String, required: true },
+                    field: { type: String, required: true },
+                    oldValue: { type: mongoose.Schema.Types.Mixed },
+                    newValue: { type: mongoose.Schema.Types.Mixed }
+                }
+            ],
+            required: false,
+            default: []
+        },
+
+        notes: {
+            type: [String],
             required: false,
             default: []
         }

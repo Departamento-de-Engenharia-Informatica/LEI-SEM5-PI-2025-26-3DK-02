@@ -7,9 +7,15 @@ export default interface IVVEService {
     getVVEByVvnId(vvnId: string): Promise<Result<IVVEDTO[]>>;
     getAllVves(): Promise<Result<IVVEDTO[]>>;
 
-  
     updateVVE(
         vveDTO: IVVEDTO,
+        operatorId: string
+    ): Promise<Result<IVVEDTO>>;
+
+    updateBerthAndDock(
+        vveId: string,
+        actualBerthTime: string,
+        actualDockId: string,
         operatorId: string
     ): Promise<Result<IVVEDTO>>;
 }
