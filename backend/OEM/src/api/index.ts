@@ -5,7 +5,6 @@ import operationPlanRoutes from './routes/operationPlanRoutes';
 import vveRoutes from './routes/vveRoute';
 import resourceSummaryRoutes from './routes/resource-summary';
 import '../controllers/operationPlanController';
-import incidentRoutes from './routes/incidentRoute';
 
 
 export default () => {
@@ -16,7 +15,7 @@ export default () => {
   operationPlanRoutes(app); // attaches /operationPlan
   vveRoutes(app); // attaches /vve
   resourceSummaryRoutes(app); // attaches /resource-summary
-    incidentRoutes(app); // attaches /incidents
+    
 
   return app;
 };

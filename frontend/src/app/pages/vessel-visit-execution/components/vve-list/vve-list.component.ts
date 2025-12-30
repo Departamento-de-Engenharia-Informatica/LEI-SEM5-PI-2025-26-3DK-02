@@ -1,7 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { MatTableModule, MatTableDataSource } from '@angular/material/table';
+import { MatTableModule } from '@angular/material/table';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -20,23 +20,27 @@ import { VesselVisitExecutionDto } from '../../models/vve.dto';
     MatButtonModule,
     MatIconModule
   ],
-  templateUrl: 'vve-list.component.html',
-  styleUrls: ['vve-list.component.scss']
+  templateUrl: './vve-list.component.html',
+  styles: [
+    `.list-card { margin: 2rem; }
+    .spacer { flex: 1 1 auto; }
+    table { width: 100%; margin-top: 1rem; }`
+  ]
 })
 export class VveListComponent implements OnInit {
-
   private vveService = inject(VveService);
 
-  /** DataSource correto do Angular Material */
-  dataSource = new MatTableDataSource<VesselVisitExecutionDto>();
+  // Propriedades usadas no template
+  vves: VesselVisitExecutionDto[] = [];
 
   displayedColumns: string[] = [
+    'domainId',
     'vvnId',
     'vesselIdentifier',
     'actualArrivalTime',
     'creatorUserId',
-    'domainId',
-    'status'
+    'status',
+    'executedOperations'
   ];
 
   ngOnInit(): void {
@@ -46,10 +50,11 @@ export class VveListComponent implements OnInit {
   loadVves(): void {
     this.vveService.getAll().subscribe({
       next: (data) => {
-        this.dataSource.data = data;
-        console.log('Dados carregados:', data);
+        console.log('VVEs recebidos:', data);
+        this.vves = data;
       },
       error: (err) => console.error('Erro ao carregar VVEs', err)
     });
   }
+
 }

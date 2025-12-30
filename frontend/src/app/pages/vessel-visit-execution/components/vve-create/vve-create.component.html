@@ -1,44 +1,41 @@
 <mat-card class="vve-card">
   <mat-card-header>
-    <mat-card-title>Registar Chegada de Navio</mat-card-title>
+    <mat-card-title>Registar Chegada de Navio (VVE)</mat-card-title>
   </mat-card-header>
 
   <mat-card-content>
-    <div class="error-msg" *ngIf="error">
-      <mat-icon>error</mat-icon>
-      <span>{{ error }}</span>
-    </div>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="form-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>ID da Nomeação (vvnId)</mat-label>
+          <input matInput formControlName="vvnId" placeholder="Ex: VVN-2025-001">
+          <mat-error *ngIf="form.get('vvnId')?.invalid">O ID da Nomeação é obrigatório</mat-error>
+        </mat-form-field>
 
-    <form [formGroup]="form" (ngSubmit)="submit()" class="form-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Identificador do Navio</mat-label>
+          <input matInput formControlName="vesselIdentifier" placeholder="Ex: IMO 1234567">
+          <mat-error *ngIf="form.get('vesselIdentifier')?.invalid">O identificador é obrigatório</mat-error>
+        </mat-form-field>
 
-      <mat-form-field appearance="outline">
-        <mat-label>Nomeação (VVN) Existente</mat-label>
-        <mat-select formControlName="vvnId" placeholder="Seleccione o ID da VVN">
-          <mat-option *ngIf="loadingVvns" disabled>A carregar lista...</mat-option>
-          <mat-option *ngFor="let vvn of vvns" [value]="vvn.id">
-            {{ vvn.id }}
-          </mat-option>
-        </mat-select>
-        <mat-error *ngIf="form.get('vvnId')?.hasError('required')">O ID é obrigatório</mat-error>
-      </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Data de Chegada Real</mat-label>
+          <input matInput type="datetime-local" formControlName="actualArrivalTime">
+          <mat-error *ngIf="form.get('actualArrivalTime')?.invalid">A data de chegada é obrigatória</mat-error>
+        </mat-form-field>
+      </div>
 
-      <mat-form-field appearance="outline">
-        <mat-label>Identificador do Navio</mat-label>
-        <input matInput formControlName="vesselIdentifier" readonly placeholder="Escolha a VVN primeiro">
-        <mat-icon matSuffix>directions_boat</mat-icon>
-      </mat-form-field>
-
-      <mat-form-field appearance="outline">
-        <mat-label>Data e Hora de Chegada Real</mat-label>
-        <input matInput type="datetime-local" formControlName="actualArrivalTime">
-      </mat-form-field>
+      <div class="error-msg" *ngIf="error">
+        <mat-icon inline>error</mat-icon> {{ error }}
+      </div>
 
       <div class="actions">
-        <button mat-button type="button" (click)="goBack()" [disabled]="loading">Cancelar</button>
+        <button mat-stroked-button type="button" (click)="goBack()">
+          Cancelar
+        </button>
         <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || loading">
-          <mat-spinner diameter="20" *ngIf="loading" style="margin-right: 8px;"></mat-spinner>
-          <mat-icon *ngIf="!loading">save</mat-icon>
-          {{ loading ? 'A guardar...' : 'Guardar Registo' }}
+          <mat-spinner diameter="20" *ngIf="loading"></mat-spinner>
+          <span *ngIf="!loading">Registar Chegada</span>
         </button>
       </div>
     </form>

@@ -13,7 +13,7 @@ import {environment} from '../../../../environments/environment';
 export class VvnService {
 
   // No environment.ts needed
-  private base= environment.apiUrl + 'VesselVisitNotifications';
+  private base= environment.apiUrl + 'api/VesselVisitNotifications';
 
   constructor(private http: HttpClient) {}
 
