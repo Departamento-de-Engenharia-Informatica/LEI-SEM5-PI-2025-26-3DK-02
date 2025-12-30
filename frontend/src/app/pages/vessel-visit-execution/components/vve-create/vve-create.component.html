@@ -16,7 +16,7 @@
         <mat-select formControlName="vvnId" placeholder="Seleccione uma VVN">
           <mat-option *ngIf="loadingVvns" disabled>A carregar lista...</mat-option>
           <mat-option *ngFor="let vvn of vvns" [value]="vvn.id">
-            ID: {{ vvn.id }} - Navio: {{ vvn.vesselsDto?.[0]?.name || 'N/D' }}
+            ID: {{ vvn.id }} - {{ vvn.vesselsDto?.[0]?.name || 'Navio n/d' }}
           </mat-option>
         </mat-select>
         <mat-error *ngIf="form.get('vvnId')?.hasError('required')">Deve selecionar uma VVN existente</mat-error>
@@ -25,7 +25,6 @@
       <mat-form-field appearance="outline">
         <mat-label>Identificador do Navio</mat-label>
         <input matInput formControlName="vesselIdentifier" readonly placeholder="Escolha a VVN primeiro">
-        <mat-icon matSuffix>directions_boat</mat-icon>
       </mat-form-field>
 
       <mat-form-field appearance="outline">

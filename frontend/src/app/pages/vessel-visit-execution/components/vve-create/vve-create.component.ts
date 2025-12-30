@@ -56,7 +56,6 @@ export class VveCreateComponent implements OnInit {
     this.setupAutoFill();
   }
 
-  // Carrega as VVNs existentes do servidor
   loadVVNs(): void {
     this.loadingVvns = true;
     this.vvnService.getAll().subscribe({
@@ -71,12 +70,10 @@ export class VveCreateComponent implements OnInit {
     });
   }
 
-  // Lógica para preencher o Navio automaticamente ao escolher a VVN
   setupAutoFill(): void {
     this.form.get('vvnId')?.valueChanges.subscribe(selectedId => {
       const vvn = this.vvns.find(v => v.id === selectedId);
       if (vvn && vvn.vesselsDto && vvn.vesselsDto.length > 0) {
-        // Assume o primeiro navio da lista da VVN
         this.form.patchValue({ vesselIdentifier: vvn.vesselsDto[0].name });
       } else {
         this.form.patchValue({ vesselIdentifier: '' });
