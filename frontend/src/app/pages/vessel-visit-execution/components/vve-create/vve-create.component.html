@@ -12,15 +12,20 @@
     <form [formGroup]="form" (ngSubmit)="submit()" class="form-grid">
 
       <mat-form-field appearance="outline">
-        <mat-label>ID Nomeação</mat-label>
-        <input matInput formControlName="vvnId" placeholder="Ex: 12345">
-        <mat-error *ngIf="form.get('vvnId')?.hasError('required')">O ID é obrigatório</mat-error>
+        <mat-label>Nomeação (VVN) Existente</mat-label>
+        <mat-select formControlName="vvnId" placeholder="Seleccione uma VVN">
+          <mat-option *ngIf="loadingVvns" disabled>A carregar lista...</mat-option>
+          <mat-option *ngFor="let vvn of vvns" [value]="vvn.id">
+            ID: {{ vvn.id }} - Navio: {{ vvn.vesselsDto?.[0]?.name || 'N/D' }}
+          </mat-option>
+        </mat-select>
+        <mat-error *ngIf="form.get('vvnId')?.hasError('required')">Deve selecionar uma VVN existente</mat-error>
       </mat-form-field>
 
       <mat-form-field appearance="outline">
         <mat-label>Identificador do Navio</mat-label>
-        <input matInput formControlName="vesselIdentifier" placeholder="Ex: Navio XPTO">
-        <mat-error *ngIf="form.get('vesselIdentifier')?.hasError('required')">O Navio é obrigatório</mat-error>
+        <input matInput formControlName="vesselIdentifier" readonly placeholder="Escolha a VVN primeiro">
+        <mat-icon matSuffix>directions_boat</mat-icon>
       </mat-form-field>
 
       <mat-form-field appearance="outline">
