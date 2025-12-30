@@ -1,9 +1,5 @@
 <div class="control-panel-container">
   <h1>{{ 'CONTROL.TITLE' | translate }}</h1>
-  <!-- Quick always-available link to open Port3D assets directly (useful for testing, bypasses auth/guards) -->
-  <div class="quick-port3d-link" style="margin-bottom:10px;">
-    <a [routerLink]="['/port3d']">Abrir Port3D (versão integrada)</a>
-  </div>
 
   <!-- Loading State com opção de recarregar -->
   <div *ngIf="!isUserDataLoaded && isLoadingUserInfo" class="loading-container">
@@ -142,11 +138,11 @@
   <div class="panel-section port-3d-section" *ngIf="isUserDataLoaded">
     <h2><i class="fas fa-cube"></i> {{ 'CONTROL.PORT3D.TITLE' | translate }}</h2>
     <div class="port-3d-container">
-      <!-- Changed: navigate to dedicated /port3d page instead of embedding via iframe/component -->
       <p class="port3d-intro">{{ 'CONTROL.PORT3D.DESCRIPTION' | translate }}</p>
-      <!-- Quick working link: open the static assets page directly in a new tab (bypasses Angular guards) -->
-      <a class="btn-open-port3d" href="/assets/Port3D/index.html" target="_blank" rel="noopener noreferrer">
-        <i class="fas fa-external-link-alt"></i>
+
+      <!-- SPA Navigation: usa Angular Router -->
+      <a class="btn-open-port3d" [routerLink]="['/port3d']">
+        <i class="fas fa-cube"></i>
         {{ 'CONTROL.PORT3D.OPEN_PAGE' | translate }}
       </a>
     </div>
