@@ -13,5 +13,12 @@ export const VVE_ROUTES: Routes = [
     loadComponent: () =>
       import('./components/vve-create/vve-create.component')
         .then(m => m.VveCreateComponent)
+  },
+
+  {
+    path: 'update-berth',
+    loadComponent: () =>
+      import('./components/vve-update-berth/vve-berth-update.component')
+        .then(m => m.VveBerthUpdateComponent)
   }
 ];
