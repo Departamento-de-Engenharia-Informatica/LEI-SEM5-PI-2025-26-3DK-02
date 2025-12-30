@@ -31,9 +31,11 @@ export default class OperationPlanController
           createdBy
         );
 
-      if (planOrError.isFailure) {
-        return res.status(400).send();
-      }
+        if (planOrError.isFailure) {
+            return res.status(400).json({
+                error: planOrError.errorValue()
+            });
+        }
 
       return res.status(201).json(planOrError.getValue());
 
