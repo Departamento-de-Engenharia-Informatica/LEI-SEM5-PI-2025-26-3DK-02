@@ -109,7 +109,7 @@ export class ControlPanelComponent implements OnInit {
     private fb: FormBuilder,
     private adminService: AdminService,
     private cdr: ChangeDetectorRef
-  ) {
+   ) {
     this.translate.addLangs(['pt', 'en']);
 
     this.createUserForm = this.fb.group({
