@@ -1,19 +1,35 @@
-// src/domain/vesselVisitExecution.ts
 import { Entity } from "../core/domain/Entity";
 import { UniqueEntityID } from "../core/domain/UniqueEntityID";
 import { Result } from "../core/logic/Result";
 
 import { VesselVisitExecutionId } from "./vesselVisitExecutionID";
-import { ExecutedOperation, OperationStatus } from "./ExecutedOperation";
+import { ExecutedOperation } from "./ExecutedOperation";
 import IVVEDTO from "../dto/IVesselVisitExecutionDTO";
+
+interface AuditLog {
+    timestamp: number;
+    updatedBy: string;
+    field: string;
+    oldValue: any;
+    newValue: any;
+}
 
 interface VVEProps {
     vvnId: string;
     vesselIdentifier: string;
     actualArrivalTime: Date;
+
+    actualBerthTime?: Date;
+    actualDockId?: string;
+
+    plannedDockId: string;
+
     creatorUserId: string;
     status: string;
     executedOperations: ExecutedOperation[];
+
+    auditLogs: AuditLog[];
+    notes: string[];
 }
 
 export class VesselVisitExecution extends Entity<VVEProps> {
@@ -50,11 +66,18 @@ export class VesselVisitExecution extends Entity<VVEProps> {
         return this.props.executedOperations;
     }
 
+    get auditLogs(): AuditLog[] {
+        return this.props.auditLogs;
+    }
+
+    get notes(): string[] {
+        return this.props.notes;
+    }
+
     private constructor(props: VVEProps, id?: UniqueEntityID) {
         super(props, id);
     }
 
-    // Atualizar uma operação específica
     public updateExecutedOperation(
         operationId: string,
         updates: {
@@ -64,6 +87,7 @@ export class VesselVisitExecution extends Entity<VVEProps> {
         },
         operatorId: string
     ): Result<void> {
+
         const operation = this.props.executedOperations.find(
             op => op.id.toString() === operationId
         );
@@ -78,19 +102,17 @@ export class VesselVisitExecution extends Entity<VVEProps> {
             return Result.fail(updateResult.errorValue());
         }
 
-        // Atualizar status do VVE se todas operações estiverem completas
         this.updateVVEStatus();
-
         return Result.ok();
     }
 
-    // Marcar operação como iniciada
     public startOperation(
         operationId: string,
         actualStartTime: number,
         operatorId: string,
         cranesUsed?: number
     ): Result<void> {
+
         const operation = this.props.executedOperations.find(
             op => op.id.toString() === operationId
         );
@@ -108,13 +130,13 @@ export class VesselVisitExecution extends Entity<VVEProps> {
         return Result.ok();
     }
 
-    // Marcar operação como completada
     public completeOperation(
         operationId: string,
         actualEndTime: number,
         operatorId: string,
         cranesUsed?: number
     ): Result<void> {
+
         const operation = this.props.executedOperations.find(
             op => op.id.toString() === operationId
         );
@@ -129,13 +151,10 @@ export class VesselVisitExecution extends Entity<VVEProps> {
             return Result.fail(completeResult.errorValue());
         }
 
-        // Atualizar status do VVE se todas operações estiverem completas
         this.updateVVEStatus();
-
         return Result.ok();
     }
 
-    // Atualizar status do VVE baseado nas operações
     private updateVVEStatus(): void {
         const allCompleted = this.props.executedOperations.every(
             op => op.status === "completed"
@@ -143,17 +162,19 @@ export class VesselVisitExecution extends Entity<VVEProps> {
 
         if (allCompleted && this.props.executedOperations.length > 0) {
             this.props.status = "Completed";
-        } else if (this.props.executedOperations.some(op => op.status === "started" || op.status === "delayed")) {
+        } else if (
+            this.props.executedOperations.some(
+                op => op.status === "started" || op.status === "delayed"
+            )
+        ) {
             this.props.status = "In Progress";
         }
     }
 
-    // Verificar se há operações atrasadas
     public hasDelayedOperations(): boolean {
         return this.props.executedOperations.some(op => op.status === "delayed");
     }
 
-    // Calcular delay total
     public getTotalDelay(): number {
         return this.props.executedOperations.reduce(
             (total, op) => total + op.delayHours,
@@ -161,26 +182,74 @@ export class VesselVisitExecution extends Entity<VVEProps> {
         );
     }
 
+    /* 4.1.8 – UPDATE BERTH TIME & DOCK USED */
+
+    public updateBerthAndDock(
+        actualBerthTime: Date,
+        actualDockId: string,
+        operatorId: string
+    ): Result<void> {
+
+        this.props.auditLogs.push({
+            timestamp: Date.now(),
+            updatedBy: operatorId,
+            field: "actualBerthTime",
+            oldValue: this.props.actualBerthTime,
+            newValue: actualBerthTime
+        });
+
+        this.props.actualBerthTime = actualBerthTime;
+
+        this.props.auditLogs.push({
+            timestamp: Date.now(),
+            updatedBy: operatorId,
+            field: "actualDockId",
+            oldValue: this.props.actualDockId,
+            newValue: actualDockId
+        });
+
+        this.props.actualDockId = actualDockId;
+
+        // Automatic discrepancy detection
+        if (this.props.plannedDockId !== actualDockId) {
+            this.props.notes.push(
+                `Dock mismatch: planned=${this.props.plannedDockId}, actual=${actualDockId}`
+            );
+        }
+
+        return Result.ok();
+    }
+
     public static create(
-        dto: IVVEDTO,
+        dto: IVVEDTO & { plannedDockId: string },
         id?: UniqueEntityID
     ): Result<VesselVisitExecution> {
 
-        const { vvnId, vesselIdentifier, actualArrivalTime, creatorUserId, executedOperations } = dto;
+        const {
+            vvnId,
+            vesselIdentifier,
+            actualArrivalTime,
+            creatorUserId,
+            executedOperations,
+            plannedDockId
+        } = dto;
 
         if (!vvnId) {
-            return Result.fail<VesselVisitExecution>("VVE must reference an existing VVN");
+            return Result.fail("VVE must reference an existing VVN");
+        }
+
+        if (!plannedDockId) {
+            return Result.fail("Planned dock must be provided");
         }
 
         if (!vesselIdentifier || vesselIdentifier.length === 0) {
-            return Result.fail<VesselVisitExecution>("Vessel identifier is required");
+            return Result.fail("Vessel identifier is required");
         }
 
         if (!creatorUserId) {
-            return Result.fail<VesselVisitExecution>("Creator User ID must be provided");
+            return Result.fail("Creator User ID must be provided");
         }
 
-        // Converter DTOs para entidades ExecutedOperation
         let operations: ExecutedOperation[] = [];
 
         if (executedOperations && executedOperations.length > 0) {
@@ -190,7 +259,7 @@ export class VesselVisitExecution extends Entity<VVEProps> {
 
             const hasError = operationsOrError.find(o => o.isFailure);
             if (hasError) {
-                return Result.fail<VesselVisitExecution>("Invalid executed operation in VVE");
+                return Result.fail("Invalid executed operation in VVE");
             }
 
             operations = operationsOrError.map(o => o.getValue());
@@ -201,13 +270,18 @@ export class VesselVisitExecution extends Entity<VVEProps> {
                 vvnId,
                 vesselIdentifier,
                 actualArrivalTime: new Date(actualArrivalTime),
+                actualBerthTime: undefined,
+                actualDockId: undefined,
+                plannedDockId,
                 creatorUserId,
                 status: dto.status || "In Progress",
-                executedOperations: operations
+                executedOperations: operations,
+                auditLogs: [],
+                notes: []
             },
             id
         );
 
-        return Result.ok<VesselVisitExecution>(vve);
+        return Result.ok(vve);
     }
 }
