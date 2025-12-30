@@ -27,7 +27,17 @@ export default (app: Router) => {
      *         application/json:
      *           schema:
      *             type: object
+     *             required:
+     *               - vvnId
+     *               - date
+     *               - algorithm
+     *               - totalDelay
+     *               - operations
      *             properties:
+     *               vvnId:
+     *                 type: string
+     *                 description: Vessel Visit Number ID
+     *                 example: 123e4567-e89b-12d3-a456-426614174000
      *               date:
      *                 type: string
      *                 example: 2026-11-05
@@ -64,6 +74,7 @@ export default (app: Router) => {
         "/",
         celebrate({
             body: Joi.object({
+                vvnId: Joi.string().uuid().required(), 
                 date: Joi.string().required(),
                 algorithm: Joi.string().required(),
                 totalDelay: Joi.number().required(),
