@@ -35,7 +35,8 @@ export class VveListComponent implements OnInit {
     'vesselIdentifier',
     'actualArrivalTime',
     'creatorUserId',
-    'domainId'
+    'domainId',
+    'status'
   ];
 
   ngOnInit(): void {
