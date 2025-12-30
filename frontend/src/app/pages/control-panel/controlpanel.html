@@ -2,7 +2,7 @@
   <h1>{{ 'CONTROL.TITLE' | translate }}</h1>
   <!-- Quick always-available link to open Port3D assets directly (useful for testing, bypasses auth/guards) -->
   <div class="quick-port3d-link" style="margin-bottom:10px;">
-    <a href="/assets/Port3D/index.html" target="_blank" rel="noopener noreferrer">Abrir Port3D (versão de teste)</a>
+    <a [routerLink]="['/port3d']">Abrir Port3D (versão integrada)</a>
   </div>
 
   <!-- Loading State com opção de recarregar -->
