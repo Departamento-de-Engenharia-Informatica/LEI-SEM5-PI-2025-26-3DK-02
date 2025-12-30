@@ -6,79 +6,60 @@ using DDDSample1.Domain.Docks;
 using DDDSample1.Domain.VesselTypes;
 using DDDSample1.Domain.VesselVisitNotifications;
 using DDDSample1.Domain.Vessels;
+using DDDSample1.Domain.OperatingStaff;
+using DDDSample1.Domain.PhysicalResources;
+using DDDSample1.Domain.ShippingAgents;
+using DDDSample1.Domain.ShippingAgentRepresentative;
+using DDDSample1.Domain.Authentication;
+using DDDSample1.Domain.OperationPlans; // Certifica-te que este namespace existe
 using DDDSample1.Infrastructure.Categories;
 using DDDSample1.Infrastructure.Products;
 using DDDSample1.Infrastructure.Families;
 using DDDSample1.Infrastructure.VesselTypes;
 using DDDSample1.Infrastructure.Vessel;
 using DDDSample1.Infrastructure.Docks;
-using DDDSample1.Domain.VesselTypes;
 using DDDSample1.Infrastructure.Qualifications;
 using DDDSample1.Infrastructure.VesselVisitNotifications;
 using DDDSample1.Infrastructure.StorageAreas;
-using DDDSample1.Domain.OperatingStaff;
 using DDDSample1.Infrastructure.OperatingStaff;
 using DDDSample1.Infrastructure.ShippingAgentRepresentativeConfiguration;
-using DDDSample1.Domain.PhysicalResources;
 using DDDSample1.Infrastructure.PhysicalResources;
-using DDDSample1.Domain.ShippingAgents;
 using DDDSample1.Infrastructure.ShippingAgents;
-using DDDSample1.Domain.ShippingAgentRepresentative;
-using DDDSample1.Domain.Authentication;
-
+using DDDSample1.Infrastructure.Authentication;
 using System.Collections.Generic;
 using System.Linq;
 using System;
-using DDDSample1.Infrastructure.Authentication;
 
 namespace DDDSample1.Infrastructure
 {
     public class DDDSample1DbContext : DbContext
     {
         public DbSet<Category> Categories { get; set; }
-
         public DbSet<Product> Products { get; set; }
-
         public DbSet<Family> Families { get; set; }
         public DbSet<VesselType> VesselTypes { get; set; }
-
         public DbSet<Dock> Docks { get; set; }
-
         public DbSet<DockHistory> DockHistory { get; set; }
-
         public DbSet<DDDSample1.Domain.StorageArea.StorageArea> StorageArea { get; set; }
-
         public DbSet<DDDSample1.Domain.Vessels.Vessel> Vessels { get; set; }
         public DbSet<VesselVisitNotification> VesselVisitNotifications { get; set; }
-        public DbSet<DDDSample1.Domain.OperationPlans.OperationPlan> OperationPlans { get; set; }
-
+        public DbSet<OperationPlan> OperationPlans { get; set; }
         public DbSet<DDDSample1.Domain.Qualifications.Qualification> Qualifications { get; set; }
         public DbSet<CargoManifest> CargoManifests { get; set; }
         public DbSet<Container> Containers { get; set; }
         public DbSet<PersonInfo> PersonInfos { get; set; }
-
         public DbSet<DDDSample1.Domain.OperatingStaff.OperatingStaff> OperatingStaff { get; set; }
-
-        public DbSet<DDDSample1.Domain.PhysicalResources.PhysicalResource> PhysicalResources { get; set; }
-        public DbSet<DDDSample1.Domain.ShippingAgentRepresentative.ShippingAgentRepresentative> ShippingAgentRepresentatives { get; set; }
-        public DbSet<DDDSample1.Domain.PhysicalResources.PhysicalResource> PhysicalResource { get; set; }
-
+        public DbSet<PhysicalResource> PhysicalResources { get; set; }
+        public DbSet<ShippingAgentRepresentative> ShippingAgentRepresentatives { get; set; }
         public DbSet<VesselVisitDecisionLog> VesselVisitDecisionLogs { get; set; }
-
-        public DbSet<DDDSample1.Domain.ShippingAgents.ShippingAgent> ShippingAgents { get; set; }
-        
+        public DbSet<ShippingAgent> ShippingAgents { get; set; }
         public DbSet<AppUser> Users { get; set; }
 
-        public DDDSample1DbContext(DbContextOptions options) : base(options)
-        {
-
-        }
-
-
+        public DDDSample1DbContext(DbContextOptions options) : base(options) { }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            // Ignorar os tipos de ID (são value objects, não entidades)
+            // 1. Ignorar Value Objects de ID para que o EF não tente criar tabelas para eles
             modelBuilder.Ignore<CategoryId>();
             modelBuilder.Ignore<FamilyId>();
             modelBuilder.Ignore<ProductId>();
@@ -88,19 +69,19 @@ namespace DDDSample1.Infrastructure
             modelBuilder.Ignore<DockHistoryId>();
             modelBuilder.Ignore<Domain.StorageArea.StorageAreaId>();
             modelBuilder.Ignore<DDDSample1.Domain.Qualifications.QualificationCode>();
-            modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.VesselVisitNotificationID>();
-            modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.CargoManifestId>();
-            modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.ContainerId>();
-            modelBuilder.Ignore<DDDSample1.Domain.VesselVisitNotifications.PersonInfoId>();
-            modelBuilder.Ignore<DDDSample1.Domain.OperatingStaff.OperatingStaffId>();
-            modelBuilder.Ignore<DDDSample1.Domain.ShippingAgentRepresentative.ShippingAgentRepresentativeId>();
-            modelBuilder.Ignore<DDDSample1.Domain.PhysicalResources.PhysicalResourceId>();
+            modelBuilder.Ignore<VesselVisitNotificationID>();
+            modelBuilder.Ignore<CargoManifestId>();
+            modelBuilder.Ignore<ContainerId>();
+            modelBuilder.Ignore<PersonInfoId>();
+            modelBuilder.Ignore<OperatingStaffId>();
+            modelBuilder.Ignore<ShippingAgentRepresentativeId>();
+            modelBuilder.Ignore<PhysicalResourceId>();
             modelBuilder.Ignore<VesselVisitDecisionLogId>();
-            modelBuilder.Ignore<DDDSample1.Domain.ShippingAgents.ShippingAgentId>();
+            modelBuilder.Ignore<ShippingAgentId>();
             modelBuilder.Ignore<AppUserId>();
+            modelBuilder.Ignore<OperationPlanId>();
 
-
-            // Configurações existentes
+            // 2. Aplicar configurações de Entidades (Fluente API externa)
             modelBuilder.ApplyConfiguration(new CategoryEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new ProductEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new FamilyEntityTypeConfiguration());
@@ -121,11 +102,19 @@ namespace DDDSample1.Infrastructure
             modelBuilder.ApplyConfiguration(new ShippingAgentEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new AppUserEntityTypeConfiguration());
 
-            // OperationPlan config: simple mapping (table name OperationPlans)
-            modelBuilder.Entity<DDDSample1.Domain.OperationPlans.OperationPlan>(b =>
+            // 3. Configuração específica do OperationPlan com VALUE CONVERTER
+            modelBuilder.Entity<OperationPlan>(b =>
             {
                 b.ToTable("OperationPlans");
+                
+                // Conversão do OperationPlanId (Objeto -> String e vice-versa)
                 b.HasKey(op => op.Id);
+                b.Property(op => op.Id)
+                    .HasConversion(
+                        v => v.Value,               // Assume que tens uma propriedade .Value (string)
+                        v => new OperationPlanId(v) // Assume um construtor que aceite string
+                    );
+
                 b.Property<Guid>("VvnId");
                 b.Property<string>("PlanData");
                 b.Property<DateTime>("CreatedAt");
@@ -134,6 +123,16 @@ namespace DDDSample1.Infrastructure
                 b.Property<int>("Version");
             });
 
+            // 4. Conversão para AppUser (Prevenção de erro no Login)
+            modelBuilder.Entity<AppUser>(b =>
+            {
+                b.Property(u => u.Id)
+                    .HasConversion(
+                        v => v.AsString(),
+                        v => new AppUserId(v));
+            });
+
+            // 5. Configurações de Listas e Relações Específicas
             modelBuilder.Entity<VesselVisitNotification>()
                 .Property(v => v.SecurityMembers)
                 .HasConversion(
@@ -141,7 +140,7 @@ namespace DDDSample1.Infrastructure
                     v => v.Split(';', StringSplitOptions.RemoveEmptyEntries).ToList()
                 );
 
-            // Configuração da relação muitos-para-muitos
+            // Muitos-para-Muitos: Dock <-> VesselType
             modelBuilder.Entity<Dock>()
                 .HasMany(d => d.VesselTypesId)
                 .WithMany(v => v.AllowDocks)
@@ -151,6 +150,7 @@ namespace DDDSample1.Infrastructure
                     j => j.HasOne<Dock>().WithMany().HasForeignKey("DockId").OnDelete(DeleteBehavior.Cascade)
                 );
 
+            // Muitos-para-Muitos: CargoManifest <-> Container
             modelBuilder.Entity<CargoManifest>()
                 .HasMany(cm => cm.Containers)
                 .WithMany(c => c.CmAtributed)
@@ -159,6 +159,8 @@ namespace DDDSample1.Infrastructure
                     j => j.HasOne<Container>().WithMany().HasForeignKey("ContainerId"),
                     j => j.HasOne<CargoManifest>().WithMany().HasForeignKey("CargoManifestId").OnDelete(DeleteBehavior.Cascade)
                 );
+
+            // Muitos-para-Muitos: VVN <-> PersonInfo
             modelBuilder.Entity<VesselVisitNotification>()
                 .HasMany(v => v.CrewMembers)
                 .WithMany(p => p.CrewAssociated)
@@ -168,32 +170,27 @@ namespace DDDSample1.Infrastructure
                     j => j.HasOne<VesselVisitNotification>().WithMany().HasForeignKey("VesselVisitNotificationId").OnDelete(DeleteBehavior.Cascade)
                 );
 
+            // Um-para-Muitos: VVN -> Vessels
             modelBuilder.Entity<VesselVisitNotification>()
                 .HasMany(vvn => vvn.vessels)
                 .WithOne()
-                .HasForeignKey("VesselVisitNotificationId") // cria FK na tabela Vessel
+                .HasForeignKey("VesselVisitNotificationId")
                 .OnDelete(DeleteBehavior.Cascade);
 
+            // Configuração RepresentativeId com conversão Guid
+            modelBuilder.Entity<VesselVisitNotification>()
+                .Property(v => v.RepresentativeId)
+                .HasColumnName("RepresentativeId1")
+                .HasConversion(
+                    vo => vo != null ? vo.AsGuid().ToString() : null,
+                    db => !string.IsNullOrEmpty(db) ? new ShippingAgentRepresentativeId(Guid.Parse(db)) : null);
 
-                modelBuilder.Entity<VesselVisitNotification>()
-                    .Property(v => v.RepresentativeId)
-                    .HasColumnName("RepresentativeId1")
-                    .HasConversion(
-                        vo => vo != null ? vo.AsGuid().ToString() : null,        // VO -> DB
-                        db => !string.IsNullOrEmpty(db)
-                              ? new ShippingAgentRepresentativeId(Guid.Parse(db)): null);
-                
-                modelBuilder.Entity<VesselVisitNotification>()
-                    .HasMany(vvn => vvn.CargoManifests)
-                    .WithOne(cm => cm.Vvn)
-                    .HasForeignKey("VvnId") 
-                    .OnDelete(DeleteBehavior.Cascade);
-
-
+            // Um-para-Muitos: VVN -> CargoManifests
+            modelBuilder.Entity<VesselVisitNotification>()
+                .HasMany(vvn => vvn.CargoManifests)
+                .WithOne(cm => cm.Vvn)
+                .HasForeignKey("VvnId")
+                .OnDelete(DeleteBehavior.Cascade);
         }
-
-        
-
     }
-    
 }
