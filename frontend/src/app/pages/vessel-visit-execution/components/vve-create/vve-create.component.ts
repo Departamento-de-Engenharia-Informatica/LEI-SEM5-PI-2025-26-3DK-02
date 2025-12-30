@@ -48,7 +48,7 @@ export class VveCreateComponent implements OnInit {
     vvnId: ['', [Validators.required]],
     vesselIdentifier: ['', [Validators.required]],
     actualArrivalTime: ['', [Validators.required]],
-    creatorUserId: localStorage.getItem('userId') || '',
+    creatorUserId: localStorage.getItem('userRole') || '',
   });
 
   ngOnInit(): void {
@@ -73,8 +73,13 @@ export class VveCreateComponent implements OnInit {
   setupAutoFill(): void {
     this.form.get('vvnId')?.valueChanges.subscribe(selectedId => {
       const vvn = this.vvns.find(v => v.id === selectedId);
-      if (vvn && vvn.vesselsDto && vvn.vesselsDto.length > 0) {
-        this.form.patchValue({ vesselIdentifier: vvn.vesselsDto[0].name });
+
+      if (vvn) {
+        const vesselName = (vvn.vesselsDto && vvn.vesselsDto.length > 0)
+          ? vvn.vesselsDto[0].name
+          : 'N/A';
+
+        this.form.patchValue({ vesselIdentifier: vesselName });
       } else {
         this.form.patchValue({ vesselIdentifier: '' });
       }

@@ -13,37 +13,34 @@
 
       <mat-form-field appearance="outline">
         <mat-label>Nomeação (VVN) Existente</mat-label>
-        <mat-select formControlName="vvnId" placeholder="Seleccione uma VVN">
+        <mat-select formControlName="vvnId" placeholder="Seleccione o ID da VVN">
           <mat-option *ngIf="loadingVvns" disabled>A carregar lista...</mat-option>
           <mat-option *ngFor="let vvn of vvns" [value]="vvn.id">
-            ID: {{ vvn.id }} - {{ vvn.vesselsDto?.[0]?.name || 'Navio n/d' }}
+            {{ vvn.id }}
           </mat-option>
         </mat-select>
-        <mat-error *ngIf="form.get('vvnId')?.hasError('required')">Deve selecionar uma VVN existente</mat-error>
+        <mat-error *ngIf="form.get('vvnId')?.hasError('required')">O ID é obrigatório</mat-error>
       </mat-form-field>
 
       <mat-form-field appearance="outline">
         <mat-label>Identificador do Navio</mat-label>
         <input matInput formControlName="vesselIdentifier" readonly placeholder="Escolha a VVN primeiro">
+        <mat-icon matSuffix>directions_boat</mat-icon>
       </mat-form-field>
 
       <mat-form-field appearance="outline">
         <mat-label>Data e Hora de Chegada Real</mat-label>
         <input matInput type="datetime-local" formControlName="actualArrivalTime">
-        <mat-error *ngIf="form.get('actualArrivalTime')?.hasError('required')">A data é obrigatória</mat-error>
       </mat-form-field>
 
       <div class="actions">
-        <button mat-button type="button" (click)="goBack()" [disabled]="loading">
-          Cancelar
-        </button>
+        <button mat-button type="button" (click)="goBack()" [disabled]="loading">Cancelar</button>
         <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || loading">
           <mat-spinner diameter="20" *ngIf="loading" style="margin-right: 8px;"></mat-spinner>
           <mat-icon *ngIf="!loading">save</mat-icon>
           {{ loading ? 'A guardar...' : 'Guardar Registo' }}
         </button>
       </div>
-
     </form>
   </mat-card-content>
 </mat-card>
