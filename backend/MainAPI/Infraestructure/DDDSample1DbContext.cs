@@ -48,7 +48,7 @@ namespace DDDSample1.Infrastructure
         public DbSet<CargoManifest> CargoManifests { get; set; }
         public DbSet<Container> Containers { get; set; }
         public DbSet<PersonInfo> PersonInfos { get; set; }
-        public DbSet<OperatingStaff> OperatingStaff { get; set; }
+        public DbSet<DDDSample1.Domain.OperatingStaff.OperatingStaff> OperatingStaff { get; set; }
         public DbSet<PhysicalResource> PhysicalResources { get; set; }
         public DbSet<ShippingAgentRepresentative> ShippingAgentRepresentatives { get; set; }
         public DbSet<VesselVisitDecisionLog> VesselVisitDecisionLogs { get; set; }
