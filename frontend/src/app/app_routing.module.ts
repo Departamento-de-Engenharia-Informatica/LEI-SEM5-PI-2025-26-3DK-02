@@ -50,6 +50,14 @@ const routes: Routes = [
         .then(m => m.RESOURCE_SUMMARY_ROUTES)
   },
 
+  // 3D Port visualization page (moved out of iframe/embed)
+  {
+    path: 'port3d',
+    canActivate: [RoleGuard],
+    data: { roles: ['Admin','PortAuthorityOfficer','ShippingAgentRepresentative','LogisticsOperator'] },
+    loadComponent: () => import('./port3d/port3d.component').then(m => m.Port3DComponent)
+  },
+
 
   { path: 'access-denied', component: AccessDeniedComponent },
   { path: 'activate', component: ActivateComponent },

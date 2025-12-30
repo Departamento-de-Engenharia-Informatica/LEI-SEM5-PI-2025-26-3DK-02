@@ -138,12 +138,11 @@
   <div class="panel-section port-3d-section" *ngIf="isUserDataLoaded">
     <h2><i class="fas fa-cube"></i> {{ 'CONTROL.PORT3D.TITLE' | translate }}</h2>
     <div class="port-3d-container">
-      <button class="btn-3d-toggle" (click)="togglePort3D()">
-        {{ showPort3D ? ('CONTROL.PORT3D.HIDE' | translate) : ('CONTROL.PORT3D.SHOW' | translate) }}
-      </button>
-      <div class="port-3d-viewer" *ngIf="showPort3D">
-        <app-port3d></app-port3d>
-      </div>
+      <!-- Changed: navigate to dedicated /port3d page instead of embedding via iframe/component -->
+      <p class="port3d-intro">{{ 'CONTROL.PORT3D.DESCRIPTION' | translate }}</p>
+      <a class="btn-open-port3d" [routerLink]="['/port3d']">
+        <i class="fas fa-external-link-alt"></i>
+        {{ 'CONTROL.PORT3D.OPEN_PAGE' | translate }}</a>
     </div>
   </div>
 

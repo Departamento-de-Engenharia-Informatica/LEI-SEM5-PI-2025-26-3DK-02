@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../../services/auth.service';
 import { RouterModule } from '@angular/router';
-import { Port3DComponent } from '../../port3d/port3d.component';
 import { ScheduleViewerComponent } from '../../schedule-viewer/schedule-viewer';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AdminFunctionsComponent } from '../../admin-functions/admin-functions.component';
@@ -36,7 +35,6 @@ interface RoleFeaturesResponse {
   imports: [
     CommonModule,
     RouterModule,
-    Port3DComponent,
     ScheduleViewerComponent,
     TranslateModule,
     AdminFunctionsComponent,
@@ -74,7 +72,7 @@ export class ControlPanelComponent implements OnInit {
       { name: 'Agentes de Shipping', description: 'Gerir organizações e representantes', route: '/shipping-agents', icon: '🏢' },
       { name: 'Recursos Físicos', description: 'Gerir recursos físicos', route: '/physical-resources', icon: '🏗️' },
       { name: 'Notificações de Visitas', description: 'Rever e aprovar notificações', route: '/vessel-visit-notifications', icon: '📋' },
-      { name: 'Porto 3D', description: 'Visualização 3D do porto', route: '/port-3d', icon: '🌐' },
+      { name: 'Porto 3D', description: 'Visualização 3D do porto', route: '/port3d', icon: '🌐' },
       {name: 'Resource Summary', description: 'Resumo de utilização de recursos', route: '/resource-summary', icon: '📊'},
       {name: 'Vessel Visit Execution', description: 'Chegada real dos navios ao porto', route: '/vve', icon: '📊'}
     ],
@@ -85,7 +83,7 @@ export class ControlPanelComponent implements OnInit {
       { name: 'Áreas de Armazenamento', description: 'Gerir áreas de armazenamento', route: '/storage-areas', icon: '📦' },
       { name: 'Agentes de Shipping', description: 'Gerir organizações e representantes', route: '/shipping-agents', icon: '🏢' },
       { name: 'Notificações de Visitas', description: 'Rever, aprovar e rejeitar notificações', route: '/vessel-visit-notifications', icon: '📋' },
-      { name: 'Porto 3D', description: 'Visualização 3D do porto', route: '/port-3d', icon: '🌐' },
+      { name: 'Porto 3D', description: 'Visualização 3D do porto', route: '/port3d', icon: '🌐' },
       {name: 'Resource Summary', description: 'Resumo de utilização de recursos', route: '/resource-summary', icon: '📊'}
     ],
     'ShippingRepresentative': [
