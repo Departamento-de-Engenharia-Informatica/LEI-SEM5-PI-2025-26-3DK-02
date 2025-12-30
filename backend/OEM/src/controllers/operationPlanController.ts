@@ -53,7 +53,7 @@ export default class OperationPlanController
             const updatedBy = dto.updatedBy ?? "system";
             const changeReason = dto.changeReason;
 
-            // Validação: motivo obrigatório
+            
             if (!changeReason || changeReason.trim() === "") {
                 return res.status(400).json({
                     error: "Change reason is required"
