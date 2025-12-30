@@ -54,7 +54,11 @@ export default {
     resourceSummary: {
       name: "ResourceSummaryController",
       path: "../controllers/ResourceSummaryController"
-    }
+    },
+      incident: {
+          name: "IncidentController",
+          path: "../controllers/IncidentController"
+      }
   },
 
   schemas: {
@@ -74,7 +78,10 @@ export default {
       name: "vveSchema",
       schema: "../persistence/schemas/VesselVisitExecutionSchema"
     },
-
+      incident: {
+          name: "incidentSchema",
+          schema: "../persistence/schemas/IncidentSchema"
+      }
 
     
   },
@@ -99,7 +106,11 @@ export default {
     resourceSummary: {
       name: "ResourceSummaryRepo",
       path: "../repos/resourceSummaryRepo"
-    }
+    },
+      incident: {
+        name: "IncidentRepo",
+        path: "../repos/incidentRepo"
+      }
   },
 
   services: {
@@ -118,6 +129,10 @@ export default {
     resourceSummary: {
       name: "ResourceSummaryService",
       path: "../services/ResourceSummaryService"
-    }
+    },
+      incident: {
+          name: "IncidentService",
+          path: "../services/IncidentService"
+      }
   }
 };

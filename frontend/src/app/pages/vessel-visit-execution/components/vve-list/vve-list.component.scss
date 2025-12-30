@@ -3,80 +3,44 @@
   border-radius: 16px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
   background: #fff;
-  max-width: 1400px;
-  margin: 40px auto;
-  margin-top: 100px;
+  max-width: 1200px;
+  margin: 120px auto 40px auto;
+  display: block;
 }
 
 mat-card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 20px;
-  padding: 0;
+  margin-bottom: 24px;
+}
 
-  .mat-mdc-card-header-text {
-    margin: 0;
-  }
+.spacer {
+  flex: 1 1 auto;
 }
 
 table {
   width: 100%;
-  border-radius: 12px;
+  border-radius: 8px;
   overflow: hidden;
   border-collapse: collapse;
 }
 
-th.mat-mdc-header-cell {
-  background: #f5f5f5;
-  color: #333;
-  font-weight: 600;
-  padding: 12px;
-  font-size: 14px;
-  border-bottom: 1px solid #eee;
-}
-
-td.mat-mdc-cell {
-  padding: 12px;
-  font-size: 14px;
-  border-bottom: 1px solid #eee;
-}
-
-tr:nth-child(even) td {
-  background: #fafafa;
-}
-
-tr.mat-mdc-row:hover td {
-  background-color: #f0f4f8;
-  cursor: default;
-}
-
-.mat-no-data-row td {
+.no-results {
   text-align: center;
   padding: 40px !important;
-  color: #777;
+  color: #666;
   font-style: italic;
+  font-size: 1.1rem;
 }
 
-button[color="primary"] {
-  padding: 8px 20px;
-  border-radius: 8px;
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.mat-mdc-header-cell {
+  background-color: #f8f9fa;
+  font-weight: bold;
+  color: #333;
+  padding: 16px !important;
 }
 
-mat-icon {
-  vertical-align: middle;
-}
-
-.status-badge {
-  padding: 4px 10px;
-  background: #e8f5e9;
-  color: #2e7d32;
-  border-radius: 6px;
-  font-weight: 600;
-  font-size: 12px;
-  text-transform: uppercase;
+.mat-mdc-cell {
+  padding: 16px !important;
 }
