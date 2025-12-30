@@ -10,8 +10,6 @@ import { ActivationErrorComponent } from './pages/activation/activation-error.co
 import { AccessDeniedComponent } from './pages/access-denied/access-denied.component';
 import { RoleGuard } from './guards/role.guard';
 
-import { Port3DComponent } from './port3d/port3d.component';
-
 export const routes: Routes = [
   // =========================================================
   // PUBLIC ROUTES (NON-AUTHENTICATED)
@@ -95,17 +93,17 @@ export const routes: Routes = [
     canActivate: [RoleGuard],
     data: { roles: ['PortOfficer', 'Admin'] },
     loadChildren: () =>
-    import('./pages/vessel-visit-notifications/components/pa-vvn-list/pa-vv.routes')
-      .then(m => m.PA_VVN_ROUTES)
+      import('./pages/vessel-visit-notifications/components/pa-vvn-list/pa-vv.routes')
+        .then(m => m.PA_VVN_ROUTES)
   },
 
   // 3D Visualization - Port 3D View
   {
-    path: 'port3d',
-    title: 'Port 3D',
+    path: 'port-3d',
     canActivate: [RoleGuard],
     data: { roles: ['PortOfficer', 'Admin'] },
-    component: Port3DComponent
+    loadChildren: () =>
+      import('./pages/vessel/vessel.routes').then((m) => m.vesselsRoutes)
   },
 
   // Staff & Resources - Resource Summary
