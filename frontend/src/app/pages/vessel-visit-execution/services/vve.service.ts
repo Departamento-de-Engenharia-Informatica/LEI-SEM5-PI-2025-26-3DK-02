@@ -1,8 +1,11 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import { CreatingVesselVisitExecutionDTO, VesselVisitExecutionDto } from '../models/vve.dto';
+import {
+  CreatingVesselVisitExecutionDTO,
+  VesselVisitExecutionDto
+} from '../models/vve.dto';
 
 @Injectable({ providedIn: 'root' })
 export class VveService {
@@ -21,5 +24,26 @@ export class VveService {
 
   create(dto: CreatingVesselVisitExecutionDTO): Observable<VesselVisitExecutionDto> {
     return this.http.post<VesselVisitExecutionDto>(this.base, dto);
+  }
+
+  updateBerthAndDock(
+    vveId: string,
+    actualBerthTime: string,
+    actualDockId: string,
+    operatorId: string
+  ): Observable<VesselVisitExecutionDto> {
+
+    const headers = new HttpHeaders({
+      'x-operator-id': operatorId
+    });
+
+    return this.http.patch<VesselVisitExecutionDto>(
+      `${this.base}/${vveId}/berth`,
+      {
+        actualBerthTime,
+        actualDockId
+      },
+      { headers }
+    );
   }
 }

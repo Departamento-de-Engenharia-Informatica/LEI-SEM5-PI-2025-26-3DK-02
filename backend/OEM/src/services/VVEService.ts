@@ -17,9 +17,6 @@ export default class VesselVisitExecutionService implements IVVEService {
         @Inject(config.repos.vve.name) private vveRepo: IVVERepo
     ) {}
 
-    /* ======================================================
-       CREATE VVE
-       ====================================================== */
     public async createVVE(dto: IVVEDTO): Promise<Result<IVVEDTO>> {
         try {
 
@@ -54,9 +51,6 @@ export default class VesselVisitExecutionService implements IVVEService {
         }
     }
 
-    /* ======================================================
-       READ
-       ====================================================== */
     public async getAllVves(): Promise<Result<IVVEDTO[]>> {
         const vves = await this.vveRepo.findAll();
         return Result.ok(vves.map(VesselVisitExecutionMap.toDTO));
@@ -74,9 +68,6 @@ export default class VesselVisitExecutionService implements IVVEService {
         return Result.ok(vves.map(VesselVisitExecutionMap.toDTO));
     }
 
-    /* ======================================================
-       UPDATE EXECUTED OPERATIONS (EXISTING)
-       ====================================================== */
     public async updateVVE(
         vveDTO: IVVEDTO,
         operatorId: string

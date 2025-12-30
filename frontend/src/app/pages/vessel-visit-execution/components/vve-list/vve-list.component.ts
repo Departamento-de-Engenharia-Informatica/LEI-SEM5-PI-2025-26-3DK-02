@@ -5,6 +5,9 @@ import { MatTableModule, MatTableDataSource } from '@angular/material/table';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { VveBerthUpdateComponent } from
+  '../vve-update-berth/vve-berth-update.component';
+
 
 import { VveService } from '../../services/vve.service';
 import { VesselVisitExecutionDto } from '../../models/vve.dto';
@@ -18,7 +21,8 @@ import { VesselVisitExecutionDto } from '../../models/vve.dto';
     MatTableModule,
     MatCardModule,
     MatButtonModule,
-    MatIconModule
+    MatIconModule,
+    VveBerthUpdateComponent
   ],
   templateUrl: 'vve-list.component.html',
   styleUrls: ['vve-list.component.scss']
@@ -36,7 +40,8 @@ export class VveListComponent implements OnInit {
     'actualArrivalTime',
     'creatorUserId',
     'domainId',
-    'status'
+    'status',
+    'actions'
   ];
 
   ngOnInit(): void {
@@ -52,4 +57,8 @@ export class VveListComponent implements OnInit {
       error: (err) => console.error('Erro ao carregar VVEs', err)
     });
   }
+
+  selectedVve?: VesselVisitExecutionDto;
+
+
 }
