@@ -108,7 +108,6 @@ export default (app: Router) => {
      *         schema:
      *           type: string
      *         description: The operation plan domain ID
-     *         example: 507f1f77bcf86cd799439011
      *     requestBody:
      *       required: true
      *       content:
@@ -163,6 +162,8 @@ export default (app: Router) => {
      *               properties:
      *                 domainId:
      *                   type: string
+     *                 vvnId:
+     *                   type: string
      *                 date:
      *                   type: string
      *                 algorithm:
@@ -173,14 +174,6 @@ export default (app: Router) => {
      *                   type: array
      *       400:
      *         description: Validation error or plan not found
-     *         content:
-     *           application/json:
-     *             schema:
-     *               type: object
-     *               properties:
-     *                 error:
-     *                   type: string
-     *                   example: Change reason is required
      */
     route.put(
         "/:id",
