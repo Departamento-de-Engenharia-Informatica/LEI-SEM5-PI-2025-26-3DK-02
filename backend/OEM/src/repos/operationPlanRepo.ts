@@ -73,4 +73,19 @@ export default class OperationPlanRepo implements IOperationPlanRepo {
     return records.map(OperationPlanMap.toDomain);
   }
 
+  public async findByVesselIdentifier(
+  vesselIdentifier: string
+  ): Promise<OperationPlan[]> {
+  
+    const query = {
+      'operations.vesselName': {
+        $regex: vesselIdentifier,
+        $options: 'i' // case-insensitive
+      }
+    };
+  
+    const plans = await this.operationPlanSchema.find(query);
+    return plans.map(OperationPlanMap.toDomain);
+  }
+
 }

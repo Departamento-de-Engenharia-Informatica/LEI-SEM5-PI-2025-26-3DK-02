@@ -8,4 +8,7 @@ export default interface IOperationPlanRepo extends Repo<OperationPlan> {
   findByDate(date: string): Promise<OperationPlan[]>;
   findAll(): Promise<OperationPlan[]>;
   findByDateRange(startDate: string, endDate: string): Promise<OperationPlan[]>;
+  findByVesselIdentifier(
+    vesselIdentifier: string
+  ): Promise<OperationPlan[]>;
 }

@@ -108,4 +108,50 @@ export default class OperationPlanService implements IOperationPlanService {
             return Result.fail(`Failed to calculate resource allocation: ${error.message}`);
         }
     }
+
+    public async getByDateRange(
+      startDate: string,
+      endDate: string
+    ): Promise<Result<IOperationPlanDTO[]>> {
+
+      try {
+        if (!startDate || !endDate) {
+          return Result.fail("Start date and end date are required");
+        }
+
+        const plans =
+          await this.operationPlanRepo.findByDateRange(startDate, endDate);
+
+        return Result.ok(plans.map(OperationPlanMap.toDTO));
+
+      } catch (error: any) {
+        return Result.fail(
+          `Failed to fetch operation plans by date range: ${error.message}`
+        );
+      }
+    }
+
+    public async getByVesselIdentifier(
+        vesselIdentifier: string
+        ): Promise<Result<IOperationPlanDTO[]>> {
+
+        try {
+        if (!vesselIdentifier) {
+          return Result.fail("Vessel identifier is required");
+        }
+
+        const plans =
+          await this.operationPlanRepo.findByVesselIdentifier(vesselIdentifier);
+
+        return Result.ok(plans.map(OperationPlanMap.toDTO));
+
+        } catch (error: any) {
+        return Result.fail(
+          `Failed to fetch operation plans by vessel: ${error.message}`
+        );
+    }
+}
+
+
+
 }

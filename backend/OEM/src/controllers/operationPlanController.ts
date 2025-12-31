@@ -119,8 +119,6 @@ export default class OperationPlanController
     }
   }
 
- 
-
   public async getByDate(
     req: Request,
     res: Response,
@@ -141,6 +139,52 @@ export default class OperationPlanController
     }
   }
 
-  
+  public async getByDateRange(
+  req: Request,
+  res: Response,
+  next: NextFunction
+  ) {
+    try {
+      const { startDate, endDate } = req.query;
+
+      const result = await this.operationPlanServiceInstance.getByDateRange(
+        startDate as string,
+        endDate as string
+      );
+
+      if (result.isFailure) {
+        return res.status(400).json({ error: result.errorValue() });
+      }
+
+      return res.status(200).json(result.getValue());
+
+    } catch (e) {
+      return next(e);
+    }
+}
+
+public async getByVesselIdentifier(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const { vesselIdentifier } = req.params;
+
+    const result =
+      await this.operationPlanServiceInstance.getByVesselIdentifier(
+        vesselIdentifier
+      );
+
+    if (result.isFailure) {
+      return res.status(400).json({ error: result.errorValue() });
+    }
+
+    return res.status(200).json(result.getValue());
+
+  } catch (e) {
+    return next(e);
+  }
+}
 
 }
