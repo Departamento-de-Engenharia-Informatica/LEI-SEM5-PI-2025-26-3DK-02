@@ -2,7 +2,7 @@
   <h1>{{ 'CONTROL.TITLE' | translate }}</h1>
   <!-- Quick always-available link to open Port3D assets directly (useful for testing, bypasses auth/guards) -->
   <div class="quick-port3d-link" style="margin-bottom:10px;">
-    <a [routerLink]="['/port3d']">Abrir Port3D (versão integrada)</a>
+    <a [routerLink]="['/port-3d']">Abrir Port3D (versão integrada)</a>
   </div>
 
   <!-- Loading State com opção de recarregar -->
@@ -172,6 +172,7 @@
          [routerLink]="feature.route"
          class="feature-card"
          routerLinkActive="active">
+        <div class="feature-icon" *ngIf="feature.icon" aria-hidden="true">{{ feature.icon }}</div>
         <div class="feature-content">
           <h3>{{ feature.name }}</h3>
           <p>{{ feature.description }}</p>
@@ -183,6 +184,7 @@
       <a *ngFor="let f of fixedFeatures"
          [routerLink]="f.route"
          class="feature-card">
+        <div class="feature-icon" *ngIf="f.icon" aria-hidden="true">{{ f.icon }}</div>
         <div class="feature-content">
           <h3>{{ f.name }}</h3>
           <p>{{ f.description }}</p>

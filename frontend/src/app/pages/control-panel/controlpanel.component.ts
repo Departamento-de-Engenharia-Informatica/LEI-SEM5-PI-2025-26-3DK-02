@@ -22,11 +22,7 @@ interface RoleFeature {
   name: string;
   description: string;
   route: string;
-}
-
-interface RoleFeaturesResponse {
-  role: string;
-  features: RoleFeature[];
+  icon?: string; // ícone opcional para exibição consistente nos cartões
 }
 
 @Component({
@@ -71,11 +67,11 @@ export class ControlPanelComponent implements OnInit {
       { name: 'Áreas de Armazenamento', description: 'Gerir áreas de armazenamento', route: '/storage-areas', icon: '📦' },
       { name: 'Agentes de Shipping', description: 'Gerir organizações e representantes', route: '/shipping-agents', icon: '🏢' },
       { name: 'Recursos Físicos', description: 'Gerir recursos físicos', route: '/physical-resources', icon: '🏗️' },
-      { name: 'Notificações de Visitas', description: 'Rever e aprovar notificações', route: '/vessel-visit-notifications', icon: '📋' },
-      { name: 'Porto 3D', description: 'Visualização 3D do porto', route: '/port3d', icon: '🌐' },
-      {name: 'Resource Summary', description: 'Resumo de utilização de recursos', route: '/resource-summary', icon: '📊'},
-      {name: 'Vessel Visit Execution', description: 'Chegada real dos navios ao porto', route: '/vve', icon: '📊'},
-      { name: 'Incidentes Operacionais', description: 'Gerir e desassociar incidentes de VVEs', route: '/incidents', icon: '⚠️' },
+      { name: 'Notificações de Visitas', description: 'Rever e aprovar notificações', route: '/vessel-visit-notifications-pa', icon: '📋' },
+      { name: 'Porto 3D', description: 'Visualização 3D do porto', route: '/port-3d', icon: '🌐' },
+      { name: 'Resumo de Recursos', description: 'Resumo de utilização de recursos', route: '/resource-summary', icon: '📊' },
+      { name: 'Execução de Visitas (VVE)', description: 'Registar chegada real de navios', route: '/vve', icon: '🚦' },
+      { name: 'Incidentes Operacionais', description: 'Gerir incidentes associados a VVE', route: '/incidents', icon: '⚠️' }
     ],
     'PortOfficer': [
       { name: 'Embarcações', description: 'Criar, atualizar e listar embarcações', route: '/vessels', icon: '🚢' },
@@ -83,10 +79,10 @@ export class ControlPanelComponent implements OnInit {
       { name: 'Gestão de Docks', description: 'Criar, atualizar e listar docks', route: '/docks', icon: '⚓' },
       { name: 'Áreas de Armazenamento', description: 'Gerir áreas de armazenamento', route: '/storage-areas', icon: '📦' },
       { name: 'Agentes de Shipping', description: 'Gerir organizações e representantes', route: '/shipping-agents', icon: '🏢' },
-      { name: 'Notificações de Visitas', description: 'Rever, aprovar e rejeitar notificações', route: '/vessel-visit-notifications', icon: '📋' },
-      { name: 'Porto 3D', description: 'Visualização 3D do porto', route: '/port3d', icon: '🌐' },
-      {name: 'Resource Summary', description: 'Resumo de utilização de recursos', route: '/resource-summary', icon: '📊'},
-      { name: 'Incidentes Operacionais', description: 'Gerir e desassociar incidentes de VVEs', route: '/incidents', icon: '⚠️' },
+      { name: 'Notificações de Visitas', description: 'Rever, aprovar e rejeitar notificações', route: '/vessel-visit-notifications-pa', icon: '📋' },
+      { name: 'Porto 3D', description: 'Visualização 3D do porto', route: '/port-3d', icon: '🌐' },
+      { name: 'Resumo de Recursos', description: 'Resumo de utilização de recursos', route: '/resource-summary', icon: '📊' },
+      { name: 'Incidentes Operacionais', description: 'Gerir e desassociar incidentes de VVEs', route: '/incidents', icon: '⚠️' }
     ],
     'ShippingRepresentative': [
       { name: 'Minhas Notificações', description: 'Criar e gerir as minhas notificações', route: '/my-notifications', icon: '📝' },
@@ -98,8 +94,8 @@ export class ControlPanelComponent implements OnInit {
       { name: 'Qualificações', description: 'Gerir qualificações do pessoal', route: '/qualifications', icon: '🎓' },
       { name: 'Agendamento', description: 'Gerar e comparar horários', route: '/scheduling', icon: '📅' },
       { name: 'Operações 3D', description: 'Visualização 3D de operações', route: '/operations-3d', icon: '🌐' },
-      {name: 'Resource Summary', description: 'Resumo de utilização de recursos', route: '/resource-summary', icon: '📊'},
-      {name: 'Vessel Visit Execution', description: 'Chegada real dos navios ao porto', route: '/vve', icon: '📊'}
+      { name: 'Resumo de Recursos', description: 'Resumo de utilização de recursos', route: '/resource-summary', icon: '📊' },
+      { name: 'Execução de Visitas (VVE)', description: 'Registar chegada real de navios', route: '/vve', icon: '🚦' }
     ]
   };
 
@@ -127,30 +123,6 @@ export class ControlPanelComponent implements OnInit {
     this.loadRoleBasedFeatures();
   }
 
-  loadRoleBasedFeatures() {
-    // Carrega features baseadas no role atual
-    // role$ é um Observable<string | null>, então precisamos nos inscrever nele
-    this.authService.role$.subscribe(role => {
-      // normalize aliases to canonical keys used in roleMenus
-      const rawRole = role || localStorage.getItem('role') || 'Unknown';
-      const aliasMap: Record<string, string> = {
-        'PortAuthorityOfficer': 'PortOfficer',
-        'PortOfficer': 'PortOfficer',
-        'ShippingAgentRepresentative': 'ShippingRepresentative',
-        'ShippingRepresentative': 'ShippingRepresentative'
-      };
-      const normalized = aliasMap[rawRole] || rawRole;
-
-      this.currentRole = rawRole;
-
-      // Obtém os menus para o role atual (usando key normalizada)
-      const menus = this.roleMenus[normalized as keyof typeof this.roleMenus] || [];
-      this.roleFeatures = menus;
-
-      console.log(`Features carregadas para role (raw) ${rawRole}, (normalized) ${normalized}:`, menus);
-    });
-  }
-
   loadUserInfo() {
     this.isLoadingUserInfo = true;
     this.hasLoadError = false;
@@ -175,24 +147,33 @@ export class ControlPanelComponent implements OnInit {
         },
         error: (err) => {
           console.error('Erro final no carregamento do user info:', err);
-          this.handleUserInfoError(err);
+          this.handleUserInfoError();
         }
       });
   }
 
-  loadRoleFeatures() {
-    // Fallback para compatibilidade - usa o novo método
-    this.loadRoleBasedFeatures();
-  }
+  loadRoleBasedFeatures() {
+    // Carrega features baseadas no role atual
+    // role$ é um Observable<string | null>, então precisamos nos inscrever nele
+    this.authService.role$.subscribe(role => {
+      // normalize aliases to canonical keys used in roleMenus
+      const rawRole = role || localStorage.getItem('role') || 'Unknown';
+      const aliasMap: Record<string, string> = {
+        'PortAuthorityOfficer': 'PortOfficer',
+        'PortOfficer': 'PortOfficer',
+        'ShippingAgentRepresentative': 'ShippingRepresentative',
+        'ShippingRepresentative': 'ShippingRepresentative'
+      };
+      const normalized = aliasMap[rawRole] || rawRole;
 
-  private getFallbackFeatures(): RoleFeaturesResponse {
-    const role = this.currentRole || localStorage.getItem('role') || 'PortOfficer';
-    const features = this.roleMenus[role as keyof typeof this.roleMenus] || [];
+      this.currentRole = rawRole;
 
-    return {
-      role: role,
-      features: features
-    };
+      // Obtém os menus para o role atual (usando key normalizada)
+      const menus = this.roleMenus[normalized as keyof typeof this.roleMenus] || [];
+      this.roleFeatures = menus;
+
+      console.log(`Features carregadas para role (raw) ${rawRole}, (normalized) ${normalized}:`, menus);
+    });
   }
 
   // Método auxiliar para verificar se é admin
@@ -223,7 +204,7 @@ export class ControlPanelComponent implements OnInit {
     return of(fallbackUser);
   }
 
-  private handleUserInfoError(err: any) {
+  private handleUserInfoError() {
     this.hasLoadError = true;
     this.isLoadingUserInfo = false;
 
@@ -284,7 +265,7 @@ export class ControlPanelComponent implements OnInit {
       };
 
       this.adminService.createUser(userData).subscribe({
-        next: (response: any) => {
+        next: () => {
           this.creatingUser = false;
           this.createUserForm.reset();
           this.createUserSuccess = 'Utilizador criado com sucesso! Email de ativação enviado.';

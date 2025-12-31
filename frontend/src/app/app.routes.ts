@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 
 import { HomeComponent } from './home/home.component';
 import { ControlPanelComponent } from './pages/control-panel/controlpanel.component';
+import { AdminFunctionsComponent } from './admin-functions/admin-functions.component';
 
 import { ActivateComponent } from './pages/activation/activate.component';
 import { ActivationSuccessComponent } from './pages/activation/activation-success.component';
@@ -205,11 +206,10 @@ export const routes: Routes = [
   // User & Role Management - Users
   {
     path: 'users',
+    title: 'User Management',
     canActivate: [RoleGuard],
     data: { roles: ['Admin'] },
-    loadChildren: () =>
-      import('./pages/vessel-visit-notifications/vvn.routes')
-        .then((m) => m.VESSEL_VISIT_NOTIFICATION_ROUTES)
+    component: AdminFunctionsComponent
   },
 
   {
