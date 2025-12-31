@@ -1,66 +1,64 @@
-import { Component, AfterViewInit, OnDestroy, Renderer2, Inject, ElementRef, ViewChild } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
-import { startPort3D } from './port3d-lib';
+import { Component, AfterViewInit, OnDestroy } from '@angular/core';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-port3d',
   standalone: true,
-  template: `
-    <div class="port3d-page">
-      <div #viewport id="viewport"></div>
-      <div id="infoOverlay" class="hidden">
-        <h3>Detalhes do Elemento</h3>
-        <div id="overlayContent"></div>
-      </div>
-    </div>
-  `,
-  styles: [
-    `:host { display: block; height: 100%; }
-     .port3d-page { width: 100%; height: 100%; }
-     #viewport { width: 100%; height: 100%; }
-     #infoOverlay.hidden { display: none; }
-    `
-  ]
+  imports: [CommonModule],
+  templateUrl: './port3d.component.html',
+  styleUrls: ['./port3d.component.scss']
 })
 export class Port3DComponent implements AfterViewInit, OnDestroy {
-  @ViewChild('viewport', { static: true }) viewportRef!: ElementRef<HTMLDivElement>;
+  private moduleScriptId = 'port3d-module-script';
+  private importMapId = 'port3d-import-map';
+  private styleLinkId = 'port3d-styles';
 
-  private linkEl: HTMLLinkElement | null = null;
-  private disposeFn: (() => void) | null = null;
+  ngAfterViewInit(): void {
+    this.addImportMap();
+    this.addStylesheet();
+    this.addModuleScript();
+  }
 
-  constructor(private renderer: Renderer2, @Inject(DOCUMENT) private document: Document) {}
+  ngOnDestroy(): void {
+    const s = document.getElementById(this.moduleScriptId);
+    if (s && s.parentElement) s.parentElement.removeChild(s);
+    // keep importmap/styles for subsequent navigation; remove if desired
+  }
 
-  ngAfterViewInit() {
-    // Ensure styles are available
-    const link = this.renderer.createElement('link') as HTMLLinkElement;
-    link.rel = 'stylesheet';
-    link.href = '/assets/Port3D/styles.css';
-    this.linkEl = link;
-    this.renderer.appendChild(this.document.head, link);
-
-    // Start the port3d app using the integrated library
-    try {
-      const dispose = startPort3D(this.viewportRef.nativeElement);
-      // startPort3D may return a promise resolving to dispose function or a direct dispose
-      if (dispose && typeof (dispose as any).then === 'function') {
-        // Promise
-        (dispose as Promise<any>).then((fn: any) => { this.disposeFn = fn; }).catch((e:any)=>console.error('startPort3D failed', e));
-      } else {
-        this.disposeFn = dispose as any;
-      }
-    } catch (e) {
-      console.error('Failed to start Port3D:', e);
+  private addImportMap() {
+    if (!document.getElementById(this.importMapId)) {
+      const im = document.createElement('script');
+      im.type = 'importmap';
+      im.id = this.importMapId;
+      im.text = JSON.stringify({
+        imports: {
+          "three": "https://unpkg.com/three@0.165.0/build/three.module.js",
+          "three/": "https://unpkg.com/three@0.165.0/"
+        }
+      });
+      document.head.appendChild(im);
     }
   }
 
-  ngOnDestroy() {
-    if (this.disposeFn) {
-      try { this.disposeFn(); } catch {}
-      this.disposeFn = null;
+  private addStylesheet() {
+    if (!document.getElementById(this.styleLinkId)) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = '/assets/Port3D/styles.css';
+      link.id = this.styleLinkId;
+      document.head.appendChild(link);
     }
-    if (this.linkEl) {
-      try { this.renderer.removeChild(this.document.head, this.linkEl); } catch {}
-      this.linkEl = null;
-    }
+  }
+
+  private addModuleScript() {
+    const existing = document.getElementById(this.moduleScriptId);
+    if (existing) existing.remove();
+
+    const script = document.createElement('script');
+    script.type = 'module';
+    script.id = this.moduleScriptId;
+    script.src = '/assets/Port3D/app.js';
+    document.body.appendChild(script);
   }
 }
+
