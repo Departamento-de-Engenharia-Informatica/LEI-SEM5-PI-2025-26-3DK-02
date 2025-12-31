@@ -1,6 +1,23 @@
 import { Injectable } from '@angular/core';
 import { environment } from '../environments/environment';
 
+export interface OperationDTO {
+  dock?: string;
+  vesselName?: string;
+  startTime?: number;
+  endTime?: number;
+  cranesUsed?: number;
+}
+
+export interface UpdateOperationPlanDTO {
+  date?: string;
+  algorithm?: string;
+  totalDelay?: number;
+  operations?: OperationDTO[];
+  changeReason: string;
+  updatedBy?: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -11,14 +28,13 @@ export class OperationPlanService {
   async save(plan: any): Promise<any> {
     const response = await fetch(this.baseUrl, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(plan)
     });
 
     if (!response.ok) {
-      throw new Error('Failed to save operation plan');
+      const error = await response.json().catch(() => null);
+      throw new Error(error?.error || 'Failed to save operation plan');
     }
 
     return response.json();
@@ -29,17 +45,17 @@ export class OperationPlanService {
     return response.json();
   }
 
-  // operation-plan.service.ts
-  async update(data: any): Promise<any> {
-    const response = await fetch(`${this.baseUrl}/${data.id}`, {
+  // Update sem enviar o ID no body
+  async update(id: string, body: UpdateOperationPlanDTO): Promise<any> {
+    const response = await fetch(`${this.baseUrl}/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
+      body: JSON.stringify(body)
     });
 
     if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.error || 'Update failed');
+      const error = await response.json().catch(() => null);
+      throw new Error(error?.error || 'Update failed');
     }
 
     return response.json();

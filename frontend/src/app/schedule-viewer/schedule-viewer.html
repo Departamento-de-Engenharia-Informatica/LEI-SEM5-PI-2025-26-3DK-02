@@ -160,23 +160,23 @@
       </div>
     </ng-template>
 
-    <!-- SAVE OPERATION PLAN (only for AUTO) -->
-      <div class="save-box" *ngIf="strategy() === 'auto'">
-        <button class="save-btn"
-                (click)="saveAutoOperationPlan()"
-                [disabled]="loading()">
-          Save Operation Plan
-        </button>
-      </div>
+    <!-- SAVE OPERATION PLAN -->
+    <div class="save-box" *ngIf="schedule()">
+      <button class="save-btn"
+              (click)="saveAutoOperationPlan()"
+              [disabled]="loading()">
+        Save Operation Plan
+      </button>
+    </div>
 
-    <! Update Operation Plan (only for AUTO) -->
-      <div class="update-box" *ngIf="strategy() === 'auto'">
-        <button class="update-btn"
-                (click)="saveUpdatedOperationPlan()"
-                [disabled]="loading()">
-          Save Updated Operation Plan
-        </button>
-      </div>
+    <!-- UPDATE OPERATION PLAN -->
+    <div class="update-box" *ngIf="schedule()">
+      <button class="update-btn"
+              (click)="saveUpdatedOperationPlan()"
+              [disabled]="loading()">
+        Save Updated Operation Plan
+      </button>
+    </div>
 
   </div>
 </div>
