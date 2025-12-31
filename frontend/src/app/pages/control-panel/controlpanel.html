@@ -138,16 +138,15 @@
     <app-admin-functions></app-admin-functions>
   </div>
 
-  <!-- 3D Visualization -->
+  <!-- 3D Visualization (minimal: only the button) -->
   <div class="panel-section port-3d-section" *ngIf="isUserDataLoaded">
     <h2><i class="fas fa-cube"></i> {{ 'CONTROL.PORT3D.TITLE' | translate }}</h2>
-    <div class="port-3d-container">
-      <!-- Changed: navigate to dedicated /port3d page instead of embedding via iframe/component -->
-      <p class="port3d-intro">{{ 'CONTROL.PORT3D.DESCRIPTION' | translate }}</p>
-      <!-- Quick working link: open the static assets page directly in a new tab (bypasses Angular guards) -->
-      <a class="btn-open-port3d" href="/assets/Port3D/index.html" target="_blank" rel="noopener noreferrer">
-        <i class="fas fa-external-link-alt"></i>
-        {{ 'CONTROL.PORT3D.OPEN_PAGE' | translate }}
+
+    <div class="port-3d-container" style="display:flex;align-items:center;">
+      <a class="btn-open-port3d" href="/assets/Port3D/index.html" target="_blank" rel="noopener noreferrer"
+         aria-label="Abrir Porto 3D" title="Porto 3D"
+         style="display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;background:#ef4444;color:white;border-radius:8px;text-decoration:none;border:none;box-shadow:0 6px 18px rgba(239,68,68,0.18);font-weight:700;font-size:16px;min-width:140px;">
+        <span style="line-height:1">Porto 3D</span>
       </a>
     </div>
   </div>
