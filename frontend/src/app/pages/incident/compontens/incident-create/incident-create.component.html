@@ -1,0 +1,71 @@
+<mat-card class="incident-card">
+  <mat-card-header>
+    <mat-card-title>Registar Novo Incidente Operacional</mat-card-title>
+  </mat-card-header>
+
+  <mat-card-content>
+    <div class="error-msg" *ngIf="error">
+      <mat-icon>error</mat-icon>
+      <span>{{ error }}</span>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="form-grid">
+
+      <div class="form-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Tipo de Incidente (ID)</mat-label>
+          <input matInput formControlName="incidentTypeId" placeholder="Ex: AVARIA-001">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Severidade</mat-label>
+          <mat-select formControlName="severity">
+            <mat-option value="minor">Menor (Minor)</mat-option>
+            <mat-option value="major">Maior (Major)</mat-option>
+            <mat-option value="critical">Crítico (Critical)</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Descrição do Ocorrido</mat-label>
+        <textarea matInput formControlName="description" rows="3"></textarea>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Data e Hora de Início</mat-label>
+        <input matInput type="datetime-local" formControlName="startTime">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Âmbito de Afetação</mat-label>
+        <mat-select formControlName="affectedScope">
+          <mat-option value="all-ongoing">Todas em curso (Ongoing)</mat-option>
+          <mat-option value="upcoming">Planeadas (Upcoming)</mat-option>
+          <mat-option value="manual">Seleção Manual</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>VVEs Impactadas</mat-label>
+        <mat-select formControlName="affectedVVEIds" multiple [disabled]="selectedScope !== 'manual'">
+          <mat-option *ngFor="let vve of availableVVEs" [value]="vve.domainId">
+            {{ vve.vesselIdentifier }} - [{{ vve.status | uppercase }}]
+          </mat-option>
+        </mat-select>
+        <mat-hint *ngIf="selectedScope !== 'manual'">
+          Preenchimento automático ativo ({{ selectedScope }})
+        </mat-hint>
+      </mat-form-field>
+
+      <div class="actions">
+        <button mat-button type="button" (click)="goBack()" [disabled]="loading">Cancelar</button>
+        <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || loading">
+          <mat-spinner diameter="20" *ngIf="loading"></mat-spinner>
+          <mat-icon *ngIf="!loading">save</mat-icon>
+          Registar Incidente
+        </button>
+      </div>
+    </form>
+  </mat-card-content>
+</mat-card>

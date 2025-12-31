@@ -92,6 +92,7 @@ namespace DDDSample1.Controllers
             Feature("Shipping Agents", "Gerir agentes.", "/shipping-agent"),
             Feature("Resource Summary", "Resumo de utilização de recursos.", "/resource-summary"),
             Feature("Vessel Visit Execution", "Verificação de chegada em tempo real", "/vve"),
+            Feature("Incidentes Operacionais", "Registar e gerir incidentes e afetações.", "/incidents"),
         };
 
         private List<Dictionary<string, string>> PortAuthorityFeatures() => new()
@@ -103,6 +104,7 @@ namespace DDDSample1.Controllers
             Feature("Relatórios", "Relatórios operacionais.", "/reports"),
             Feature("Visualização 3D Porto", "Ver porto em 3D", "/port-3d"),
             Feature("Resource Summary", "Resumo de utilização de recursos.", "/resource-summary"),
+            Feature("Incidentes Operacionais", "Registar e gerir incidentes e afetações.", "/incidents"),
         };
 
         private List<Dictionary<string, string>> LogisticsFeatures() => new()

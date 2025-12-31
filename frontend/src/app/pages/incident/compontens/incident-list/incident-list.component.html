@@ -1,0 +1,114 @@
+<div class="list-container">
+  <mat-card class="header-card">
+    <div class="header-content">
+      <h1>Incidentes Operacionais</h1>
+      <button mat-raised-button color="primary" (click)="onCreateNew()">
+        <mat-icon>add</mat-icon>
+        Novo Incidente
+      </button>
+    </div>
+
+    <div class="filters-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Filtrar por Severidade</mat-label>
+        <mat-select [(value)]="filterSeverity" (selectionChange)="loadIncidents()">
+          <mat-option value="">Todas</mat-option>
+          <mat-option value="minor">Minor</mat-option>
+          <mat-option value="major">Major</mat-option>
+          <mat-option value="critical">Critical</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Filtrar por Status</mat-label>
+        <mat-select [(value)]="filterStatus" (selectionChange)="loadIncidents()">
+          <mat-option value="">Todos</mat-option>
+          <mat-option value="active">Ativo</mat-option>
+          <mat-option value="resolved">Resolvido</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </mat-card>
+
+  <div class="loading-shade" *ngIf="loading">
+    <mat-spinner diameter="40"></mat-spinner>
+  </div>
+
+  <div class="error-msg" *ngIf="error">
+    <mat-icon>error</mat-icon>
+    <span>{{ error }}</span>
+  </div>
+
+  <mat-card class="table-card" *ngIf="!loading">
+    <table mat-table [dataSource]="incidents" class="full-width-table">
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *mat-header-cell> Status </th>
+        <td mat-cell *mat-cell="let element">
+          <span class="status-badge" [ngClass]="element.status">
+            {{ element.status === 'active' ? 'Ativo' : 'Resolvido' }}
+          </span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="type">
+        <th mat-header-cell *mat-header-cell> Tipo </th>
+        <td mat-cell *mat-cell="let element"> {{element.incidentTypeId}} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="severity">
+        <th mat-header-cell *mat-header-cell> Severidade </th>
+        <td mat-cell *mat-cell="let element">
+          <mat-chip-set>
+            <mat-chip [color]="getSeverityColor(element.severity)" selected disabled>
+              {{element.severity | uppercase}}
+            </mat-chip>
+          </mat-chip-set>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="description">
+        <th mat-header-cell *mat-header-cell> Descrição </th>
+        <td mat-cell *mat-cell="let element" class="desc-cell" [matTooltip]="element.description">
+          {{element.description}}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="startTime">
+        <th mat-header-cell *mat-header-cell> Início </th>
+        <td mat-cell *mat-cell="let element"> {{element.startTime | date:'dd/MM/yyyy HH:mm'}} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="vves">
+        <th mat-header-cell *mat-header-cell> VVEs Afetadas </th>
+        <td mat-cell *mat-cell="let element">
+          <div class="vve-chip-list">
+            <mat-chip-row *ngFor="let vveId of element.affectedVVEIds" class="vve-chip-small">
+              {{ vveId.slice(-6) }} <button matChipRemove (click)="detachVVE(element.domainId, vveId)">
+              <mat-icon>close</mat-icon>
+            </button>
+            </mat-chip-row>
+            <span *ngIf="!element.affectedVVEIds?.length" class="none-text">Nenhuma</span>
+          </div>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *mat-header-cell> </th>
+        <td mat-cell *mat-cell="let element">
+          <button mat-icon-button color="primary" *ngIf="element.status === 'active'"
+                  matTooltip="Marcar como Resolvido" (click)="onResolve(element.domainId)">
+            <mat-icon>check_circle</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *mat-header-rowDef="displayedColumns"></tr>
+      <tr mat-row *mat-rowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+
+    <div class="empty-msg" *ngIf="incidents.length === 0">
+      Nenhum incidente encontrado para os filtros selecionados.
+    </div>
+  </mat-card>
+</div>
