@@ -38,7 +38,9 @@ export default class IncidentController implements IIncidentController {
             const filters = {
                 severity: req.query.severity as string,
                 status: req.query.status as string,
-                vveId: req.query.vveId as string
+                vveId: req.query.vveId as string,
+                startDate: req.query.startDate as string, 
+                endDate: req.query.endDate as string      
             };
 
             const result = await this.incidentServiceInstance.getIncidents(filters);
@@ -48,7 +50,6 @@ export default class IncidentController implements IIncidentController {
             }
 
             return res.status(200).json(result.getValue());
-
         } catch (e) {
             return next(e);
         }

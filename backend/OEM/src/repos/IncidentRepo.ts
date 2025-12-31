@@ -51,12 +51,28 @@ export default class IncidentRepo implements IIncidentRepo {
     }
 
 
-    public async findByFilters(filters: { severity?: string, status?: string, vveId?: string }): Promise<Incident[]> {
+    public async findByFilters(filters: {
+        severity?: string,
+        status?: string,
+        vveId?: string,
+        startDate?: string,
+        endDate?: string    
+    }): Promise<Incident[]> {
         const query: any = {};
 
         if (filters.severity) query.severity = filters.severity;
         if (filters.status) query.status = filters.status;
-        if (filters.vveId) query.affectedVVEIds = filters.vveId; 
+        if (filters.vveId) query.affectedVVEIds = filters.vveId;
+
+        if (filters.startDate || filters.endDate) {
+            query.startTime = {};
+            if (filters.startDate) {
+                query.startTime.$gte = new Date(filters.startDate);
+            }
+            if (filters.endDate) {
+                query.startTime.$lte = new Date(filters.endDate);
+            }
+        }
 
         const records = await this.incidentSchema.find(query);
         return records.map(record => IncidentMap.toDomain(record));

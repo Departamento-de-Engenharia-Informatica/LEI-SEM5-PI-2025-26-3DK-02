@@ -1,6 +1,7 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { IncidentService } from '../../services/incident.service';
 import { VveService } from '../../../vessel-visit-execution/services/vve.service';
 import { IncidentDto } from '../../models/incident.dto';
@@ -11,25 +12,17 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatCardModule } from '@angular/material/card';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSelectModule } from '@angular/material/select';
-import { FormsModule } from '@angular/forms';
+import { MatInputModule } from '@angular/material/input';
 
 @Component({
   selector: 'app-incident-list',
   standalone: true,
   imports: [
-    CommonModule,
-    FormsModule,
-    MatTableModule,
-    MatButtonModule,
-    MatIconModule,
-    MatChipsModule,
-    MatCardModule,
-    MatProgressSpinnerModule,
-    MatTooltipModule,
-    MatSelectModule
+    CommonModule, FormsModule, MatTableModule, MatButtonModule,
+    MatIconModule, MatChipsModule, MatCardModule, MatTooltipModule,
+    MatSelectModule, MatInputModule
   ],
   templateUrl: './incident-list.component.html',
   styleUrls: ['./incident-list.component.scss']
@@ -41,25 +34,16 @@ export class IncidentListComponent implements OnInit {
 
   incidents: IncidentDto[] = [];
   vessels: VesselVisitExecutionDto[] = [];
-  loading = true;
+  loading = false;
   error: string | null = null;
 
   filterSeverity = '';
   filterStatus = '';
   filterVessel = '';
+  filterStartDate = '';
+  filterEndDate = '';
 
-  displayedColumns: string[] = [
-    'status',
-    'type',
-    'severity',
-    'creator',
-    'description',
-    'startTime',
-    'endTime',
-    'duration',
-    'vves',
-    'actions'
-  ];
+  displayedColumns: string[] = ['status', 'type', 'severity', 'creator', 'description', 'startTime', 'endTime', 'duration', 'vves', 'actions'];
 
   ngOnInit(): void {
     this.loadInitialData();
@@ -72,19 +56,14 @@ export class IncidentListComponent implements OnInit {
         this.vessels = this.getUniqueVessels(vves);
         this.loadIncidents();
       },
-      error: () => {
-        console.error('Erro ao carregar navios');
-        this.loadIncidents();
-      }
+      error: () => this.loadIncidents()
     });
   }
 
   private getUniqueVessels(vves: VesselVisitExecutionDto[]): VesselVisitExecutionDto[] {
     const uniqueIdentifiers = new Set();
     return vves.filter(vve => {
-      if (uniqueIdentifiers.has(vve.vesselIdentifier)) {
-        return false;
-      }
+      if (!vve.vesselIdentifier || uniqueIdentifiers.has(vve.vesselIdentifier)) return false;
       uniqueIdentifiers.add(vve.vesselIdentifier);
       return true;
     });
@@ -97,7 +76,9 @@ export class IncidentListComponent implements OnInit {
     const params = {
       severity: this.filterSeverity || undefined,
       status: this.filterStatus || undefined,
-      vesselIdentifier: this.filterVessel || undefined
+      vveId: this.filterVessel || undefined,
+      startDate: this.filterStartDate || undefined,
+      endDate: this.filterEndDate || undefined
     };
 
     this.incidentService.getIncidents(params).subscribe({
@@ -105,18 +86,28 @@ export class IncidentListComponent implements OnInit {
         this.incidents = data || [];
         this.loading = false;
       },
-      error: (err) => {
-        this.error = 'Erro ao carregar a lista de incidentes.';
+      error: () => {
+        this.error = 'Erro ao carregar incidentes.';
         this.loading = false;
       }
     });
   }
 
+  clearFilters(): void {
+    this.filterSeverity = '';
+    this.filterStatus = '';
+    this.filterVessel = '';
+    this.filterStartDate = '';
+    this.filterEndDate = '';
+    this.loadIncidents();
+  }
+
   formatDuration(minutes: number): string {
+    if (!minutes) return '0 min';
     if (minutes < 60) return `${minutes} min`;
-    const hours = Math.floor(minutes / 60);
-    const rem = minutes % 60;
-    return rem === 0 ? `${hours}h` : `${hours}h ${rem}min`;
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    return m === 0 ? `${h}h` : `${h}h ${m}m`;
   }
 
   getSeverityColor(severity: string): string {
@@ -127,21 +118,15 @@ export class IncidentListComponent implements OnInit {
     }
   }
 
-  onCreateNew(): void { this.router.navigate(['/incidents/create']); }
+  onCreateNew() { this.router.navigate(['/incidents/create']); }
 
-  onResolve(incidentId: string): void {
-    const now = new Date().toISOString();
-    this.incidentService.resolveIncident(incidentId, now).subscribe({
-      next: () => this.loadIncidents(),
-      error: (err) => alert('Erro ao resolver')
-    });
+  onResolve(id: string) {
+    this.incidentService.resolveIncident(id, new Date().toISOString()).subscribe(() => this.loadIncidents());
   }
 
-  detachVVE(incidentId: string, vveId: string): void {
-    if (confirm('Remover VVE?')) {
-      this.incidentService.removeVVEFromIncident(incidentId, vveId).subscribe({
-        next: () => this.loadIncidents()
-      });
+  detachVVE(incidentId: string, vveId: string) {
+    if (confirm('Remover esta VVE do incidente?')) {
+      this.incidentService.removeVVEFromIncident(incidentId, vveId).subscribe(() => this.loadIncidents());
     }
   }
 }

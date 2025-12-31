@@ -17,12 +17,19 @@ export class IncidentService {
   getIncidents(filters?: any): Observable<IncidentDto[]> {
     let params = new HttpParams();
 
-    if (filters?.severity) {
-      params = params.set('severity', filters.severity);
-    }
-
-    if (filters?.status) {
-      params = params.set('status', filters.status);
+    if (filters) {
+      if (filters.severity) {
+        params = params.set('severity', filters.severity);
+      }
+      if (filters.status) {
+        params = params.set('status', filters.status);
+      }
+      if (filters.startDate) {
+        params = params.set('startDate', filters.startDate);
+      }
+      if (filters.endDate) {
+        params = params.set('endDate', filters.endDate);
+      }
     }
 
     return this.http.get<IncidentDto[]>(this.base, { params });

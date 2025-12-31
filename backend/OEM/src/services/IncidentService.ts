@@ -100,7 +100,13 @@ export default class IncidentService implements IIncidentService {
         }
     }
 
-    public async getIncidents(filters: { severity?: string, status?: string, vveId?: string }): Promise<Result<IIncidentDTO[]>> {
+    public async getIncidents(filters: {
+        severity?: string,
+        status?: string,
+        vveId?: string,
+        startDate?: string, 
+        endDate?: string    
+    }): Promise<Result<IIncidentDTO[]>> {
         try {
             const incidents = await this.incidentRepo.findByFilters(filters);
             const dtos = incidents.map(inc => IncidentMap.toDTO(inc));
