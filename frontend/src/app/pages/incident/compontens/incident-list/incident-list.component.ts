@@ -46,6 +46,7 @@ export class IncidentListComponent implements OnInit {
     'status',
     'type',
     'severity',
+    'creator',
     'description',
     'startTime',
     'endTime',

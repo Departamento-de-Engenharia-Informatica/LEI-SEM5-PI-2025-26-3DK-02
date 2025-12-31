@@ -12,6 +12,7 @@ export interface IncidentDto {
   durationMinutes?: number;
   responsibleUserId: string;
   affectedVVEIds: string[];
+  creatorUserId: string;
 }
 
 // ----------------------
