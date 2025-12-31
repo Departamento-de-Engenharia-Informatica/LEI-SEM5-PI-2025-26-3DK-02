@@ -36,13 +36,13 @@
   </div>
 
   <!-- Erro -->
-  <div class="error-msg" *ngIf="error">
+  <div class="error-msg" *ngIf="error && !loading">
     <mat-icon>error</mat-icon>
     <span>{{ error }}</span>
   </div>
 
   <!-- TABELA -->
-  <mat-card class="table-card">
+  <mat-card class="table-card" *ngIf="!loading">
     <table mat-table [dataSource]="incidents" class="full-width-table">
 
       <ng-container matColumnDef="status">
@@ -85,6 +85,33 @@
         </td>
       </ng-container>
 
+      <!-- NOVA COLUNA: END TIME -->
+      <ng-container matColumnDef="endTime">
+        <th mat-header-cell *matHeaderCellDef> Fim </th>
+        <td mat-cell *matCellDef="let element">
+          <span *ngIf="element.status === 'resolved' && element.endTime">
+            {{ element.endTime | date:'dd/MM/yyyy HH:mm' }}
+          </span>
+          <span *ngIf="element.status === 'active'" class="end-time-active">
+            —
+          </span>
+        </td>
+      </ng-container>
+
+      <!-- COLUNA: DURAÇÃO -->
+      <ng-container matColumnDef="duration">
+        <th mat-header-cell *matHeaderCellDef> Duração </th>
+        <td mat-cell *matCellDef="let element">
+          <span *ngIf="element.status === 'resolved' && element.durationMinutes"
+                class="duration-badge">
+            {{ formatDuration(element.durationMinutes) }}
+          </span>
+          <span *ngIf="element.status === 'active'" class="duration-active">
+            Em curso
+          </span>
+        </td>
+      </ng-container>
+
       <ng-container matColumnDef="vves">
         <th mat-header-cell *matHeaderCellDef> VVEs Afetadas </th>
         <td mat-cell *matCellDef="let element">
@@ -120,8 +147,7 @@
     </table>
 
     <!-- Mensagem vazia -->
-    <div class="empty-msg"
-         *ngIf="!loading && incidents.length === 0">
+    <div class="empty-msg" *ngIf="incidents.length === 0">
       Nenhum incidente encontrado para os filtros selecionados.
     </div>
   </mat-card>

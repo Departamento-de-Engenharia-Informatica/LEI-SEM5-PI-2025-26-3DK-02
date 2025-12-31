@@ -121,3 +121,24 @@ button[mat-icon-button] {
     color: #1976d2;
   }
 }
+
+.duration-badge {
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background-color: #f3e5f5;
+  color: #7b1fa2;
+  display: inline-block;
+}
+
+.duration-active {
+  color: #1976d2;
+  font-style: italic;
+  font-size: 0.85rem;
+}
+
+.end-time-active {
+  color: #999;
+  font-style: italic;
+}
