@@ -1,9 +1,12 @@
 import * as THREE from 'three';
+import { DynamicSpotlight } from './spotlight.js';
+
 /**
- * Configura as interações do utilizador (US 4.2.1 e 4.2.2).
+ * Configura as interações do utilizador (US 4.2.1, 4.2.2 e 4.2.5).
  * - Clique para selecionar instalações ou navios/recursos.
  * - Feedback visual (Highlight).
  * - Movimento horizontal da câmara para focar.
+ * - Spotlight dinâmico para grupos com 4+ elementos (US 4.2.5).
  */
 export function setupInteractions(camera, scene, renderer, controls, interactableObjects, userRole) {
   const raycaster = new THREE.Raycaster();
@@ -12,8 +15,13 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
   let currentSelectedObject = null;
   const canvas = renderer.domElement;
   let isAuthorizedUser = null;
+
   // Variáveis para distinguir clique de arrasto (drag)
   let mouseDownTime = 0;
+
+  // --- US 4.2.5: Inicializar o Sistema de Spotlight ---
+  const spotlight = new DynamicSpotlight(scene, camera);
+  console.log('Sistema de Spotlight inicializado (US 4.2.5)');
 
   const infoOverlay = document.getElementById('infoOverlay');
   const overlayContent = document.getElementById('overlayContent');
@@ -23,7 +31,6 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
     const type = objectData.type;
 
     // Cabeçalho Geral (Dados Públicos)
-    // Utiliza 'name' ou 'code' para identificação e 'desc' ou 'description'
     const displayName = info.name || 'No Name';
     const displayDesc = info.desc || info.description || 'No Description';
 
@@ -40,12 +47,11 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
       isAuthorizedUser = false;
     }
 
-    // Dados Restritos/Técnicos (Disponíveis no objeto 'info')
+    // Dados Restritos/Técnicos
     if (isAuthorizedUser) {
       html += `<p style="color:#f0a040; font-weight:bold; margin-bottom:8px;">Technical Information:</p>`;
 
       if (type === 'Vessel') {
-        // Propriedades disponíveis: id, name, dockId, VesselType, size 3D
         html += `
           <p><strong>ID:</strong> ${info.id}</p>
           <p><strong>Operator Name:</strong> ${info.operatorName || 'N/A'}</p>
@@ -59,7 +65,6 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
       else if (type === 'Dock') {
         const dockLength = parseFloat(info.length);
         const dockDepth = parseFloat(info.depth);
-
         const cranes = info.STSCranes || 0;
 
         html += `
@@ -70,8 +75,6 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
         `;
       }
       else if (type === 'Yard' || type === 'Warehouse') {
-        // Propriedades disponíveis: id, code, location, maxCapacityTEU, CurrentOccupancyTEU
-
         html += `
           <p><strong>ID:</strong> ${info.id}</p>
           <p><strong>Code:</strong> ${info.code}</p>
@@ -80,8 +83,6 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
         `;
       }
       else if (type.includes('Crane')) {
-        // Propriedades disponíveis: id, type, position, size, rotation (Dados procedurais)
-
         html += `
           <p><strong>Crane ID:</strong> ${info.id || 'N/A'}</p>
           <p><strong>Operation Type:</strong> ${type}</p>
@@ -121,7 +122,7 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
 
   // Detectar quando o botão sobe (Clique)
   canvas.addEventListener('mouseup', (event) => {
-    // Se a diferença de tempo for pequena (<200ms), é um clique e não um arrasto de câmara
+    // Se a diferença de tempo for pequena (<200ms), é um clique e não um arrasto
     if (performance.now() - mouseDownTime < 200) {
       onMouseClick(event);
     }
@@ -136,28 +137,21 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
     // 2. Disparar o raio da câmara
     raycaster.setFromCamera(mouse, camera);
 
-    // 3. Verificar interseções (recursive: true para apanhar filhos dos grupos)
+    // 3. Verificar interseções
     const intersects = raycaster.intersectObjects(interactableObjects, true);
 
     if (intersects.length > 0) {
-      // Apanhar o objeto principal (raiz) que contém os metadados
       const target = findParentRoot(intersects[0].object);
       if (target) {
         selectObject(target);
       }
     } else {
-      // Clicar no vazio remove a seleção (opcional)
-      if (selectedHelper) {
-        scene.remove(selectedHelper);
-        selectedHelper = null;
-
-        currentSelectedObject = null;
-        infoOverlay.classList.add('hidden');
-      }
+      // Clicar no vazio remove a seleção
+      deselectObject();
     }
   }
 
-  // Procura na hierarquia do objeto clicado até encontrar o pai que está na lista de interactables
+  // Procura o objeto raiz que está na lista de interactables
   function findParentRoot(mesh) {
     let current = mesh;
     while (current) {
@@ -168,7 +162,7 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
   }
 
   function selectObject(object) {
-    console.log(`Dados da API (Objeto ${object.userData.type}):`, object.userData.info);
+    console.log(`Selecionado: ${object.userData.type} -`, object.userData.info);
     currentSelectedObject = object;
     updateOverlay(object);
 
@@ -176,44 +170,50 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
     if (selectedHelper) {
       scene.remove(selectedHelper);
     }
-    // Cria uma caixa amarela à volta do objeto
     selectedHelper = new THREE.BoxHelper(object, 0xffff00);
     scene.add(selectedHelper);
 
-    // --- 2. Reposicionar Câmara (Horizontal Panning) ---
+    // --- 2. US 4.2.5: Atualizar Spotlight ---
+    spotlight.updateTarget(object, interactableObjects);
+
+    // --- 3. Reposicionar Câmara (Horizontal Panning) ---
     if (controls) {
       focusCameraHorizontal(object);
     }
   }
 
+  function deselectObject() {
+    if (selectedHelper) {
+      scene.remove(selectedHelper);
+      selectedHelper = null;
+    }
+
+    currentSelectedObject = null;
+    infoOverlay.classList.add('hidden');
+
+    // --- US 4.2.5: Desativar Spotlight ---
+    spotlight.deactivate();
+  }
+
   function focusCameraHorizontal(object) {
-    // Calcular o centro do objeto selecionado
     const box = new THREE.Box3().setFromObject(object);
     const center = box.getCenter(new THREE.Vector3());
-
-    // Posição alvo atual da câmara (target do OrbitControls)
     const currentTarget = controls.target.clone();
-
-    // Calcular o vetor de deslocamento necessário
     const delta = new THREE.Vector3().subVectors(center, currentTarget);
 
-    // Mover a posição da câmara pelo mesmo delta para manter ângulo e altura (Horizontal Panning)
     const startPos = camera.position.clone();
     const endPos = startPos.clone().add(delta);
 
-    // Iniciar animação
     animateCamera(camera, controls, startPos, endPos, currentTarget, center);
   }
 
   function animateCamera(cam, ctrl, pStart, pEnd, tStart, tEnd) {
-    const duration = 1000; // Duração em ms
+    const duration = 1000;
     const startTime = performance.now();
 
     function loop(now) {
       const elapsed = now - startTime;
       const progress = Math.min(elapsed / duration, 1);
-
-      // Easing function (Ease-out Quad) para suavizar
       const ease = 1 - (1 - progress) * (1 - progress);
 
       cam.position.lerpVectors(pStart, pEnd, ease);
@@ -226,4 +226,9 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
     }
     requestAnimationFrame(loop);
   }
+
+  // --- US 4.2.5: Retornar função de update para ser chamada no loop de animação ---
+  return {
+    updateSpotlight: () => spotlight.update()
+  };
 }
