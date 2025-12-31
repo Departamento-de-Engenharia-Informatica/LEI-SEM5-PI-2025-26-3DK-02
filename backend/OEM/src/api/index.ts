@@ -6,7 +6,8 @@ import vveRoutes from './routes/vveRoute';
 import resourceSummaryRoutes from './routes/resource-summary';
 import '../controllers/operationPlanController';
 import incidentRoutes from './routes/incidentRoute';
-import vesselVisitNotificationsRoutes from './routes/vesselVisitNotificationsRoutes';
+import incidentTypeRoute from "./routes/incidentTypeRoute";
+
 
 
 export default () => {
@@ -17,8 +18,9 @@ export default () => {
   operationPlanRoutes(app); // attaches /operationPlan
   vveRoutes(app); // attaches /vve
   resourceSummaryRoutes(app); // attaches /resource-summary
-  incidentRoutes(app); // attaches /incidents
-  vesselVisitNotificationsRoutes(app); // attaches /VesselVisitNotifications and /vessel-visit-notifications
+    incidentRoutes(app); // attaches /incidents
+    vveRoutes(app); // attaches /vve
+    incidentTypeRoute(app);
 
   return app;
 };
