@@ -145,36 +145,16 @@
       <div class="port3d-card" style="flex:1;min-width:240px;display:flex;gap:12px;align-items:center">
         <!-- thumbnail / visual anchor -->
         <div class="port3d-thumb" aria-hidden="true" style="width:96px;height:72px;background:linear-gradient(135deg,#0ea5e9,#7c3aed);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;box-shadow:0 6px 18px rgba(15,23,42,0.08);">
-          <!-- simple cube SVG for visual identity -->
-          <svg width="46" height="36" viewBox="0 0 64 48" aria-hidden="true">
-            <path d="M32 4L58 18v12L32 44 6 30V18L32 4z" fill="rgba(255,255,255,0.12)"/>
-            <path d="M32 4L58 18v12L32 44 6 30V18L32 4z" stroke="rgba(255,255,255,0.85)" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M32 4v40M6 30l26-12 26 12" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round"/>
-          </svg>
-        </div>
 
         <div style="flex:1;min-width:160px;">
-          <p class="port3d-intro" style="margin:0 0 6px;color:#111;font-weight:600;">
-            {{ 'CONTROL.PORT3D.DESCRIPTION' | translate }}
-          </p>
-          <small style="color:#6b7280;display:block;margin-bottom:10px;">(Abre numa nova aba; para a versão integrada utilize o botão secundário.)</small>
-
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <!-- Prominent primary button: opens static assets in a new tab -->
+            <!-- Prominent primary button: compact red Porto 3D -->
             <a class="btn-open-port3d" href="/assets/Port3D/index.html" target="_blank" rel="noopener noreferrer"
                aria-label="Abrir Porto 3D" title="Porto 3D"
-               style="display:inline-flex;align-items:center;gap:8px;padding:10px 14px;background:#ef4444;color:white;border-radius:8px;text-decoration:none;border:none;box-shadow:0 6px 18px rgba(239,68,68,0.18);font-weight:600;">
-              <i class="fas fa-cube" aria-hidden="true" style="font-size:14px"></i>
-              <span>Porto 3D</span>
+               style="display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 12px;background:#ef4444;color:white;border-radius:6px;text-decoration:none;border:none;box-shadow:none;font-weight:600;font-size:14px;min-width:110px;">
+              <i class="fas fa-cube" aria-hidden="true" style="font-size:12px;line-height:1"></i>
+              <span style="line-height:1">Porto 3D</span>
             </a>
-
-            <!-- Secondary button: opens integrated route in-app -->
-            <a [routerLink]="['/port3d']" class="btn-open-port3d-integrated" role="button"
-               style="display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border-radius:8px;text-decoration:none;background:#fff;border:1px solid #e5e7eb;color:#374151;box-shadow:0 2px 6px rgba(15,23,42,0.06);font-weight:600;">
-              <i class="fas fa-window-restore" aria-hidden="true" style="font-size:13px"></i>
-              <span>Abrir integrado</span>
-            </a>
-          </div>
         </div>
       </div>
     </div>
@@ -235,5 +215,7 @@
   <!-- Schedule Section -->
   <div *ngIf="showSchedule && isUserDataLoaded" class="schedule-container">
     <app-schedule-viewer></app-schedule-viewer>
+  </div>
+ </div>
   </div>
 </div>
