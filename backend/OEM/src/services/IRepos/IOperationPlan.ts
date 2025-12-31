@@ -11,4 +11,10 @@ export default interface IOperationPlanRepo extends Repo<OperationPlan> {
   findByVesselIdentifier(
     vesselIdentifier: string
   ): Promise<OperationPlan[]>;
+
+  // New: find plan by associated VVN id (returns single plan or null)
+  findByVvnId(vvnId: string): Promise<OperationPlan | null>;
+
+  // New: remove all plans for a date (used when overwrite = true)
+  removeByDate(date: string): Promise<void>;
 }

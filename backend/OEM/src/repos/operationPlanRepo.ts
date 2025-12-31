@@ -88,4 +88,16 @@ export default class OperationPlanRepo implements IOperationPlanRepo {
     return plans.map(OperationPlanMap.toDomain);
   }
 
+  // New: find a plan by the associated VVN id
+  public async findByVvnId(vvnId: string): Promise<OperationPlan | null> {
+    const record = await this.operationPlanSchema.findOne({ vvnId });
+    return record ? OperationPlanMap.toDomain(record) : null;
+  }
+
+  // New: remove all plans for a given date (used when overwrite = true)
+  public async removeByDate(date: string): Promise<void> {
+    await this.operationPlanSchema.deleteMany({ date });
+    return;
+  }
+
 }

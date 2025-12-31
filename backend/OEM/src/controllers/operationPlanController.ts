@@ -187,4 +187,64 @@ public async getByVesselIdentifier(
   }
 }
 
+  public async getVVNsWithoutOperationPlan(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) {
+    try {
+      const date = (req.query.date as string) || undefined;
+
+      const result = await this.operationPlanServiceInstance.getVVNsWithoutOperationPlan(date);
+
+      if (result.isFailure) {
+        return res.status(400).json({ error: result.errorValue() });
+      }
+
+      return res.status(200).json(result.getValue());
+
+    } catch (e) {
+      return next(e);
+    }
+  }
+
+public async regenerateForDate(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const { date, algorithm, overwrite, author } = req.body as {
+      date: string;
+      algorithm?: string;
+      overwrite?: boolean;
+      author?: string;
+    };
+
+    if (!date) {
+      return res.status(400).json({ error: 'Date is required' });
+    }
+
+    const algo = algorithm ?? 'default';
+    const ow = !!overwrite;
+    const auth = author ?? req.body.createdBy ?? 'system';
+
+    const result = await this.operationPlanServiceInstance.regenerateForDate(
+      date,
+      algo,
+      auth,
+      ow
+    );
+
+    if (result.isFailure) {
+      return res.status(400).json({ error: result.errorValue() });
+    }
+
+    return res.status(200).json(result.getValue());
+
+  } catch (e) {
+    return next(e);
+  }
+}
+
 }

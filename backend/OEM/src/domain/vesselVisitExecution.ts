@@ -74,6 +74,15 @@ export class VesselVisitExecution extends Entity<VVEProps> {
         return this.props.notes;
     }
 
+    // New getters for planned/actual dock ids so callers can access them directly
+    get plannedDockId(): string {
+        return this.props.plannedDockId;
+    }
+
+    get actualDockId(): string | undefined {
+        return this.props.actualDockId;
+    }
+
     private constructor(props: VVEProps, id?: UniqueEntityID) {
         super(props, id);
     }

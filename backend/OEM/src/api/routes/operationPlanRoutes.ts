@@ -297,5 +297,75 @@ export default (app: Router) => {
         ctrl.getByVesselIdentifier(req, res, next)
     );
 
+    /**
+     * @openapi
+     * /api/operation-plans/regenerate:
+     *   post:
+     *     tags:
+     *       - Operation Plans
+     *     summary: Regenerate operation plans for a date
+     *     requestBody:
+     *       required: true
+     *       content:
+     *         application/json:
+     *           schema:
+     *             type: object
+     *             required:
+     *               - date
+     *             properties:
+     *               date:
+     *                 type: string
+     *                 example: 2025-12-31
+     *               algorithm:
+     *                 type: string
+     *                 example: multi-crane-auto
+     *               overwrite:
+     *                 type: boolean
+     *               author:
+     *                 type: string
+     *     responses:
+     *       200:
+     *         description: Plans regenerated
+     */
+    route.post(
+        '/regenerate',
+        celebrate({
+            body: Joi.object({
+                date: Joi.string().required(),
+                algorithm: Joi.string().optional(),
+                overwrite: Joi.boolean().optional(),
+                author: Joi.string().optional()
+            })
+        }),
+        (req, res, next) => ctrl.regenerateForDate(req, res, next)
+    );
+
+    /**
+     * @openapi
+     * /api/operation-plans/missing:
+     *   get:
+     *     tags:
+     *       - Operation Plans
+     *     summary: Get VVNs (Vessel Visit Notifications) that do not yet have an Operation Plan
+     *     parameters:
+     *       - in: query
+     *         name: date
+     *         required: false
+     *         schema:
+     *           type: string
+     *         description: ISO date to filter VVNs (yyyy-mm-dd)
+     *     responses:
+     *       200:
+     *         description: List of VVNs without operation plans
+     */
+    route.get(
+        '/missing',
+        celebrate({
+            query: Joi.object({
+                date: Joi.string().optional()
+            })
+        }),
+        (req, res, next) => ctrl.getVVNsWithoutOperationPlan(req, res, next)
+    );
 
 };

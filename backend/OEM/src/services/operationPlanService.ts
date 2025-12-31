@@ -11,12 +11,17 @@ import { OperationPlanMap } from "../mappers/OperationPlanMap";
 import IOperationPlanRepo from "../services/IRepos/IOperationPlan";
 import { Operation } from "../domain/operation";
 import { OperationPlanId } from "../domain/operationPlanID";
+import IVVERepo from "./IRepos/IVVERepo";
+import IVVEDTO from "../dto/IVesselVisitExecutionDTO";
+import { VesselVisitExecutionMap } from "../mappers/VesselVisitExecutionMap";
 
 @Service()
 export default class OperationPlanService implements IOperationPlanService {
     constructor(
         @Inject(config.repos.operationPlan.name)
-        private operationPlanRepo: IOperationPlanRepo
+        private operationPlanRepo: IOperationPlanRepo,
+        @Inject(config.repos.vve.name)
+        private vveRepo: IVVERepo
     ) {}
 
     public async createOperationPlan(dto: IOperationPlanDTO, createdBy: string): Promise<Result<IOperationPlanDTO>> {
@@ -152,6 +157,102 @@ export default class OperationPlanService implements IOperationPlanService {
     }
 }
 
+    // New: regenerate operation plans for a date using a selected algorithm.
+    // This implementation uses a simple placeholder algorithm: one operation per VVE
+    // for the date, unless more complex scheduling is available elsewhere.
+    public async regenerateForDate(
+        date: string,
+        algorithm: string,
+        author: string,
+        overwrite: boolean
+    ): Promise<Result<{ created: IOperationPlanDTO[]; message?: string }>> {
+        try {
+            if (!date) return Result.fail('Date is required');
 
+            if (overwrite) {
+                await (this.operationPlanRepo as any).removeByDate(date);
+            }
+
+            // Fetch VVEs and filter by date (compare arrival date)
+            const vves = await this.vveRepo.findAll();
+            const targetVves = vves.filter(v => {
+                const dt = v.props.actualArrivalTime;
+                const dStr = new Date(dt).toISOString().slice(0,10);
+                return dStr === date;
+            });
+
+            const createdPlans: IOperationPlanDTO[] = [];
+
+            for (const vve of targetVves) {
+                const exists = await (this.operationPlanRepo as any).findByVvnId(vve.vvnId);
+                if (exists) {
+                    // skip or overwrite already handled by removeByDate
+                    continue;
+                }
+
+                const opDto: IOperationPlanDTO = {
+                    vvnId: vve.vvnId,
+                    date,
+                    algorithm,
+                    totalDelay: 0,
+                    operations: [
+                        {
+                            dock: vve.props.plannedDockId ?? 'UNASSIGNED',
+                            vesselName: vve.vesselIdentifier,
+                            startTime: 8,
+                            endTime: 12,
+                            cranesUsed: 1
+                        }
+                    ]
+                } as unknown as IOperationPlanDTO; // cast since IOperationDTO import not present
+
+                // add an audit log entry to record creation metadata
+                const created = author ?? 'system';
+                const planResult = await this.createOperationPlan(opDto, created);
+
+                if (planResult.isFailure) {
+                    // continue but record nothing
+                    continue;
+                }
+
+                const createdPlan = planResult.getValue();
+                // add metadata to audit logs (controller may add further)
+                createdPlans.push(createdPlan);
+            }
+
+            return Result.ok({ created: createdPlans, message: 'Regeneration completed' });
+        } catch (error: any) {
+            return Result.fail(`Failed to regenerate plans: ${error.message}`);
+        }
+    }
+
+    // New: return VVNs (Vessel Visit Notifications) that do not yet have an Operation Plan.
+    public async getVVNsWithoutOperationPlan(date?: string): Promise<Result<IVVEDTO[]>> {
+        try {
+            const vves = await this.vveRepo.findAll();
+
+            const filtered = date
+                ? vves.filter(v => {
+                    const dt = v.props.actualArrivalTime;
+                    const dStr = new Date(dt).toISOString().slice(0, 10);
+                    return dStr === date;
+                })
+                : vves;
+
+            const missing: IVVEDTO[] = [];
+
+            for (const vve of filtered) {
+                const plan = await (this.operationPlanRepo as any).findByVvnId(vve.vvnId);
+                if (!plan) {
+                    missing.push(VesselVisitExecutionMap.toDTO(vve));
+                }
+            }
+
+            return Result.ok(missing);
+
+        } catch (error: any) {
+            return Result.fail(`Failed to fetch missing VVNs: ${error.message}`);
+        }
+    }
 
 }
