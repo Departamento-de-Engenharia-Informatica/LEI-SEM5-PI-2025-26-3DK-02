@@ -69,13 +69,24 @@ export class IncidentListComponent implements OnInit {
     this.loading = true;
     this.vveService.getAll().subscribe({
       next: (vves) => {
-        this.vessels = vves;
+        this.vessels = this.getUniqueVessels(vves);
         this.loadIncidents();
       },
       error: () => {
         console.error('Erro ao carregar navios');
         this.loadIncidents();
       }
+    });
+  }
+
+  private getUniqueVessels(vves: VesselVisitExecutionDto[]): VesselVisitExecutionDto[] {
+    const uniqueIdentifiers = new Set();
+    return vves.filter(vve => {
+      if (uniqueIdentifiers.has(vve.vesselIdentifier)) {
+        return false;
+      }
+      uniqueIdentifiers.add(vve.vesselIdentifier);
+      return true;
     });
   }
 
