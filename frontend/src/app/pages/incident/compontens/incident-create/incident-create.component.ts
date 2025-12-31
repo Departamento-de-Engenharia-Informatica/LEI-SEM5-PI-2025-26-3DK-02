@@ -63,15 +63,33 @@ export class IncidentCreateComponent implements OnInit {
       startTime: now.toISOString().slice(0, 16)
     });
 
+    console.log('--- Iniciando carregamento de VVEs ---');
+    this.loading = true;
+
     this.vveService.getAll().subscribe({
       next: (data) => {
-        this.availableVVEs = data;
+        console.log('Dados crus recebidos do VVE Service:', data);
+
+        if (Array.isArray(data)) {
+          this.availableVVEs = data.filter(vve => vve !== null && vve !== undefined);
+          console.log(`VVEs processadas: ${this.availableVVEs.length} registos válidos.`);
+        } else {
+          console.error('O backend não retornou um array de VVEs:', data);
+          this.availableVVEs = [];
+        }
+
         this.applyScopeLogic(this.selectedScope || 'all-ongoing');
+        this.loading = false;
       },
-      error: () => this.error = 'Erro ao carregar lista de VVEs.'
+      error: (err) => {
+        console.error('ERRO detetado ao carregar VVEs:', err);
+        this.error = 'Erro ao carregar lista de VVEs. Verifique o servidor (Error 500).';
+        this.loading = false;
+      }
     });
 
     this.form.get('affectedScope')?.valueChanges.subscribe(scope => {
+      console.log('Âmbito de afetação alterado para:', scope);
       this.applyScopeLogic(scope || '');
     });
   }
@@ -89,6 +107,8 @@ export class IncidentCreateComponent implements OnInit {
         .filter(vve => vve.status?.toLowerCase() === 'planned' || vve.status?.toLowerCase() === 'scheduled')
         .map(vve => vve.domainId);
     }
+
+    console.log(`Lógica de Scope "${scope}" aplicada. IDs selecionados:`, ids);
 
     if (scope !== 'manual') {
       this.form.patchValue({ affectedVVEIds: ids });
