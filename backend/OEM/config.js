@@ -5,134 +5,148 @@ process.env.NODE_ENV = process.env.NODE_ENV || 'development';
 
 const envFound = dotenv.config();
 if (!envFound) {
-  throw new Error("Couldn't find .env file ");
+    throw new Error("Couldn't find .env file ");
 }
 
 export default {
-  /**
-   * Your favorite port : optional change to 4000 by JRT
-   */
-  port: parseInt(process.env.PORT, 10) || 4000,
+    /**
+     * Your favorite port : optional change to 4000 by JRT
+     */
+    port: parseInt(process.env.PORT, 10) || 4000,
 
-  /**
-   * That long string from mlab
-   */
-  databaseURL: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/test',
+    /**
+     * That long string from mlab
+     */
+    databaseURL: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/test',
 
-  /**
-   * Your secret sauce
-   */
-  jwtSecret: process.env.JWT_SECRET || 'my sakdfho2390asjod$%jl)!sdjas0i secret',
+    /**
+     * Your secret sauce
+     */
+    jwtSecret: process.env.JWT_SECRET || 'my sakdfho2390asjod$%jl)!sdjas0i secret',
 
-  /**
-   * Used by winston logger
-   */
-  logs: {
-    level: process.env.LOG_LEVEL || 'info',
-  },
+    /**
+     * Used by winston logger
+     */
+    logs: {
+        level: process.env.LOG_LEVEL || 'info',
+    },
 
-  /**
-   * API configs
-   */
-  api: {
-    prefix: '/api',
-  },
+    /**
+     * API configs
+     */
+    api: {
+        prefix: '/api',
+    },
 
-  controllers: {
-    role: {
-      name: "RoleController",
-      path: "../controllers/roleController"
-    },
-    operationPlan: {
-      name: "OperationPlanController",
-      path: "../controllers/operationPlanController"
-    },
-    vve: {
-      name: "VesselVisitExecutionController",
-      path: "../controllers/VesselVisitExecutionController"
-    },
-    resourceSummary: {
-      name: "ResourceSummaryController",
-      path: "../controllers/ResourceSummaryController"
-    },
-      incident: {
-          name: "IncidentController",
-          path: "../controllers/IncidentController"
-      }
-  },
+    controllers: {
+        role: {
+            name: "RoleController",
+            path: "../controllers/roleController"
+        },
+        operationPlan: {
+            name: "OperationPlanController",
+            path: "../controllers/operationPlanController"
+        },
+        vve: {
+            name: "VesselVisitExecutionController",
+            path: "../controllers/VesselVisitExecutionController"
+        },
+        resourceSummary: {
+            name: "ResourceSummaryController",
+            path: "../controllers/ResourceSummaryController"
+        },
+        incident: {
+            name: "IncidentController",
+            path: "../controllers/IncidentController"
+        },
+        incidentType: {
+            name: "IncidentTypeController",
+            path: "../controllers/incidentTypeController" // ← minúscula (consistência)
+        }
+    }, // ← FALTAVA ESTA CHAVETA
 
-  schemas: {
-    user: {
-      name: "userSchema",
-      schema: "../persistence/schemas/userSchema"
+    schemas: {
+        user: {
+            name: "userSchema",
+            schema: "../persistence/schemas/userSchema"
+        },
+        role: {
+            name: "roleSchema",
+            schema: "../persistence/schemas/roleSchema"
+        },
+        operationPlan: {
+            name: "operationPlanSchema",
+            schema: "../persistence/schemas/operationPlanSchema"
+        },
+        vve: {
+            name: "vveSchema",
+            schema: "../persistence/schemas/VesselVisitExecutionSchema"
+        },
+        incident: {
+            name: "incidentSchema",
+            schema: "../persistence/schemas/incidentSchema" // ← minúscula (consistência)
+        },
+        incidentType: {
+            name: "incidentTypeSchema",
+            schema: "../persistence/schemas/incidentTypeSchema" // ← minúscula (consistência)
+        }
     },
-    role: {
-      name: "roleSchema",
-      schema: "../persistence/schemas/roleSchema"
-    },
-    operationPlan: {
-      name: "operationPlanSchema",
-      schema: "../persistence/schemas/operationPlanSchema"
-    },
-    vve: {
-      name: "vveSchema",
-      schema: "../persistence/schemas/VesselVisitExecutionSchema"
-    },
-      incident: {
-          name: "incidentSchema",
-          schema: "../persistence/schemas/IncidentSchema"
-      }
 
-    
-  },
+    repos: {
+        role: {
+            name: "RoleRepo",
+            path: "../repos/roleRepo"
+        },
+        user: {
+            name: "UserRepo",
+            path: "../repos/userRepo"
+        },
+        operationPlan: {
+            name: "OperationPlanRepo",
+            path: "../repos/operationPlanRepo"
+        },
+        vve: {
+            name: "VesselVisitExecutionRepo",
+            path: "../repos/VesselVisitExecutionRepo"
+        },
+        resourceSummary: {
+            name: "ResourceSummaryRepo",
+            path: "../repos/resourceSummaryRepo"
+        },
+        incident: {
+            name: "IncidentRepo",
+            path: "../repos/incidentRepo"
+        },
+        incidentType: {
+            name: "IncidentTypeRepo",
+            path: "../repos/incidentTypeRepo" // ← minúscula (consistência)
+        }
+    },
 
-  repos: {
-    role: {
-      name: "RoleRepo",
-      path: "../repos/roleRepo"
-    },
-    user: {
-      name: "UserRepo",
-      path: "../repos/userRepo"
-    },
-    operationPlan: {
-      name: "OperationPlanRepo",
-      path: "../repos/operationPlanRepo"
-    },
-    vve: {
-      name: "VesselVisitExecutionRepo",
-      path: "../repos/VesselVisitExecutionRepo"
-    },
-    resourceSummary: {
-      name: "ResourceSummaryRepo",
-      path: "../repos/resourceSummaryRepo"
-    },
-      incident: {
-        name: "IncidentRepo",
-        path: "../repos/incidentRepo"
-      }
-  },
-
-  services: {
-    role: {
-      name: "RoleService",
-      path: "../services/roleService"
-    },
-    operationPlan: {
-      name: "OperationPlanService",
-      path: "../services/operationPlanService"
-    },
-    vve: {
-      name: "VesselVisitExecutionService",
-      path: "../services/VVEService"
-    },
-    resourceSummary: {
-      name: "ResourceSummaryService",
-      path: "../services/ResourceSummaryService"
-    },
-      incident: {
-          name: "IncidentService",
-          path: "../services/IncidentService"
-      }
-  }
+    services: {
+        role: {
+            name: "RoleService",
+            path: "../services/roleService"
+        },
+        operationPlan: {
+            name: "OperationPlanService",
+            path: "../services/operationPlanService"
+        },
+        vve: {
+            name: "VesselVisitExecutionService",
+            path: "../services/VVEService"
+        },
+        resourceSummary: {
+            name: "ResourceSummaryService",
+            path: "../services/ResourceSummaryService"
+        },
+        incident: {
+            name: "IncidentService",
+            path: "../services/IncidentService" 
+        },
+        incidentType: {
+            name: "IncidentTypeService",
+            path: "../services/IncidentTypeService" 
+        }
+    }
 };
