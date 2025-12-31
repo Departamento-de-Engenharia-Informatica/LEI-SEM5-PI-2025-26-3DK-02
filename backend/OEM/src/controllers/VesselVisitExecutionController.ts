@@ -99,47 +99,36 @@ export default class VesselVisitExecutionController implements IVVEController {
     // 4.1.8 — Update actual berth time and dock used
 
     public async updateBerthAndDock(
-        req: Request,
-        res: Response,
-        next: NextFunction
-    ) {
-        try {
-            const { vveId } = req.params;
-            const { actualBerthTime, actualDockId } = req.body;
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const { vveId } = req.params;
+    const { actualBerthTime, actualDockId } = req.body;
+    const operatorId = req.headers['x-operator-id'] as string;
 
-            const operatorId = req.headers["x-operator-id"] as string;
-            if (!operatorId) {
-                return res.status(400).json({
-                    error: "Operator ID is required"
-                });
-            }
-
-            if (!actualBerthTime || !actualDockId) {
-                return res.status(400).json({
-                    error: "actualBerthTime and actualDockId are required"
-                });
-            }
-
-            const result =
-                await this.vveServiceInstance.updateBerthAndDock(
-                    vveId,
-                    actualBerthTime,
-                    actualDockId,
-                    operatorId
-                );
-
-            if (result.isFailure) {
-                return res.status(400).json({
-                    error: result.errorValue()
-                });
-            }
-
-            return res.status(200).json(result.getValue());
-
-        } catch (error) {
-            return next(error);
-        }
+    if (!operatorId) {
+      return res.status(400).json({ error: 'Operator ID is required' });
     }
+
+    const result = await this.vveServiceInstance.updateBerthAndDock(
+      vveId,
+      actualBerthTime,
+      actualDockId,
+      operatorId
+    );
+
+    if (result.isFailure) {
+      return res.status(400).json({ error: result.errorValue() });
+    }
+
+    return res.status(200).json(result.getValue());
+  } catch (e) {
+    return next(e);
+  }
+}
+
 
 
 }

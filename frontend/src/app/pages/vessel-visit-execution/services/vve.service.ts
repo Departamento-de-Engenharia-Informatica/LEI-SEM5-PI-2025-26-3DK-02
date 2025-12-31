@@ -27,23 +27,23 @@ export class VveService {
   }
 
   updateBerthAndDock(
-    vveId: string,
-    actualBerthTime: string,
-    actualDockId: string,
-    operatorId: string
-  ): Observable<VesselVisitExecutionDto> {
+  vveId: string,
+  actualBerthTime: string,
+  actualDockId: string,
+  operatorId: string
+  ) {
+  return this.http.patch(
+    `${this.base}/${vveId}/berth`,
+    {
+      actualBerthTime,
+      actualDockId
+    },
+    {
+      headers: {
+        'x-operator-id': operatorId
+      }
+    }
+  );
+}
 
-    const headers = new HttpHeaders({
-      'x-operator-id': operatorId
-    });
-
-    return this.http.patch<VesselVisitExecutionDto>(
-      `${this.base}/${vveId}/berth`,
-      {
-        actualBerthTime,
-        actualDockId
-      },
-      { headers }
-    );
-  }
 }

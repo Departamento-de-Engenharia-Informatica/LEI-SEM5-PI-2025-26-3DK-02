@@ -138,35 +138,41 @@ export default (app: Router) => {
 
     /**
      * @openapi
-     * /api/vve:
-     *   put:
+     * /api/vve/{vveId}/berth:
+     *   patch:
      *     tags:
      *       - VesselVisitExecution
-     *     summary: Atualizar operações executadas de um VVE em progresso
-     *     description: Permite que o operador logístico atualize start/end times e recursos utilizados das operações.
+     *     summary: Atualizar hora de atracação e cais real
      *     parameters:
+     *       - in: path
+     *         name: vveId
+     *         required: true
+     *         schema:
+     *           type: string
      *       - in: header
      *         name: x-operator-id
      *         required: true
      *         schema:
      *           type: string
-     *         description: ID do operador que está executando a atualização.
      *     requestBody:
      *       required: true
      *       content:
      *         application/json:
      *           schema:
-     *             $ref: '#/components/schemas/IVVEDTO'
+     *             type: object
+     *             properties:
+     *               actualBerthTime:
+     *                 type: string
+     *                 format: date-time
+     *               actualDockId:
+     *                 type: string
      *     responses:
      *       200:
-     *         description: VVE atualizada com sucesso.
-     *         content:
-     *           application/json:
-     *             schema:
-     *               $ref: '#/components/schemas/IVVEDTO'
-     *       400:
-     *         description: Falha de validação ou VVE não encontrada.
+     *         description: Atualizado com sucesso
      */
-    route.put('', (req, res, next) => ctrl.updateVVE(req, res, next));
+    route.patch('/:vveId/berth', (req, res, next) =>
+      ctrl.updateBerthAndDock(req, res, next)
+    );
+
 
 };

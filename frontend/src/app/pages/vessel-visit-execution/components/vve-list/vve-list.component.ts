@@ -1,12 +1,10 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { MatTableModule, MatTableDataSource } from '@angular/material/table';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { VveBerthUpdateComponent } from
-  '../vve-update-berth/vve-berth-update.component';
 
 
 import { VveService } from '../../services/vve.service';
@@ -22,7 +20,6 @@ import { VesselVisitExecutionDto } from '../../models/vve.dto';
     MatCardModule,
     MatButtonModule,
     MatIconModule,
-    VveBerthUpdateComponent
   ],
   templateUrl: 'vve-list.component.html',
   styleUrls: ['vve-list.component.scss']
@@ -59,7 +56,8 @@ export class VveListComponent implements OnInit {
     });
   }
 
-  selectedVve?: VesselVisitExecutionDto;
+constructor(private router: Router) {}
+
 
 
 }
