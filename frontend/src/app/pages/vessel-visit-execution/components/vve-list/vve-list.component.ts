@@ -36,6 +36,7 @@ export class VveListComponent implements OnInit {
 
   displayedColumns: string[] = [
     'vvnId',
+    'plannedDockId',
     'vesselIdentifier',
     'actualArrivalTime',
     'creatorUserId',

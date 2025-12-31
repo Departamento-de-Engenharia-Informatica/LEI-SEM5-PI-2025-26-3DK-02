@@ -8,6 +8,7 @@ export interface VesselVisitExecutionDto {
   actualArrivalTime: string;
   creatorUserId: string;
   status: string;
+  plannedDockId: string;
 }
 
 // ----------------------

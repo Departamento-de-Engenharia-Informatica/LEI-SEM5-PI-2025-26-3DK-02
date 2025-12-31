@@ -18,6 +18,13 @@
         </td>
       </ng-container>
 
+      <ng-container matColumnDef="plannedDockId">
+        <th mat-header-cell *matHeaderCellDef> Dock </th>
+        <td mat-cell *matCellDef="let vve">
+          {{ vve.plannedDockId || '—' }}
+        </td>
+      </ng-container>
+
       <!-- Navio -->
       <ng-container matColumnDef="vesselIdentifier">
         <th mat-header-cell *matHeaderCellDef> Navio </th>
@@ -91,6 +98,6 @@
       *ngIf="selectedVve"
       [vve]="selectedVve">
     </app-vve-berth-update>
-    
+
   </mat-card-content>
 </mat-card>

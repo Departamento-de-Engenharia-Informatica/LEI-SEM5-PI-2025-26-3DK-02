@@ -48,6 +48,7 @@ export class VveCreateComponent implements OnInit {
     vvnId: ['', [Validators.required]],
     vesselIdentifier: ['', [Validators.required]],
     actualArrivalTime: ['', [Validators.required]],
+    plannedDockId: ['', [Validators.required]],
     creatorUserId: localStorage.getItem('userRole') || '',
   });
 
@@ -60,7 +61,7 @@ export class VveCreateComponent implements OnInit {
     this.loadingVvns = true;
     this.vvnService.getAll().subscribe({
       next: (data) => {
-        this.vvns = data;
+        this.vvns = data.filter(vvn => vvn.status === 'Approved');
         this.loadingVvns = false;
       },
       error: (err) => {
@@ -75,16 +76,24 @@ export class VveCreateComponent implements OnInit {
       const vvn = this.vvns.find(v => v.id === selectedId);
 
       if (vvn) {
-        const vesselName = (vvn.vesselsDto && vvn.vesselsDto.length > 0)
-          ? vvn.vesselsDto[0].name
-          : 'N/A';
+        const vesselName =
+          vvn.vesselsDto?.length ? vvn.vesselsDto[0].name : '';
 
-        this.form.patchValue({ vesselIdentifier: vesselName });
+        const dockId = vvn.assignedDockId ?? '';
+
+        this.form.patchValue({
+          vesselIdentifier: vesselName,
+          plannedDockId: dockId
+        });
       } else {
-        this.form.patchValue({ vesselIdentifier: '' });
+        this.form.patchValue({
+          vesselIdentifier: '',
+          plannedDockId: ''
+        });
       }
     });
   }
+
 
   goBack(): void {
     this.router.navigate(['/vve']);
