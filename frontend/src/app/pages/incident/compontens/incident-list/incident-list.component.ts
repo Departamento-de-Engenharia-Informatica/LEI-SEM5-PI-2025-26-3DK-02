@@ -2,8 +2,10 @@ import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+
 import { IncidentService } from '../../services/incident.service';
 import { VveService } from '../../../vessel-visit-execution/services/vve.service';
+
 import { IncidentDto } from '../../models/incident.dto';
 import { VesselVisitExecutionDto } from '../../../vessel-visit-execution/models/vve.dto';
 
@@ -20,9 +22,16 @@ import { MatInputModule } from '@angular/material/input';
   selector: 'app-incident-list',
   standalone: true,
   imports: [
-    CommonModule, FormsModule, MatTableModule, MatButtonModule,
-    MatIconModule, MatChipsModule, MatCardModule, MatTooltipModule,
-    MatSelectModule, MatInputModule
+    CommonModule,
+    FormsModule,
+    MatTableModule,
+    MatButtonModule,
+    MatIconModule,
+    MatChipsModule,
+    MatCardModule,
+    MatTooltipModule,
+    MatSelectModule,
+    MatInputModule
   ],
   templateUrl: './incident-list.component.html',
   styleUrls: ['./incident-list.component.scss']
@@ -44,18 +53,25 @@ export class IncidentListComponent implements OnInit {
   filterEndDate = '';
 
   displayedColumns: string[] = [
-    'status', 'type', 'severity', 'creator',
-    'description', 'startTime', 'endTime',
-    'duration', 'vves', 'actions'
+    'status',
+    'type',
+    'severity',
+    'creator',
+    'description',
+    'startTime',
+    'endTime',
+    'duration',
+    'vves',
+    'actions'
   ];
 
   ngOnInit(): void {
     this.loadInitialData();
   }
 
-
-  async loadInitialData() {
+  loadInitialData(): void {
     this.loading = true;
+
     this.vveService.getAll().subscribe({
       next: (vves) => {
         this.vessels = this.getUniqueVessels(vves);
@@ -69,15 +85,17 @@ export class IncidentListComponent implements OnInit {
   }
 
   private getUniqueVessels(vves: VesselVisitExecutionDto[]): VesselVisitExecutionDto[] {
-    const uniqueIdentifiers = new Set();
+    const seen = new Set<string>();
+
     return vves.filter(vve => {
-      if (!vve.vesselIdentifier || uniqueIdentifiers.has(vve.vesselIdentifier)) {
+      if (!vve.vesselIdentifier || seen.has(vve.vesselIdentifier)) {
         return false;
       }
-      uniqueIdentifiers.add(vve.vesselIdentifier);
+      seen.add(vve.vesselIdentifier);
       return true;
     });
   }
+
 
   loadIncidents(): void {
     this.loading = true;
@@ -86,14 +104,24 @@ export class IncidentListComponent implements OnInit {
     const params = {
       severity: this.filterSeverity || undefined,
       status: this.filterStatus || undefined,
-      vveId: this.filterVessel || undefined,
       startDate: this.filterStartDate || undefined,
       endDate: this.filterEndDate || undefined
     };
 
     this.incidentService.getIncidents(params).subscribe({
       next: (data) => {
-        this.incidents = data || [];
+        let incidents = data || [];
+
+        if (this.filterVessel) {
+          incidents = incidents.filter(incident =>
+            incident.affectedVVEIds?.some(vveId => {
+              const vve = this.vessels.find(v => v.domainId === vveId);
+              return vve?.vesselIdentifier === this.filterVessel;
+            })
+          );
+        }
+
+        this.incidents = incidents;
         this.loading = false;
       },
       error: (err) => {
@@ -113,9 +141,10 @@ export class IncidentListComponent implements OnInit {
     this.loadIncidents();
   }
 
-  formatDuration(minutes: number): string {
+  formatDuration(minutes?: number): string {
     if (!minutes || minutes < 0) return '0 min';
     if (minutes < 60) return `${minutes} min`;
+
     const h = Math.floor(minutes / 60);
     const m = minutes % 60;
     return m === 0 ? `${h}h` : `${h}h ${m}min`;
@@ -137,7 +166,8 @@ export class IncidentListComponent implements OnInit {
     const now = new Date().toISOString();
     this.incidentService.resolveIncident(incidentId, now).subscribe({
       next: () => this.loadIncidents(),
-      error: (err) => alert('Erro ao resolver: ' + (err.error?.error || 'Erro interno'))
+      error: (err) =>
+        alert('Erro ao resolver: ' + (err.error?.error || 'Erro interno'))
     });
   }
 
