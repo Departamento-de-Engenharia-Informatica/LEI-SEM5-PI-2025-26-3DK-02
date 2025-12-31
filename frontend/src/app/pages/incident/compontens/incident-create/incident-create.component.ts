@@ -63,33 +63,19 @@ export class IncidentCreateComponent implements OnInit {
       startTime: now.toISOString().slice(0, 16)
     });
 
-    console.log('--- Iniciando carregamento de VVEs ---');
-    this.loading = true;
+    console.log('--- A saltar chamada real do Backend (Mock Mode) ---');
 
-    this.vveService.getAll().subscribe({
-      next: (data) => {
-        console.log('Dados crus recebidos do VVE Service:', data);
+    this.availableVVEs = [
+      { domainId: 'vve-001', vesselIdentifier: 'CMA CGM MARCO POLO', status: 'ongoing' },
+      { domainId: 'vve-002', vesselIdentifier: 'EVER GIVEN', status: 'planned' },
+      { domainId: 'vve-003', vesselIdentifier: 'MAERSK MC-KINNEY', status: 'active' }
+    ];
 
-        if (Array.isArray(data)) {
-          this.availableVVEs = data.filter(vve => vve !== null && vve !== undefined);
-          console.log(`VVEs processadas: ${this.availableVVEs.length} registos válidos.`);
-        } else {
-          console.error('O backend não retornou um array de VVEs:', data);
-          this.availableVVEs = [];
-        }
+    this.loading = false;
 
-        this.applyScopeLogic(this.selectedScope || 'all-ongoing');
-        this.loading = false;
-      },
-      error: (err) => {
-        console.error('ERRO detetado ao carregar VVEs:', err);
-        this.error = 'Erro ao carregar lista de VVEs. Verifique o servidor (Error 500).';
-        this.loading = false;
-      }
-    });
+    this.applyScopeLogic(this.selectedScope || 'all-ongoing');
 
     this.form.get('affectedScope')?.valueChanges.subscribe(scope => {
-      console.log('Âmbito de afetação alterado para:', scope);
       this.applyScopeLogic(scope || '');
     });
   }
@@ -108,7 +94,7 @@ export class IncidentCreateComponent implements OnInit {
         .map(vve => vve.domainId);
     }
 
-    console.log(`Lógica de Scope "${scope}" aplicada. IDs selecionados:`, ids);
+    console.log(`[MOCK] Scope "${scope}" aplicado. IDs:`, ids);
 
     if (scope !== 'manual') {
       this.form.patchValue({ affectedVVEIds: ids });
