@@ -138,84 +138,73 @@
     <app-admin-functions></app-admin-functions>
   </div>
 
-  <!-- 3D Visualization -->
+  <!-- 3D Visualization (minimal: only the button) -->
   <div class="panel-section port-3d-section" *ngIf="isUserDataLoaded">
     <h2><i class="fas fa-cube"></i> {{ 'CONTROL.PORT3D.TITLE' | translate }}</h2>
-    <div class="port-3d-container" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
-      <div class="port3d-card" style="flex:1;min-width:240px;display:flex;gap:12px;align-items:center">
-        <!-- thumbnail / visual anchor -->
-        <div class="port3d-thumb" aria-hidden="true" style="width:96px;height:72px;background:linear-gradient(135deg,#0ea5e9,#7c3aed);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;box-shadow:0 6px 18px rgba(15,23,42,0.08);">
 
-          <div style="flex:1;min-width:160px;">
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <!-- Prominent primary button: opens static assets in a new tab -->
-              <a class="btn-open-port3d" href="/assets/Port3D/index.html" target="_blank" rel="noopener noreferrer"
-                 aria-label="Abrir Porto 3D" title="Porto 3D"
-                 style="display:inline-flex;align-items:center;gap:8px;padding:10px 14px;background:#ef4444;color:white;border-radius:8px;text-decoration:none;border:none;box-shadow:0 6px 18px rgba(239,68,68,0.18);font-weight:600;">
-                <i class="fas fa-cube" aria-hidden="true" style="font-size:14px"></i>
-                <span>Porto 3D</span>
-              </a>
-            </div>
-          </div>
+    <div class="port-3d-container" style="display:flex;align-items:center;">
+      <a class="btn-open-port3d" href="/assets/Port3D/index.html" target="_blank" rel="noopener noreferrer"
+         aria-label="Abrir Porto 3D" title="Porto 3D"
+         style="display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 10px;background:#ef4444;color:white;border-radius:6px;text-decoration:none;border:none;box-shadow:none;font-weight:600;font-size:13px;min-width:90px;">
+        <span style="line-height:1">Porto 3D</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Role-Based Features -->
+  <div class="panel-section features-section" *ngIf="isUserDataLoaded">
+    <h2><i class="fas fa-th-large"></i> {{ 'CONTROL.FEATURES.TITLE' | translate }}</h2>
+    <div class="features-intro">
+      <p>
+        {{ 'CONTROL.FEATURES.INTRO' | translate:{ role: getRoleDisplayName(currentRole) } }}
+      </p>
+    </div>
+
+    <!-- Loading State for Features -->
+    <div *ngIf="isLoadingRoleFeatures" class="loading-features">
+      <i class="fas fa-spinner fa-spin"></i>
+      Carregando funcionalidades...
+    </div>
+
+    <!-- Features Grid -->
+    <div class="features-grid" *ngIf="!isLoadingRoleFeatures">
+      <a *ngFor="let feature of roleFeatures"
+         [routerLink]="feature.route"
+         class="feature-card"
+         routerLinkActive="active">
+        <div class="feature-content">
+          <h3>{{ feature.name }}</h3>
+          <p>{{ feature.description }}</p>
         </div>
-      </div>
+        <div class="feature-arrow"><i class="fas fa-arrow-right"></i></div>
+      </a>
 
-      <!-- Role-Based Features -->
-      <div class="panel-section features-section" *ngIf="isUserDataLoaded">
-        <h2><i class="fas fa-th-large"></i> {{ 'CONTROL.FEATURES.TITLE' | translate }}</h2>
-        <div class="features-intro">
-          <p>
-            {{ 'CONTROL.FEATURES.INTRO' | translate:{ role: getRoleDisplayName(currentRole) } }}
-          </p>
+      <!-- Fixed features (opcional) -->
+      <a *ngFor="let f of fixedFeatures"
+         [routerLink]="f.route"
+         class="feature-card">
+        <div class="feature-content">
+          <h3>{{ f.name }}</h3>
+          <p>{{ f.description }}</p>
         </div>
+        <div class="feature-arrow"><i class="fas fa-arrow-right"></i></div>
+      </a>
 
-        <!-- Loading State for Features -->
-        <div *ngIf="isLoadingRoleFeatures" class="loading-features">
-          <i class="fas fa-spinner fa-spin"></i>
-          Carregando funcionalidades...
+      <!-- Schedule Card -->
+      <div class="feature-card schedule-card" (click)="showSchedule = !showSchedule">
+        <div class="feature-content">
+          <h3>{{ 'CONTROL.SCHEDULE.TITLE' | translate }}</h3>
+          <p>{{ 'CONTROL.SCHEDULE.DESC' | translate }}</p>
         </div>
-
-        <!-- Features Grid -->
-        <div class="features-grid" *ngIf="!isLoadingRoleFeatures">
-          <a *ngFor="let feature of roleFeatures"
-             [routerLink]="feature.route"
-             class="feature-card"
-             routerLinkActive="active">
-            <div class="feature-content">
-              <h3>{{ feature.name }}</h3>
-              <p>{{ feature.description }}</p>
-            </div>
-            <div class="feature-arrow"><i class="fas fa-arrow-right"></i></div>
-          </a>
-
-          <!-- Fixed features (opcional) -->
-          <a *ngFor="let f of fixedFeatures"
-             [routerLink]="f.route"
-             class="feature-card">
-            <div class="feature-content">
-              <h3>{{ f.name }}</h3>
-              <p>{{ f.description }}</p>
-            </div>
-            <div class="feature-arrow"><i class="fas fa-arrow-right"></i></div>
-          </a>
-
-          <!-- Schedule Card -->
-          <div class="feature-card schedule-card" (click)="showSchedule = !showSchedule">
-            <div class="feature-content">
-              <h3>{{ 'CONTROL.SCHEDULE.TITLE' | translate }}</h3>
-              <p>{{ 'CONTROL.SCHEDULE.DESC' | translate }}</p>
-            </div>
-            <div class="feature-arrow">
-              <i class="fas" [class.fa-arrow-down]="showSchedule" [class.fa-arrow-right]="!showSchedule"></i>
-            </div>
-          </div>
+        <div class="feature-arrow">
+          <i class="fas" [class.fa-arrow-down]="showSchedule" [class.fa-arrow-right]="!showSchedule"></i>
         </div>
-      </div>
-
-      <!-- Schedule Section -->
-      <div *ngIf="showSchedule && isUserDataLoaded" class="schedule-container">
-        <app-schedule-viewer></app-schedule-viewer>
       </div>
     </div>
+  </div>
+
+  <!-- Schedule Section -->
+  <div *ngIf="showSchedule && isUserDataLoaded" class="schedule-container">
+    <app-schedule-viewer></app-schedule-viewer>
   </div>
 </div>
