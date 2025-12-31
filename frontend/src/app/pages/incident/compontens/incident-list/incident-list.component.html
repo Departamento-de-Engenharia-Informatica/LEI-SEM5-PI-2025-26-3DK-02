@@ -40,16 +40,12 @@
     </div>
   </mat-card>
 
-  <div class="loading-shade" *ngIf="loading">
-    <mat-spinner diameter="40"></mat-spinner>
-  </div>
-
   <div class="error-msg" *ngIf="error && !loading">
     <mat-icon>error</mat-icon>
     <span>{{ error }}</span>
   </div>
 
-  <mat-card class="table-card" *ngIf="!loading">
+  <mat-card class="table-card">
     <table mat-table [dataSource]="incidents" class="full-width-table">
 
       <ng-container matColumnDef="status">
@@ -149,7 +145,9 @@
                   *ngIf="element.status === 'active'"
                   matTooltip="Marcar como Resolvido"
                   (click)="onResolve(element.domainId)">
-            <mat-icon>check_circle</mat-icon>
+            <button mat-icon-button>
+              <mat-icon>check_circle</mat-icon>
+            </button>
           </button>
         </td>
       </ng-container>
@@ -158,7 +156,7 @@
       <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
     </table>
 
-    <div class="empty-msg" *ngIf="incidents.length === 0">
+    <div class="empty-msg" *ngIf="incidents.length === 0 && !loading">
       Nenhum incidente encontrado para os filtros selecionados.
     </div>
   </mat-card>
