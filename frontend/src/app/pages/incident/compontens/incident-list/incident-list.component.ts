@@ -57,6 +57,8 @@ export class IncidentListComponent implements OnInit {
   }
 
   loadIncidents(): void {
+    console.log('loadIncidents chamado');
+
     this.loading = true;
     this.error = null;
 
