@@ -51,10 +51,11 @@ const VesselVisitExecutionSchema = new mongoose.Schema(
             required: true
         },
 
-        // 🔹 ADDED (4.1.8)
+        
         plannedDockId: {
             type: String,
-            required: true
+            required: false,
+            default: 'UNKNOWN'
         },
 
         actualBerthTime: {

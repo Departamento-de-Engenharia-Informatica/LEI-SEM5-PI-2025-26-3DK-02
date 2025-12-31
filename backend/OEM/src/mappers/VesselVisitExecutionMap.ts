@@ -39,7 +39,7 @@ export class VesselVisitExecutionMap extends Mapper<VesselVisitExecution> {
                 actualArrivalTime: raw.actualArrivalTime.toISOString(),
                 creatorUserId: raw.creatorUserId,
                 status: raw.status,
-                plannedDockId: raw.plannedDockId,
+                plannedDockId: raw.plannedDockId ?? 'UNKNOWN',
                 actualBerthTime: raw.actualBerthTime
                     ? raw.actualBerthTime.toISOString()
                     : undefined,

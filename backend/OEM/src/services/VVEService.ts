@@ -20,13 +20,6 @@ export default class VesselVisitExecutionService implements IVVEService {
     public async createVVE(dto: IVVEDTO): Promise<Result<IVVEDTO>> {
         try {
 
-            // 🔹 plannedDockId MUST come from API (planning backend)
-            if (!dto.plannedDockId) {
-                return Result.fail<IVVEDTO>(
-                    "Planned dock ID must be provided"
-                );
-            }
-
             // 1. Create domain entity
             const vveOrError = VesselVisitExecution.create(dto);
 

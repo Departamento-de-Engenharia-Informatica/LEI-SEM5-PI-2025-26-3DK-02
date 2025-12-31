@@ -272,7 +272,7 @@ export class VesselVisitExecution extends Entity<VVEProps> {
                 actualArrivalTime: new Date(actualArrivalTime),
                 actualBerthTime: undefined,
                 actualDockId: undefined,
-                plannedDockId,
+                plannedDockId: dto.plannedDockId ?? 'UNKNOWN',
                 creatorUserId,
                 status: dto.status || "In Progress",
                 executedOperations: operations,
