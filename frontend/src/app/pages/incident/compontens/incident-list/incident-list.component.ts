@@ -1,10 +1,10 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { IncidentService } from '../../services/incident.service';
 import { IncidentDto } from '../../models/incident.dto';
 
+// Angular Material
 import { MatTableModule } from '@angular/material/table';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -13,17 +13,12 @@ import { MatCardModule } from '@angular/material/card';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSelectModule } from '@angular/material/select';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatNativeDateModule } from '@angular/material/core';
-import { MatInputModule } from '@angular/material/input';
 
 @Component({
   selector: 'app-incident-list',
   standalone: true,
   imports: [
     CommonModule,
-    FormsModule,
     MatTableModule,
     MatButtonModule,
     MatIconModule,
@@ -31,11 +26,7 @@ import { MatInputModule } from '@angular/material/input';
     MatCardModule,
     MatProgressSpinnerModule,
     MatTooltipModule,
-    MatSelectModule,
-    MatFormFieldModule,
-    MatDatepickerModule,
-    MatNativeDateModule,
-    MatInputModule
+    MatSelectModule
   ],
   templateUrl: './incident-list.component.html',
   styleUrls: ['./incident-list.component.scss']
@@ -50,8 +41,6 @@ export class IncidentListComponent implements OnInit {
 
   filterSeverity = '';
   filterStatus = '';
-  filterStartDate: Date | null = null;
-  filterEndDate: Date | null = null;
 
   displayedColumns: string[] = [
     'status',
@@ -69,6 +58,21 @@ export class IncidentListComponent implements OnInit {
     this.loadIncidents();
   }
 
+  formatDuration(minutes: number): string {
+    if (minutes < 60) {
+      return `${minutes} min`;
+    }
+
+    const hours = Math.floor(minutes / 60);
+    const remainingMinutes = minutes % 60;
+
+    if (remainingMinutes === 0) {
+      return `${hours}h`;
+    }
+
+    return `${hours}h ${remainingMinutes}min`;
+  }
+
   loadIncidents(): void {
     console.log('loadIncidents chamado');
 
@@ -77,9 +81,7 @@ export class IncidentListComponent implements OnInit {
 
     const params = {
       severity: this.filterSeverity || undefined,
-      status: this.filterStatus || undefined,
-      startDate: this.filterStartDate?.toISOString() || undefined, // ← NOVO
-      endDate: this.filterEndDate?.toISOString() || undefined      // ← NOVO
+      status: this.filterStatus || undefined
     };
 
     console.log('--- A solicitar incidentes ao Backend ---');
@@ -107,12 +109,6 @@ export class IncidentListComponent implements OnInit {
     });
   }
 
-  clearDateFilters(): void {
-    this.filterStartDate = null;
-    this.filterEndDate = null;
-    this.loadIncidents();
-  }
-
   detachVVE(incidentId: string, vveId: string): void {
     if (confirm('Deseja desassociar esta VVE do incidente?')) {
       this.incidentService.removeVVEFromIncident(incidentId, vveId).subscribe({
@@ -130,21 +126,6 @@ export class IncidentListComponent implements OnInit {
     }
   }
 
-  formatDuration(minutes: number): string {
-    if (minutes < 60) {
-      return `${minutes} min`;
-    }
-
-    const hours = Math.floor(minutes / 60);
-    const remainingMinutes = minutes % 60;
-
-    if (remainingMinutes === 0) {
-      return `${hours}h`;
-    }
-
-    return `${hours}h ${remainingMinutes}min`;
-  }
-
   onCreateNew(): void {
     this.router.navigate(['/incidents/create']);
   }
@@ -157,3 +138,4 @@ export class IncidentListComponent implements OnInit {
     });
   }
 }
+

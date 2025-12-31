@@ -142,20 +142,3 @@ button[mat-icon-button] {
   color: #999;
   font-style: italic;
 }
-
-.filters-row {
-  display: flex;
-  gap: 1.5rem;
-  padding-top: 1rem;
-  border-top: 1px solid #f0f0f0;
-  align-items: center;
-
-  mat-form-field {
-    flex: 1;
-    max-width: 250px;
-  }
-
-  button[mat-icon-button] {
-    flex-shrink: 0;
-  }
-}
