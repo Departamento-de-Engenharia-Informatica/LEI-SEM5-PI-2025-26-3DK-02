@@ -1,10 +1,5 @@
 <div class="control-panel-container">
   <h1>{{ 'CONTROL.TITLE' | translate }}</h1>
-  <!-- Quick always-available link to open Port3D assets directly (useful for testing, bypasses auth/guards) -->
-  <div class="quick-port3d-link" style="margin-bottom:10px;">
-    <a [routerLink]="['/port-3d']">Abrir Port3D (versão integrada)</a>
-  </div>
-
   <!-- Loading State com opção de recarregar -->
   <div *ngIf="!isUserDataLoaded && isLoadingUserInfo" class="loading-container">
     <div class="loading-spinner">
