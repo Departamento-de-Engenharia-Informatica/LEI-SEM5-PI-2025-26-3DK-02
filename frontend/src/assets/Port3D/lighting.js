@@ -2,21 +2,28 @@ import * as THREE from 'three';
 
 export function setupLighting(scene, layout) {
   // Luz ambiente geral
-    const ambientLight = new THREE.AmbientLight(0xFFFFFF, 0.6);
-    scene.add(ambientLight);
+  const ambientLight = new THREE.AmbientLight(0xFFFFFF, 0.25);
+  scene.add(ambientLight);
+
+
 
   // Luz hemisférica
-    const hemisphereLight = new THREE.HemisphereLight(0x87ceeb, 0x333333, 1.0);
-    hemisphereLight.position.set(0, 200, 0);
-    scene.add(hemisphereLight);
+  const hemisphereLight = new THREE.HemisphereLight(
+    0x87ceeb,
+    0x333333,
+    0.5
+  );
+  hemisphereLight.position.set(0, 200, 0);
+  scene.add(hemisphereLight);
+
 
   // Luz direcional
     const centerX = layout.asphalt.position.x;
     const centerY = 0;
     const centerZ = layout.asphalt.position.z;
 
-    const sun = new THREE.DirectionalLight(0xFFFFFF, 1.0);
-    sun.position.set(100, 200, 100);
+  const sun = new THREE.DirectionalLight(0xFFFFFF, 0.8);
+  sun.position.set(100, 200, 100);
     sun.target.position.set(centerX, centerY, centerZ);
     scene.add(sun);
     scene.add(sun.target);
