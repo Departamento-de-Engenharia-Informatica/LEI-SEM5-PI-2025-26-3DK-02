@@ -74,7 +74,8 @@ export class ControlPanelComponent implements OnInit {
       { name: 'Notificações de Visitas', description: 'Rever e aprovar notificações', route: '/vessel-visit-notifications', icon: '📋' },
       { name: 'Porto 3D', description: 'Visualização 3D do porto', route: '/port3d', icon: '🌐' },
       {name: 'Resource Summary', description: 'Resumo de utilização de recursos', route: '/resource-summary', icon: '📊'},
-      {name: 'Vessel Visit Execution', description: 'Chegada real dos navios ao porto', route: '/vve', icon: '📊'}
+      {name: 'Vessel Visit Execution', description: 'Chegada real dos navios ao porto', route: '/vve', icon: '📊'},
+      { name: 'Incidentes Operacionais', description: 'Gerir e desassociar incidentes de VVEs', route: '/incidents', icon: '⚠️' },
     ],
     'PortOfficer': [
       { name: 'Embarcações', description: 'Criar, atualizar e listar embarcações', route: '/vessels', icon: '🚢' },
@@ -84,7 +85,8 @@ export class ControlPanelComponent implements OnInit {
       { name: 'Agentes de Shipping', description: 'Gerir organizações e representantes', route: '/shipping-agents', icon: '🏢' },
       { name: 'Notificações de Visitas', description: 'Rever, aprovar e rejeitar notificações', route: '/vessel-visit-notifications', icon: '📋' },
       { name: 'Porto 3D', description: 'Visualização 3D do porto', route: '/port3d', icon: '🌐' },
-      {name: 'Resource Summary', description: 'Resumo de utilização de recursos', route: '/resource-summary', icon: '📊'}
+      {name: 'Resource Summary', description: 'Resumo de utilização de recursos', route: '/resource-summary', icon: '📊'},
+      { name: 'Incidentes Operacionais', description: 'Gerir e desassociar incidentes de VVEs', route: '/incidents', icon: '⚠️' },
     ],
     'ShippingRepresentative': [
       { name: 'Minhas Notificações', description: 'Criar e gerir as minhas notificações', route: '/my-notifications', icon: '📝' },
@@ -96,7 +98,8 @@ export class ControlPanelComponent implements OnInit {
       { name: 'Qualificações', description: 'Gerir qualificações do pessoal', route: '/qualifications', icon: '🎓' },
       { name: 'Agendamento', description: 'Gerar e comparar horários', route: '/scheduling', icon: '📅' },
       { name: 'Operações 3D', description: 'Visualização 3D de operações', route: '/operations-3d', icon: '🌐' },
-      {name: 'Resource Summary', description: 'Resumo de utilização de recursos', route: '/resource-summary', icon: '📊'}
+      {name: 'Resource Summary', description: 'Resumo de utilização de recursos', route: '/resource-summary', icon: '📊'},
+      {name: 'Vessel Visit Execution', description: 'Chegada real dos navios ao porto', route: '/vve', icon: '📊'}
     ]
   };
 

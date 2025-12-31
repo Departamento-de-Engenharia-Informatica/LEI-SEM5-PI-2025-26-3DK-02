@@ -31,9 +31,11 @@ export default class OperationPlanController
           createdBy
         );
 
-      if (planOrError.isFailure) {
-        return res.status(400).send();
-      }
+        if (planOrError.isFailure) {
+            return res.status(400).json({
+                error: planOrError.errorValue()
+            });
+        }
 
       return res.status(201).json(planOrError.getValue());
 
@@ -53,7 +55,7 @@ export default class OperationPlanController
             const updatedBy = dto.updatedBy ?? "system";
             const changeReason = dto.changeReason;
 
-            // Validação: motivo obrigatório
+            
             if (!changeReason || changeReason.trim() === "") {
                 return res.status(400).json({
                     error: "Change reason is required"

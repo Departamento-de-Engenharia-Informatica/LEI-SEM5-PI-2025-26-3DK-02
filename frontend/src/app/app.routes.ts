@@ -93,8 +93,8 @@ export const routes: Routes = [
     canActivate: [RoleGuard],
     data: { roles: ['PortOfficer', 'Admin'] },
     loadChildren: () =>
-    import('./pages/vessel-visit-notifications/components/pa-vvn-list/pa-vv.routes')
-      .then(m => m.PA_VVN_ROUTES)
+      import('./pages/vessel-visit-notifications/components/pa-vvn-list/pa-vv.routes')
+        .then(m => m.PA_VVN_ROUTES)
   },
 
   // 3D Visualization - Port 3D View
@@ -219,6 +219,15 @@ export const routes: Routes = [
     data: { roles: ['PortOfficer', 'Admin'] },
     loadChildren: () =>
       import('./pages/vessel-visit-execution/vve.routes').then(m => m.VVE_ROUTES)
+  },
+
+  {
+    path: 'incidents',
+    title: 'Operational Incidents',
+    canActivate: [RoleGuard],
+    data: { roles: ['PortOfficer', 'Admin'] },
+    loadChildren: () =>
+      import('./pages/incident/incident.routes').then((m) => m.INCIDENT_ROUTES)
   },
 
   // Access Control - Allowed Client Endpoints

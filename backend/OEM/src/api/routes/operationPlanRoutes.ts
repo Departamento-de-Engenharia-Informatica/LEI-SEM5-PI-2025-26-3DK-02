@@ -27,7 +27,17 @@ export default (app: Router) => {
      *         application/json:
      *           schema:
      *             type: object
+     *             required:
+     *               - vvnId
+     *               - date
+     *               - algorithm
+     *               - totalDelay
+     *               - operations
      *             properties:
+     *               vvnId:
+     *                 type: string
+     *                 description: Vessel Visit Number ID
+     *                 example: 123e4567-e89b-12d3-a456-426614174000
      *               date:
      *                 type: string
      *                 example: 2026-11-05
@@ -64,6 +74,7 @@ export default (app: Router) => {
         "/",
         celebrate({
             body: Joi.object({
+                vvnId: Joi.string().uuid().required(), 
                 date: Joi.string().required(),
                 algorithm: Joi.string().required(),
                 totalDelay: Joi.number().required(),
@@ -97,7 +108,6 @@ export default (app: Router) => {
      *         schema:
      *           type: string
      *         description: The operation plan domain ID
-     *         example: 507f1f77bcf86cd799439011
      *     requestBody:
      *       required: true
      *       content:
@@ -152,6 +162,8 @@ export default (app: Router) => {
      *               properties:
      *                 domainId:
      *                   type: string
+     *                 vvnId:
+     *                   type: string
      *                 date:
      *                   type: string
      *                 algorithm:
@@ -162,14 +174,6 @@ export default (app: Router) => {
      *                   type: array
      *       400:
      *         description: Validation error or plan not found
-     *         content:
-     *           application/json:
-     *             schema:
-     *               type: object
-     *               properties:
-     *                 error:
-     *                   type: string
-     *                   example: Change reason is required
      */
     route.put(
         "/:id",

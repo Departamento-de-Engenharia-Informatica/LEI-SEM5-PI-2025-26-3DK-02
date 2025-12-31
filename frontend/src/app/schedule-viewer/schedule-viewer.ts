@@ -269,11 +269,6 @@ async saveAutoOperationPlan() {
 
 
   protected async updateOperationPlan() {
-    if (!this.schedule()) {
-      alert('No schedule loaded to update!');
-      return;
-    }
-
     const changeReason = prompt('Enter reason for this change:');
 
     if (!changeReason || changeReason.trim() === '') {
@@ -287,9 +282,8 @@ async saveAutoOperationPlan() {
     try {
       const currentSchedule = this.schedule();
 
-      // Mapeia para o formato de update
-      const updateData = {
-        id: currentSchedule.id, // assumindo que o schedule tem um ID
+      // Mapeia para o formato do backend
+      const bodyData = {
         date: currentSchedule.date,
         algorithm: currentSchedule.algorithm ?? 'auto',
         totalDelay: currentSchedule.totalDelay,
@@ -301,15 +295,14 @@ async saveAutoOperationPlan() {
             endTime: v.endTime,
             cranesUsed: v.cranesUsed ?? 1
           }))
-        ),
+        ) || [],
         changeReason: changeReason,
-        updatedBy: 'current-user' // ou pegar do serviço de auth
+        updatedBy: 'current-user'
       };
 
-      await this.operationPlanService.update(updateData);
+      await this.operationPlanService.update(currentSchedule.id, bodyData);
 
       alert('Operation Plan updated successfully!');
-
     } catch (e: any) {
       this.error.set(e.message || 'Failed to update operation plan');
       alert('Error: ' + this.error());
@@ -318,19 +311,17 @@ async saveAutoOperationPlan() {
     }
   }
 
+
   protected async saveUpdatedOperationPlan() {
     if (!this.schedule()) {
       alert('No schedule loaded!');
       return;
     }
 
-
     const hasChanges = confirm('Do you want to save the current changes?');
-
     if (!hasChanges) return;
 
     const changeReason = prompt('Enter reason for saving these changes:');
-
     if (!changeReason || changeReason.trim() === '') {
       alert('Change reason is required!');
       return;
@@ -342,8 +333,7 @@ async saveAutoOperationPlan() {
     try {
       const currentSchedule = this.schedule();
 
-      const saveData = {
-        id: currentSchedule.id,
+      const bodyData = {
         date: currentSchedule.date,
         algorithm: currentSchedule.algorithm ?? 'auto',
         totalDelay: currentSchedule.totalDelay,
@@ -355,18 +345,14 @@ async saveAutoOperationPlan() {
             endTime: v.endTime,
             cranesUsed: v.cranesUsed ?? 1
           }))
-        ),
+        ) || [],
         changeReason: changeReason,
         updatedBy: 'current-user'
       };
 
-      await this.operationPlanService.update(saveData);
+      await this.operationPlanService.update(currentSchedule.id, bodyData);
 
       alert('Changes saved successfully!');
-
-      // Opcional: recarregar o schedule
-      // await this.getSchedule();
-
     } catch (e: any) {
       this.error.set(e.message || 'Failed to save changes');
       alert('Error: ' + this.error());
@@ -374,4 +360,5 @@ async saveAutoOperationPlan() {
       this.loading.set(false);
     }
   }
+
 }
