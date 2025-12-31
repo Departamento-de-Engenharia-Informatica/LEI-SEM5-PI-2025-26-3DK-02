@@ -121,3 +121,4 @@ export class IncidentListComponent implements OnInit {
     });
   }
 }
+
