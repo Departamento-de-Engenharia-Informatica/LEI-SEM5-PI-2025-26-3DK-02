@@ -118,7 +118,7 @@
           <div class="vve-chip-list">
             <mat-chip-row *ngFor="let vveId of element.affectedVVEIds"
                           class="vve-chip-small">
-              {{ vveId.slice(-6) }}
+              {{ vveId.slice(-6) + '...' }}
               <button matChipRemove
                       (click)="detachVVE(element.domainId, vveId)">
                 <mat-icon>close</mat-icon>
