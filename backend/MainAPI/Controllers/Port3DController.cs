@@ -46,9 +46,8 @@ namespace DDDSample1.Controllers
 
             var approvedVessels = visits
                 .Where(vv => vv.Status == "Approved")
-                .SelectMany(vv => vv.vessels)
-                .Select(v => new
-                {
+                // manter a referência à visita (vv) para expor status/timestamp por navio
+                .SelectMany(vv => vv.vessels.Select(v => new {
                     id = v.Id.AsGuid(),
                     name = v.Name,
                     operatorName = v.OperatorName,
@@ -64,12 +63,34 @@ namespace DDDSample1.Controllers
                                 maxDraft = d.MaxDraft
                             }).ToList()
                         }
-                        : null
-
-                })
+                        : null,
+                    // Campos adicionados para o frontend Port3D
+                    operationalStatus = vv.Status ?? "APPROVED",
+                    loading_progress = 0, // campo não modelado atualmente — default 0
+                    updated_at = vv.CreatedAt
+                }))
                 .ToList();
 
             return Ok(approvedVessels);
+        }
+
+        // Novo endpoint para polling de status
+        [HttpGet("vessels/status")]
+        public async Task<IActionResult> GetVesselStatuses()
+        {
+            var visits = await _vesselRepo.GetAllWithIncludesAsync();
+
+            var statuses = visits
+                .Where(vvn => vvn.Status == "Approved")
+                .SelectMany(vvn => vvn.vessels.Select(v => new {
+                    vesselId = v.Id.AsGuid(),
+                    status = vvn.Status ?? "APPROVED",
+                    progress = 0,
+                    timestamp = vvn.CreatedAt
+                }))
+                .ToList();
+
+            return Ok(statuses);
         }
 
         // GET api/port3d/docks

@@ -236,7 +236,11 @@ export function buildProceduralLayout(portData) {
         x: dockRef.position.x,
         y: vesselSize.y * 0.15,
         z: vesselZ
-      }
+      },
+      // Propagar campos de status para que o layout mantenha informação operacional
+      status: v.status || v.operationalStatus || 'WAITING',
+      statusProgress: v.statusProgress || v.loading_progress || v.progress || 0,
+      lastUpdate: v.lastUpdate || v.updated_at || v.timestamp || null
     });
   });
 

@@ -1,11 +1,11 @@
 import { HttpClient } from "@angular/common/http";
 import { Injectable } from "@angular/core";
-import {environment} from '../../environments/environment';
 
 @Injectable({ providedIn: "root" })
 export class Port3DApiService {
 
-private baseUrl= environment.apiUrl + '/api/port3d';
+  // Usar caminho relativo para development proxy e para os assets que chamam /api/port3d
+  private baseUrl = '/api/port3d';
 
   constructor(private http: HttpClient) {}
 
@@ -21,5 +21,8 @@ private baseUrl= environment.apiUrl + '/api/port3d';
     return this.http.get<any[]>(`${this.baseUrl}/storageareas`);
   }
 
+  getVesselStatuses() {
+    return this.http.get<any[]>(`${this.baseUrl}/vessels/status`);
+  }
 
 }

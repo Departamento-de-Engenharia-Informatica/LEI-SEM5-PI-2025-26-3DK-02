@@ -1,16 +1,18 @@
+// vessel.js - MODIFICAÇÕES NECESSÁRIAS
 import * as THREE from 'three';
-// CORREÇÃO: Usar o caminho físico 'examples/jsm' em vez de 'addons'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { VesselStatusManager } from './vesselStatus.js'; // ADICIONAR IMPORT
 
 export function addVessel(scene, vessel) {
   const group = new THREE.Group();
 
   // Metadados para o interaction.js detetar que é um navio
-  group.userData = { type: 'Vessel', info: vessel };
+  group.userData = {
+    type: 'Vessel',
+    info: vessel,
+    statusManager: null  // ADICIONAR: Será preenchido depois
+  };
 
-  // ==========================================================
-  // 1. TENTAR CARREGAR MODELO 3D REAL (.GLB)
-  // ==========================================================
   const loader = new GLTFLoader();
   const modelPath = '/assets/models/ship.glb';
 
@@ -18,8 +20,6 @@ export function addVessel(scene, vessel) {
     modelPath,
     (gltf) => {
       const model = gltf.scene;
-
-      // --- Ajuste Automático de Escala ---
       const box = new THREE.Box3().setFromObject(model);
       const size = box.getSize(new THREE.Vector3());
 
@@ -29,11 +29,8 @@ export function addVessel(scene, vessel) {
       );
 
       model.scale.set(scaleFactor, scaleFactor, scaleFactor);
-
-      // Ajusta altura (flutuar)
       model.position.y = vessel.size.y * 0.5;
 
-      // Sombras
       model.traverse((node) => {
         if (node.isMesh) {
           node.castShadow = true;
@@ -42,18 +39,22 @@ export function addVessel(scene, vessel) {
       });
 
       group.add(model);
+
+      // ADICIONAR: Criar status manager após modelo carregar
+      const initialStatus = vessel.operationalStatus || 'WAITING';
+      group.userData.statusManager = new VesselStatusManager(group, initialStatus);
     },
     undefined,
     (error) => {
       console.warn('Modelo ship.glb não encontrado. A usar navio procedural.', error);
-      // Fallback
       createProceduralVessel(group, vessel);
+
+      // ADICIONAR: Criar status manager para fallback também
+      const initialStatus = vessel.operationalStatus || 'WAITING';
+      group.userData.statusManager = new VesselStatusManager(group, initialStatus);
     }
   );
 
-  // ==========================================================
-  // 2. POSICIONAMENTO
-  // ==========================================================
   group.position.set(vessel.position.x, vessel.position.y, vessel.position.z);
 
   if (vessel.rotation) {

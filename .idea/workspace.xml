@@ -5,67 +5,13 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/backend/OEM/src/api/routes/vesselVisitNotificationsRoutes.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/.package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/.package-lock.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/content-disposition/HISTORY.md" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/content-disposition/HISTORY.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/content-disposition/LICENSE" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/content-disposition/LICENSE" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/content-disposition/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/content-disposition/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/content-disposition/index.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/content-disposition/index.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/content-disposition/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/content-disposition/package.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/cookie-signature/History.md" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/cookie-signature/History.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/cookie-signature/Readme.md" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/cookie-signature/Readme.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/cookie-signature/index.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/cookie-signature/index.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/cookie-signature/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/cookie-signature/package.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/express/LICENSE" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/express/LICENSE" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/express/Readme.md" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/express/Readme.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/express/index.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/express/index.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/express/lib/application.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/express/lib/application.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/express/lib/express.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/express/lib/express.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/express/lib/request.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/express/lib/request.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/express/lib/response.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/express/lib/response.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/express/lib/utils.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/express/lib/utils.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/express/lib/view.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/express/lib/view.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/express/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/express/package.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/finalhandler/HISTORY.md" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/finalhandler/HISTORY.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/finalhandler/LICENSE" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/finalhandler/LICENSE" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/finalhandler/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/finalhandler/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/finalhandler/index.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/finalhandler/index.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/finalhandler/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/finalhandler/package.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/fresh/HISTORY.md" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/fresh/HISTORY.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/fresh/LICENSE" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/fresh/LICENSE" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/fresh/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/fresh/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/fresh/index.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/fresh/index.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/fresh/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/fresh/package.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/merge-descriptors/index.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/merge-descriptors/index.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/merge-descriptors/license" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/merge-descriptors/license" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/merge-descriptors/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/merge-descriptors/package.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/merge-descriptors/readme.md" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/merge-descriptors/readme.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/path-to-regexp/LICENSE" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/path-to-regexp/LICENSE" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/path-to-regexp/Readme.md" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/path-to-regexp/Readme.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/path-to-regexp/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/path-to-regexp/package.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/send/HISTORY.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/send/LICENSE" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/send/LICENSE" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/send/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/send/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/send/index.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/send/index.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/send/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/send/package.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/serve-static/HISTORY.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/serve-static/LICENSE" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/serve-static/LICENSE" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/serve-static/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/serve-static/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/serve-static/index.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/serve-static/index.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/serve-static/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/serve-static/package.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/package-lock.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/package.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/api/index.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/api/index.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/api/routes/operationPlanRoutes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/api/routes/operationPlanRoutes.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/controllers/IControllers/IOperationPlanController.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/controllers/IControllers/IOperationPlanController.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/controllers/operationPlanController.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/controllers/operationPlanController.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/domain/vesselVisitExecution.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/domain/vesselVisitExecution.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/loaders/mongoose.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/loaders/mongoose.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/repos/operationPlanRepo.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/repos/operationPlanRepo.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/services/IRepos/IOperationPlan.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/services/IRepos/IOperationPlan.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/services/IServices/IOperationPlanService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/services/IServices/IOperationPlanService.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/services/operationPlanService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/services/operationPlanService.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/assets/Port3D/vesselStatus.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Controllers/Port3DController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Controllers/Port3DController.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/port3d/port3d-api-service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/port3d/port3d-api-service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/assets/Port3D/app.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/assets/Port3D/app.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/assets/Port3D/interaction.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/assets/Port3D/interaction.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/assets/Port3D/layout.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/assets/Port3D/layout.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/assets/Port3D/vessel.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/assets/Port3D/vessel.js" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -75,11 +21,11 @@
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
-        <option value="JavaScript File" />
         <option value="HTML File" />
         <option value="SCSS File" />
         <option value="UML Sequence" />
         <option value="TypeScript File" />
+        <option value="JavaScript File" />
       </list>
     </option>
   </component>
@@ -185,39 +131,39 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "Cypress.all tests in user.cy.ts (1).executor": "Run",
-    "Cypress.all tests in user.cy.ts (3).executor": "Run",
-    "Cypress.all tests in user.cy.ts.executor": "Run",
-    "DefaultHtmlFileTemplate": "HTML File",
-    "DefaultPlantUmlFileTemplate": "UML Sequence",
-    "Karma.AdminService.executor": "Run",
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "Vitest.AdminService.executor": "Run",
-    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultAutoModeForALLUsers.v1": "true",
-    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
-    "dart.analysis.tool.window.visible": "false",
-    "database.data.extractors.current.export.id": "Markdown-Groovy.md.groovy",
-    "git-widget-placeholder": "main",
-    "junie.onboarding.icon.badge.shown": "true",
-    "last_opened_file_path": "C:/Users/PC/Desktop/LEI-SEM5-PI-2025-26-3DK-02",
-    "list.type.of.created.stylesheet": "SCSS",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "settings.editor.selected.configurable": "com.github.copilot.settings.completions.CompletionsConfigurable",
-    "show.migrate.to.gradle.popup": "false",
-    "to.speed.mode.migration.done": "true",
-    "ts.external.directory.path": "C:\\Users\\PC\\Desktop\\LEI-SEM5-PI-2025-26-3DK-02\\frontend\\node_modules\\typescript\\lib",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Cypress.all tests in user.cy.ts (1).executor&quot;: &quot;Run&quot;,
+    &quot;Cypress.all tests in user.cy.ts (3).executor&quot;: &quot;Run&quot;,
+    &quot;Cypress.all tests in user.cy.ts.executor&quot;: &quot;Run&quot;,
+    &quot;DefaultHtmlFileTemplate&quot;: &quot;HTML File&quot;,
+    &quot;DefaultPlantUmlFileTemplate&quot;: &quot;UML Sequence&quot;,
+    &quot;Karma.AdminService.executor&quot;: &quot;Run&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;Vitest.AdminService.executor&quot;: &quot;Run&quot;,
+    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultAutoModeForALLUsers.v1&quot;: &quot;true&quot;,
+    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
+    &quot;dart.analysis.tool.window.visible&quot;: &quot;false&quot;,
+    &quot;database.data.extractors.current.export.id&quot;: &quot;Markdown-Groovy.md.groovy&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/PC/Desktop/LEI-SEM5-PI-2025-26-3DK-02&quot;,
+    &quot;list.type.of.created.stylesheet&quot;: &quot;SCSS&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;com.github.copilot.settings.completions.CompletionsConfigurable&quot;,
+    &quot;show.migrate.to.gradle.popup&quot;: &quot;false&quot;,
+    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;C:\\Users\\PC\\Desktop\\LEI-SEM5-PI-2025-26-3DK-02\\frontend\\node_modules\\typescript\\lib&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
       <recent name="C:\Users\PC\Desktop\LEI-SEM5-PI-2025-26-3DK-02" />
@@ -281,14 +227,6 @@
       <workItem from="1766939540364" duration="2038000" />
       <workItem from="1766957854657" duration="2458000" />
       <workItem from="1767130576902" duration="2441000" />
-    </task>
-    <task id="LOCAL-00032" summary="logical and physical diagrams">
-      <option name="closed" value="true" />
-      <created>1763771637798</created>
-      <option name="number" value="00032" />
-      <option name="presentableId" value="LOCAL-00032" />
-      <option name="project" value="LOCAL" />
-      <updated>1763771637798</updated>
     </task>
     <task id="LOCAL-00033" summary="domain model quick update">
       <option name="closed" value="true" />
@@ -674,7 +612,15 @@
       <option name="project" value="LOCAL" />
       <updated>1767183209450</updated>
     </task>
-    <option name="localTasksCounter" value="81" />
+    <task id="LOCAL-00081" summary="Almost finished the US4.1.5 #146">
+      <option name="closed" value="true" />
+      <created>1767191532924</created>
+      <option name="number" value="00081" />
+      <option name="presentableId" value="LOCAL-00081" />
+      <option name="project" value="LOCAL" />
+      <updated>1767191532924</updated>
+    </task>
+    <option name="localTasksCounter" value="82" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -731,7 +677,6 @@
   </component>
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
-    <MESSAGE value="unit tests for us 3.2.5 #100 #135" />
     <MESSAGE value="unit tests for us 3.2.1 and 3.2.2 #96 #97" />
     <MESSAGE value="more unit tests" />
     <MESSAGE value="minor errors fixed" />
@@ -756,7 +701,8 @@
     <MESSAGE value="minor change on create a operation plan" />
     <MESSAGE value="change in operation plan route , post now working" />
     <MESSAGE value="Minor fixes on the US4.1.5 #146" />
-    <option name="LAST_COMMIT_MESSAGE" value="Minor fixes on the US4.1.5 #146" />
+    <MESSAGE value="Almost finished the US4.1.5 #146" />
+    <option name="LAST_COMMIT_MESSAGE" value="Almost finished the US4.1.5 #146" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

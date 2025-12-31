@@ -52,6 +52,28 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
       html += `<p style="color:#f0a040; font-weight:bold; margin-bottom:8px;">Technical Information:</p>`;
 
       if (type === 'Vessel') {
+        // ADICIONAR: Informações de status operacional
+        const statusManager = objectData.statusManager;
+        if (statusManager) {
+          const statusInfo = statusManager.getStatusInfo();
+          html += `
+      <hr style="border-color: #333; margin: 10px 0;">
+      <p style="color:#00ffff; font-weight:bold; margin-bottom:8px;">Operational Status:</p>
+      <p><strong>Status:</strong> <span style="color:${statusInfo.color.toString(16)};">
+        ${statusInfo.icon} ${statusInfo.label}
+      </span></p>
+      <p><strong>Description:</strong> ${statusInfo.description}</p>
+    `;
+
+          if (info.statusProgress !== undefined) {
+            html += `<p><strong>Progress:</strong> ${Math.round(info.statusProgress)}%</p>`;
+          }
+
+          if (info.lastUpdate) {
+            const updateTime = new Date(info.lastUpdate).toLocaleTimeString();
+            html += `<p><strong>Last Update:</strong> ${updateTime}</p>`;
+          }
+        }
         html += `
           <p><strong>ID:</strong> ${info.id}</p>
           <p><strong>Operator Name:</strong> ${info.operatorName || 'N/A'}</p>
