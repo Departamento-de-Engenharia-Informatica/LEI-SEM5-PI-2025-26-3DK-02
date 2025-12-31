@@ -49,7 +49,7 @@ export class VveCreateComponent implements OnInit {
     vesselIdentifier: ['', [Validators.required]],
     actualArrivalTime: ['', [Validators.required]],
     plannedDockId: ['', [Validators.required]],
-    creatorUserId: localStorage.getItem('userRole') || '',
+    creatorUserId: localStorage.getItem('email') || '',
   });
 
   ngOnInit(): void {

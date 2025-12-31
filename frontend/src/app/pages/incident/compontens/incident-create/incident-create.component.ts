@@ -47,7 +47,7 @@ export class IncidentCreateComponent implements OnInit {
     description: ['', [Validators.required]],
     severity: ['minor', [Validators.required]],
     startTime: ['', [Validators.required]],
-    responsibleUserId: [localStorage.getItem('userId') || 'system-user', [Validators.required]],
+    responsibleUserId: [localStorage.getItem('email') || 'system-user', [Validators.required]],
     affectedScope: ['all-ongoing', [Validators.required]],
     affectedVVEIds: [[] as string[]]
   });
@@ -63,15 +63,7 @@ export class IncidentCreateComponent implements OnInit {
       startTime: now.toISOString().slice(0, 16)
     });
 
-    console.log('--- A saltar chamada real do Backend (Mock Mode) ---');
-
-    this.availableVVEs = [
-      { domainId: 'vve-001', vesselIdentifier: 'CMA CGM MARCO POLO', status: 'ongoing' },
-      { domainId: 'vve-002', vesselIdentifier: 'EVER GIVEN', status: 'planned' },
-      { domainId: 'vve-003', vesselIdentifier: 'MAERSK MC-KINNEY', status: 'active' }
-    ];
-
-    this.loading = false;
+    this.loadVVEs();
 
     this.applyScopeLogic(this.selectedScope || 'all-ongoing');
 
@@ -80,26 +72,49 @@ export class IncidentCreateComponent implements OnInit {
     });
   }
 
+  loadVVEs(): void {
+    this.loading = true;
+
+    this.vveService.getAll().subscribe({
+      next: (data) => {
+        this.availableVVEs = data;
+        this.loading = false;
+
+        this.applyScopeLogic(this.selectedScope || 'all-ongoing');
+      },
+      error: (err) => {
+        console.error('Erro ao carregar VVEs', err);
+        this.error = 'Erro ao carregar visitas em execução.';
+        this.loading = false;
+      }
+    });
+  }
+
+
   private applyScopeLogic(scope: string): void {
     let ids: string[] = [];
 
     if (scope === 'all-ongoing') {
       ids = this.availableVVEs
-        .filter(vve => vve.status?.toLowerCase() === 'ongoing' || vve.status?.toLowerCase() === 'active')
+        .filter(vve =>
+          vve.status?.toLowerCase() === 'in progress'
+        )
         .map(vve => vve.domainId);
     }
     else if (scope === 'upcoming') {
       ids = this.availableVVEs
-        .filter(vve => vve.status?.toLowerCase() === 'planned' || vve.status?.toLowerCase() === 'scheduled')
+        .filter(vve =>
+          vve.status?.toLowerCase() === 'planned' ||
+          vve.status?.toLowerCase() === 'scheduled'
+        )
         .map(vve => vve.domainId);
     }
-
-    console.log(`[MOCK] Scope "${scope}" aplicado. IDs:`, ids);
 
     if (scope !== 'manual') {
       this.form.patchValue({ affectedVVEIds: ids });
     }
   }
+
 
   goBack(): void {
     this.router.navigate(['/incidents']);
