@@ -8,7 +8,10 @@
   </mat-card-header>
 
   <mat-card-content>
-    <table mat-table [dataSource]="dataSource">
+    <table
+      mat-table
+      [dataSource]="dataSource"
+      *ngIf="dataSource.data.length">
 
       <!-- ID Nomeação -->
       <ng-container matColumnDef="vvnId">

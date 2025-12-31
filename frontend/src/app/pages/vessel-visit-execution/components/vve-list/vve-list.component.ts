@@ -38,8 +38,7 @@ export class VveListComponent implements OnInit {
     'actualArrivalTime',
     'creatorUserId',
     'domainId',
-    'status',
-    'actions'
+    'status'
   ];
 
   ngOnInit(): void {
@@ -55,9 +54,6 @@ export class VveListComponent implements OnInit {
       error: (err) => console.error('Erro ao carregar VVEs', err)
     });
   }
-
-constructor(private router: Router) {}
-
 
 
 }
