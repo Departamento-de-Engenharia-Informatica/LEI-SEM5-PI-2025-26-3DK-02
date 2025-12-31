@@ -58,19 +58,34 @@ export class IncidentListComponent implements OnInit {
 
   loadIncidents(): void {
     this.loading = true;
+    this.error = null;
+
     const params = {
       severity: this.filterSeverity || undefined,
       status: this.filterStatus || undefined
     };
 
+    console.log('--- A solicitar incidentes ao Backend ---');
+    console.log('Parâmetros de filtro:', params);
+
     this.incidentService.getIncidents(params).subscribe({
       next: (data) => {
-        this.incidents = data;
+        console.log('Dados recebidos com sucesso:', data);
+        this.incidents = data || [];
         this.loading = false;
+
+        if (this.incidents.length === 0) {
+          console.warn('A lista de incidentes retornou vazia.');
+        }
       },
-      error: () => {
-        this.error = 'Erro ao carregar incidentes.';
+      error: (err) => {
+        console.error('ERRO detetado na subscrição de incidentes:', err);
+        this.error = 'Não foi possível carregar a lista. O servidor reportou um erro interno.';
         this.loading = false;
+
+        if (err.status === 500) {
+          console.error('Causa provável: Registos corrompidos (null) na base de dados do Backend.');
+        }
       }
     });
   }
