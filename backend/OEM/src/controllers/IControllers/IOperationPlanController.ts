@@ -26,4 +26,16 @@ export default interface IOperationPlanController {
     next: NextFunction
   ): Promise<Response | void>;
 
+  getByDateRange(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<Response | void>;
+
+  getByVesselIdentifier(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<Response | void>;
+
 }

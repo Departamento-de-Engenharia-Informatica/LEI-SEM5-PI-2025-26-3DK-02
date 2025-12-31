@@ -22,5 +22,14 @@ export default interface IOperationPlanService {
       fieldsChanged: string[];
     }
   ): Promise<Result<IOperationPlanDTO>>;
+
+  getByDateRange(
+    startDate: string,
+    endDate: string
+  ): Promise<Result<IOperationPlanDTO[]>>;
+
+  getByVesselIdentifier(
+    vesselIdentifier: string
+  ): Promise<Result<IOperationPlanDTO[]>>;
 }
 

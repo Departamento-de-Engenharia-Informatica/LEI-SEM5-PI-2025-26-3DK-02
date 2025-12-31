@@ -239,4 +239,63 @@ export default (app: Router) => {
         (req, res, next) =>
             ctrl.getByDate(req, res, next)
     );
+
+    /**
+     * @openapi
+     * /api/operation-plans/range:
+     *   get:
+     *     tags:
+     *       - Operation Plans
+     *     summary: List operation plans within a date range
+     *     parameters:
+     *       - in: query
+     *         name: startDate
+     *         required: true
+     *         schema:
+     *           type: string
+     *         example: "2025-06-01"
+     *       - in: query
+     *         name: endDate
+     *         required: true
+     *         schema:
+     *           type: string
+     *         example: "2025-06-07"
+     *     responses:
+     *       200:
+     *         description: Operation plans found
+     *       400:
+     *         description: Invalid date range
+     */
+    route.get(
+      '/range',
+      (req, res, next) => ctrl.getByDateRange(req, res, next)
+    );
+
+    /**
+     * @openapi
+     * /api/operation-plans/vessel/{vesselIdentifier}:
+     *   get:
+     *     tags:
+     *       - Operation Plans
+     *     summary: List operation plans by vessel identifier
+     *     parameters:
+     *       - in: path
+     *         name: vesselIdentifier
+     *         required: true
+     *         schema:
+     *           type: string
+     *         example: "MSC123457"
+     *     responses:
+     *       200:
+     *         description: Operation plans found
+     *       400:
+     *         description: Invalid vessel identifier
+     */
+    route.get(
+      '/vessel/:vesselIdentifier',
+      (req, res, next) =>
+        ctrl.getByVesselIdentifier(req, res, next)
+    );
+
+
 };
