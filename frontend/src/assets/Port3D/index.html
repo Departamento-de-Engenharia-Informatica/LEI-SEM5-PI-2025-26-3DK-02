@@ -8,8 +8,17 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; connect-src 'self' https://10.9.21.149.nip.io https://unpkg.com; font-src 'self' https://fonts.gstatic.com;" />
 
   <link rel="stylesheet" href="./styles.css" />
+  <!-- Site favicon (same used by the main site) -->
+  <link rel="icon" href="/favicon.ico" />
 </head>
 <body>
+<!-- Small logo in the top-left so the static Port3D page matches the site branding -->
+<header style="position:fixed;top:10px;left:12px;z-index:999;">
+  <a href="/" title="Ir para o site" style="display:inline-block;">
+    <img src="/logo.svg" alt="Logo" style="height:36px;display:block;">
+  </a>
+</header>
+
 <div id="viewport"></div>
 
 <div id="infoOverlay" class="hidden">
