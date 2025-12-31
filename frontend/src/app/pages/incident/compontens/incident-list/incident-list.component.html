@@ -73,8 +73,8 @@
       <!-- Creator -->
       <ng-container matColumnDef="creator">
         <th mat-header-cell *matHeaderCellDef> Criado por </th>
-        <td mat-cell *matCellDef="let incident">
-          {{ incident.responsibleUserId || '—' }}
+        <td mat-cell *matCellDef="let element">
+          {{ element.responsibleUserId ? element.responsibleUserId : '—' }}
         </td>
       </ng-container>
 
