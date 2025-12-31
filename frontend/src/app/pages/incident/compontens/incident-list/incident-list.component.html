@@ -41,13 +41,13 @@
     <span>{{ error }}</span>
   </div>
 
-  <!-- TABELA SEM *ngIf -->
+  <!-- TABELA -->
   <mat-card class="table-card">
     <table mat-table [dataSource]="incidents" class="full-width-table">
 
       <ng-container matColumnDef="status">
-        <th mat-header-cell *mat-header-cell> Status </th>
-        <td mat-cell *mat-cell="let element">
+        <th mat-header-cell *matHeaderCellDef> Status </th>
+        <td mat-cell *matCellDef="let element">
           <span class="status-badge" [ngClass]="element.status">
             {{ element.status === 'active' ? 'Ativo' : 'Resolvido' }}
           </span>
@@ -55,13 +55,13 @@
       </ng-container>
 
       <ng-container matColumnDef="type">
-        <th mat-header-cell *mat-header-cell> Tipo </th>
-        <td mat-cell *mat-cell="let element"> {{ element.incidentTypeId }} </td>
+        <th mat-header-cell *matHeaderCellDef> Tipo </th>
+        <td mat-cell *matCellDef="let element"> {{ element.incidentTypeId }} </td>
       </ng-container>
 
       <ng-container matColumnDef="severity">
-        <th mat-header-cell *mat-header-cell> Severidade </th>
-        <td mat-cell *mat-cell="let element">
+        <th mat-header-cell *matHeaderCellDef> Severidade </th>
+        <td mat-cell *matCellDef="let element">
           <mat-chip-set>
             <mat-chip [color]="getSeverityColor(element.severity)" selected disabled>
               {{ element.severity | uppercase }}
@@ -71,23 +71,23 @@
       </ng-container>
 
       <ng-container matColumnDef="description">
-        <th mat-header-cell *mat-header-cell> Descrição </th>
-        <td mat-cell *mat-cell="let element" class="desc-cell"
+        <th mat-header-cell *matHeaderCellDef> Descrição </th>
+        <td mat-cell *matCellDef="let element" class="desc-cell"
             [matTooltip]="element.description">
           {{ element.description }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="startTime">
-        <th mat-header-cell *mat-header-cell> Início </th>
-        <td mat-cell *mat-cell="let element">
+        <th mat-header-cell *matHeaderCellDef> Início </th>
+        <td mat-cell *matCellDef="let element">
           {{ element.startTime | date:'dd/MM/yyyy HH:mm' }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="vves">
-        <th mat-header-cell *mat-header-cell> VVEs Afetadas </th>
-        <td mat-cell *mat-cell="let element">
+        <th mat-header-cell *matHeaderCellDef> VVEs Afetadas </th>
+        <td mat-cell *matCellDef="let element">
           <div class="vve-chip-list">
             <mat-chip-row *ngFor="let vveId of element.affectedVVEIds"
                           class="vve-chip-small">
@@ -104,8 +104,8 @@
       </ng-container>
 
       <ng-container matColumnDef="actions">
-        <th mat-header-cell *mat-header-cell></th>
-        <td mat-cell *mat-cell="let element">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let element">
           <button mat-icon-button color="primary"
                   *ngIf="element.status === 'active'"
                   matTooltip="Marcar como Resolvido"
@@ -115,8 +115,8 @@
         </td>
       </ng-container>
 
-      <tr mat-header-row *mat-header-rowDef="displayedColumns"></tr>
-      <tr mat-row *mat-rowDef="let row; columns: displayedColumns;"></tr>
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
     </table>
 
     <!-- Mensagem vazia -->
