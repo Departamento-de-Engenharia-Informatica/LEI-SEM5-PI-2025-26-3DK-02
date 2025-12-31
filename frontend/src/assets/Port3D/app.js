@@ -9,18 +9,16 @@ import { setupLighting } from './lighting.js';
 import { addVessel } from './vessel.js';
 import { addCrane } from './cranes.js';
 import { addYardCrane } from './yardCranes.js';
-// Importação do novo módulo de interação
+// Importação do módulo de interação (agora com spotlight integrado)
 import { setupInteractions } from './interaction.js';
 
-// --- FUNÇÕES DE SUPORTE (Para evitar ReferenceError) ---
+// --- FUNÇÕES DE SUPORTE ---
 
 function vesselSizeFromType(vessel) {
   const type = vessel.vesselType;
-  // Fallback seguro se os dados vierem incompletos
   if (!type || [type.maxRows, type.maxBays, type.maxTiers].some(n => n == null || n <= 0)) {
     return { x: 10, y: 5, z: 20 };
   }
-  // Dimensões padrão de contentor
   const CONTAINER_WIDTH = 2.44;
   const CONTAINER_HEIGHT = 2.59;
   const CONTAINER_LENGTH = 6.06;
@@ -35,24 +33,19 @@ function vesselSizeFromType(vessel) {
 // Carrega dados do backend
 async function loadPortData() {
   try {
-    // Use relative path so dev server proxy forwards to local backend (proxy.conf.json)
     const API_BASE = '/api/port3d';
-
-    // Tenta obter token do localStorage (ajusta a chave 'token' conforme o teu sistema de login)
     const token = localStorage.getItem('token') || localStorage.getItem('id_token');
 
     const headers = {
       'Content-Type': 'application/json'
     };
 
-    // Se existir token, adiciona ao cabeçalho para evitar erro 403
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
     }
 
     const requestOptions = { method: 'GET', headers: headers };
 
-    // Helper: return parsed JSON if response is OK, otherwise return an empty array
     const fetchArraySafe = async (url, opts) => {
       try {
         const res = await fetch(url, opts);
@@ -71,7 +64,7 @@ async function loadPortData() {
       fetchArraySafe(`${API_BASE}/storageareas`, requestOptions)
     ]);
 
-    // Mapeamento de dados (Vessels)
+    // Mapeamento de dados
     const vessels = (vesselsRaw || []).map(v => ({
       id: v.id,
       name: v.vesselName || v.name,
@@ -81,7 +74,6 @@ async function loadPortData() {
       size: vesselSizeFromType(v)
     }));
 
-    // Mapeamento de dados (Docks)
     const docks = (docksRaw || []).map(d => ({
       id: d.id,
       name: d.name,
@@ -90,7 +82,6 @@ async function loadPortData() {
       stsCranes: d.stsCranes
     }));
 
-    // Mapeamento de dados (Storage)
     const storageAreas = (storageRaw || []).map(a => ({
       id: a.id,
       code: a.code,
@@ -105,7 +96,6 @@ async function loadPortData() {
 
   } catch (e) {
     console.error('Erro ao carregar dados (Possível 403 ou API offline):', e);
-    // Retorna vazio para não crashar a app 3D
     return { vessels: [], docks: [], storageAreas: [] };
   }
 }
@@ -115,7 +105,7 @@ async function loadPortData() {
 async function startPort3D() {
   console.log("A iniciar Port3D...");
 
-  // 1. Carregar dados (Agora a função existe e gere Auth)
+  // 1. Carregar dados
   const portData = await loadPortData();
   console.log('Dados carregados:', portData);
 
@@ -126,7 +116,7 @@ async function startPort3D() {
   applyCameraLimits(ctx.camera, ctx.controls);
   const updateWASD = setupWASDControls(ctx.camera, ctx.controls);
 
-  // 2. Array para guardar objetos interativos (para o Raycaster)
+  // 2. Array para guardar objetos interativos
   const interactableObjects = [];
 
   // Construir Layout Procedural
@@ -134,13 +124,13 @@ async function startPort3D() {
 
   // --- Adicionar Elementos à Cena ---
 
-  // 1) Água e Asfalto (Não interativos)
+  // 1) Água e Asfalto
   try {
     addWater(ctx.scene, layout.water);
     addAsphalt(ctx.scene, layout.asphalt);
   } catch (e) { console.warn("Erro shaders água/asfalto:", e); }
 
-  // 2) Docks (Interativos US 4.2.1)
+  // 2) Docks
   layout.docks.forEach(d => {
     const mesh = addDock(ctx.scene, d);
     if (mesh) {
@@ -149,7 +139,7 @@ async function startPort3D() {
     }
   });
 
-  // 3) Yards (Interativos US 4.2.1)
+  // 3) Yards
   layout.yards.forEach(y => {
     const mesh = addYard(ctx.scene, y);
     if (mesh) {
@@ -158,7 +148,7 @@ async function startPort3D() {
     }
   });
 
-  // 4) Warehouses (Interativos US 4.2.1)
+  // 4) Warehouses
   layout.warehouses.forEach(w => {
     const mesh = addWarehouse(ctx.scene, w);
     if (mesh) {
@@ -167,7 +157,7 @@ async function startPort3D() {
     }
   });
 
-  // 5) Gruas STS (Interativos US 4.2.2)
+  // 5) Gruas STS
   layout.cranes.forEach(c => {
     const mesh = addCrane(ctx.scene, c);
     if (mesh) {
@@ -176,7 +166,7 @@ async function startPort3D() {
     }
   });
 
-  // 6) Gruas Yard (Interativos US 4.2.2)
+  // 6) Gruas Yard
   layout.yardCranes.forEach(yc => {
     const mesh = addYardCrane(ctx.scene, yc);
     if (mesh) {
@@ -185,7 +175,7 @@ async function startPort3D() {
     }
   });
 
-  // 7) Navios (Interativos US 4.2.2)
+  // 7) Navios
   layout.vessels.forEach(v => {
     const mesh = addVessel(ctx.scene, v);
     if (mesh) {
@@ -197,10 +187,18 @@ async function startPort3D() {
   // 8) Iluminação
   setupLighting(ctx.scene, layout);
 
-  // --- 9) CONFIGURAR INTERAÇÕES (O Passo Importante) ---
+  // --- 9) CONFIGURAR INTERAÇÕES (COM SPOTLIGHT US 4.2.5) ---
   const USER_ROLE = localStorage.getItem('userRole') || 'viewer';
-  setupInteractions(ctx.camera, ctx.scene, ctx.renderer, ctx.controls, interactableObjects, USER_ROLE);
+  const interactionSystem = setupInteractions(
+    ctx.camera,
+    ctx.scene,
+    ctx.renderer,
+    ctx.controls,
+    interactableObjects,
+    USER_ROLE
+  );
   console.log(`Sistema de interação ativado para ${interactableObjects.length} objetos.`);
+  console.log('US 4.2.5: Spotlight dinâmico integrado e pronto.');
 
   // 10) Centrar Câmara
   autoCenterCamera(ctx, layout);
@@ -211,6 +209,11 @@ async function startPort3D() {
 
     if (updateWASD) updateWASD();
     if (ctx.controls) ctx.controls.update();
+
+    // --- US 4.2.5: Atualizar Spotlight a cada frame ---
+    if (interactionSystem && interactionSystem.updateSpotlight) {
+      interactionSystem.updateSpotlight();
+    }
 
     ctx.renderer.render(ctx.scene, ctx.camera);
   }
