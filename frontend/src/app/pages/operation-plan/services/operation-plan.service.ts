@@ -1,57 +1,172 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { OperationPlanDto } from '../models/operation-plan.dto';
+import { environment } from '../../../../environments/environment';
 
-@Injectable({ providedIn: 'root' })
+export interface OperationDTO {
+  dock?: string;
+  vesselName?: string;
+  startTime?: number;
+  endTime?: number;
+  cranesUsed?: number;
+}
+
+export interface UpdateOperationPlanDTO {
+  date?: string;
+  algorithm?: string;
+  totalDelay?: number;
+  operations?: OperationDTO[];
+  changeReason: string;
+  updatedBy?: string;
+}
+
+@Injectable({
+  providedIn: 'root'
+})
 export class OperationPlanService {
 
-  private baseUrl = 'http://localhost:4000/api/operation-plans';
+  private baseUrl = environment.apiUrl + '/operation-plans';
 
-  constructor(private http: HttpClient) {}
+  /* ================= CREATE ================= */
 
-  /** Get all operation plans */
-  getAll(): Observable<OperationPlanDto[]> {
-    return this.http.get<OperationPlanDto[]>(this.baseUrl);
+  async save(plan: any): Promise<any> {
+    const response = await fetch(this.baseUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(plan)
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => null);
+      throw new Error(error?.error || 'Failed to save operation plan');
+    }
+
+    return response.json();
   }
 
-  /** Get plans for a specific day */
-  getByDate(date: string): Observable<OperationPlanDto[]> {
-    const params = new HttpParams().set('date', date);
-    return this.http.get<OperationPlanDto[]>(this.baseUrl, { params });
+  /* ================= READ ================= */
+
+  async getAll(): Promise<any[]> {
+    const response = await fetch(this.baseUrl);
+
+    if (!response.ok) {
+      throw new Error('Failed to fetch operation plans');
+    }
+
+    return response.json();
   }
 
-  /** Search by date range and/or vessel */
-  search(filters: {
-    startDate?: string;
-    endDate?: string;
-    vesselIdentifier?: string;
-    sortBy?: 'startTime' | 'vessel' | 'totalDelay';
-    order?: 'asc' | 'desc';
-  }): Observable<OperationPlanDto[]> {
+  async getByDate(date: string): Promise<any[]> {
+    const response = await fetch(`${this.baseUrl}?date=${date}`);
 
-    let params = new HttpParams();
-
-    if (filters.startDate) {
-      params = params.set('startDate', filters.startDate);
+    if (!response.ok) {
+      throw new Error('Failed to fetch operation plans by date');
     }
 
-    if (filters.endDate) {
-      params = params.set('endDate', filters.endDate);
+    return response.json();
+  }
+
+  async getByDateRange(startDate: string, endDate: string): Promise<any[]> {
+    const response = await fetch(
+      `${this.baseUrl}/range?startDate=${startDate}&endDate=${endDate}`
+    );
+
+    if (!response.ok) {
+      throw new Error('Failed to fetch operation plans by date range');
     }
 
-    if (filters.vesselIdentifier) {
-      params = params.set('vessel', filters.vesselIdentifier);
+    return response.json();
+  }
+
+  async getByVesselIdentifier(vesselIdentifier: string): Promise<any[]> {
+    const response = await fetch(
+      `${this.baseUrl}/vessel/${vesselIdentifier}`
+    );
+
+    if (!response.ok) {
+      throw new Error('Failed to fetch operation plans by vessel');
     }
 
-    if (filters.sortBy) {
-      params = params.set('sortBy', filters.sortBy);
+    return response.json();
+  }
+
+  /* ================= UPDATE ================= */
+
+  // Update sem enviar o ID no body
+  async update(id: string, body: UpdateOperationPlanDTO): Promise<any> {
+    const response = await fetch(`${this.baseUrl}/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => null);
+      throw new Error(error?.error || 'Update failed');
     }
 
-    if (filters.order) {
-      params = params.set('order', filters.order);
+    return response.json();
+  }
+
+  /* ================= RESOURCE ALLOCATION ================= */
+
+  async getResourceAllocationSummary(
+    resourceType: 'DOCK' | 'CRANE',
+    resourceId: string,
+    startDate: string,
+    endDate: string
+  ): Promise<{
+    resourceType: string;
+    resourceId: string;
+    totalAllocatedTime: number;
+    numberOfOperations: number;
+  }> {
+
+    const response = await fetch(
+      `${this.baseUrl}/resource-allocation?resourceType=${resourceType}&resourceId=${resourceId}&startDate=${startDate}&endDate=${endDate}`
+    );
+
+    if (!response.ok) {
+      throw new Error('Failed to fetch resource allocation summary');
     }
 
-    return this.http.get<OperationPlanDto[]>(this.baseUrl, { params });
+    return response.json();
+  }
+
+  /* ================= REGENERATE ================= */
+
+  async regenerateForDate(
+    date: string,
+    algorithm: string,
+    author: string,
+    overwrite: boolean
+  ): Promise<{ created: any[]; message?: string }> {
+
+    const response = await fetch(`${this.baseUrl}/regenerate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ date, algorithm, author, overwrite })
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => null);
+      throw new Error(error?.error || 'Failed to regenerate operation plans');
+    }
+
+    return response.json();
+  }
+
+  /* ================= VVNs WITHOUT PLAN ================= */
+
+  async getVVNsWithoutOperationPlan(date?: string): Promise<any[]> {
+    const url = date
+      ? `${environment.apiUrl}/vves/missing?date=${date}`
+      : `${environment.apiUrl}/vves/missing`;
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error('Failed to fetch VVNs without operation plan');
+    }
+
+    return response.json();
   }
 }

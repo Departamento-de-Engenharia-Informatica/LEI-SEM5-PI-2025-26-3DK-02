@@ -2,7 +2,7 @@ import { Component, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PrologService } from '../prologService'; // Nome corrigido
 import { FormsModule } from '@angular/forms';
-import { OperationPlanService } from '../operation-plan.service';
+import { OperationPlanService } from '../pages/operation-plan/services/operation-plan.service';
 
 
 @Component({

@@ -1,0 +1,80 @@
+.operation-plans-container {
+  padding: 1.5rem;
+}
+
+/* ================= ACTION BAR ================= */
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+
+  mat-form-field {
+    min-width: 180px;
+  }
+
+  .search {
+    min-width: 240px;
+  }
+}
+
+/* ================= TABLE ================= */
+
+table {
+  width: 100%;
+}
+
+th.mat-header-cell {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+th.sortable {
+  cursor: pointer;
+  user-select: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+td.mat-cell {
+  white-space: nowrap;
+}
+
+/* ================= DELAY BADGE ================= */
+
+.delay-badge {
+  padding: 0.2rem 0.6rem;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  background-color: #e0e0e0;
+  color: #333;
+}
+
+.delay-warning {
+  background-color: #fdecea;
+  color: #b71c1c;
+  font-weight: 600;
+}
+
+/* ================= STATES ================= */
+
+mat-progress-spinner {
+  display: block;
+  margin: 3rem auto;
+}
+
+.empty {
+  margin-top: 2rem;
+  text-align: center;
+  color: #777;
+}
+
+.error {
+  margin-top: 1.5rem;
+  color: #c62828;
+  font-weight: 500;
+}
