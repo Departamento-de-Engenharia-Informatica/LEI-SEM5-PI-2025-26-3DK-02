@@ -205,39 +205,45 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
     currentSelectedObject = object;
     updateOverlay(object);
 
-    // --- 1. Feedback Visual (Highlight) ---
+    // Limpar helper anterior
     if (selectedHelper) {
       scene.remove(selectedHelper);
       selectedHelper = null;
     }
 
-    // US 4.2.4: Se for um Vessel, usar cor do status operacional
-    let highlightColor = 0xffff00; // Amarelo padrão
+    // --- 1. Feedback Visual (Highlight) com Proteção ---
+    let highlightColor = 0xffff00; // Cor amarela padrão (fallback)
 
     if (object.userData.type === 'Vessel') {
-      // Verificar se statusManager existe e está pronto
-      if (object.userData.statusManager) {
+      const sm = object.userData.statusManager;
+      // Verificamos se o manager existe e se o método getStatusInfo está disponível
+      if (sm && typeof sm.getStatusInfo === 'function') {
         try {
-          const statusInfo = object.userData.statusManager.getStatusInfo();
-          if (statusInfo && statusInfo.color) {
-            highlightColor = statusInfo.color;
-            console.log(`Destaque com cor do status: ${statusInfo.label} (#${highlightColor.toString(16).padStart(6, '0')})`);
+          const statusInfo = sm.getStatusInfo();
+          if (statusInfo && statusInfo.color !== undefined) {
+            // Forçamos a conversão para Number para garantir que o Three.js aceita
+            highlightColor = Number(statusInfo.color);
           }
         } catch (e) {
-          console.warn('Erro ao obter statusInfo, usando cor padrão:', e);
+          console.warn('Erro ao obter cor do status, usando fallback:', e);
         }
-      } else {
-        console.log('StatusManager ainda não inicializado, usando cor padrão amarela');
       }
     }
 
-    selectedHelper = new THREE.BoxHelper(object, highlightColor);
-    scene.add(selectedHelper);
+    // Criar o novo highlight
+    try {
+      selectedHelper = new THREE.BoxHelper(object, highlightColor);
+      scene.add(selectedHelper);
+    } catch (e) {
+      console.error("Erro ao criar BoxHelper:", e);
+    }
 
     // --- 2. US 4.2.5: Atualizar Spotlight ---
-    spotlight.updateTarget(object, interactableObjects);
+    if (spotlight && typeof spotlight.updateTarget === 'function') {
+      spotlight.updateTarget(object, interactableObjects);
+    }
 
-    // --- 3. Reposicionar Câmara (Horizontal Panning) ---
+    // --- 3. Reposicionar Câmara com Validação ---
     if (controls) {
       focusCameraHorizontal(object);
     }
@@ -262,13 +268,22 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
   function focusCameraHorizontal(object) {
     const box = new THREE.Box3().setFromObject(object);
     const center = box.getCenter(new THREE.Vector3());
+
+    if (isNaN(center.x) || isNaN(center.y) || isNaN(center.z)) {
+      console.error("Posição do objeto inválida para foco da câmara.");
+      return;
+    }
+
     const currentTarget = controls.target.clone();
     const delta = new THREE.Vector3().subVectors(center, currentTarget);
 
     const startPos = camera.position.clone();
     const endPos = startPos.clone().add(delta);
 
-    animateCamera(camera, controls, startPos, endPos, currentTarget, center);
+    // Só anima se as posições forem válidas
+    if (!isNaN(endPos.x)) {
+      animateCamera(camera, controls, startPos, endPos, currentTarget, center);
+    }
   }
 
   function animateCamera(cam, ctrl, pStart, pEnd, tStart, tEnd) {
