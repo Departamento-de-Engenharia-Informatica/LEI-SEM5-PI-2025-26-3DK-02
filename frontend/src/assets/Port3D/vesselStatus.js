@@ -20,7 +20,7 @@ export class VesselStatusManager {
   }
 
   getStatusInfo() {
-    return VESSEL_STATUS[this.currentStatus] || VESSEL_STATUS.WAITING;
+    return VESSEL_STATUS[this.currentStatus] || VESSEL_STATUS.Waiting;
   }
 }
 
