@@ -150,7 +150,7 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
     currentSelectedObject = object;
     updateOverlay(object);
 
-    // 1. Limpeza rigorosa do helper anterior
+    // 1. Limpeza total do helper anterior
     if (selectedHelper) {
       scene.remove(selectedHelper);
       if (selectedHelper.geometry) selectedHelper.geometry.dispose();
@@ -158,7 +158,7 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
       selectedHelper = null;
     }
 
-    // 2. Definir cor (US 4.2.4)
+    // 2. Determinar cor do status (US 4.2.4)
     let highlightColor = 0xffff00;
     if (object.userData.type === 'Vessel' && object.userData.statusManager) {
       const sInfo = object.userData.statusManager.getStatusInfo();
@@ -167,35 +167,27 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
       }
     }
 
-    // 3. PROTEÇÃO TOTAL CONTRA NaN
-    // Calculamos a Bounding Box. Se der NaN aqui, paramos imediatamente.
-    const box = new THREE.Box3().setFromObject(object);
+    // 3. CÁLCULO MANUAL DA BOX (Proteção contra o desaparecimento da tela)
+    const selectionBox = new THREE.Box3();
+    selectionBox.setFromObject(object);
 
-    if (!isFinite(box.min.x) || !isFinite(box.max.x) || isNaN(box.min.x)) {
-      console.warn("⚠️ Geometria do objeto inválida ou incompleta. Abortando seleção visual para evitar crash.");
+    // Verificação crítica: Se a box for inválida, não criamos o helper
+    if (!isFinite(selectionBox.min.x) || isNaN(selectionBox.min.x)) {
+      console.warn("⚠️ Geometria do objeto incompleta. Ignorando seleção visual para evitar erro NaN.");
       return;
     }
 
-    // 4. CRIAR O HELPER DE FORMA SEGURA
+    // 4. USAR BOX3HELPER (Mais estável que o BoxHelper para modelos complexos)
+    // O Box3Helper não recalcula a geometria interna, apenas desenha a caixa que validamos
     try {
-      // Usamos o BoxHelper mas passamos o 'object'
-      // Se o erro persistir, a falha está num dos filhos do 'object'
-      selectedHelper = new THREE.BoxHelper(object, highlightColor);
-
-      // Verificação de segurança pós-criação
-      selectedHelper.geometry.computeBoundingSphere();
-      if (isNaN(selectedHelper.geometry.boundingSphere.radius)) {
-        throw new Error("Radius is NaN");
-      }
-
+      selectedHelper = new THREE.Box3Helper(selectionBox, new THREE.Color(highlightColor));
       scene.add(selectedHelper);
     } catch (err) {
-      console.error("❌ Erro ao criar BoxHelper (NaN detetado):", err);
-      // Fallback: Se o BoxHelper falhar, não o adicionamos à cena para não dar a "tela azul"
+      console.error("❌ Falha ao criar Box3Helper:", err);
       selectedHelper = null;
     }
 
-    // 5. Restante das US (Câmara e Spotlight)
+    // 5. Manter as funcionalidades de Câmara e Spotlight (US 4.2.5)
     if (controls && object.position) {
       focusCameraHorizontal(object);
     }
