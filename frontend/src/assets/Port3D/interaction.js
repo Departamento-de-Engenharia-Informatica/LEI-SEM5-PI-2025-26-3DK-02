@@ -269,21 +269,13 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
     const box = new THREE.Box3().setFromObject(object);
     const center = box.getCenter(new THREE.Vector3());
 
-    if (isNaN(center.x) || isNaN(center.y) || isNaN(center.z)) {
-      console.error("Posição do objeto inválida para foco da câmara.");
-      return;
-    }
-
     const currentTarget = controls.target.clone();
     const delta = new THREE.Vector3().subVectors(center, currentTarget);
 
     const startPos = camera.position.clone();
     const endPos = startPos.clone().add(delta);
 
-    // Só anima se as posições forem válidas
-    if (!isNaN(endPos.x)) {
-      animateCamera(camera, controls, startPos, endPos, currentTarget, center);
-    }
+    animateCamera(camera, controls, startPos, endPos, currentTarget, center);
   }
 
   function animateCamera(cam, ctrl, pStart, pEnd, tStart, tEnd) {
