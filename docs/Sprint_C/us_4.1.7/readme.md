@@ -71,20 +71,56 @@ To create and update vessel types, the following must be considered:
 - The SPA must simplify VVE creation by pre-filling relevant information from the selected VVN.
 - The system must ensure data consistency between VVN and VVE, particularly regarding vessel information.
 
+### 2.5 System Sequence Diagram (SSD)
+
+![sdUS4.1.7.svg](svg/us4.1.7_SSD-SSD___VVE_Creation_and_Listing.svg)
+
+
 ---
 
 ## 4. Design
 
 ### 4.1 Rationale
 
-| Interaction ID | Responsibility Question                           | Responsible Class             | Justification with SOLID Principles                                                                                   |
-|----------------|---------------------------------------------------|--------------------------------|-----------------------------------------------------------------------------------------------------------------------|
+| Interaction ID | Responsibility Question                                   | Responsible Class / Component                 | Justification with SOLID Principles                                                                                          |
+|----------------|-----------------------------------------------------------|-----------------------------------------------|------------------------------------------------------------------------------------------------------------------------------|
+| **R1** | Who initiates the VVE registration/update process?        | `VesselVisitExecutionController`              | Receives HTTP requests (POST/PATCH) and performs basic input validation. *(SRP: UI/API responsibility)* |
+| **R2** | Who coordinates the Berthing/Dock update workflow?        | `VesselVisitExecutionService`                 | Orchestrates entity retrieval, domain logic execution, and persistence. *(SRP: Workflow coordination)* |
+| **R3** | Who represents the visit execution and its rules?         | `VesselVisitExecution` (Domain Entity)        | Encapsulates the execution state, operations, and business logic. *(SRP: Pure domain logic)* |
+| **R4** | Who is responsible for detecting dock mismatches?         | `VesselVisitExecution` (Domain Entity)        | Compares `actualDockId` with `plannedDockId` and generates automatic notes. *(SRP: Domain self-validation)* |
+| **R5** | Who ensures change traceability (Auditing)?               | `VesselVisitExecution` (Domain Entity)        | Manages the `auditLogs` list internally whenever a sensitive field changes. *(SRP: State history management)* |
+| **R6** | Who persists the execution data?                          | `IVVERepo` (Interface) / `VVERepo` (Impl)     | Abstracts database access (Mongoose). *(DIP: Dependency on abstractions; SRP: Persistence)* |
+| **R7** | Who transforms data between DB, Domain, and UI?           | `VesselVisitExecutionMap`                     | Ensures the domain does not depend on infrastructure details or DTOs. *(SRP: Data mapping)* |
+| **R8** | Who allows the operator to select an approved VVN?        | `VveCreateComponent` (Angular)                | Interacts with `VvnService` to list and filter valid notifications. *(SRP: Presentation/UI logic)* |
+| **R9** | Who communicates with the execution API in the Frontend?  | `VveService` (Angular)                        | Encapsulates HTTP calls and headers (e.g., `x-operator-id`). *(SRP: External service communication)* |
+| **R10** | Who ensures only "In Progress" VVEs are edited?           | `VesselVisitExecutionService`                 | Validates the entity state before allowing critical updates. *(SRP: Application flow rule)* |
+
 
 
 ---
 
 ### 4.2 Explanation of SOLID Principles Applied
 
+**Single Responsibility Principle (SRP)**
+* **Controllers**: Focused solely on parsing HTTP requests and returning responses.
+* **Services**: Act as orchestrators without containing complex business rules, merely coordinating repositories and the domain.
+* **Domain Entities (`VesselVisitExecution`)**: Hold the unique responsibility of validating business state, such as dock mismatches and audit log management.
+* **Mappers**: Isolate conversion logic, preventing the domain from depending on persistence schemas or DTOs.
 
----
+**Open/Closed Principle (OCP)**
+* The domain entity is designed to be extensible (e.g., adding new audit fields or operation statuses) without needing to change the core persistence structure.
+* The use of interfaces for repositories allows extending how data is stored without modifying the service code.
 
+**Liskov Substitution Principle (LSP)**
+* The `VesselVisitExecution` class extends the `Entity<VVEProps>` base class, ensuring that the identity system (`UniqueEntityID`) works consistently for any domain object.
+
+**Interface Segregation Principle (ISP)**
+* The `IVVERepo` repository exposes only the methods necessary for managing visit executions, preventing services from depending on irrelevant persistence methods.
+
+**Dependency Inversion Principle (DIP)**
+* `VesselVisitExecutionService` depends on the `IVVERepo` interface rather than a concrete Mongoose implementation, allowing for infrastructure swaps without impacting business logic.
+* In the frontend, components depend on services injected via Angular's `Dependency Injection`, facilitating maintenance and the creation of mocks for testing.
+
+## 4.3 Sequence Diagram
+
+(![sdUS4.1.7.svg](svg/us4.1.7_SD-Sequence_Diagram.svg)
