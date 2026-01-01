@@ -182,13 +182,15 @@ export async function fetchVesselStatus(apiBase, token) {
 
     const response = await fetch(`${apiBase}/vessels/status`, { method: 'GET', headers });
 
-    if (response.status === 404) return generateSimulatedStatus();
-    if (!response.ok) throw new Error(`HTTP error ${response.status}`);
+    // Se der 404, entramos no modo de simulação sem "crashar" o resto
+    if (response.status === 404) {
+      return generateSimulatedStatus();
+    }
 
-    const data = await response.json();
-    return Array.isArray(data) ? data : [];
+    if (!response.ok) throw new Error(`HTTP error ${response.status}`);
+    return await response.json();
   } catch (error) {
-    console.warn('Usando fallback de status devido a erro:', error.message);
+    // Se o servidor estiver desligado (ERR_CONNECTION_REFUSED)
     return generateSimulatedStatus();
   }
 }
