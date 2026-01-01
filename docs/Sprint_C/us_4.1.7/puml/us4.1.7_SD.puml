@@ -1,5 +1,5 @@
 @startuml
-title Sequence Diagram – US 4.1.8 
+title Sequence Diagram – US 4.1.7
 
 actor "Operator" as User
 participant "ControlPanel" as CP

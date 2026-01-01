@@ -71,6 +71,11 @@ To create and update vessel types, the following must be considered:
 - The SPA must simplify VVE creation by pre-filling relevant information from the selected VVN.
 - The system must ensure data consistency between VVN and VVE, particularly regarding vessel information.
 
+### 2.5 System Sequence Diagram (SSD)
+
+![sdUS4.1.7.svg](svg/us4.1.7_SSD-SSD___VVE_Creation_and_Listing.svg)
+
+
 ---
 
 ## 4. Design
@@ -115,3 +120,7 @@ To create and update vessel types, the following must be considered:
 **Dependency Inversion Principle (DIP)**
 * `VesselVisitExecutionService` depends on the `IVVERepo` interface rather than a concrete Mongoose implementation, allowing for infrastructure swaps without impacting business logic.
 * In the frontend, components depend on services injected via Angular's `Dependency Injection`, facilitating maintenance and the creation of mocks for testing.
+
+## 4.3 Sequence Diagram
+
+(![sdUS4.1.7.svg](svg/us4.1.7_SD-Sequence_Diagram.svg)
