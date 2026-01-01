@@ -8,7 +8,7 @@ export const VESSEL_STATUS = {
 };
 
 export class VesselStatusManager {
-  constructor(vesselMesh, initialStatus = 'WAITING') {
+  constructor(vesselMesh, initialStatus = 'Waiting') {
     this.vesselMesh = vesselMesh;
     this.currentStatus = initialStatus;
   }
@@ -72,7 +72,7 @@ export function updateVesselStatuses(vesselMeshes, statusData) {
 
 // Fallback de segurança
 function generateSimulatedStatus() {
-  const statuses = ['WAITING', 'LOADING', 'UNLOADING', 'READY'];
+  const statuses = ['Waiting', 'Loading', 'Unloading', 'Ready'];
   return Array.from({ length: 10 }, (_, i) => ({
     vesselId: i + 1,
     status: statuses[Math.floor(Math.random() * statuses.length)],

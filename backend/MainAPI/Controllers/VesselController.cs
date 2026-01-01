@@ -34,6 +34,13 @@ namespace DDDSample1.Controllers
             if (vessel == null) return NotFound();
             return Ok(vessel);
         }
+        
+        [HttpGet("status/{status}")]
+        public async Task<ActionResult<List<VesselDto>>> GetByStatusAsync(string status)
+        {
+            var vessels = await _service.GetByStatusAsync(status);
+            return Ok(vessels);
+        }
 
         [HttpPost]
         [RoleRequirement(Roles.Admin, Roles.PortOfficer)]

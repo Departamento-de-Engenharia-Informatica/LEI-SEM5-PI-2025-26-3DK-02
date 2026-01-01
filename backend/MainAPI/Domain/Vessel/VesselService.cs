@@ -50,6 +50,24 @@ namespace DDDSample1.Domain.Vessels
 
             return ToDto(vessel);
         }
+        
+        public async Task<List<VesselDto>> GetByStatusAsync(string status)
+        {
+            var vessels = await _vesselRepo.GetAllAsync();
+
+            if (string.IsNullOrEmpty(status))
+                return vessels.ConvertAll(ToDto);
+
+            var filtered = new List<Vessel>();
+            foreach (var v in vessels)
+            {
+                var vStatus = v.Status ?? "Waiting";
+                if (string.Equals(vStatus, status, StringComparison.OrdinalIgnoreCase))
+                    filtered.Add(v);
+            }
+
+            return filtered.ConvertAll(ToDto);
+        }
 
        public async Task<VesselDto?> UpdateAsync(VesselDto dto)
         {
