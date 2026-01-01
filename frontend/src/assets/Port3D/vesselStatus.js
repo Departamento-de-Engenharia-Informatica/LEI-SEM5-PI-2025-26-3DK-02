@@ -127,19 +127,24 @@ export class VesselStatusManager {
    * Animação do indicador (Chamado no Render Loop em app.js)
    */
   animate(deltaTime) {
-    if (!this.statusIndicator || isNaN(deltaTime)) return;
+    // Proteção: se deltaTime não for número ou se o indicador não existir
+    if (!this.statusIndicator || typeof deltaTime !== 'number' || isNaN(deltaTime)) return;
 
     this.animationTime += deltaTime;
 
-    // 1. Flutuação (Protegida contra NaN)
+    // 1. Obter altura segura (já tens a proteção no getVesselHeight, excelente!)
     const currentHeight = this.getVesselHeight();
+
+    // 2. Flutuação
     const floatOffset = Math.sin(this.animationTime * 2) * 0.5;
-    this.statusIndicator.position.y = currentHeight + 5 + floatOffset;
 
-    // 2. Pulsação baseada no status
+    // Se currentHeight for válido, atualiza. Senão, mantém.
+    if (Number.isFinite(currentHeight)) {
+      this.statusIndicator.position.y = currentHeight + 5 + floatOffset;
+    }
+
+    // 3. Pulsação e Rotação
     let pulseFactor = 2;
-    let intensity = 0.5;
-
     if (this.currentStatus === 'LOADING' || this.currentStatus === 'UNLOADING') {
       pulseFactor = 4;
     } else if (this.currentStatus === 'MAINTENANCE') {
@@ -147,9 +152,12 @@ export class VesselStatusManager {
     }
 
     const scale = 1 + Math.sin(this.animationTime * pulseFactor) * 0.15;
-    this.statusIndicator.scale.setScalar(scale);
 
-    // 3. Rotação
+    // Proteção de escala para evitar NaN
+    if (Number.isFinite(scale)) {
+      this.statusIndicator.scale.setScalar(scale);
+    }
+
     this.statusIndicator.rotation.y += deltaTime * 0.8;
   }
 

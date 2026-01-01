@@ -208,11 +208,28 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
   }
 
   function focusCameraHorizontal(object) {
+    // 1. Calcular a caixa
     const box = new THREE.Box3().setFromObject(object);
+
+    // 2. VALIDAÇÃO DE SEGURANÇA (O passo que faltava)
+    // Se a caixa for infinita ou vazia, não mexemos na câmara
+    if (box.isEmpty() || !Number.isFinite(box.min.x) || !Number.isFinite(box.max.x)) {
+      console.warn("⚠️ focusCameraHorizontal abortado: Geometria inválida/Infinita detectada.");
+      return;
+    }
+
     const center = box.getCenter(new THREE.Vector3());
+
+    // 3. Validação dupla do Centro
+    if (isNaN(center.x) || isNaN(center.y) || isNaN(center.z)) {
+      console.warn("⚠️ focusCameraHorizontal abortado: Centro NaN.");
+      return;
+    }
+
     const startPos = camera.position.clone();
     const startTarget = controls.target.clone();
 
+    // Calcular novo target mantendo a distância relativa
     const delta = new THREE.Vector3().subVectors(center, startTarget);
     const endPos = startPos.clone().add(delta);
 

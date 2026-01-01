@@ -5,11 +5,11 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 export function addVessel(scene, vessel) {
   const group = new THREE.Group();
 
-  // Metadados para o interaction.js detetar que é um navio
+  // Metadados
   group.userData = {
     type: 'Vessel',
     info: vessel,
-    statusManager: null  // Será preenchido pelo app.js
+    statusManager: null
   };
 
   const loader = new GLTFLoader();
@@ -19,15 +19,27 @@ export function addVessel(scene, vessel) {
     modelPath,
     (gltf) => {
       const model = gltf.scene;
+
+      // Calcular Bounding Box do modelo original
       const box = new THREE.Box3().setFromObject(model);
       const size = box.getSize(new THREE.Vector3());
 
+      // PROTEÇÃO CONTRA DIVISÃO POR ZERO
+      // Se size.x for 0 (modelo vazio ou ponto), usamos 1 para evitar Infinity
+      const safeSizeX = size.x > 0.001 ? size.x : 1;
+      const safeSizeZ = size.z > 0.001 ? size.z : 1;
+
       const scaleFactor = Math.min(
-        vessel.size.x / size.x,
-        vessel.size.z / size.z
+        vessel.size.x / safeSizeX,
+        vessel.size.z / safeSizeZ
       );
 
-      model.scale.set(scaleFactor, scaleFactor, scaleFactor);
+      // Verificação final: Se scaleFactor ainda for inválido, usa 1
+      const finalScale = Number.isFinite(scaleFactor) ? scaleFactor : 1;
+
+      model.scale.set(finalScale, finalScale, finalScale);
+
+      // Centralizar verticalmente com segurança
       model.position.y = vessel.size.y * 0.5;
 
       model.traverse((node) => {
@@ -41,13 +53,15 @@ export function addVessel(scene, vessel) {
     },
     undefined,
     (error) => {
-      console.warn('Modelo ship.glb não encontrado. A usar navio procedural.', error);
+      console.warn('Modelo ship.glb falhou. A usar navio procedural.', error);
       createProceduralVessel(group, vessel);
     }
   );
 
+  // Posicionar o grupo
   group.position.set(vessel.position.x, vessel.position.y, vessel.position.z);
 
+  // Rotação
   if (vessel.rotation) {
     group.rotation.y = vessel.rotation;
   } else {
