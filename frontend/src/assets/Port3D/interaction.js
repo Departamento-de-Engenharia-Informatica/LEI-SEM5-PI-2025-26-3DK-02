@@ -183,16 +183,43 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
     }
 
     // 2. Escolher a cor
-    let highlightColor = 0xffff00; // Amarelo padrão
+    // Use a THREE.Color instance to avoid passing undefined into BoxHelper
+    let highlightColor = new THREE.Color(0xffff00); // Amarelo padrão
 
-    // Se for um navio, vamos buscar a cor do estado dele!
-    if (object.userData.type === 'Vessel' && object.userData.statusManager) {
-      const statusInfo = object.userData.statusManager.getStatusInfo();
-      highlightColor = statusInfo.color;
+    try {
+      // Guardar checagens: object, userData, and statusManager may be undefined
+      if (object && object.userData && object.userData.type === 'Vessel' && object.userData.statusManager) {
+        const statusInfo = object.userData.statusManager.getStatusInfo && object.userData.statusManager.getStatusInfo();
+        // statusInfo may be null/undefined or its color may be invalid
+        if (statusInfo && statusInfo.color !== undefined && statusInfo.color !== null) {
+          // Attempt to create a THREE.Color from the provided value.
+          // statusInfo.color might be a number (0xff00ff), a hex string ('#ff00ff') or already a THREE.Color.
+          if (statusInfo.color instanceof THREE.Color) {
+            highlightColor.copy(statusInfo.color);
+          } else {
+            // This may throw if the color format is invalid, so wrap in try/catch.
+            try {
+              highlightColor.set(statusInfo.color);
+            } catch (e) {
+              // If parsing fails, keep default color and log a warning for debugging.
+              // Avoid spamming the console in production; this is helpful during development.
+              // console.warn('Invalid statusInfo.color:', statusInfo.color, e);
+            }
+          }
+        }
+      }
+    } catch (err) {
+      // Defensive: if anything goes wrong retrieving status info, fall back to default color
+      // console.error('Error while resolving highlight color:', err);
     }
 
     // 3. Criar a nova caixa de seleção com a cor escolhida
+    // BoxHelper accepts a color argument, but to be robust we set the material color explicitly after creation.
     selectedHelper = new THREE.BoxHelper(object, highlightColor);
+    // Ensure material exists and has a color property, then copy the resolved color
+    if (selectedHelper.material && selectedHelper.material.color) {
+      selectedHelper.material.color.copy(highlightColor);
+    }
     scene.add(selectedHelper);
 
     // 4. Spotlight e Câmara (mantemos o que já tinhas)
