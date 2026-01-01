@@ -1,0 +1,20 @@
+@startuml
+title SSD – VVE Creation and Listing
+
+actor "Logistics Operator" as Operator
+participant "System" as System
+
+activate Operator
+
+Operator -> System: getAllVVEs()
+activate System
+System --> Operator: success(VesselVisitExecutionDto[])
+deactivate System
+
+Operator -> System: createVVE(CreatingVveDto)
+activate System
+System --> Operator: success(VesselVisitExecutionDto)
+deactivate System
+
+deactivate Operator
+@enduml
