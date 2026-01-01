@@ -1,17 +1,16 @@
-// vessel.js
 import * as THREE from 'three';
+// CORREÇÃO: Usar o caminho físico 'examples/jsm' em vez de 'addons'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 export function addVessel(scene, vessel) {
   const group = new THREE.Group();
 
-  // Metadados
-  group.userData = {
-    type: 'Vessel',
-    info: vessel,
-    statusManager: null
-  };
+  // Metadados para o interaction.js detetar que é um navio
+  group.userData = { type: 'Vessel', info: vessel };
 
+  // ==========================================================
+  // 1. TENTAR CARREGAR MODELO 3D REAL (.GLB)
+  // ==========================================================
   const loader = new GLTFLoader();
   const modelPath = '/assets/models/ship.glb';
 
@@ -20,28 +19,21 @@ export function addVessel(scene, vessel) {
     (gltf) => {
       const model = gltf.scene;
 
-      // Calcular Bounding Box do modelo original
+      // --- Ajuste Automático de Escala ---
       const box = new THREE.Box3().setFromObject(model);
       const size = box.getSize(new THREE.Vector3());
 
-      // PROTEÇÃO CONTRA DIVISÃO POR ZERO
-      // Se size.x for 0 (modelo vazio ou ponto), usamos 1 para evitar Infinity
-      const safeSizeX = size.x > 0.001 ? size.x : 1;
-      const safeSizeZ = size.z > 0.001 ? size.z : 1;
-
       const scaleFactor = Math.min(
-        vessel.size.x / safeSizeX,
-        vessel.size.z / safeSizeZ
+        vessel.size.x / size.x,
+        vessel.size.z / size.z
       );
 
-      // Verificação final: Se scaleFactor ainda for inválido, usa 1
-      const finalScale = Number.isFinite(scaleFactor) ? scaleFactor : 1;
+      model.scale.set(scaleFactor, scaleFactor, scaleFactor);
 
-      model.scale.set(finalScale, finalScale, finalScale);
-
-      // Centralizar verticalmente com segurança
+      // Ajusta altura (flutuar)
       model.position.y = vessel.size.y * 0.5;
 
+      // Sombras
       model.traverse((node) => {
         if (node.isMesh) {
           node.castShadow = true;
@@ -53,15 +45,17 @@ export function addVessel(scene, vessel) {
     },
     undefined,
     (error) => {
-      console.warn('Modelo ship.glb falhou. A usar navio procedural.', error);
+      console.warn('Modelo ship.glb não encontrado. A usar navio procedural.', error);
+      // Fallback
       createProceduralVessel(group, vessel);
     }
   );
 
-  // Posicionar o grupo
+  // ==========================================================
+  // 2. POSICIONAMENTO
+  // ==========================================================
   group.position.set(vessel.position.x, vessel.position.y, vessel.position.z);
 
-  // Rotação
   if (vessel.rotation) {
     group.rotation.y = vessel.rotation;
   } else {

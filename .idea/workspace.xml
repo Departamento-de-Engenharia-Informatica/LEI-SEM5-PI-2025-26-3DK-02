@@ -5,13 +5,8 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/frontend/src/assets/Port3D/vesselStatus.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Controllers/Port3DController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Controllers/Port3DController.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/port3d/port3d-api-service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/port3d/port3d-api-service.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/assets/Port3D/app.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/assets/Port3D/app.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/frontend/src/assets/Port3D/interaction.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/assets/Port3D/interaction.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/assets/Port3D/layout.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/assets/Port3D/layout.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/assets/Port3D/vessel.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/assets/Port3D/vessel.js" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -38,12 +33,12 @@
     &quot;assignee&quot;: &quot;vicentemartins2804&quot;
   }
 }</component>
-  <component name="GithubPullRequestsUISettings">{
-  &quot;selectedUrlAndAccountId&quot;: {
-    &quot;url&quot;: &quot;https://github.com/Departamento-de-Engenharia-Informatica/LEI-SEM5-PI-2025-26-3DK-02.git&quot;,
-    &quot;accountId&quot;: &quot;a8c76ecc-0469-4112-92a9-f22cb702020d&quot;
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/Departamento-de-Engenharia-Informatica/LEI-SEM5-PI-2025-26-3DK-02.git",
+    "accountId": "ac4841da-afff-44b8-8b80-cac2fe1b5bac"
   }
-}</component>
+}]]></component>
   <component name="HighlightingSettingsPerFile">
     <setting file="file://$PROJECT_DIR$/Migrations/20251030083529_InitialCreate.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/IartiAPI/Controllers/prologController.cs" root0="FORCE_HIGHLIGHTING" />
@@ -131,39 +126,40 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Cypress.all tests in user.cy.ts (1).executor&quot;: &quot;Run&quot;,
-    &quot;Cypress.all tests in user.cy.ts (3).executor&quot;: &quot;Run&quot;,
-    &quot;Cypress.all tests in user.cy.ts.executor&quot;: &quot;Run&quot;,
-    &quot;DefaultHtmlFileTemplate&quot;: &quot;HTML File&quot;,
-    &quot;DefaultPlantUmlFileTemplate&quot;: &quot;UML Sequence&quot;,
-    &quot;Karma.AdminService.executor&quot;: &quot;Run&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;Vitest.AdminService.executor&quot;: &quot;Run&quot;,
-    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultAutoModeForALLUsers.v1&quot;: &quot;true&quot;,
-    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
-    &quot;dart.analysis.tool.window.visible&quot;: &quot;false&quot;,
-    &quot;database.data.extractors.current.export.id&quot;: &quot;Markdown-Groovy.md.groovy&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
-    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/Users/PC/Desktop/LEI-SEM5-PI-2025-26-3DK-02&quot;,
-    &quot;list.type.of.created.stylesheet&quot;: &quot;SCSS&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;com.github.copilot.settings.completions.CompletionsConfigurable&quot;,
-    &quot;show.migrate.to.gradle.popup&quot;: &quot;false&quot;,
-    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;,
-    &quot;ts.external.directory.path&quot;: &quot;C:\\Users\\PC\\Desktop\\LEI-SEM5-PI-2025-26-3DK-02\\frontend\\node_modules\\typescript\\lib&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Cypress.all tests in user.cy.ts (1).executor": "Run",
+    "Cypress.all tests in user.cy.ts (3).executor": "Run",
+    "Cypress.all tests in user.cy.ts.executor": "Run",
+    "DefaultHtmlFileTemplate": "HTML File",
+    "DefaultPlantUmlFileTemplate": "UML Sequence",
+    "Karma.AdminService.executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "ToolWindow.GitHub Copilot Chat.ShowToolbar": "false",
+    "Vitest.AdminService.executor": "Run",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultAutoModeForALLUsers.v1": "true",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
+    "dart.analysis.tool.window.visible": "false",
+    "database.data.extractors.current.export.id": "Markdown-Groovy.md.groovy",
+    "git-widget-placeholder": "main",
+    "junie.onboarding.icon.badge.shown": "true",
+    "last_opened_file_path": "C:/Users/PC/Desktop/LEI-SEM5-PI-2025-26-3DK-02",
+    "list.type.of.created.stylesheet": "SCSS",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "com.github.copilot.settings.completions.CompletionsConfigurable",
+    "show.migrate.to.gradle.popup": "false",
+    "to.speed.mode.migration.done": "true",
+    "ts.external.directory.path": "C:\\Users\\PC\\Desktop\\LEI-SEM5-PI-2025-26-3DK-02\\frontend\\node_modules\\typescript\\lib",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
       <recent name="C:\Users\PC\Desktop\LEI-SEM5-PI-2025-26-3DK-02" />
@@ -227,102 +223,7 @@
       <workItem from="1766939540364" duration="2038000" />
       <workItem from="1766957854657" duration="2458000" />
       <workItem from="1767130576902" duration="2441000" />
-    </task>
-    <task id="LOCAL-00033" summary="domain model quick update">
-      <option name="closed" value="true" />
-      <created>1763772397722</created>
-      <option name="number" value="00033" />
-      <option name="presentableId" value="LOCAL-00033" />
-      <option name="project" value="LOCAL" />
-      <updated>1763772397722</updated>
-    </task>
-    <task id="LOCAL-00034" summary="Changed the .NET to version 8 #113">
-      <option name="closed" value="true" />
-      <created>1763819152724</created>
-      <option name="number" value="00034" />
-      <option name="presentableId" value="LOCAL-00034" />
-      <option name="project" value="LOCAL" />
-      <updated>1763819152724</updated>
-    </task>
-    <task id="LOCAL-00035" summary="Added a health check endpoint #113">
-      <option name="closed" value="true" />
-      <created>1763819413128</created>
-      <option name="number" value="00035" />
-      <option name="presentableId" value="LOCAL-00035" />
-      <option name="project" value="LOCAL" />
-      <updated>1763819413128</updated>
-    </task>
-    <task id="LOCAL-00036" summary="Changed the dei-deployment.yml #113">
-      <option name="closed" value="true" />
-      <created>1763819694020</created>
-      <option name="number" value="00036" />
-      <option name="presentableId" value="LOCAL-00036" />
-      <option name="project" value="LOCAL" />
-      <updated>1763819694020</updated>
-    </task>
-    <task id="LOCAL-00037" summary="Configured the health endpoint #113">
-      <option name="closed" value="true" />
-      <created>1763820024327</created>
-      <option name="number" value="00037" />
-      <option name="presentableId" value="LOCAL-00037" />
-      <option name="project" value="LOCAL" />
-      <updated>1763820024327</updated>
-    </task>
-    <task id="LOCAL-00038" summary="Changed the dei-deployment.yml #113">
-      <option name="closed" value="true" />
-      <created>1763820495949</created>
-      <option name="number" value="00038" />
-      <option name="presentableId" value="LOCAL-00038" />
-      <option name="project" value="LOCAL" />
-      <updated>1763820495949</updated>
-    </task>
-    <task id="LOCAL-00039" summary="Changed the dei-deployment.yml #113">
-      <option name="closed" value="true" />
-      <created>1763820823368</created>
-      <option name="number" value="00039" />
-      <option name="presentableId" value="LOCAL-00039" />
-      <option name="project" value="LOCAL" />
-      <updated>1763820823368</updated>
-    </task>
-    <task id="LOCAL-00040" summary="Changed the dei-deployment.yml #113">
-      <option name="closed" value="true" />
-      <created>1763821000481</created>
-      <option name="number" value="00040" />
-      <option name="presentableId" value="LOCAL-00040" />
-      <option name="project" value="LOCAL" />
-      <updated>1763821000481</updated>
-    </task>
-    <task id="LOCAL-00041" summary="Changed the dei-deployment.yml #113">
-      <option name="closed" value="true" />
-      <created>1763821136098</created>
-      <option name="number" value="00041" />
-      <option name="presentableId" value="LOCAL-00041" />
-      <option name="project" value="LOCAL" />
-      <updated>1763821136098</updated>
-    </task>
-    <task id="LOCAL-00042" summary="Changed the dei-deployment.yml #113">
-      <option name="closed" value="true" />
-      <created>1763821356090</created>
-      <option name="number" value="00042" />
-      <option name="presentableId" value="LOCAL-00042" />
-      <option name="project" value="LOCAL" />
-      <updated>1763821356090</updated>
-    </task>
-    <task id="LOCAL-00043" summary="Finished the yml #113">
-      <option name="closed" value="true" />
-      <created>1763821875825</created>
-      <option name="number" value="00043" />
-      <option name="presentableId" value="LOCAL-00043" />
-      <option name="project" value="LOCAL" />
-      <updated>1763821875825</updated>
-    </task>
-    <task id="LOCAL-00044" summary="some mistakes fixed frontend still not working">
-      <option name="closed" value="true" />
-      <created>1763913630895</created>
-      <option name="number" value="00044" />
-      <option name="presentableId" value="LOCAL-00044" />
-      <option name="project" value="LOCAL" />
-      <updated>1763913630895</updated>
+      <workItem from="1767293348342" duration="5817000" />
     </task>
     <task id="LOCAL-00045" summary="unit tests for us 3.2.5 #100 #135">
       <option name="closed" value="true" />
@@ -620,7 +521,103 @@
       <option name="project" value="LOCAL" />
       <updated>1767191532924</updated>
     </task>
-    <option name="localTasksCounter" value="82" />
+    <task id="LOCAL-00082" summary="Started doing the US4.2.4 #160">
+      <option name="closed" value="true" />
+      <created>1767195917759</created>
+      <option name="number" value="00082" />
+      <option name="presentableId" value="LOCAL-00082" />
+      <option name="project" value="LOCAL" />
+      <updated>1767195917760</updated>
+    </task>
+    <task id="LOCAL-00083" summary="Still doing the US4.2.4 #160">
+      <option name="closed" value="true" />
+      <created>1767294611634</created>
+      <option name="number" value="00083" />
+      <option name="presentableId" value="LOCAL-00083" />
+      <option name="project" value="LOCAL" />
+      <updated>1767294611635</updated>
+    </task>
+    <task id="LOCAL-00084" summary="Still doing the US4.2.4 #160">
+      <option name="closed" value="true" />
+      <created>1767294980634</created>
+      <option name="number" value="00084" />
+      <option name="presentableId" value="LOCAL-00084" />
+      <option name="project" value="LOCAL" />
+      <updated>1767294980634</updated>
+    </task>
+    <task id="LOCAL-00085" summary="Still doing the US4.2.4 #160">
+      <option name="closed" value="true" />
+      <created>1767295425245</created>
+      <option name="number" value="00085" />
+      <option name="presentableId" value="LOCAL-00085" />
+      <option name="project" value="LOCAL" />
+      <updated>1767295425245</updated>
+    </task>
+    <task id="LOCAL-00086" summary="Corrected a minor error on US4.2.4 #160">
+      <option name="closed" value="true" />
+      <created>1767295789382</created>
+      <option name="number" value="00086" />
+      <option name="presentableId" value="LOCAL-00086" />
+      <option name="project" value="LOCAL" />
+      <updated>1767295789382</updated>
+    </task>
+    <task id="LOCAL-00087" summary="Corrected a minor error on US4.2.4 #160">
+      <option name="closed" value="true" />
+      <created>1767296162314</created>
+      <option name="number" value="00087" />
+      <option name="presentableId" value="LOCAL-00087" />
+      <option name="project" value="LOCAL" />
+      <updated>1767296162314</updated>
+    </task>
+    <task id="LOCAL-00088" summary="Trying to correct a minor error on US4.2.4 #160">
+      <option name="closed" value="true" />
+      <created>1767296642913</created>
+      <option name="number" value="00088" />
+      <option name="presentableId" value="LOCAL-00088" />
+      <option name="project" value="LOCAL" />
+      <updated>1767296642913</updated>
+    </task>
+    <task id="LOCAL-00089" summary="Trying to correct a minor error on US4.2.4 #160">
+      <option name="closed" value="true" />
+      <created>1767296972852</created>
+      <option name="number" value="00089" />
+      <option name="presentableId" value="LOCAL-00089" />
+      <option name="project" value="LOCAL" />
+      <updated>1767296972852</updated>
+    </task>
+    <task id="LOCAL-00090" summary="Trying to correct a minor error on US4.2.4 #160">
+      <option name="closed" value="true" />
+      <created>1767297413531</created>
+      <option name="number" value="00090" />
+      <option name="presentableId" value="LOCAL-00090" />
+      <option name="project" value="LOCAL" />
+      <updated>1767297413531</updated>
+    </task>
+    <task id="LOCAL-00091" summary="Trying to correct a minor error on US4.2.4 #160">
+      <option name="closed" value="true" />
+      <created>1767298440173</created>
+      <option name="number" value="00091" />
+      <option name="presentableId" value="LOCAL-00091" />
+      <option name="project" value="LOCAL" />
+      <updated>1767298440173</updated>
+    </task>
+    <task id="LOCAL-00092" summary="Trying to correct a minor error on US4.2.4 #160">
+      <option name="closed" value="true" />
+      <created>1767298984259</created>
+      <option name="number" value="00092" />
+      <option name="presentableId" value="LOCAL-00092" />
+      <option name="project" value="LOCAL" />
+      <updated>1767298984259</updated>
+    </task>
+    <task id="LOCAL-00093" summary="Trying to correct a minor error on US4.2.4 #160">
+      <option name="closed" value="true" />
+      <created>1767299236397</created>
+      <option name="number" value="00093" />
+      <option name="presentableId" value="LOCAL-00093" />
+      <option name="project" value="LOCAL" />
+      <updated>1767299236397</updated>
+    </task>
+    <option name="localTasksCounter" value="94" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -677,10 +674,6 @@
   </component>
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
-    <MESSAGE value="unit tests for us 3.2.1 and 3.2.2 #96 #97" />
-    <MESSAGE value="more unit tests" />
-    <MESSAGE value="minor errors fixed" />
-    <MESSAGE value="oem module implementation #142" />
     <MESSAGE value="iarti first implementation not working #164" />
     <MESSAGE value="us 4.2.1 us 4.2.2 done #157 #158" />
     <MESSAGE value="vessel updates" />
@@ -702,7 +695,11 @@
     <MESSAGE value="change in operation plan route , post now working" />
     <MESSAGE value="Minor fixes on the US4.1.5 #146" />
     <MESSAGE value="Almost finished the US4.1.5 #146" />
-    <option name="LAST_COMMIT_MESSAGE" value="Almost finished the US4.1.5 #146" />
+    <MESSAGE value="Started doing the US4.2.4 #160" />
+    <MESSAGE value="Still doing the US4.2.4 #160" />
+    <MESSAGE value="Corrected a minor error on US4.2.4 #160" />
+    <MESSAGE value="Trying to correct a minor error on US4.2.4 #160" />
+    <option name="LAST_COMMIT_MESSAGE" value="Trying to correct a minor error on US4.2.4 #160" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
