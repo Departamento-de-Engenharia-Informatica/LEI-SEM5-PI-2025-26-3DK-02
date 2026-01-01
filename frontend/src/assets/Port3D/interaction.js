@@ -180,41 +180,23 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
     // 1. Limpar a seleção antiga
     if (selectedHelper) {
       scene.remove(selectedHelper);
-      selectedHelper = null;
     }
 
-    // 2. Escolher a cor padrão (Amarelo)
-    let highlightColor = 0xffff00;
+    // 2. Escolher a cor
+    let highlightColor = 0xffff00; // Amarelo padrão
 
-    // --- CORREÇÃO AQUI ---
-    // Se for um navio, tentamos buscar a cor do estado com segurança
+    // Se for um navio, vamos buscar a cor do estado dele!
     if (object.userData.type === 'Vessel' && object.userData.statusManager) {
-      const sm = object.userData.statusManager;
-
-      // Verificamos se getStatusInfo existe e se devolve algo
-      if (typeof sm.getStatusInfo === 'function') {
-        const statusInfo = sm.getStatusInfo();
-
-        // Só tentamos ler a cor se o statusInfo não for nulo/undefined
-        if (statusInfo && statusInfo.color !== undefined) {
-          highlightColor = statusInfo.color;
-        }
-      }
+      const statusInfo = object.userData.statusManager.getStatusInfo();
+      highlightColor = statusInfo.color;
     }
 
-    // 3. Criar a nova caixa de seleção (Garante que o objeto tem geometria)
-    try {
-      selectedHelper = new THREE.BoxHelper(object, highlightColor);
-      scene.add(selectedHelper);
-    } catch (err) {
-      console.warn("Não foi possível criar o destaque visual para este objeto.", err);
-    }
+    // 3. Criar a nova caixa de seleção com a cor escolhida
+    selectedHelper = new THREE.BoxHelper(object, highlightColor);
+    scene.add(selectedHelper);
 
-    // 4. Spotlight e Câmara
-    if (spotlight) {
-      spotlight.updateTarget(object, interactableObjects);
-    }
-
+    // 4. Spotlight e Câmara (mantemos o que já tinhas)
+    spotlight.updateTarget(object, interactableObjects);
     if (controls) {
       focusCameraHorizontal(object);
     }
