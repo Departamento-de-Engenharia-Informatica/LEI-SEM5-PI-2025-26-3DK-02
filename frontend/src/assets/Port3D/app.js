@@ -10,8 +10,7 @@ import { addVessel } from './vessel.js';
 import { addCrane } from './cranes.js';
 import { addYardCrane } from './yardCranes.js';
 import { setupInteractions } from './interaction.js';
-// Importação corrigida das funções de status
-import { VesselStatusManager, fetchVesselStatus, updateVesselStatuses } from './vesselStatus.js';
+import { fetchVesselStatus, updateVesselStatuses, VesselStatusManager } from './vesselStatus.js';
 
 // --- FUNÇÕES DE SUPORTE ---
 
@@ -58,41 +57,37 @@ async function loadPortData() {
       fetchArraySafe(`${API_BASE}/storageareas`, requestOptions)
     ]);
 
-    const vessels = (vesselsRaw || []).map(v => ({
-      id: v.id,
-      name: v.vesselName || v.name,
-      dockId: v.assignedDockId || v.dockId || null,
-      vesselType: v.vesselType,
-      operatorName: v.operatorName,
-      size: vesselSizeFromType(v)
-    }));
-
-    const docks = (docksRaw || []).map(d => ({
-      id: d.id,
-      name: d.name,
-      length: d.lengthMeters || d.length || 100,
-      depth: d.maxDraft || d.depth || 15,
-      stsCranes: d.stsCranes
-    }));
-
-    const storageAreas = (storageRaw || []).map(a => ({
-      id: a.id,
-      code: a.code,
-      description: a.description,
-      location: a.location,
-      type: a.type,
-      maxCapacityTEU: a.maxCapacityTEU || 1000,
-      currentOccupancyTEU: a.currentOccupancyTEU
-    }));
-
-    return { vessels, docks, storageAreas };
+    return {
+      vessels: (vesselsRaw || []).map(v => ({
+        id: v.id,
+        name: v.vesselName || v.name,
+        dockId: v.assignedDockId || v.dockId || null,
+        vesselType: v.vesselType,
+        operatorName: v.operatorName,
+        size: vesselSizeFromType(v)
+      })),
+      docks: (docksRaw || []).map(d => ({
+        id: d.id,
+        name: d.name,
+        length: d.lengthMeters || d.length || 100,
+        depth: d.maxDraft || d.depth || 15,
+        stsCranes: d.stsCranes
+      })),
+      storageAreas: (storageRaw || []).map(a => ({
+        id: a.id,
+        code: a.code,
+        description: a.description,
+        location: a.location,
+        type: a.type,
+        maxCapacityTEU: a.maxCapacityTEU || 1000,
+        currentOccupancyTEU: a.currentOccupancyTEU
+      }))
+    };
   } catch (e) {
     console.error('Erro ao carregar dados:', e);
     return { vessels: [], docks: [], storageAreas: [] };
   }
 }
-
-// --- APP PRINCIPAL ---
 
 async function startPort3D() {
   console.log("A iniciar Port3D...");
@@ -105,37 +100,48 @@ async function startPort3D() {
   const updateWASD = setupWASDControls(ctx.camera, ctx.controls);
 
   const interactableObjects = [];
-  const vesselMeshes = []; // Lista para atualização de status
-
+  const vesselMeshes = [];
   const layout = buildProceduralLayout(portData);
 
-  // 1) Água e Asfalto
-  try {
-    addWater(ctx.scene, layout.water);
-    addAsphalt(ctx.scene, layout.asphalt);
-  } catch (e) { console.warn("Erro shaders água/asfalto:", e); }
+  // 1) Ground
+  addWater(ctx.scene, layout.water);
+  addAsphalt(ctx.scene, layout.asphalt);
 
   // 2) Docks
   layout.docks.forEach(d => {
-    const mesh = addDock(ctx.scene, d);
-    if (mesh) {
-      mesh.userData = { type: 'Dock', info: d };
-      interactableObjects.push(mesh);
-    }
+    const m = addDock(ctx.scene, d);
+    if(m){ m.userData={type:'Dock', info:d}; interactableObjects.push(m); }
   });
 
-  // 3) Yards, 4) Warehouses, 5) Gruas STS, 6) Gruas Yard...
-  // (Mantém o código de criação desses objetos como já tinhas)
-  layout.yards.forEach(y => { const m = addYard(ctx.scene, y); if(m){ m.userData={type:'Yard',info:y}; interactableObjects.push(m); } });
-  layout.warehouses.forEach(w => { const m = addWarehouse(ctx.scene, w); if(m){ m.userData={type:'Warehouse',info:w}; interactableObjects.push(m); } });
-  layout.cranes.forEach(c => { const m = addCrane(ctx.scene, c); if(m){ m.userData={type:'STS Crane',info:c}; interactableObjects.push(m); } });
-  layout.yardCranes.forEach(yc => { const m = addYardCrane(ctx.scene, yc); if(m){ m.userData={type:'Yard Crane',info:yc}; interactableObjects.push(m); } });
+  // 3) Yards
+  layout.yards.forEach(y => {
+    const m = addYard(ctx.scene, y);
+    if(m){ m.userData={type:'Yard', info:y}; interactableObjects.push(m); }
+  });
 
-  // 7) Navios com inicialização de Status (US 4.2.4)
+  // 4) Warehouses
+  layout.warehouses.forEach(w => {
+    const m = addWarehouse(ctx.scene, w);
+    if(m){ m.userData={type:'Warehouse', info:w}; interactableObjects.push(m); }
+  });
+
+  // 5) Gruas STS
+  layout.cranes.forEach(c => {
+    const m = addCrane(ctx.scene, c);
+    if(m){ m.userData={type:'STS Crane', info:c}; interactableObjects.push(m); }
+  });
+
+  // 6) Gruas Yard
+  layout.yardCranes.forEach(yc => {
+    const m = addYardCrane(ctx.scene, yc);
+    if(m){ m.userData={type:'Yard Crane', info:yc}; interactableObjects.push(m); }
+  });
+
+  // 7) Navios com Inicialização de StatusManager (US 4.2.4)
   layout.vessels.forEach(v => {
     const mesh = addVessel(ctx.scene, v);
     if (mesh) {
-      // Inicia o gestor de status
+      // Cria a instância do gestor de status
       mesh.userData.statusManager = new VesselStatusManager(mesh, 'WAITING');
 
       interactableObjects.push(mesh);
@@ -145,6 +151,7 @@ async function startPort3D() {
 
   setupLighting(ctx.scene, layout);
 
+  // 9) Interações (US 4.2.1, 4.2.2) e Spotlight (US 4.2.5)
   const USER_ROLE = localStorage.getItem('userRole') || 'viewer';
   const interactionSystem = setupInteractions(
     ctx.camera, ctx.scene, ctx.renderer, ctx.controls, interactableObjects, USER_ROLE
@@ -152,27 +159,23 @@ async function startPort3D() {
 
   autoCenterCamera(ctx, layout);
 
-  // --- US 4.2.4: LÓGICA DE ATUALIZAÇÃO DO BACKEND ---
+  // --- US 4.2.4: Polling de Status do Backend ---
   const API_BASE = '/api/port3d';
   const token = localStorage.getItem('token') || localStorage.getItem('id_token');
-  const POLLING_INTERVAL = 10000;
 
   async function updateVesselStatusPeriodically() {
     try {
-      console.log('🔄 A verificar novos status no servidor...');
       const statusData = await fetchVesselStatus(API_BASE, token);
       updateVesselStatuses(vesselMeshes, statusData);
-      console.log('✅ Status atualizados.');
     } catch (error) {
-      console.warn('Erro ao atualizar status:', error);
+      console.warn('Erro ao sincronizar status:', error);
     }
   }
 
-  // Iniciar Polling
   updateVesselStatusPeriodically();
-  setInterval(updateVesselStatusPeriodically, POLLING_INTERVAL);
+  setInterval(updateVesselStatusPeriodically, 10000);
 
-  // 11) Render Loop
+  // --- 11) Render Loop ---
   let lastTime = performance.now();
 
   function animate() {
@@ -185,14 +188,16 @@ async function startPort3D() {
     if (updateWASD) updateWASD();
     if (ctx.controls) ctx.controls.update();
 
-    if (interactionSystem && interactionSystem.updateSpotlight) {
+    // US 4.2.5: Atualizar Spotlight
+    if (interactionSystem?.updateSpotlight) {
       interactionSystem.updateSpotlight();
     }
 
-    // Animar os indicadores de status dos navios
+    // US 4.2.4: Animar indicadores de status
     vesselMeshes.forEach(vMesh => {
-      if (vMesh.userData.statusManager) {
-        vMesh.userData.statusManager.animate(deltaTime);
+      const sm = vMesh.userData.statusManager;
+      if (sm && typeof sm.animate === 'function') {
+        sm.animate(deltaTime);
       }
     });
 
