@@ -9,8 +9,8 @@ import { setupLighting } from './lighting.js';
 import { addVessel } from './vessel.js';
 import { addCrane } from './cranes.js';
 import { addYardCrane } from './yardCranes.js';
-// Importação do módulo de interação (agora com spotlight integrado)
 import { setupInteractions } from './interaction.js';
+import { VesselStatusManager, getSimulatedStatus } from './vesselStatus.js';
 
 // --- FUNÇÕES DE SUPORTE ---
 
@@ -176,10 +176,23 @@ async function startPort3D() {
   });
 
   // 7) Navios
+// 7) Navios
   layout.vessels.forEach(v => {
     const mesh = addVessel(ctx.scene, v);
     if (mesh) {
-      mesh.userData = { type: 'Vessel', info: v };
+      // Criamos o gestor e guardamos no userData
+      const statusManager = new VesselStatusManager(mesh);
+
+      // Simulamos um estado inicial para teste
+      const sim = getSimulatedStatus(v.id);
+      statusManager.updateStatus(sim.status);
+
+      mesh.userData = {
+        type: 'Vessel',
+        info: { ...v, statusProgress: sim.progress },
+        statusManager: statusManager
+      };
+
       interactableObjects.push(mesh);
     }
   });

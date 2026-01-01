@@ -52,6 +52,18 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
       html += `<p style="color:#f0a040; font-weight:bold; margin-bottom:8px;">Technical Information:</p>`;
 
       if (type === 'Vessel') {
+          const sm = objectData.statusManager;
+          const sInfo = sm ? sm.getStatusInfo() : null;
+
+          if (sInfo) {
+            html += `
+      <hr style="border-color: #333; margin: 10px 0;">
+      <p style="color:#00ffff; font-weight:bold;">Estado Operacional:</p>
+      <p><strong>Status:</strong> ${sInfo.icon} ${sInfo.label}</p>
+      <p><strong>Progresso:</strong> ${info.statusProgress || 0}%</p>
+      <p><em>${sInfo.desc}</em></p>
+    `;
+        }
         html += `
           <p><strong>ID:</strong> ${info.id}</p>
           <p><strong>Operator Name:</strong> ${info.operatorName || 'N/A'}</p>
@@ -162,21 +174,29 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
   }
 
   function selectObject(object) {
-    console.log(`Selecionado: ${object.userData.type} -`, object.userData.info);
     currentSelectedObject = object;
     updateOverlay(object);
 
-    // --- 1. Feedback Visual (Highlight) ---
+    // 1. Limpar a seleção antiga
     if (selectedHelper) {
       scene.remove(selectedHelper);
     }
-    selectedHelper = new THREE.BoxHelper(object, 0xffff00);
+
+    // 2. Escolher a cor
+    let highlightColor = 0xffff00; // Amarelo padrão
+
+    // Se for um navio, vamos buscar a cor do estado dele!
+    if (object.userData.type === 'Vessel' && object.userData.statusManager) {
+      const statusInfo = object.userData.statusManager.getStatusInfo();
+      highlightColor = statusInfo.color;
+    }
+
+    // 3. Criar a nova caixa de seleção com a cor escolhida
+    selectedHelper = new THREE.BoxHelper(object, highlightColor);
     scene.add(selectedHelper);
 
-    // --- 2. US 4.2.5: Atualizar Spotlight ---
+    // 4. Spotlight e Câmara (mantemos o que já tinhas)
     spotlight.updateTarget(object, interactableObjects);
-
-    // --- 3. Reposicionar Câmara (Horizontal Panning) ---
     if (controls) {
       focusCameraHorizontal(object);
     }
