@@ -208,7 +208,6 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
     // --- 1. Feedback Visual (Highlight) ---
     if (selectedHelper) {
       scene.remove(selectedHelper);
-      selectedHelper.dispose();
       selectedHelper = null;
     }
 

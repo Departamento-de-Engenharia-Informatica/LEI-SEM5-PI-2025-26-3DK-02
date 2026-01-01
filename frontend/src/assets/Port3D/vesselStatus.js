@@ -192,12 +192,6 @@ export class VesselStatusManager {
   }
 }
 
-/**
- * Simula chamada ao backend para obter status dos navios
- * @param {string} apiBase - URL base da API
- * @param {string} token - Token de autenticação
- * @returns {Promise<Array>} Lista de status dos navios
- */
 export async function fetchVesselStatus(apiBase, token) {
   try {
     const headers = {
@@ -213,17 +207,29 @@ export async function fetchVesselStatus(apiBase, token) {
       headers: headers
     });
 
+    // Se o endpoint não existir (404), usar fallback silenciosamente
+    if (response.status === 404) {
+      console.log('ℹ️ Endpoint /vessels/status não disponível. Usando dados simulados.');
+      return generateSimulatedStatus();
+    }
+
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
 
     const data = await response.json();
+    console.log('✅ Status dos navios obtido do backend');
     return Array.isArray(data) ? data : [];
 
   } catch (error) {
-    console.warn('Erro ao buscar status dos navios:', error);
+    // Se for erro de rede ou outro erro
+    if (error.message.includes('404')) {
+      console.log('ℹ️ Endpoint não encontrado. Usando dados simulados.');
+    } else {
+      console.log('⚠️ Erro ao buscar status (usando simulação):', error.message);
+    }
 
-    // Fallback: retornar status simulados se API falhar
+    // Fallback: retornar status simulados
     return generateSimulatedStatus();
   }
 }
