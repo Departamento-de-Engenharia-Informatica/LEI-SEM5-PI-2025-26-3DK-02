@@ -3,9 +3,9 @@ import { DynamicSpotlight } from './spotlight.js';
 
 /**
  * Configura as interações do utilizador:
- * - US 4.2.1 & 4.2.2: Seleção de objetos e foco de câmara
- * - US 4.2.4: Status operacional visual (Cores e Tooltips)
- * - US 4.2.5: Sistema de Spotlight dinâmico
+ * - US 4.2.1 & 4.2.2: Seleção e Foco
+ * - US 4.2.4: Status Operacional
+ * - US 4.2.5: Spotlight
  */
 export function setupInteractions(camera, scene, renderer, controls, interactableObjects, userRole) {
   const raycaster = new THREE.Raycaster();
@@ -16,101 +16,54 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
 
   let mouseDownTime = 0;
 
-  // --- US 4.2.5: Inicializar o Sistema de Spotlight ---
+  // Inicializar Spotlight (US 4.2.5)
   const spotlight = new DynamicSpotlight(scene, camera);
   console.log('Sistema de Spotlight inicializado (US 4.2.5)');
 
   const infoOverlay = document.getElementById('infoOverlay');
   const overlayContent = document.getElementById('overlayContent');
 
-  /**
-   * US 4.2.4: Gera o conteúdo do Tooltip com informações públicas e técnicas
-   */
+  // --- UI DO TOOLTIP (US 4.2.4) ---
   function generateOverlayContent(objectData) {
     const { info, type, statusManager } = objectData;
     const isAuthorized = ['Admin', 'PortOfficer', 'LogisticsOperator'].includes(userRole);
 
-    const displayName = info.name || 'No Name';
-    const displayDesc = info.desc || info.description || 'No Description';
-
     let html = `
       <p><strong>Type:</strong> ${type}</p>
-      <p><strong>Name:</strong> ${displayName}</p>
-      <p><strong>Description:</strong> ${displayDesc}</p>
+      <p><strong>Name:</strong> ${info.name || 'No Name'}</p>
       <hr style="border-color: #333; margin: 10px 0;">
     `;
 
-    // Dados Restritos/Técnicos (Apenas utilizadores autorizados)
     if (isAuthorized) {
-      html += `<p style="color:#f0a040; font-weight:bold; margin-bottom:8px;">Technical Information:</p>`;
-
-      if (type === 'Vessel') {
-        if (statusManager) {
-          const statusInfo = statusManager.getStatusInfo();
-          const colorHex = '#' + statusInfo.color.toString(16).padStart(6, '0');
-
-          html += `
-            <p style="color:#00ffff; font-weight:bold; margin-bottom:8px;">Operational Status:</p>
-            <p><strong>Status:</strong> <span style="color:${colorHex};">${statusInfo.icon} ${statusInfo.label}</span></p>
-            <p><strong>Description:</strong> ${statusInfo.description}</p>
-            <p><strong>Progress:</strong> ${Math.round(info.statusProgress || 0)}%</p>
-          `;
-
-          if (info.lastUpdate) {
-            try {
-              const updateTime = new Date(info.lastUpdate).toLocaleTimeString();
-              html += `<p><strong>Last Update:</strong> ${updateTime}</p>`;
-            } catch (e) { console.warn('Erro formatar data:', e); }
-          }
-        }
-
+      if (type === 'Vessel' && statusManager) {
+        const statusInfo = statusManager.getStatusInfo();
+        const colorHex = '#' + statusInfo.color.toString(16).padStart(6, '0');
         html += `
-          <hr style="border-color: #444; margin: 8px 0;">
-          <p><strong>Operator:</strong> ${info.operatorName || 'N/A'}</p>
-          <p><strong>Vessel Type:</strong> ${info.vesselType?.name || 'N/A'}</p>
-          <p><strong>Dimensions (XYZ):</strong> ${info.size ? `${info.size.x.toFixed(1)} / ${info.size.y.toFixed(1)} / ${info.size.z.toFixed(1)} m` : '?'}</p>
+          <p style="color:#00ffff; font-weight:bold;">Operational Status:</p>
+          <p><strong>Status:</strong> <span style="color:${colorHex};">${statusInfo.icon} ${statusInfo.label}</span></p>
+          <p><strong>Progress:</strong> ${Math.round(info.statusProgress || 0)}%</p>
         `;
-      }
-      else if (type === 'Dock') {
-        html += `
-          <p><strong>Length:</strong> ${info.length} m</p>
-          <p><strong>Depth Máx:</strong> ${info.depth} m</p>
-          <p><strong>STS Cranes:</strong> ${info.STSCranes || 0}</p>
-        `;
-      }
-      else if (type === 'Yard' || type === 'Warehouse') {
-        html += `
-          <p><strong>Code:</strong> ${info.code}</p>
-          <p><strong>Location:</strong> ${info.location || 'N/A'}</p>
-          <p><strong>Capacidade Máx:</strong> ${info.teu?.toLocaleString() || 0} TEU</p>
-        `;
-      }
-      else if (type.includes('Crane')) {
-        html += `
-          <p><strong>Crane ID:</strong> ${info.id || 'N/A'}</p>
-          <p><strong>Size:</strong> ${info.size ? `${info.size.width.toFixed(1)}m x ${info.size.height.toFixed(1)}m` : '?'}</p>
-        `;
+      } else if (type === 'Dock') {
+        html += `<p><strong>Length:</strong> ${info.length}m</p>`;
       }
     }
     return html;
   }
 
-  function toggleOverlay() {
-    if (currentSelectedObject) {
-      infoOverlay.classList.toggle('hidden');
-    }
-  }
-
   function updateOverlay(object) {
     if (object && object.userData) {
       overlayContent.innerHTML = generateOverlayContent(object.userData);
+      infoOverlay.classList.remove('hidden');
     } else {
       infoOverlay.classList.add('hidden');
     }
   }
 
+  // --- EVENT LISTENERS ---
   window.addEventListener('keydown', (e) => {
-    if (e.key.toLowerCase() === 'i') toggleOverlay();
+    if (e.key.toLowerCase() === 'i' && currentSelectedObject) {
+      infoOverlay.classList.toggle('hidden');
+    }
   });
 
   canvas.addEventListener('mousedown', () => mouseDownTime = performance.now());
@@ -130,66 +83,57 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
     const intersects = raycaster.intersectObjects(interactableObjects, true);
 
     if (intersects.length > 0) {
-      let target = findParentRoot(intersects[0].object);
-      if (target) selectObject(target);
+      let target = intersects[0].object;
+      // Subir na hierarquia até encontrar o pai principal (o Group do navio)
+      while (target.parent && !interactableObjects.includes(target)) {
+        target = target.parent;
+      }
+      // Se encontrou algo válido ou se o próprio objeto é interativo
+      if (interactableObjects.includes(target)) {
+        selectObject(target);
+      }
     } else {
       deselectObject();
     }
   }
 
-  function findParentRoot(mesh) {
-    let current = mesh;
-    while (current) {
-      if (interactableObjects.includes(current)) return current;
-      current = current.parent;
-    }
-    return null;
-  }
-
+  // --- SELEÇÃO DE OBJETO (A parte crítica) ---
   function selectObject(object) {
     currentSelectedObject = object;
     updateOverlay(object);
 
-    // 1. Limpeza total do helper anterior
+    // 1. Limpar helper anterior
     if (selectedHelper) {
       scene.remove(selectedHelper);
-      if (selectedHelper.geometry) selectedHelper.geometry.dispose();
-      if (selectedHelper.material) selectedHelper.material.dispose();
       selectedHelper = null;
     }
 
-    // 2. Determinar cor do status (US 4.2.4)
+    // 2. Cor do status
     let highlightColor = 0xffff00;
     if (object.userData.type === 'Vessel' && object.userData.statusManager) {
       const sInfo = object.userData.statusManager.getStatusInfo();
-      if (sInfo && typeof sInfo.color === 'number' && !isNaN(sInfo.color)) {
-        highlightColor = sInfo.color;
-      }
+      if (sInfo && !isNaN(sInfo.color)) highlightColor = sInfo.color;
     }
 
-    // 3. CÁLCULO MANUAL DA BOX (Proteção contra o desaparecimento da tela)
-    const selectionBox = new THREE.Box3();
-    selectionBox.setFromObject(object);
+    // 3. Criar Helper Seguro (Box3Helper não falha com geometria interna ruim)
+    const box = new THREE.Box3().setFromObject(object);
 
-    // Verificação crítica: Se a box for inválida, não criamos o helper
-    if (!isFinite(selectionBox.min.x) || isNaN(selectionBox.min.x)) {
-      console.warn("⚠️ Geometria do objeto incompleta. Ignorando seleção visual para evitar erro NaN.");
+    // VERIFICAÇÃO DE SEGURANÇA 1: Se a caixa for inválida, sai antes de estragar a cena
+    if (box.isEmpty() || !isFinite(box.min.x) || !isFinite(box.max.x)) {
+      console.warn("⚠️ Objeto com geometria inválida detectado. Seleção visual cancelada.");
       return;
     }
 
-    // 4. USAR BOX3HELPER (Mais estável que o BoxHelper para modelos complexos)
-    // O Box3Helper não recalcula a geometria interna, apenas desenha a caixa que validamos
     try {
-      selectedHelper = new THREE.Box3Helper(selectionBox, new THREE.Color(highlightColor));
+      selectedHelper = new THREE.Box3Helper(box, new THREE.Color(highlightColor));
       scene.add(selectedHelper);
-    } catch (err) {
-      console.error("❌ Falha ao criar Box3Helper:", err);
-      selectedHelper = null;
+    } catch (e) {
+      console.error("Erro ao adicionar Helper:", e);
     }
 
-    // 5. Manter as funcionalidades de Câmara e Spotlight (US 4.2.5)
+    // 4. Foco de Câmara e Spotlight (Onde a tela azul acontecia)
     if (controls && object.position) {
-      focusCameraHorizontal(object);
+      focusCameraSafe(box);
     }
 
     if (spotlight) {
@@ -198,40 +142,35 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
   }
 
   function deselectObject() {
-    if (selectedHelper) {
-      scene.remove(selectedHelper);
-      selectedHelper = null;
-    }
+    if (selectedHelper) scene.remove(selectedHelper);
+    selectedHelper = null;
     currentSelectedObject = null;
     infoOverlay.classList.add('hidden');
     if (spotlight) spotlight.deactivate();
   }
 
-  function focusCameraHorizontal(object) {
-    // 1. Calcular a caixa
-    const box = new THREE.Box3().setFromObject(object);
+  // --- FUNÇÃO DE CÂMARA COM BLOQUEIO DE ERRO ---
+  function focusCameraSafe(targetBox) {
+    const center = targetBox.getCenter(new THREE.Vector3());
 
-    // 2. VALIDAÇÃO DE SEGURANÇA (O passo que faltava)
-    // Se a caixa for infinita ou vazia, não mexemos na câmara
-    if (box.isEmpty() || !Number.isFinite(box.min.x) || !Number.isFinite(box.max.x)) {
-      console.warn("⚠️ focusCameraHorizontal abortado: Geometria inválida/Infinita detectada.");
-      return;
-    }
-
-    const center = box.getCenter(new THREE.Vector3());
-
-    // 3. Validação dupla do Centro
+    // VERIFICAÇÃO DE SEGURANÇA 2: O centro é um número real?
     if (isNaN(center.x) || isNaN(center.y) || isNaN(center.z)) {
-      console.warn("⚠️ focusCameraHorizontal abortado: Centro NaN.");
+      console.error("❌ ERRO CRÍTICO: Centro do objeto é NaN. Movimento de câmara cancelado para evitar tela azul.");
       return;
     }
 
     const startPos = camera.position.clone();
     const startTarget = controls.target.clone();
 
-    // Calcular novo target mantendo a distância relativa
+    // Calcular vetor de deslocamento
     const delta = new THREE.Vector3().subVectors(center, startTarget);
     const endPos = startPos.clone().add(delta);
+
+    // VERIFICAÇÃO DE SEGURANÇA 3: A posição final da câmara é válida?
+    if (isNaN(endPos.x) || isNaN(endPos.y) || isNaN(endPos.z)) {
+      console.error("❌ ERRO CRÍTICO: Destino da câmara é NaN. Cancelado.");
+      return;
+    }
 
     animateCamera(startPos, endPos, startTarget, center);
   }
@@ -243,8 +182,9 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
     function loop(now) {
       const elapsed = now - startTime;
       const progress = Math.min(elapsed / duration, 1);
-      const ease = 1 - Math.pow(1 - progress, 3); // Cubic Out
+      const ease = 1 - Math.pow(1 - progress, 3);
 
+      // Lerp seguro
       camera.position.lerpVectors(pStart, pEnd, ease);
       controls.target.lerpVectors(tStart, tEnd, ease);
       controls.update();
