@@ -201,51 +201,50 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
   }
 
   function selectObject(object) {
-    console.log(`Selecionado: ${object.userData.type} -`, object.userData.info);
+    // 1. Log para debug - verifica se isto aparece na consola F12
+    console.log("Selecionando objeto:", object.userData.type);
+
     currentSelectedObject = object;
     updateOverlay(object);
 
-    // Limpar helper anterior
+    // 2. Limpeza do helper anterior
     if (selectedHelper) {
       scene.remove(selectedHelper);
       selectedHelper = null;
     }
 
-    // --- 1. Feedback Visual (Highlight) com Proteção ---
-    let highlightColor = 0xffff00; // Cor amarela padrão (fallback)
+    // 3. Lógica de Cor: Tenta o status, senão usa o Amarelo (0xffff00)
+    let highlightColor = 0xffff00; //
 
     if (object.userData.type === 'Vessel') {
-      const sm = object.userData.statusManager;
-      // Verificamos se o manager existe e se o método getStatusInfo está disponível
-      if (sm && typeof sm.getStatusInfo === 'function') {
-        try {
+      try {
+        // Verifica se o manager existe e tem o método
+        const sm = object.userData.statusManager;
+        if (sm && typeof sm.getStatusInfo === 'function') {
           const statusInfo = sm.getStatusInfo();
-          if (statusInfo && statusInfo.color !== undefined) {
-            // Forçamos a conversão para Number para garantir que o Three.js aceita
-            highlightColor = Number(statusInfo.color);
+          if (statusInfo && statusInfo.color) {
+            highlightColor = statusInfo.color;
+            console.log("Cor do status aplicada:", highlightColor);
           }
-        } catch (e) {
-          console.warn('Erro ao obter cor do status, usando fallback:', e);
         }
+      } catch (err) {
+        console.warn("Falha ao obter cor do navio, usando amarelo padrão.", err);
+        highlightColor = 0xffff00; // Garante que nunca é undefined ou NaN
       }
     }
 
-    // Criar o novo highlight
-    try {
-      selectedHelper = new THREE.BoxHelper(object, highlightColor);
-      scene.add(selectedHelper);
-    } catch (e) {
-      console.error("Erro ao criar BoxHelper:", e);
-    }
+    // 4. Criar o BoxHelper (O que desenha a caixa)
+    selectedHelper = new THREE.BoxHelper(object, highlightColor);
+    scene.add(selectedHelper);
 
-    // --- 2. US 4.2.5: Atualizar Spotlight ---
-    if (spotlight && typeof spotlight.updateTarget === 'function') {
-      spotlight.updateTarget(object, interactableObjects);
-    }
-
-    // --- 3. Reposicionar Câmara com Validação ---
-    if (controls) {
+    // 5. Mover a câmara (Apenas se o objeto tiver posição válida)
+    if (controls && object.position) {
       focusCameraHorizontal(object);
+    }
+
+    // 6. Spotlight (US 4.2.5)
+    if (spotlight) {
+      spotlight.updateTarget(object, interactableObjects);
     }
   }
 
