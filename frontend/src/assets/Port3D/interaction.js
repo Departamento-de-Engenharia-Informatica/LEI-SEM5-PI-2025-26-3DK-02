@@ -150,11 +150,15 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
     currentSelectedObject = object;
     updateOverlay(object);
 
+    // 1. Limpeza rigorosa do helper anterior
     if (selectedHelper) {
       scene.remove(selectedHelper);
+      if (selectedHelper.geometry) selectedHelper.geometry.dispose();
+      if (selectedHelper.material) selectedHelper.material.dispose();
+      selectedHelper = null;
     }
 
-    // 1. Obter cor dinâmica baseada no status (US 4.2.4)
+    // 2. Definir cor (US 4.2.4)
     let highlightColor = 0xffff00;
     if (object.userData.type === 'Vessel' && object.userData.statusManager) {
       const sInfo = object.userData.statusManager.getStatusInfo();
@@ -163,20 +167,35 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
       }
     }
 
-    // 2. Proteção CRÍTICA contra NaN (Prevenir tela azul)
+    // 3. PROTEÇÃO TOTAL CONTRA NaN
+    // Calculamos a Bounding Box. Se der NaN aqui, paramos imediatamente.
     const box = new THREE.Box3().setFromObject(object);
-    if (!isFinite(box.min.x) || isNaN(box.min.x)) {
-      console.warn("Geometria inválida para seleção visual.");
+
+    if (!isFinite(box.min.x) || !isFinite(box.max.x) || isNaN(box.min.x)) {
+      console.warn("⚠️ Geometria do objeto inválida ou incompleta. Abortando seleção visual para evitar crash.");
       return;
     }
 
-    // 3. Criar Helper Visual
+    // 4. CRIAR O HELPER DE FORMA SEGURA
     try {
+      // Usamos o BoxHelper mas passamos o 'object'
+      // Se o erro persistir, a falha está num dos filhos do 'object'
       selectedHelper = new THREE.BoxHelper(object, highlightColor);
-      scene.add(selectedHelper);
-    } catch (err) { console.error("Erro BoxHelper:", err); }
 
-    // 4. Focar Câmara e Ativar Spotlight (US 4.2.5)
+      // Verificação de segurança pós-criação
+      selectedHelper.geometry.computeBoundingSphere();
+      if (isNaN(selectedHelper.geometry.boundingSphere.radius)) {
+        throw new Error("Radius is NaN");
+      }
+
+      scene.add(selectedHelper);
+    } catch (err) {
+      console.error("❌ Erro ao criar BoxHelper (NaN detetado):", err);
+      // Fallback: Se o BoxHelper falhar, não o adicionamos à cena para não dar a "tela azul"
+      selectedHelper = null;
+    }
+
+    // 5. Restante das US (Câmara e Spotlight)
     if (controls && object.position) {
       focusCameraHorizontal(object);
     }
