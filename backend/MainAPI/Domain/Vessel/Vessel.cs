@@ -11,7 +11,7 @@ namespace DDDSample1.Domain.Vessels
         public string Name { get; private set; }
         public VesselType Type { get; private set; }
         public string OperatorName { get; private set; }
-
+        public string Status { get; private set; } = "Waiting";
         private Vessel() { } // EF Core
 
      public Vessel(string imo, string name, VesselType type, string operatorName)

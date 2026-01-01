@@ -77,7 +77,8 @@ namespace DDDSample1.Domain.Vessels
         IMO = vessel.IMO ?? string.Empty,
         Name = vessel.Name ?? string.Empty,
         VesselTypeId = vessel.Type != null ? vessel.Type.Id.AsString() : string.Empty,
-        OperatorName = vessel.OperatorName ?? string.Empty
+        OperatorName = vessel.OperatorName ?? string.Empty,
+        Status = vessel.Status ?? "Waiting"
     };
 }
     }

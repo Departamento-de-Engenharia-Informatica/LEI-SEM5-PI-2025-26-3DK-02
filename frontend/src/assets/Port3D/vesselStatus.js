@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 
 export const VESSEL_STATUS = {
-  WAITING: { color: 0x3b82f6, label: 'Em Espera', icon: '⏳', desc: 'A aguardar cais.' },
-  LOADING: { color: 0xfbbf24, label: 'Carregando', icon: '📦', desc: 'Operações de carga em curso.' },
-  UNLOADING: { color: 0xf97316, label: 'Descarregando', icon: '📤', desc: 'Operações de descarga em curso.' },
-  READY: { color: 0x10b981, label: 'Pronto', icon: '✅', desc: 'Pronto para partir.' }
+  Waiting: { color: 0x3b82f6, label: 'Em Espera', icon: '⏳', desc: 'A aguardar cais.' },
+  Loading: { color: 0xfbbf24, label: 'Carregando', icon: '📦', desc: 'Operações de carga em curso.' },
+  Unloading: { color: 0xf97316, label: 'Descarregando', icon: '📤', desc: 'Operações de descarga em curso.' },
+  Ready: { color: 0x10b981, label: 'Pronto', icon: '✅', desc: 'Pronto para partir.' }
 };
 
 export class VesselStatusManager {

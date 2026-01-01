@@ -11,6 +11,7 @@ namespace DDDSample1.Domain.Vessels
         public string Name { get; set; }
         public string VesselTypeId { get; set; }
         public string OperatorName { get; set; }
+        public string Status { get; set; }
     }
 
     public class CreatingVesselDto
@@ -20,5 +21,6 @@ namespace DDDSample1.Domain.Vessels
         public string Name { get; set; }
         public string VesselTypeId { get; set; }
         public string OperatorName { get; set; }
+        public string Status { get; set; }
     }
 }
