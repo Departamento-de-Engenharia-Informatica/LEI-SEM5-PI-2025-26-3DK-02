@@ -1,0 +1,95 @@
+@startuml
+title Sequence Diagram – US 4.1.8 
+
+actor "Operator" as User
+participant "ControlPanel" as CP
+participant "VveListComponent" as List
+participant "VveCreateComponent" as Create
+participant "VveService (Angular)" as AngularService
+participant "VvnService (Angular)" as VvnService
+participant "VVEController (Node)" as Controller
+participant "VVEService (Node)" as Service
+participant "VVERepo (Node)" as Repo
+participant "VesselVisitExecution (Node)" as Vve
+database "MongoDB" as DB
+
+== Navigation & Listing ==
+
+activate User
+User -> CP: Click "Execução de Visitas (VVE)"
+activate CP
+CP -> List: Route to /vve
+deactivate CP
+activate List
+List -> AngularService: getAll()
+activate AngularService
+AngularService -> Controller: GET /api/vve
+activate Controller
+Controller -> Service: getAllVves()
+activate Service
+Service -> Repo: findAll()
+activate Repo
+Repo -> DB: find()
+activate DB
+DB --> Repo: records
+deactivate DB
+Repo --> Service: vveEntities
+deactivate Repo
+Service --> Controller: vveDTOs
+deactivate Service
+Controller --> AngularService: 200 OK [vveDTOs]
+deactivate Controller
+AngularService --> List: data
+deactivate AngularService
+List --> User: Show table with VVEs
+deactivate List
+
+== Creation & Auto-Fill ==
+
+User -> List: Click "Create"
+activate List
+List -> Create: Route to /vve/create
+activate Create
+Create -> VvnService: getAll()
+activate VvnService
+VvnService --> Create: [Approved VVNs]
+deactivate VvnService
+
+User -> Create: Select VVN from dropdown
+Create -> Create: setupAutoFill()
+Note right of Create: Logic: Find selected VVN,\nExtract Vessel Name & Dock,\nPatch Form values
+
+User -> Create: Fill Arrival Time & Submit
+Create -> AngularService: create(payload)
+activate AngularService
+AngularService -> Controller: POST /api/vve
+activate Controller
+
+Controller -> Service: createVVE(dto)
+activate Service
+Service -> Vve**: VesselVisitExecution.create(dto)
+activate Vve
+Vve --> Service : (vveEntity)
+deactivate Vve
+Service -> Repo: save(vveEntity)
+activate Repo
+Repo -> DB: create
+activate DB
+DB --> Repo : Ok message
+deactivate DB
+Repo --> Service : Ok message
+deactivate Repo
+Service --> Controller: Ok message(dto)
+deactivate Service
+Controller --> AngularService: 201 Created
+deactivate Controller
+AngularService --> Create: success
+deactivate AngularService
+
+Create -> List: Navigate to /vve
+deactivate List
+deactivate Create
+
+deactivate AngularService
+deactivate User
+@enduml
