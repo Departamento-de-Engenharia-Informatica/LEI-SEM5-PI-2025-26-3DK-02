@@ -1,12 +1,6 @@
 // vesselStatus.js
 import * as THREE from 'three';
 
-/**
- * US 4.2.4: Sistema de Status Operacional de Navios
- * Gere a visualização e atualização de status dos navios
- */
-
-// Definição dos status possíveis e suas cores
 export const VESSEL_STATUS = {
   WAITING: {
     color: 0x3b82f6,      // Azul
@@ -61,13 +55,24 @@ export class VesselStatusManager {
     this.currentStatus = initialStatus;
     this.statusIndicator = null;
     this.animationTime = 0;
+    this.baseHeight = 10; // Altura padrão de segurança caso a geometria falhe
 
     this.createStatusIndicator();
     this.updateStatus(initialStatus);
   }
 
   /**
-   * Cria o indicador visual de status (esfera flutuante acima do navio)
+   * Calcula a altura segura do navio para posicionar o indicador
+   */
+  getVesselHeight() {
+    const box = new THREE.Box3().setFromObject(this.vesselMesh);
+    const height = box.max.y - box.min.y;
+    // Se o cálculo resultar em NaN ou 0 (modelo ainda carregando), usa a base padrão
+    return (isNaN(height) || height <= 0) ? this.baseHeight : height;
+  }
+
+  /**
+   * Cria o indicador visual de status
    */
   createStatusIndicator() {
     const geometry = new THREE.SphereGeometry(1.5, 16, 16);
@@ -83,201 +88,137 @@ export class VesselStatusManager {
 
     this.statusIndicator = new THREE.Mesh(geometry, material);
 
-    // Posicionar acima do navio
-    const box = new THREE.Box3().setFromObject(this.vesselMesh);
-    const height = box.max.y - box.min.y;
-
-    this.statusIndicator.position.set(0, height + 3, 0);
+    // Posicionamento inicial seguro
+    const height = this.getVesselHeight();
+    this.statusIndicator.position.set(0, height + 5, 0);
     this.statusIndicator.castShadow = true;
 
     this.vesselMesh.add(this.statusIndicator);
   }
 
   /**
-   * Atualiza o status visual do navio
-   * @param {string} newStatus - Novo status (chave de VESSEL_STATUS)
+   * Atualiza o status visual
    */
   updateStatus(newStatus) {
-    if (!VESSEL_STATUS[newStatus]) {
-      console.warn(`Status desconhecido: ${newStatus}`);
-      return;
+    const statusKey = VESSEL_STATUS[newStatus] ? newStatus : 'WAITING';
+    const statusInfo = VESSEL_STATUS[statusKey];
+    this.currentStatus = statusKey;
+
+    if (this.statusIndicator) {
+      this.statusIndicator.material.color.setHex(statusInfo.color);
+      this.statusIndicator.material.emissive.setHex(statusInfo.emissive);
     }
 
-    const statusInfo = VESSEL_STATUS[newStatus];
-    this.currentStatus = newStatus;
-
-    // Atualizar cor do indicador
-    this.statusIndicator.material.color.setHex(statusInfo.color);
-    this.statusIndicator.material.emissive.setHex(statusInfo.emissive);
-
-    // Aplicar cor também ao casco do navio (efeito sutil)
+    // Aplicar brilho emissivo ao navio
     this.vesselMesh.traverse((child) => {
       if (child.isMesh && child !== this.statusIndicator) {
-        // Criar ou atualizar emissive para dar "brilho" ao navio
-        if (!child.userData.originalEmissive) {
-          child.userData.originalEmissive = child.material.emissive
-            ? child.material.emissive.clone()
-            : new THREE.Color(0x000000);
-        }
+        if (!child.material) return;
 
+        // Garantir que o material suporte emissão
         if (child.material.emissive) {
           child.material.emissive.setHex(statusInfo.emissive);
           child.material.emissiveIntensity = 0.15;
         }
       }
     });
-
-    console.log(`Navio ${this.vesselMesh.userData.info?.name} - Status: ${statusInfo.label}`);
   }
 
   /**
-   * Animação do indicador de status (chamado no render loop)
-   * @param {number} deltaTime - Tempo desde último frame
+   * Animação do indicador (Chamado no Render Loop em app.js)
    */
   animate(deltaTime) {
-    if (!this.statusIndicator) return;
+    if (!this.statusIndicator || isNaN(deltaTime)) return;
 
     this.animationTime += deltaTime;
 
-    // Animação de flutuação
-    const floatOffset = Math.sin(this.animationTime * 2) * 0.3;
-    const box = new THREE.Box3().setFromObject(this.vesselMesh);
-    const height = box.max.y - box.min.y;
-    this.statusIndicator.position.y = height + 3 + floatOffset;
+    // 1. Flutuação (Protegida contra NaN)
+    const currentHeight = this.getVesselHeight();
+    const floatOffset = Math.sin(this.animationTime * 2) * 0.5;
+    this.statusIndicator.position.y = currentHeight + 5 + floatOffset;
 
-    // Animação de pulsação baseada no status
-    const statusInfo = VESSEL_STATUS[this.currentStatus];
+    // 2. Pulsação baseada no status
+    let pulseFactor = 2;
+    let intensity = 0.5;
 
     if (this.currentStatus === 'LOADING' || this.currentStatus === 'UNLOADING') {
-      // Pulsação rápida para operações ativas
-      const scale = 1 + Math.sin(this.animationTime * 4) * 0.15;
-      this.statusIndicator.scale.setScalar(scale);
-      this.statusIndicator.material.emissiveIntensity = 0.5 + Math.sin(this.animationTime * 4) * 0.3;
+      pulseFactor = 4;
     } else if (this.currentStatus === 'MAINTENANCE') {
-      // Pulsação de alerta para manutenção
-      const scale = 1 + Math.sin(this.animationTime * 3) * 0.2;
-      this.statusIndicator.scale.setScalar(scale);
-      this.statusIndicator.material.emissiveIntensity = 0.6 + Math.sin(this.animationTime * 3) * 0.4;
-    } else {
-      // Pulsação suave para outros status
-      const scale = 1 + Math.sin(this.animationTime * 2) * 0.1;
-      this.statusIndicator.scale.setScalar(scale);
-      this.statusIndicator.material.emissiveIntensity = 0.5;
+      pulseFactor = 3;
     }
 
-    // Rotação constante
-    this.statusIndicator.rotation.y += deltaTime * 0.5;
+    const scale = 1 + Math.sin(this.animationTime * pulseFactor) * 0.15;
+    this.statusIndicator.scale.setScalar(scale);
+
+    // 3. Rotação
+    this.statusIndicator.rotation.y += deltaTime * 0.8;
   }
 
-  /**
-   * Obtém informações do status atual
-   * @returns {Object} Informações do status
-   */
   getStatusInfo() {
+    // Garante que retorna sempre um objeto válido com cor numérica
+    const info = VESSEL_STATUS[this.currentStatus] || VESSEL_STATUS.WAITING;
     return {
+      ...info,
       status: this.currentStatus,
-      ...VESSEL_STATUS[this.currentStatus]
+      color: Number(info.color) // Força conversão para número
     };
   }
 
-  /**
-   * Remove o indicador de status
-   */
   dispose() {
     if (this.statusIndicator) {
       this.vesselMesh.remove(this.statusIndicator);
-      this.statusIndicator.geometry.dispose();
-      this.statusIndicator.material.dispose();
+      if (this.statusIndicator.geometry) this.statusIndicator.geometry.dispose();
+      if (this.statusIndicator.material) this.statusIndicator.material.dispose();
     }
   }
 }
 
+/**
+ * Fetch e Polling
+ */
 export async function fetchVesselStatus(apiBase, token) {
   try {
-    const headers = {
-      'Content-Type': 'application/json'
-    };
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers['Authorization'] = `Bearer ${token}`;
 
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
+    const response = await fetch(`${apiBase}/vessels/status`, { method: 'GET', headers });
 
-    const response = await fetch(`${apiBase}/vessels/status`, {
-      method: 'GET',
-      headers: headers
-    });
-
-    // Se o endpoint não existir (404), usar fallback silenciosamente
-    if (response.status === 404) {
-      console.log('ℹ️ Endpoint /vessels/status não disponível. Usando dados simulados.');
-      return generateSimulatedStatus();
-    }
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
+    if (response.status === 404) return generateSimulatedStatus();
+    if (!response.ok) throw new Error(`HTTP error ${response.status}`);
 
     const data = await response.json();
-    console.log('✅ Status dos navios obtido do backend');
     return Array.isArray(data) ? data : [];
-
   } catch (error) {
-    // Se for erro de rede ou outro erro
-    if (error.message.includes('404')) {
-      console.log('ℹ️ Endpoint não encontrado. Usando dados simulados.');
-    } else {
-      console.log('⚠️ Erro ao buscar status (usando simulação):', error.message);
-    }
-
-    // Fallback: retornar status simulados
+    console.warn('Usando fallback de status devido a erro:', error.message);
     return generateSimulatedStatus();
   }
 }
 
-/**
- * Gera status simulados para desenvolvimento/fallback
- * @returns {Array} Lista de status simulados
- */
 function generateSimulatedStatus() {
   const statuses = Object.keys(VESSEL_STATUS);
-  const simulatedData = [];
-
-  // Simular 6 navios com status aleatórios
-  for (let i = 1; i <= 6; i++) {
-    const randomStatus = statuses[Math.floor(Math.random() * statuses.length)];
-    simulatedData.push({
-      vesselId: i,
-      status: randomStatus,
-      progress: Math.random() * 100,
-      timestamp: new Date().toISOString()
-    });
-  }
-
-  return simulatedData;
+  return Array.from({ length: 10 }, (_, i) => ({
+    vesselId: i + 1,
+    status: statuses[Math.floor(Math.random() * statuses.length)],
+    progress: Math.random() * 100,
+    timestamp: new Date().toISOString()
+  }));
 }
 
-/**
- * Atualiza os status de todos os navios na cena
- * @param {Array} vessels - Array de meshes de navios com statusManager
- * @param {Array} statusData - Dados de status do backend
- */
 export function updateVesselStatuses(vessels, statusData) {
+  if (!Array.isArray(vessels) || !Array.isArray(statusData)) return;
+
   vessels.forEach(vesselMesh => {
     const vesselId = vesselMesh.userData.info?.id;
     if (!vesselId) return;
 
-    // Encontrar status correspondente (aceita vesselId, id ou vessel_id e números/strings)
-    const statusInfo = statusData.find(s => String(s.vesselId || s.id || s.vessel_id) === String(vesselId));
+    const data = statusData.find(s => String(s.vesselId || s.id) === String(vesselId));
 
-    if (statusInfo && vesselMesh.userData.statusManager) {
-      vesselMesh.userData.statusManager.updateStatus(statusInfo.status);
+    if (data && vesselMesh.userData.statusManager) {
+      vesselMesh.userData.statusManager.updateStatus(data.status);
 
-      // Atualizar informações adicionais no userData
-      vesselMesh.userData.info.operationalStatus = statusInfo.status;
-      vesselMesh.userData.info.statusProgress = statusInfo.progress;
-      vesselMesh.userData.info.lastUpdate = statusInfo.timestamp;
+      // Atualiza metadados para o Tooltip do interaction.js
+      vesselMesh.userData.info.status = data.status;
+      vesselMesh.userData.info.statusProgress = data.progress;
+      vesselMesh.userData.info.lastUpdate = data.timestamp;
     }
   });
-
-  console.log(`Status atualizado para ${vessels.length} navios`);
 }

@@ -200,49 +200,47 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
     return null;
   }
 
+  // Procure a função selectObject e substitua por esta:
   function selectObject(object) {
-    // 1. Log para debug - verifica se isto aparece na consola F12
-    console.log("Selecionando objeto:", object.userData.type);
-
     currentSelectedObject = object;
     updateOverlay(object);
 
-    // 2. Limpeza do helper anterior
     if (selectedHelper) {
       scene.remove(selectedHelper);
       selectedHelper = null;
     }
 
-    // 3. Lógica de Cor: Tenta o status, senão usa o Amarelo (0xffff00)
-    let highlightColor = 0xffff00; //
+    let highlightColor = 0xffff00; // Padrão Amarelo
 
     if (object.userData.type === 'Vessel') {
-      try {
-        // Verifica se o manager existe e tem o método
-        const sm = object.userData.statusManager;
-        if (sm && typeof sm.getStatusInfo === 'function') {
-          const statusInfo = sm.getStatusInfo();
-          if (statusInfo && statusInfo.color) {
-            highlightColor = statusInfo.color;
-            console.log("Cor do status aplicada:", highlightColor);
-          }
+      const sm = object.userData.statusManager;
+      if (sm && typeof sm.getStatusInfo === 'function') {
+        const statusInfo = sm.getStatusInfo();
+        // Validação crítica: se não for número, o Three.js crasha
+        if (statusInfo && typeof statusInfo.color === 'number' && !isNaN(statusInfo.color)) {
+          highlightColor = statusInfo.color;
         }
-      } catch (err) {
-        console.warn("Falha ao obter cor do navio, usando amarelo padrão.", err);
-        highlightColor = 0xffff00; // Garante que nunca é undefined ou NaN
       }
     }
 
-    // 4. Criar o BoxHelper (O que desenha a caixa)
-    selectedHelper = new THREE.BoxHelper(object, highlightColor);
-    scene.add(selectedHelper);
+    // PROTEÇÃO CONTRA NaN: Verifica se o objeto tem geometria real
+    const box = new THREE.Box3().setFromObject(object);
+    if (!isFinite(box.min.x)) {
+      console.warn("Objeto sem geometria válida. Ignorando BoxHelper.");
+      return;
+    }
 
-    // 5. Mover a câmara (Apenas se o objeto tiver posição válida)
+    try {
+      selectedHelper = new THREE.BoxHelper(object, highlightColor);
+      scene.add(selectedHelper);
+    } catch (err) {
+      console.error("Erro ao criar BoxHelper:", err);
+    }
+
     if (controls && object.position) {
       focusCameraHorizontal(object);
     }
 
-    // 6. Spotlight (US 4.2.5)
     if (spotlight) {
       spotlight.updateTarget(object, interactableObjects);
     }
