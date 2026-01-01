@@ -76,21 +76,10 @@ namespace DDDSample1.Controllers
 
         // Novo endpoint para polling de status
         [HttpGet("vessels/status")]
-        public async Task<IActionResult> GetVesselStatuses()
+        public async Task<ActionResult<List<VesselDto>>> GetByStatusAsync(string status)
         {
-            var visits = await _vesselRepo.GetAllWithIncludesAsync();
-
-            var statuses = visits
-                .Where(vvn => vvn.Status == "Approved")
-                .SelectMany(vvn => vvn.vessels.Select(v => new {
-                    vesselId = v.Id.AsGuid(),
-                    status = vvn.Status ?? "APPROVED",
-                    progress = 0,
-                    timestamp = vvn.CreatedAt
-                }))
-                .ToList();
-
-            return Ok(statuses);
+            var vessels = await _service.GetByStatusAsync(status);
+            return Ok(vessels);
         }
 
         // GET api/port3d/docks

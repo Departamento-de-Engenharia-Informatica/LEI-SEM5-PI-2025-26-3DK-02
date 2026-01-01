@@ -5,10 +5,9 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Domain/Vessel/Vessel.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Domain/Vessel/Vessel.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Domain/Vessel/VesselDTO.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Domain/Vessel/VesselDTO.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Domain/Vessel/VesselService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Domain/Vessel/VesselService.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Migrations/DDDSample1DbContextModelSnapshot.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Migrations/DDDSample1DbContextModelSnapshot.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Controllers/Port3DController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Controllers/Port3DController.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Controllers/VesselController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Controllers/VesselController.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -233,54 +232,6 @@
       <workItem from="1766957854657" duration="2458000" />
       <workItem from="1767130576902" duration="2441000" />
       <workItem from="1767293348342" duration="5817000" />
-    </task>
-    <task id="LOCAL-00045" summary="unit tests for us 3.2.5 #100 #135">
-      <option name="closed" value="true" />
-      <created>1763913914639</created>
-      <option name="number" value="00045" />
-      <option name="presentableId" value="LOCAL-00045" />
-      <option name="project" value="LOCAL" />
-      <updated>1763913914639</updated>
-    </task>
-    <task id="LOCAL-00046" summary="unit tests for us 3.2.1 and 3.2.2 #96 #97">
-      <option name="closed" value="true" />
-      <created>1763914325858</created>
-      <option name="number" value="00046" />
-      <option name="presentableId" value="LOCAL-00046" />
-      <option name="project" value="LOCAL" />
-      <updated>1763914325858</updated>
-    </task>
-    <task id="LOCAL-00047" summary="more unit tests">
-      <option name="closed" value="true" />
-      <created>1763917515873</created>
-      <option name="number" value="00047" />
-      <option name="presentableId" value="LOCAL-00047" />
-      <option name="project" value="LOCAL" />
-      <updated>1763917515873</updated>
-    </task>
-    <task id="LOCAL-00048" summary="minor errors fixed">
-      <option name="closed" value="true" />
-      <created>1764836542527</created>
-      <option name="number" value="00048" />
-      <option name="presentableId" value="LOCAL-00048" />
-      <option name="project" value="LOCAL" />
-      <updated>1764836542527</updated>
-    </task>
-    <task id="LOCAL-00049" summary="oem module implementation #142">
-      <option name="closed" value="true" />
-      <created>1764837097706</created>
-      <option name="number" value="00049" />
-      <option name="presentableId" value="LOCAL-00049" />
-      <option name="project" value="LOCAL" />
-      <updated>1764837097706</updated>
-    </task>
-    <task id="LOCAL-00050" summary="iarti first implementation not working #164">
-      <option name="closed" value="true" />
-      <created>1764895147549</created>
-      <option name="number" value="00050" />
-      <option name="presentableId" value="LOCAL-00050" />
-      <option name="project" value="LOCAL" />
-      <updated>1764895147550</updated>
     </task>
     <task id="LOCAL-00051" summary="us 4.2.1 us 4.2.2 done #157 #158">
       <option name="closed" value="true" />
@@ -626,7 +577,55 @@
       <option name="project" value="LOCAL" />
       <updated>1767299236397</updated>
     </task>
-    <option name="localTasksCounter" value="94" />
+    <task id="LOCAL-00094" summary="Added the status atribute to vessel #160">
+      <option name="closed" value="true" />
+      <created>1767306036599</created>
+      <option name="number" value="00094" />
+      <option name="presentableId" value="LOCAL-00094" />
+      <option name="project" value="LOCAL" />
+      <updated>1767306036599</updated>
+    </task>
+    <task id="LOCAL-00095" summary="Created an API for status #160">
+      <option name="closed" value="true" />
+      <created>1767307110436</created>
+      <option name="number" value="00095" />
+      <option name="presentableId" value="LOCAL-00095" />
+      <option name="project" value="LOCAL" />
+      <updated>1767307110436</updated>
+    </task>
+    <task id="LOCAL-00096" summary="Still doing the US4.2.4 #160">
+      <option name="closed" value="true" />
+      <created>1767307527028</created>
+      <option name="number" value="00096" />
+      <option name="presentableId" value="LOCAL-00096" />
+      <option name="project" value="LOCAL" />
+      <updated>1767307527028</updated>
+    </task>
+    <task id="LOCAL-00097" summary="Still doing the US4.2.4 #160">
+      <option name="closed" value="true" />
+      <created>1767307952585</created>
+      <option name="number" value="00097" />
+      <option name="presentableId" value="LOCAL-00097" />
+      <option name="project" value="LOCAL" />
+      <updated>1767307952585</updated>
+    </task>
+    <task id="LOCAL-00098" summary="Still doing the US4.2.4 #160">
+      <option name="closed" value="true" />
+      <created>1767308216054</created>
+      <option name="number" value="00098" />
+      <option name="presentableId" value="LOCAL-00098" />
+      <option name="project" value="LOCAL" />
+      <updated>1767308216054</updated>
+    </task>
+    <task id="LOCAL-00099" summary="Still doing the US4.2.4 #160">
+      <option name="closed" value="true" />
+      <created>1767308428464</created>
+      <option name="number" value="00099" />
+      <option name="presentableId" value="LOCAL-00099" />
+      <option name="project" value="LOCAL" />
+      <updated>1767308428464</updated>
+    </task>
+    <option name="localTasksCounter" value="100" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -683,8 +682,6 @@
   </component>
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
-    <MESSAGE value="iarti first implementation not working #164" />
-    <MESSAGE value="us 4.2.1 us 4.2.2 done #157 #158" />
     <MESSAGE value="vessel updates" />
     <MESSAGE value="some updates in us 4.1.2 #143" />
     <MESSAGE value="first implementation us 4.1.4 #145" />
@@ -705,10 +702,12 @@
     <MESSAGE value="Minor fixes on the US4.1.5 #146" />
     <MESSAGE value="Almost finished the US4.1.5 #146" />
     <MESSAGE value="Started doing the US4.2.4 #160" />
-    <MESSAGE value="Still doing the US4.2.4 #160" />
     <MESSAGE value="Corrected a minor error on US4.2.4 #160" />
     <MESSAGE value="Trying to correct a minor error on US4.2.4 #160" />
-    <option name="LAST_COMMIT_MESSAGE" value="Trying to correct a minor error on US4.2.4 #160" />
+    <MESSAGE value="Added the status atribute to vessel #160" />
+    <MESSAGE value="Created an API for status #160" />
+    <MESSAGE value="Still doing the US4.2.4 #160" />
+    <option name="LAST_COMMIT_MESSAGE" value="Still doing the US4.2.4 #160" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

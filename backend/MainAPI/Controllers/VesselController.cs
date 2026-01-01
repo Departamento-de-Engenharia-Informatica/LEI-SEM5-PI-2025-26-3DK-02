@@ -34,7 +34,7 @@ namespace DDDSample1.Controllers
             if (vessel == null) return NotFound();
             return Ok(vessel);
         }
-        
+
         [HttpGet("status/{status}")]
         public async Task<ActionResult<List<VesselDto>>> GetByStatusAsync(string status)
         {
@@ -42,7 +42,7 @@ namespace DDDSample1.Controllers
             return Ok(vessels);
         }
 
-        [HttpPost]
+    [HttpPost]
         [RoleRequirement(Roles.Admin, Roles.PortOfficer)]
         public async Task<ActionResult<VesselDto>> Create([FromBody] CreatingVesselDto dto)
         {
