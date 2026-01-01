@@ -10,7 +10,7 @@ import { addVessel } from './vessel.js';
 import { addCrane } from './cranes.js';
 import { addYardCrane } from './yardCranes.js';
 import { setupInteractions } from './interaction.js';
-import { VesselStatusManager, getSimulatedStatus } from './vesselStatus.js';
+import { VesselStatusManager, fetchVesselStatus, updateVesselStatuses, getSimulatedStatus } from './vesselStatus.js';
 
 // --- FUNÇÕES DE SUPORTE ---
 
@@ -30,19 +30,14 @@ function vesselSizeFromType(vessel) {
   };
 }
 
-// Carrega dados do backend
+// Carrega dados iniciais do backend para montar o porto
 async function loadPortData() {
   try {
     const API_BASE = '/api/port3d';
     const token = localStorage.getItem('token') || localStorage.getItem('id_token');
 
-    const headers = {
-      'Content-Type': 'application/json'
-    };
-
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers['Authorization'] = `Bearer ${token}`;
 
     const requestOptions = { method: 'GET', headers: headers };
 
@@ -64,7 +59,6 @@ async function loadPortData() {
       fetchArraySafe(`${API_BASE}/storageareas`, requestOptions)
     ]);
 
-    // Mapeamento de dados
     const vessels = (vesselsRaw || []).map(v => ({
       id: v.id,
       name: v.vesselName || v.name,
@@ -93,9 +87,8 @@ async function loadPortData() {
     }));
 
     return { vessels, docks, storageAreas };
-
   } catch (e) {
-    console.error('Erro ao carregar dados (Possível 403 ou API offline):', e);
+    console.error('Erro ao carregar dados:', e);
     return { vessels: [], docks: [], storageAreas: [] };
   }
 }
@@ -105,30 +98,23 @@ async function loadPortData() {
 async function startPort3D() {
   console.log("A iniciar Port3D...");
 
-  // 1. Carregar dados
   const portData = await loadPortData();
-  console.log('Dados carregados:', portData);
-
   const container = document.getElementById('viewport');
   const ctx = createScene(container);
 
-  // Limites e Controles
   applyCameraLimits(ctx.camera, ctx.controls);
   const updateWASD = setupWASDControls(ctx.camera, ctx.controls);
 
-  // 2. Array para guardar objetos interativos
   const interactableObjects = [];
+  const vesselMeshes = []; // Lista para polling de status
 
-  // Construir Layout Procedural
   const layout = buildProceduralLayout(portData);
-
-  // --- Adicionar Elementos à Cena ---
 
   // 1) Água e Asfalto
   try {
     addWater(ctx.scene, layout.water);
     addAsphalt(ctx.scene, layout.asphalt);
-  } catch (e) { console.warn("Erro shaders água/asfalto:", e); }
+  } catch (e) { console.warn("Erro ground:", e); }
 
   // 2) Docks
   layout.docks.forEach(d => {
@@ -175,15 +161,11 @@ async function startPort3D() {
     }
   });
 
-  // 7) Navios
-// 7) Navios
+  // 7) Navios com StatusManager (US 4.2.4)
   layout.vessels.forEach(v => {
     const mesh = addVessel(ctx.scene, v);
     if (mesh) {
-      // Criamos o gestor e guardamos no userData
       const statusManager = new VesselStatusManager(mesh);
-
-      // Simulamos um estado inicial para teste
       const sim = getSimulatedStatus(v.id);
       statusManager.updateStatus(sim.status);
 
@@ -194,27 +176,36 @@ async function startPort3D() {
       };
 
       interactableObjects.push(mesh);
+      vesselMeshes.push(mesh);
     }
   });
 
-  // 8) Iluminação
   setupLighting(ctx.scene, layout);
 
-  // --- 9) CONFIGURAR INTERAÇÕES (COM SPOTLIGHT US 4.2.5) ---
+  // 9) Interações e Spotlight (US 4.2.5)
   const USER_ROLE = localStorage.getItem('userRole') || 'viewer';
   const interactionSystem = setupInteractions(
-    ctx.camera,
-    ctx.scene,
-    ctx.renderer,
-    ctx.controls,
-    interactableObjects,
-    USER_ROLE
+    ctx.camera, ctx.scene, ctx.renderer, ctx.controls, interactableObjects, USER_ROLE
   );
-  console.log(`Sistema de interação ativado para ${interactableObjects.length} objetos.`);
-  console.log('US 4.2.5: Spotlight dinâmico integrado e pronto.');
 
-  // 10) Centrar Câmara
   autoCenterCamera(ctx, layout);
+
+  // =========================================================
+  // US 4.2.4: SINCRONIZAÇÃO PERIÓDICA COM O BACKEND
+  // =========================================================
+  async function syncStatus() {
+    const API_BASE = '/api/port3d';
+    const token = localStorage.getItem('token') || localStorage.getItem('id_token');
+
+    console.log('🔄 A verificar novos status no servidor...');
+    const data = await fetchVesselStatus(API_BASE, token);
+    updateVesselStatuses(vesselMeshes, data);
+    console.log('✅ Status sincronizados.');
+  }
+
+  // Polling a cada 10 segundos
+  syncStatus();
+  setInterval(syncStatus, 10000);
 
   // 11) Render Loop
   function animate() {
@@ -223,7 +214,6 @@ async function startPort3D() {
     if (updateWASD) updateWASD();
     if (ctx.controls) ctx.controls.update();
 
-    // --- US 4.2.5: Atualizar Spotlight a cada frame ---
     if (interactionSystem && interactionSystem.updateSpotlight) {
       interactionSystem.updateSpotlight();
     }
@@ -234,5 +224,4 @@ async function startPort3D() {
   animate();
 }
 
-// Iniciar
 startPort3D();
