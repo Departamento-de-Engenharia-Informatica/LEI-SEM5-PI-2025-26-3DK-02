@@ -174,22 +174,58 @@ async function startPort3D() {
     }
   });
 
-  // 7) Navios - GUARDAR REFERÊNCIA
-  const vesselMeshes = []; // ADICIONAR
+ // 7) Navios
+  const vesselMeshes = [];
   layout.vessels.forEach(v => {
     const mesh = addVessel(ctx.scene, v);
     if (mesh) {
       mesh.userData = { type: 'Vessel', info: v };
 
-      // Criar e anexar o manager de status com o status inicial vindo do objeto v
-      try {
-        mesh.userData.statusManager = new VesselStatusManager(mesh, v.status || v.operationalStatus || 'WAITING');
-      } catch (e) {
-        console.warn('Falha ao criar VesselStatusManager para', v, e);
+      const initialStatus = v.status || v.operationalStatus || 'WAITING';
+
+      // Função para inicializar o statusManager quando o modelo estiver pronto
+      const initStatusManager = () => {
+        if (!mesh.userData.statusManager) {
+          try {
+            mesh.userData.statusManager = new VesselStatusManager(mesh, initialStatus);
+            console.log(`✅ StatusManager criado para vessel ${v.name} com status ${initialStatus}`);
+            return true; // Indica sucesso
+          } catch (e) {
+            console.warn(`❌ Falha ao criar VesselStatusManager para ${v.name}:`, e);
+            return false;
+          }
+        }
+        return true; // Já existe
+      };
+
+      // Tentar criar imediatamente (para navio procedural)
+      const immediateSuccess = initStatusManager();
+
+      // Se falhar, tentar com delays (modelo GLTF a carregar)
+      if (!immediateSuccess) {
+        let attempts = 0;
+        const maxAttempts = 3;
+        const retryDelays = [100, 500, 1000]; // Delays progressivos
+
+        const retry = () => {
+          if (attempts < maxAttempts && !mesh.userData.statusManager) {
+            setTimeout(() => {
+              const success = initStatusManager();
+              if (!success) {
+                attempts++;
+                retry();
+              }
+            }, retryDelays[attempts]);
+          } else if (attempts >= maxAttempts && !mesh.userData.statusManager) {
+            console.warn(`⚠️ StatusManager não foi criado para ${v.name} após ${maxAttempts} tentativas`);
+          }
+        };
+
+        retry();
       }
 
       interactableObjects.push(mesh);
-      vesselMeshes.push(mesh); // ADICIONAR
+      vesselMeshes.push(mesh);
     }
   });
 

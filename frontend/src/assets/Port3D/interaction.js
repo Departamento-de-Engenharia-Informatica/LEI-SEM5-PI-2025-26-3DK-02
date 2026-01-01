@@ -52,35 +52,52 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
       html += `<p style="color:#f0a040; font-weight:bold; margin-bottom:8px;">Technical Information:</p>`;
 
       if (type === 'Vessel') {
-        // ADICIONAR: Informações de status operacional
+        // Informações de status operacional
         const statusManager = objectData.statusManager;
         if (statusManager) {
           const statusInfo = statusManager.getStatusInfo();
+
+          // Formatar cor corretamente para CSS
+          const colorHex = '#' + statusInfo.color.toString(16).padStart(6, '0');
+
           html += `
       <hr style="border-color: #333; margin: 10px 0;">
       <p style="color:#00ffff; font-weight:bold; margin-bottom:8px;">Operational Status:</p>
-      <p><strong>Status:</strong> <span style="color:${statusInfo.color.toString(16)};">
+      <p><strong>Status:</strong> <span style="color:${colorHex};">
         ${statusInfo.icon} ${statusInfo.label}
       </span></p>
       <p><strong>Description:</strong> ${statusInfo.description}</p>
     `;
 
-          if (info.statusProgress !== undefined) {
+          if (info.statusProgress !== undefined && info.statusProgress !== null) {
             html += `<p><strong>Progress:</strong> ${Math.round(info.statusProgress)}%</p>`;
           }
 
           if (info.lastUpdate) {
-            const updateTime = new Date(info.lastUpdate).toLocaleTimeString();
-            html += `<p><strong>Last Update:</strong> ${updateTime}</p>`;
+            try {
+              const updateTime = new Date(info.lastUpdate).toLocaleTimeString();
+              html += `<p><strong>Last Update:</strong> ${updateTime}</p>`;
+            } catch (e) {
+              console.warn('Erro ao formatar lastUpdate:', e);
+            }
           }
+        } else {
+          // Fallback: mostrar status do info se statusManager não existir
+          const status = info.status || info.operationalStatus || 'UNKNOWN';
+          html += `
+      <hr style="border-color: #333; margin: 10px 0;">
+      <p style="color:#00ffff; font-weight:bold; margin-bottom:8px;">Operational Status:</p>
+      <p><strong>Status:</strong> ${status}</p>
+    `;
         }
+
         html += `
           <p><strong>ID:</strong> ${info.id}</p>
           <p><strong>Operator Name:</strong> ${info.operatorName || 'N/A'}</p>
-          <p><strong>Vessel Type:</strong> ${info.vesselType.name || 'N/A'}</p>
-          <p><strong>Max Bays:</strong> ${info.vesselType.maxBays || 'N/A'}</p>
-          <p><strong>Max Rows:</strong> ${info.vesselType.maxRows || 'N/A'}</p>
-          <p><strong>Max Tiers:</strong> ${info.vesselType.maxTiers || 'N/A'}</p>
+          <p><strong>Vessel Type:</strong> ${info.vesselType?.name || 'N/A'}</p>
+          <p><strong>Max Bays:</strong> ${info.vesselType?.maxBays || 'N/A'}</p>
+          <p><strong>Max Rows:</strong> ${info.vesselType?.maxRows || 'N/A'}</p>
+          <p><strong>Max Tiers:</strong> ${info.vesselType?.maxTiers || 'N/A'}</p>
           <p><strong>Size (X/Y/Z):</strong> ${info.size ? info.size.x.toFixed(1) : '?'} / ${info.size ? info.size.y.toFixed(1) : '?'} / ${info.size ? info.size.z.toFixed(1) : '?'} m</p>
         `;
       }
@@ -191,8 +208,31 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
     // --- 1. Feedback Visual (Highlight) ---
     if (selectedHelper) {
       scene.remove(selectedHelper);
+      selectedHelper.dispose();
+      selectedHelper = null;
     }
-    selectedHelper = new THREE.BoxHelper(object, 0xffff00);
+
+    // US 4.2.4: Se for um Vessel, usar cor do status operacional
+    let highlightColor = 0xffff00; // Amarelo padrão
+
+    if (object.userData.type === 'Vessel') {
+      // Verificar se statusManager existe e está pronto
+      if (object.userData.statusManager) {
+        try {
+          const statusInfo = object.userData.statusManager.getStatusInfo();
+          if (statusInfo && statusInfo.color) {
+            highlightColor = statusInfo.color;
+            console.log(`Destaque com cor do status: ${statusInfo.label} (#${highlightColor.toString(16).padStart(6, '0')})`);
+          }
+        } catch (e) {
+          console.warn('Erro ao obter statusInfo, usando cor padrão:', e);
+        }
+      } else {
+        console.log('StatusManager ainda não inicializado, usando cor padrão amarela');
+      }
+    }
+
+    selectedHelper = new THREE.BoxHelper(object, highlightColor);
     scene.add(selectedHelper);
 
     // --- 2. US 4.2.5: Atualizar Spotlight ---
@@ -207,6 +247,9 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
   function deselectObject() {
     if (selectedHelper) {
       scene.remove(selectedHelper);
+      if (selectedHelper.dispose) {
+        selectedHelper.dispose();
+      }
       selectedHelper = null;
     }
 

@@ -1,7 +1,6 @@
-// vessel.js - MODIFICAÇÕES NECESSÁRIAS
+// vessel.js
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { VesselStatusManager } from './vesselStatus.js'; // ADICIONAR IMPORT
 
 export function addVessel(scene, vessel) {
   const group = new THREE.Group();
@@ -10,7 +9,7 @@ export function addVessel(scene, vessel) {
   group.userData = {
     type: 'Vessel',
     info: vessel,
-    statusManager: null  // ADICIONAR: Será preenchido depois
+    statusManager: null  // Será preenchido pelo app.js
   };
 
   const loader = new GLTFLoader();
@@ -39,19 +38,11 @@ export function addVessel(scene, vessel) {
       });
 
       group.add(model);
-
-      // ADICIONAR: Criar status manager após modelo carregar
-      const initialStatus = vessel.operationalStatus || 'WAITING';
-      group.userData.statusManager = new VesselStatusManager(group, initialStatus);
     },
     undefined,
     (error) => {
       console.warn('Modelo ship.glb não encontrado. A usar navio procedural.', error);
       createProceduralVessel(group, vessel);
-
-      // ADICIONAR: Criar status manager para fallback também
-      const initialStatus = vessel.operationalStatus || 'WAITING';
-      group.userData.statusManager = new VesselStatusManager(group, initialStatus);
     }
   );
 
