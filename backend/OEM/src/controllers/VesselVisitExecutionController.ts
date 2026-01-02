@@ -5,8 +5,6 @@ import config from "../../config";
 import IVVEController from "./IControllers/IVVEController";
 import IVVEService from "../services/IServices/IVVEService";
 import IVVEDTO from "../dto/IVesselVisitExecutionDTO";
-import { ParamsDictionary } from "express-serve-static-core";
-import { ParsedQs } from "qs";
 
 @Service()
 export default class VesselVisitExecutionController implements IVVEController {

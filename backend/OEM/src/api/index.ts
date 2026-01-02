@@ -7,20 +7,19 @@ import resourceSummaryRoutes from './routes/resource-summary';
 import '../controllers/operationPlanController';
 import incidentRoutes from './routes/incidentRoute';
 import incidentTypeRoute from "./routes/incidentTypeRoute";
-
-
+import complementaryTaskCategoryRoute from './routes/complementaryTaskCategoryRoute';
 
 export default () => {
   const app = Router();
 
-  userRoutes(app); // attaches /auth and /users
-  roleRoutes(app); // attaches /roles
-  operationPlanRoutes(app); // attaches /operationPlan
-  vveRoutes(app); // attaches /vve
-  resourceSummaryRoutes(app); // attaches /resource-summary
-    incidentRoutes(app); // attaches /incidents
-    vveRoutes(app); // attaches /vve
-    incidentTypeRoute(app);
+    userRoutes(app);               // attaches /auth and /users
+    roleRoutes(app);               // attaches /roles
+    operationPlanRoutes(app);      // attaches /operationPlan
+    vveRoutes(app);                // attaches /vve
+    resourceSummaryRoutes(app);    // attaches /resource-summary
+    incidentRoutes(app);           // attaches /incidents
+    incidentTypeRoute(app);        // attaches /incident-types
+    complementaryTaskCategoryRoute(app); // attaches /complementary-task-categories
 
-  return app;
+    return app;
 };

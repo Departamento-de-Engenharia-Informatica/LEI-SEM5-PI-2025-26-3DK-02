@@ -61,9 +61,13 @@ export default {
         },
         incidentType: {
             name: "IncidentTypeController",
-            path: "../controllers/incidentTypeController" // ← minúscula (consistência)
+            path: "../controllers/incidentTypeController" 
+        },
+        complementaryTaskCategory: {
+            name: "ComplementaryTaskCategoryController",
+            path: "../controllers/complementaryTaskCategoryController"
         }
-    }, // ← FALTAVA ESTA CHAVETA
+    }, 
 
     schemas: {
         user: {
@@ -84,11 +88,15 @@ export default {
         },
         incident: {
             name: "incidentSchema",
-            schema: "../persistence/schemas/incidentSchema" // ← minúscula (consistência)
+            schema: "../persistence/schemas/incidentSchema" 
         },
         incidentType: {
             name: "incidentTypeSchema",
-            schema: "../persistence/schemas/incidentTypeSchema" // ← minúscula (consistência)
+            schema: "../persistence/schemas/incidentTypeSchema" 
+        },
+        complementaryTaskCategory: {
+            name: "complementaryTaskCategorySchema",
+            schema: "../persistence/schemas/complementaryTaskCategorySchema"
         }
     },
 
@@ -119,7 +127,11 @@ export default {
         },
         incidentType: {
             name: "IncidentTypeRepo",
-            path: "../repos/incidentTypeRepo" // ← minúscula (consistência)
+            path: "../repos/incidentTypeRepo"
+        },
+        complementaryTaskCategory: {
+            name: "ComplementaryTaskCategoryRepo",
+            path: "../repos/complementaryTaskCategoryRepo"
         }
     },
 
@@ -147,6 +159,10 @@ export default {
         incidentType: {
             name: "IncidentTypeService",
             path: "../services/IncidentTypeService" 
+        },
+        complementaryTaskCategory: {
+            name: "ComplementaryTaskCategoryService",
+            path: "../services/ComplementaryTaskCategoryService"
         }
     }
 };
