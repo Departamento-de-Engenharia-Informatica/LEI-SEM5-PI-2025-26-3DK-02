@@ -6,14 +6,7 @@
   <component name="ChangeListManager">
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/component/incident-type-create/incident-type-create.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/component/incident-type-create/incident-type-create.component.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/component/incident-type-create/incident-type-create.component.scss" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/component/incident-type-create/incident-type-create.component.scss" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/component/incident-type-create/incident-type-create.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/component/incident-type-create/incident-type-create.component.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/component/incident-type-list/incident-type-list.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/component/incident-type-list/incident-type-list.component.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/component/incident-type-list/incident-type-list.component.scss" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/component/incident-type-list/incident-type-list.component.scss" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/component/incident-type-list/incident-type-list.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/component/incident-type-list/incident-type-list.component.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/incident-type.route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/incident-type.route.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/service/incident-type.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/service/incident-type.service.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -239,38 +232,6 @@
       <workItem from="1767130576902" duration="2441000" />
       <workItem from="1767293348342" duration="5817000" />
       <workItem from="1767354697606" duration="1531000" />
-    </task>
-    <task id="LOCAL-00060" summary="4.1.4 put route #145">
-      <option name="closed" value="true" />
-      <created>1766171276665</created>
-      <option name="number" value="00060" />
-      <option name="presentableId" value="LOCAL-00060" />
-      <option name="project" value="LOCAL" />
-      <updated>1766171276666</updated>
-    </task>
-    <task id="LOCAL-00061" summary="4.1.4 html #145">
-      <option name="closed" value="true" />
-      <created>1766172652474</created>
-      <option name="number" value="00061" />
-      <option name="presentableId" value="LOCAL-00061" />
-      <option name="project" value="LOCAL" />
-      <updated>1766172652474</updated>
-    </task>
-    <task id="LOCAL-00062" summary="docs now out of the backend">
-      <option name="closed" value="true" />
-      <created>1766174073141</created>
-      <option name="number" value="00062" />
-      <option name="presentableId" value="LOCAL-00062" />
-      <option name="project" value="LOCAL" />
-      <updated>1766174073141</updated>
-    </task>
-    <task id="LOCAL-00063" summary="docs now out of backend pt2">
-      <option name="closed" value="true" />
-      <created>1766175389430</created>
-      <option name="number" value="00063" />
-      <option name="presentableId" value="LOCAL-00063" />
-      <option name="project" value="LOCAL" />
-      <updated>1766175389430</updated>
     </task>
     <task id="LOCAL-00064" summary="us 4.1.2 documentation done">
       <option name="closed" value="true" />
@@ -632,7 +593,39 @@
       <option name="project" value="LOCAL" />
       <updated>1767369890437</updated>
     </task>
-    <option name="localTasksCounter" value="109" />
+    <task id="LOCAL-00109" summary="incident type create mistakes fixed #153">
+      <option name="closed" value="true" />
+      <created>1767376473146</created>
+      <option name="number" value="00109" />
+      <option name="presentableId" value="LOCAL-00109" />
+      <option name="project" value="LOCAL" />
+      <updated>1767376473146</updated>
+    </task>
+    <task id="LOCAL-00110" summary="incident type list mistakes fixed #153">
+      <option name="closed" value="true" />
+      <created>1767376499000</created>
+      <option name="number" value="00110" />
+      <option name="presentableId" value="LOCAL-00110" />
+      <option name="project" value="LOCAL" />
+      <updated>1767376499000</updated>
+    </task>
+    <task id="LOCAL-00111" summary="minor mistake fixed">
+      <option name="closed" value="true" />
+      <created>1767376659011</created>
+      <option name="number" value="00111" />
+      <option name="presentableId" value="LOCAL-00111" />
+      <option name="project" value="LOCAL" />
+      <updated>1767376659011</updated>
+    </task>
+    <task id="LOCAL-00112" summary="minor errors fixed #153">
+      <option name="closed" value="true" />
+      <created>1767377059068</created>
+      <option name="number" value="00112" />
+      <option name="presentableId" value="LOCAL-00112" />
+      <option name="project" value="LOCAL" />
+      <updated>1767377059068</updated>
+    </task>
+    <option name="localTasksCounter" value="113" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -689,10 +682,6 @@
   </component>
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
-    <MESSAGE value="4.1.4 html #145" />
-    <MESSAGE value="docs now out of the backend" />
-    <MESSAGE value="docs now out of backend pt2" />
-    <MESSAGE value="us 4.1.2 documentation done" />
     <MESSAGE value="Minor error #113" />
     <MESSAGE value="Started doing the US4.1.5 #146" />
     <MESSAGE value="minor change" />
@@ -714,7 +703,11 @@
     <MESSAGE value="incident type create #153" />
     <MESSAGE value="incident type list on frontend #153" />
     <MESSAGE value="list dialog #153" />
-    <option name="LAST_COMMIT_MESSAGE" value="list dialog #153" />
+    <MESSAGE value="incident type create mistakes fixed #153" />
+    <MESSAGE value="incident type list mistakes fixed #153" />
+    <MESSAGE value="minor mistake fixed" />
+    <MESSAGE value="minor errors fixed #153" />
+    <option name="LAST_COMMIT_MESSAGE" value="minor errors fixed #153" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

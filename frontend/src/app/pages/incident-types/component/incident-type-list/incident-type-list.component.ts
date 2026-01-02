@@ -38,7 +38,22 @@ export class IncidentTypeListComponent implements OnInit {
   displayedColumns = ['code', 'name', 'severity', 'description', 'actions'];
 
   ngOnInit(): void {
-    this.loadHierarchy();
+    this.loadAll();
+  }
+
+  loadAll(): void {
+    this.loading = true;
+
+    this.service.getAll().subscribe({
+      next: (data) => {
+        this.hierarchy = data;
+        this.loading = false;
+      },
+      error: (err) => {
+        console.error('Erro ao carregar tipos de incidente', err);
+        this.loading = false;
+      }
+    });
   }
 
   loadHierarchy(): void {
