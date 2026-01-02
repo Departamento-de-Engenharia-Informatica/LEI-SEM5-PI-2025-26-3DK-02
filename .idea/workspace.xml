@@ -5,9 +5,14 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/backend/MainAPI/Domain/Vessel/UpdateVesselStatusDto.cs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/MainAPI/Domain/Vessel/VesselStatusDto.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/MainAPI/Controllers/Port3DController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Controllers/Port3DController.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/MainAPI/Controllers/VesselController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Controllers/VesselController.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Domain/Vessel/Vessel.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Domain/Vessel/Vessel.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Domain/Vessel/VesselService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Domain/Vessel/VesselService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/assets/Port3D/vesselStatus.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/assets/Port3D/vesselStatus.js" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -52,10 +57,12 @@
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/HealthController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/ImageProxyController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/PhysicalResourceController.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://C:/Users/PC/Desktop/LEI-SEM5-PI-2025-26-3DK-02/backend/MainAPI/Controllers/Port3DController.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://C:/Users/PC/Desktop/LEI-SEM5-PI-2025-26-3DK-02/backend/MainAPI/Controllers/Port3DController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/Port3DController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/StorageAreaController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/UserController.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/VesselController.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/VesselController.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/VesselVisitNotificationController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/AppUser.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/AppUserId.cs" root0="FORCE_HIGHLIGHTING" />
@@ -80,13 +87,11 @@
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/ShippingAgents/ShippingAgent.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/StorageArea/StorageArea.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Vessel/IVesselRepository.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://C:/Users/PC/Desktop/LEI-SEM5-PI-2025-26-3DK-02/backend/MainAPI/Domain/Vessel/Vessel.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Vessel/Vessel.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="mock://C:/Users/PC/Desktop/LEI-SEM5-PI-2025-26-3DK-02/backend/MainAPI/Domain/Vessel/Vessel.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://C:/Users/PC/Desktop/LEI-SEM5-PI-2025-26-3DK-02/backend/MainAPI/Domain/Vessel/VesselDTO.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Vessel/UpdateVesselStatusDto.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Vessel/Vessel.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Vessel/VesselDTO.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Vessel/VesselService.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://C:/Users/PC/Desktop/LEI-SEM5-PI-2025-26-3DK-02/backend/MainAPI/Domain/Vessel/VesselService.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Vessel/VesselService.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Vessel/VesselStatusDto.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/VesselTypes/VesselType.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/VesselVisitNotifications/CargoManifest/CargoManifest.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/VesselVisitNotifications/Container/Container.cs" root0="SKIP_HIGHLIGHTING" />
@@ -103,10 +108,7 @@
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Infraestructure/VesselVisitNotifications/VesselVisitNotificationRepository.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Infrastructure/Authorization/AuthorizationMiddleware.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Infrastructure/Authorization/RoleRequirementAttribute.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="mock://C:/Users/PC/Desktop/LEI-SEM5-PI-2025-26-3DK-02/backend/MainAPI/Migrations/20251113234731_AddAllowDocksToVesselTypes.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Migrations/20260101221347_AddVesselEntity.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://C:/Users/PC/Desktop/LEI-SEM5-PI-2025-26-3DK-02/backend/MainAPI/Migrations/DDDSample1DbContextModelSnapshot.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://C:/Users/PC/Desktop/LEI-SEM5-PI-2025-26-3DK-02/backend/MainAPI/Migrations/DDDSample1DbContextModelSnapshot.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Migrations/DDDSample1DbContextModelSnapshot.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Program.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Startup.cs" root0="FORCE_HIGHLIGHTING" />
@@ -232,14 +234,7 @@
       <workItem from="1766957854657" duration="2458000" />
       <workItem from="1767130576902" duration="2441000" />
       <workItem from="1767293348342" duration="5817000" />
-    </task>
-    <task id="LOCAL-00051" summary="us 4.2.1 us 4.2.2 done #157 #158">
-      <option name="closed" value="true" />
-      <created>1765469308482</created>
-      <option name="number" value="00051" />
-      <option name="presentableId" value="LOCAL-00051" />
-      <option name="project" value="LOCAL" />
-      <updated>1765469308483</updated>
+      <workItem from="1767354697606" duration="1531000" />
     </task>
     <task id="LOCAL-00052" summary="vessel updates">
       <option name="closed" value="true" />
@@ -625,7 +620,15 @@
       <option name="project" value="LOCAL" />
       <updated>1767308428464</updated>
     </task>
-    <option name="localTasksCounter" value="100" />
+    <task id="LOCAL-00100" summary="Still doing the US4.2.4 #160">
+      <option name="closed" value="true" />
+      <created>1767309371202</created>
+      <option name="number" value="00100" />
+      <option name="presentableId" value="LOCAL-00100" />
+      <option name="project" value="LOCAL" />
+      <updated>1767309371202</updated>
+    </task>
+    <option name="localTasksCounter" value="101" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

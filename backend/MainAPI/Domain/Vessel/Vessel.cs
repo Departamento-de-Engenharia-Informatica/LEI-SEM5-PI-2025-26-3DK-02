@@ -51,6 +51,16 @@ namespace DDDSample1.Domain.Vessels
     OperatorName = operatorName;
 }
 
+    // Permite atualizar o status do vessel de forma controlada
+    public void UpdateStatus(string status)
+    {
+        if (string.IsNullOrWhiteSpace(status))
+            throw new BusinessRuleValidationException("Status cannot be empty.");
+
+        // Podemos adicionar validação de valores permitidos se necessário
+        Status = status;
+    }
+
         private bool IsValidIMO(string imo)
         {
             if (string.IsNullOrWhiteSpace(imo) || imo.Length != 7 || !imo.All(char.IsDigit))

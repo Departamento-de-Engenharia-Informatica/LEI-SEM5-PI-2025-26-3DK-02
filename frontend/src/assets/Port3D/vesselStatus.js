@@ -32,50 +32,50 @@ export async function fetchVesselStatus(apiBase, token) {
     const headers = { 'Content-Type': 'application/json' };
     if (token) headers['Authorization'] = `Bearer ${token}`;
 
-    // Faz o pedido real ao servidor
-    const response = await fetch(`${apiBase}/vessels/status`, {
+    const response = await fetch(`${apiBase}/api/vessels/status`, {
       method: 'GET',
       headers: headers
     });
 
-    // Se o backend der erro 404 (não encontrado), usamos a simulação para o Porto não ficar parado
     if (response.status === 404) return generateSimulatedStatus();
 
     if (!response.ok) throw new Error(`Erro: ${response.status}`);
 
+    // Espera um array de { vesselId, status }
     return await response.json();
   } catch (error) {
-    console.warn('⚠️ API de status offline. A usar dados simulados.');
+    console.warn('⚠️ API de status offline. A usar dados simulados.', error);
     return generateSimulatedStatus();
   }
 }
 
 /**
- * Esta função pega na lista que veio do backend e entrega a cada navio
+ * Atualiza o status de um vessel (apenas o campo status)
+ * dto deve ser { status: "..." }
  */
-export function updateVesselStatuses(vesselMeshes, statusData) {
-  vesselMeshes.forEach(mesh => {
-    const vesselId = mesh.userData.info?.id;
-    if (!vesselId) return;
+export async function updateVesselStatus(apiBase, token, vesselId, dto) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers['Authorization'] = `Bearer ${token}`;
 
-    // Procura o status que corresponde ao ID deste navio
-    const data = statusData.find(s => String(s.vesselId || s.id) === String(vesselId));
-
-    if (data && mesh.userData.statusManager) {
-      mesh.userData.statusManager.updateStatus(data.status);
-
-      // Atualizamos também o progresso para o menu "I"
-      mesh.userData.info.statusProgress = data.progress;
-    }
+  const res = await fetch(`${apiBase}/api/vessels/${vesselId}/status`, {
+    method: 'PUT',
+    headers,
+    body: JSON.stringify(dto)
   });
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new Error(`Falha ao actualizar status (${res.status}) ${text}`);
+  }
+
+  return res;
 }
 
 // Fallback de segurança
 function generateSimulatedStatus() {
   const statuses = ['Waiting', 'Loading', 'Unloading', 'Ready'];
   return Array.from({ length: 10 }, (_, i) => ({
-    vesselId: i + 1,
-    status: statuses[Math.floor(Math.random() * statuses.length)],
-    progress: Math.floor(Math.random() * 100)
+    vesselId: String(i + 1),
+    status: statuses[Math.floor(Math.random() * statuses.length)]
   }));
 }

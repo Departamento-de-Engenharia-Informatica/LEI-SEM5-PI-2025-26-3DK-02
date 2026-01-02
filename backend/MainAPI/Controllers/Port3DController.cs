@@ -23,17 +23,20 @@ namespace DDDSample1.Controllers
         private readonly IDockRepository _dockRepo;
         private readonly IStorageAreaRepository _storageRepo;
         private readonly IVesselTypeRepository _vesselTypeRepo;
+        private readonly VesselService _vesselService;
 
         public Port3DController(
             IVesselVisitNotificationRepository vesselRepo,
             IDockRepository dockRepo,
             IStorageAreaRepository storageRepo,
-            IVesselTypeRepository vesselTypeRepo)
+            IVesselTypeRepository vesselTypeRepo,
+            VesselService vesselService)
         {
             _vesselRepo = vesselRepo;
             _dockRepo = dockRepo;
             _storageRepo = storageRepo;
             _vesselTypeRepo = vesselTypeRepo;
+            _vesselService = vesselService;
         }
 
         // GET api/port3d/vessels/approved
@@ -78,7 +81,7 @@ namespace DDDSample1.Controllers
         [HttpGet("vessels/status")]
         public async Task<ActionResult<List<VesselDto>>> GetByStatusAsync(string status)
         {
-            var vessels = await _service.GetByStatusAsync(status);
+            var vessels = await _vesselService.GetByStatusAsync(status);
             return Ok(vessels);
         }
 

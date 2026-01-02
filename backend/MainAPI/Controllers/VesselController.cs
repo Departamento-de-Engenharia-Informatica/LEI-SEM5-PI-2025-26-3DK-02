@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using DDDSample1.Domain.Vessels;
 using DDDSample1.Infrastructure.Authorization;
@@ -35,14 +36,39 @@ namespace DDDSample1.Controllers
             return Ok(vessel);
         }
 
-        [HttpGet("status/{status}")]
-        public async Task<ActionResult<List<VesselDto>>> GetByStatusAsync(string status)
+        // GET api/vessels/status
+        [HttpGet("status")]
+        public async Task<IActionResult> GetStatuses()
         {
-            var vessels = await _service.GetByStatusAsync(status);
-            return Ok(vessels);
+            // Assume _service pode fornecer um mapeamento simples com Id e Status
+            var vessels = await _service.GetAllAsync();
+            var list = vessels
+                .Select(v => new VesselStatusDto
+                {
+                    VesselId = v.Id,
+                    Status = v.Status
+                })
+                .ToList();
+
+            if (!list.Any()) return NotFound();
+            return Ok(list);
         }
 
-    [HttpPost]
+        // PUT api/vessels/{id}/status
+        [HttpPut("{id}/status")]
+        public async Task<IActionResult> UpdateStatus(string id, [FromBody] UpdateVesselStatusDto dto)
+        {
+            if (dto == null || string.IsNullOrWhiteSpace(dto.Status))
+                return BadRequest("Status is required.");
+
+            // Use service to update domain entity (assume UpdateStatusAsync exists)
+            var updated = await _service.UpdateStatusAsync(id, dto.Status);
+            if (!updated) return NotFound();
+
+            return NoContent();
+        }
+
+        [HttpPost]
         [RoleRequirement(Roles.Admin, Roles.PortOfficer)]
         public async Task<ActionResult<VesselDto>> Create([FromBody] CreatingVesselDto dto)
         {
@@ -62,7 +88,5 @@ namespace DDDSample1.Controllers
 
             return Ok(updated);
         }
-
-        
     }
 }

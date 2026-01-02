@@ -84,6 +84,20 @@ namespace DDDSample1.Domain.Vessels
             return ToDto(vessel);
         }
 
+        // Atualiza apenas o campo Status do agregado Vessel
+        public async Task<bool> UpdateStatusAsync(string id, string status)
+        {
+            if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(status))
+                return false;
+
+            var vessel = await _vesselRepo.GetByIdAsync(new VesselId(id));
+            if (vessel == null) return false;
+
+            vessel.UpdateStatus(status);
+            await _unitOfWork.CommitAsync();
+            return true;
+        }
+
         private VesselDto ToDto(Vessel vessel)
 {
     if (vessel == null)
