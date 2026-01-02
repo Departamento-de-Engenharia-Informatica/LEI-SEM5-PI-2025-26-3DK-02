@@ -1,5 +1,3 @@
-import * as THREE from 'three';
-
 export const VESSEL_STATUS = {
   Waiting: { color: 0x3b82f6, label: 'Em Espera', icon: '⏳', desc: 'A aguardar cais.' },
   Loading: { color: 0xfbbf24, label: 'Carregando', icon: '📦', desc: 'Operações de carga em curso.' },
@@ -78,4 +76,34 @@ function generateSimulatedStatus() {
     vesselId: String(i + 1),
     status: statuses[Math.floor(Math.random() * statuses.length)]
   }));
+}
+
+// NEW: Atualiza múltiplos vessels na cena usando os dados devolvidos pelo backend
+export function updateVesselStatuses(vesselMeshes, statusArray) {
+  if (!Array.isArray(vesselMeshes) || !Array.isArray(statusArray)) return;
+
+  // Indexar por vesselId para atualização eficiente
+  const byId = new Map(statusArray.map(s => [String(s.vesselId), s.status || s.state || s.statusName]));
+
+  vesselMeshes.forEach(mesh => {
+    // Tentamos obter id do mesh (padrões comuns: mesh.userData.id, mesh.name ou mesh.userData.info?.id)
+    const meshId = (mesh?.userData?.id ?? mesh?.name ?? mesh?.userData?.info?.id ?? '').toString();
+    const newStatus = byId.get(meshId);
+
+    // Se não houver match por id, tentar match por nome
+    const altName = mesh?.userData?.info?.name ?? mesh?.name;
+    const altStatus = byId.get(altName?.toString());
+
+    const finalStatus = newStatus ?? altStatus;
+    if (!finalStatus) return;
+
+    // Se existir um gestor de status ligado ao mesh, atualiza-o
+    const sm = mesh?.userData?.statusManager;
+    if (sm && typeof sm.updateStatus === 'function') {
+      sm.updateStatus(finalStatus);
+    } else {
+      // Como fallback, guarda o status em userData
+      mesh.userData.status = finalStatus;
+    }
+  });
 }
