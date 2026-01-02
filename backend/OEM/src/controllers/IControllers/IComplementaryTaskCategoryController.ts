@@ -6,4 +6,5 @@ export default interface IComplementaryTaskCategoryController {
     getAllCategories(req: Request, res: Response, next: NextFunction): Promise<Response | void>;
     getCategoryByCode(req: Request, res: Response, next: NextFunction): Promise<Response | void>;
     searchByName(req: Request, res: Response, next: NextFunction): Promise<Response | void>;
+    getCategoryById(req: Request, res: Response, next: NextFunction): Promise<Response | void>;
 }

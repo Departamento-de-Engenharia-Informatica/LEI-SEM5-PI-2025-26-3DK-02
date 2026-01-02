@@ -7,4 +7,5 @@ export default interface IComplementaryTaskCategoryService {
     getAllCategories(): Promise<Result<IComplementaryTaskCategoryDTO[]>>;
     getCategoryByCode(code: string): Promise<Result<IComplementaryTaskCategoryDTO>>;
     searchCategoriesByName(name: string): Promise<Result<IComplementaryTaskCategoryDTO[]>>;
+    getCategoryById(id: string): Promise<Result<IComplementaryTaskCategoryDTO>>;
 }

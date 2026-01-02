@@ -58,6 +58,29 @@ export default (app: Router) => {
 
     /**
      * @openapi
+     * /api/complementary-task-categories/{id}:
+     *   get:
+     *     tags:
+     *       - ComplementaryTaskCategory
+     *     summary: Obter categoria pelo ID
+     *     parameters:
+     *       - in: path
+     *         name: id
+     *         required: true
+     *         schema:
+     *           type: string
+     *     responses:
+     *       200:
+     *         description: Categoria encontrada.
+     *       404:
+     *         description: Categoria não encontrada.
+     */
+    route.get('/:id', (req, res, next) =>
+        ctrl.getCategoryById(req, res, next)
+    );
+
+    /**
+     * @openapi
      * /api/complementary-task-categories:
      *   get:
      *     tags:

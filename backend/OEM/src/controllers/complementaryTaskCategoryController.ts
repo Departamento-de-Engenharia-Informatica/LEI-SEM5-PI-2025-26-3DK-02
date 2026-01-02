@@ -42,6 +42,22 @@ export default class ComplementaryTaskCategoryController implements IComplementa
         }
     }
 
+    public async getCategoryById(req: Request, res: Response, next: NextFunction) {
+        try {
+            const id = req.params.id;
+            const result = await this.categoryServiceInstance.getCategoryById(id);
+
+            if (result.isFailure) {
+                return res.status(404).json({ error: result.errorValue() });
+            }
+
+            const categoryDTO = result.getValue();
+            return res.status(200).json(categoryDTO);
+        } catch (e) {
+            return next(e);
+        }
+    }
+
     public async getAllCategories(req: Request, res: Response, next: NextFunction) {
         try {
             const result = await this.categoryServiceInstance.getAllCategories();

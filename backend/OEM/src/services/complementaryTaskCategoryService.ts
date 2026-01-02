@@ -82,6 +82,21 @@ export default class ComplementaryTaskCategoryService implements IComplementaryT
         }
     }
 
+    public async getCategoryById(id: string): Promise<Result<IComplementaryTaskCategoryDTO>> {
+        try {
+            const category = await this.categoryRepo.findByDomainId(id);
+
+            if (!category) {
+                return Result.fail<IComplementaryTaskCategoryDTO>(`Category not found for ID: ${id}`);
+            }
+
+            const dto = ComplementaryTaskCategoryMap.toDTO(category);
+            return Result.ok<IComplementaryTaskCategoryDTO>(dto);
+        } catch (error: any) {
+            return Result.fail<IComplementaryTaskCategoryDTO>(`Error retrieving category: ${error.message}`);
+        }
+    }
+
     public async getAllCategories(): Promise<Result<IComplementaryTaskCategoryDTO[]>> {
         try {
             const categories = await this.categoryRepo.findAll();
