@@ -256,7 +256,7 @@ async saveAutoOperationPlan() {
   try {
     const oemPlan = this.mapIartiToOEM(this.schedule());
 
-    await this.operationPlanService.save(oemPlan);
+
 
     alert('Operation Plan saved successfully');
 
