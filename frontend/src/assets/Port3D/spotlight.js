@@ -4,7 +4,6 @@ import * as THREE from 'three';
 /**
  * Sistema de Spotlight Dinâmico para Port3D
  * US 4.2.5: Ilumina o elemento selecionado com um spotlight que segue a câmara
- * Ativa apenas para grupos com 4 ou mais elementos
  */
 export class DynamicSpotlight {
   constructor(scene, camera) {
@@ -43,38 +42,24 @@ export class DynamicSpotlight {
     // Inicialmente desativado (invisível)
     this.spotlight.visible = false;
     this.scene.add(this.spotlight);
+
+    console.log('✅ Spotlight criado e adicionado à cena');
   }
 
   /**
    * Atualiza o spotlight para iluminar um elemento selecionado
-   * US 4.2.5: Apenas ativa se o grupo tiver 4 ou mais elementos
+   * US 4.2.5: Ativa sempre que um elemento é selecionado
    *
    * @param {THREE.Object3D} selectedElement - Elemento 3D selecionado
-   * @param {Array} allInteractableObjects - Todos os objetos interativos da cena
    */
-  updateTarget(selectedElement, allInteractableObjects = []) {
+  updateTarget(selectedElement) {
     if (!selectedElement || !selectedElement.userData) {
       this.deactivate();
       return;
     }
 
-    // Obter o tipo e info do elemento selecionado
     const elementType = selectedElement.userData.type;
-    const elementInfo = selectedElement.userData.info;
-
-    // Contar quantos elementos do mesmo tipo existem na cena
-    const sameTypeElements = this.countSameTypeElements(elementType, allInteractableObjects);
-
-    console.log(`Spotlight: Elemento "${elementType}" selecionado. Total deste tipo: ${sameTypeElements}`);
-
-    // US 4.2.5: Apenas ativar se houver 4 ou mais elementos do mesmo tipo
-    if (sameTypeElements < 4) {
-      console.log(`Spotlight: Desativado (apenas ${sameTypeElements} elementos, necessário >= 4)`);
-      this.deactivate();
-      return;
-    }
-
-    console.log(`Spotlight: Ativado para "${elementType}" (${sameTypeElements} elementos)`);
+    console.log(`🔦 Spotlight: Elemento "${elementType}" selecionado - ATIVO`);
 
     this.currentTarget = selectedElement;
     this.isActive = true;
@@ -82,24 +67,16 @@ export class DynamicSpotlight {
 
     // Obter a posição central do elemento selecionado
     const centerPosition = this.getElementCenter(selectedElement);
+    console.log('🎯 Centro do elemento:', centerPosition);
 
     // Atualizar a posição do target para o centro do elemento
     this.targetObject.position.copy(centerPosition);
 
     // Posicionar o spotlight relativo à câmara
     this.updateSpotlightPosition();
-  }
 
-  /**
-   * Conta quantos elementos do mesmo tipo existem na cena
-   * @param {string} elementType - Tipo do elemento (ex: 'Dock', 'Vessel', 'STS Crane')
-   * @param {Array} allObjects - Todos os objetos interativos
-   * @returns {number} - Quantidade de elementos do mesmo tipo
-   */
-  countSameTypeElements(elementType, allObjects) {
-    return allObjects.filter(obj => {
-      return obj.userData && obj.userData.type === elementType;
-    }).length;
+    console.log('💡 Spotlight position:', this.spotlight.position);
+    console.log('⚡ Spotlight visible:', this.spotlight.visible);
   }
 
   /**
@@ -146,7 +123,7 @@ export class DynamicSpotlight {
     this.isActive = false;
     this.spotlight.visible = false;
     this.currentTarget = null;
-    console.log('Spotlight: Desativado');
+    console.log('🔦 Spotlight: Desativado');
   }
 
   /**
@@ -161,7 +138,7 @@ export class DynamicSpotlight {
 
   /**
    * Ajusta a intensidade do spotlight
-   * @param {number} intensity - Nova intensidade (padrão: 3)
+   * @param {number} intensity - Nova intensidade (padrão: 500)
    */
   setIntensity(intensity) {
     this.spotlight.intensity = intensity;
