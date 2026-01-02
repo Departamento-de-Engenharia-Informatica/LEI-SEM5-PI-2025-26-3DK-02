@@ -23,14 +23,14 @@ import { AuthService } from '../../../../auth.service';
     MatInputModule,
     MatButtonModule
   ],
-  templateUrl: './vve-berth-edit.component.html'
+  templateUrl: './vve-edit-berth.component.html'
 })
 export class VveBerthEditComponent implements OnInit {
 
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private vveService = inject(VveService);
-  private authService = inject(AuthService);
+  public authService = inject(AuthService);
   private fb = inject(FormBuilder);
 
   vve!: VesselVisitExecutionDto;
