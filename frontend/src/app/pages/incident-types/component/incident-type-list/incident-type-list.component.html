@@ -1,0 +1,61 @@
+<div class="incident-types-container">
+
+  <!-- FILTER -->
+  <mat-form-field appearance="outline">
+    <mat-label>Pesquisar tipo</mat-label>
+    <input
+      matInput
+      placeholder="Nome ou código"
+      [value]="filter()"
+      (input)="filter.set($event.target.value || '')"
+    />
+  </mat-form-field>
+
+  <!-- LOADING -->
+  <mat-progress-spinner *ngIf="loading()" mode="indeterminate"></mat-progress-spinner>
+
+  <!-- TREE -->
+    <mat-tree
+        [dataSource]="treeData()"
+        [childrenAccessor]="childrenAccessor"
+    >
+
+    <!-- NODE -->
+    <mat-tree-node *matTreeNodeDef="let node" matTreeNodePadding>
+
+      <div class="node-row" *ngIf="matchesFilter(node)">
+        <span class="node-label">
+          {{ node.code }} — {{ node.name }}
+        </span>
+
+        <span
+          class="status"
+          [class.inactive]="!node.isActive"
+        >
+          {{ node.isActive ? 'Ativo' : 'Inativo' }}
+        </span>
+
+        <button
+          mat-icon-button
+          color="warn"
+          *ngIf="node.isActive"
+          (click)="deactivate(node.id)"
+        >
+          <mat-icon>toggle_off</mat-icon>
+        </button>
+
+        <button
+          mat-icon-button
+          matTooltip="Editar"
+          (click)="edit(node)"
+        >
+          <mat-icon>edit</mat-icon>
+        </button>
+
+      </div>
+
+    </mat-tree-node>
+
+  </mat-tree>
+
+</div>
