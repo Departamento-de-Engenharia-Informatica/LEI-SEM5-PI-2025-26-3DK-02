@@ -1,4 +1,3 @@
-// incident-type-list.component.ts
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -9,6 +8,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTableModule } from '@angular/material/table';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatTooltipModule } from '@angular/material/tooltip'; // Adicionado para funcionar os tooltips
 
 import { IncidentTypeService } from '../../service/incident-type.service';
 import { IncidentTypeDTO } from '../../models/incident-type.dto';
@@ -23,7 +23,8 @@ import { IncidentTypeDTO } from '../../models/incident-type.dto';
     MatIconModule,
     MatTableModule,
     MatChipsModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
+    MatTooltipModule
   ],
   templateUrl: './incident-type-list.component.html',
   styleUrls: ['./incident-type-list.component.scss']
@@ -35,6 +36,10 @@ export class IncidentTypeListComponent implements OnInit {
 
   loading = false;
   hierarchy: any[] = [];
+
+  // Variável para controlar qual botão mostrar (Voltar ou Ver Hierarquia)
+  isHierarchyMode = false;
+
   displayedColumns = ['code', 'name', 'severity', 'description', 'actions'];
 
   ngOnInit(): void {
@@ -43,6 +48,7 @@ export class IncidentTypeListComponent implements OnInit {
 
   loadAll(): void {
     this.loading = true;
+    this.isHierarchyMode = false; // Define que estamos em modo Lista
 
     this.service.getAll().subscribe({
       next: (data) => {
@@ -58,6 +64,7 @@ export class IncidentTypeListComponent implements OnInit {
 
   loadHierarchy(): void {
     this.loading = true;
+    this.isHierarchyMode = true; // Define que estamos em modo Hierarquia
 
     this.service.getHierarchy().subscribe({
       next: (data) => {
@@ -85,7 +92,12 @@ export class IncidentTypeListComponent implements OnInit {
     this.service.deactivate(type.domainId).subscribe({
       next: () => {
         alert('Tipo desativado com sucesso!');
-        this.loadHierarchy();
+        // Recarrega a lista correta dependendo de onde estamos
+        if (this.isHierarchyMode) {
+          this.loadHierarchy();
+        } else {
+          this.loadAll();
+        }
       },
       error: (err) => {
         alert(err?.error?.error || 'Erro ao desativar tipo');

@@ -1,19 +1,31 @@
 <mat-card>
   <mat-card-header>
     <mat-card-title>Catálogo de Tipos de Incidente</mat-card-title>
-    <button mat-raised-button color="primary" (click)="createNew()">
-      <mat-icon>add</mat-icon>
-      Novo Tipo
-    </button>
+    <mat-card-subtitle>Gerir classificações e estrutura</mat-card-subtitle>
   </mat-card-header>
 
   <mat-card-content>
 
     <div class="actions-toolbar">
-      <button mat-stroked-button color="accent" (click)="loadHierarchy()">
-        <mat-icon>account_tree</mat-icon>
-        Ver Hierarquia
-      </button>
+
+      <div class="left-actions">
+        <button *ngIf="isHierarchyMode" mat-stroked-button color="primary" (click)="loadAll()">
+          <mat-icon>arrow_back</mat-icon>
+          Voltar à Lista
+        </button>
+
+        <button *ngIf="!isHierarchyMode" mat-stroked-button color="accent" (click)="loadHierarchy()">
+          <mat-icon>account_tree</mat-icon>
+          Ver Hierarquia
+        </button>
+      </div>
+
+      <div class="right-actions">
+        <button mat-raised-button color="primary" (click)="createNew()">
+          <mat-icon>add</mat-icon>
+          Novo Tipo
+        </button>
+      </div>
     </div>
 
     <div *ngIf="loading" class="loading">

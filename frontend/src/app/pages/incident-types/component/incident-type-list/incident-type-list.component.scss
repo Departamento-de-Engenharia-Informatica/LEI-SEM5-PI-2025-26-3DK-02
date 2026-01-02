@@ -1,19 +1,21 @@
 mat-card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
   padding: 1rem;
-  /* Garante que o título e o botão fiquem alinhados verticalmente */
-  margin-bottom: 1rem;
+  margin-bottom: 0.5rem;
 }
 
-/* --- NOVO: Estilo para a barra do botão Hierarquia --- */
+/* --- TOOLBAR ATUALIZADA --- */
 .actions-toolbar {
   display: flex;
-  justify-content: flex-end; /* Alinha à direita */
+  justify-content: space-between; /* Separa esquerda e direita */
+  align-items: center;
   padding: 0 1rem 1rem 1rem;
   margin-bottom: 1rem;
-  border-bottom: 1px solid #eee; /* Linha subtil separadora */
+  border-bottom: 1px solid #eee;
+}
+
+.left-actions, .right-actions {
+  display: flex;
+  align-items: center;
 }
 
 .loading, .empty {
@@ -38,11 +40,10 @@ mat-card-header {
 }
 
 .root-type {
-  margin-bottom: 2rem;
+  margin-bottom: 1rem; /* Espaço entre itens principais */
 }
 
 .type-card {
-  /* Remove a sombra padrão para ficar mais clean dentro do card principal */
   box-shadow: 0 2px 4px rgba(0,0,0,0.05) !important;
   margin-bottom: 0.5rem;
   padding: 1rem;
@@ -64,7 +65,7 @@ mat-card-header {
 .type-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start; /* Alinha topo caso o texto seja longo */
+  align-items: flex-start;
   margin-bottom: 0.5rem;
 }
 
@@ -72,7 +73,7 @@ mat-card-header {
   display: flex;
   align-items: center;
   gap: 1rem;
-  flex-wrap: wrap; /* Permite quebrar linha em ecrãs pequenos */
+  flex-wrap: wrap;
 
   .code {
     font-family: 'Roboto Mono', monospace;
@@ -91,13 +92,13 @@ mat-card-header {
 
   .indent-icon {
     color: #bdbdbd;
-    margin-right: -8px; /* Aproxima a seta do código */
+    margin-right: -8px;
   }
 }
 
 .type-actions {
   display: flex;
-  gap: 0; /* Os botões mat-icon-button já têm padding */
+  gap: 0;
   opacity: 0.7;
   transition: opacity 0.2s;
 
@@ -116,5 +117,5 @@ mat-card-header {
 .children {
   padding-left: 2rem;
   margin-left: 1.2rem;
-  border-left: 2px dashed #e0e0e0; /* Linha guia pontilhada */
+  border-left: 2px dashed #e0e0e0;
 }
