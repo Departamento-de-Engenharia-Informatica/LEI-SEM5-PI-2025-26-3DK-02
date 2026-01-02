@@ -1,20 +1,9 @@
 import { Injectable } from '@angular/core';
 import { environment } from '../../../../environments/environment';
-
-/* ================= DTO ================= */
-
-export interface IncidentTypeDTO {
-  id: string;
-  code: string;
-  name: string;
-  description?: string;
-  severity?: number;
-  parentTypeId?: string;
-  isActive?: boolean;
-  createdBy?: string;
-}
-
-/* ================= SERVICE ================= */
+import {
+  IncidentTypeDTO,
+  CreateIncidentTypeDTO
+} from '../models/incident-type.dto';
 
 @Injectable({
   providedIn: 'root'
@@ -23,17 +12,16 @@ export class IncidentTypeService {
 
   private baseUrl = environment.apiUrl + '/incident-types';
 
-  /* ================= CREATE ================= */
+  /* ========== CREATE ========== */
 
   async createIncidentType(
-    dto: IncidentTypeDTO,
-    createdBy: string
+    dto: CreateIncidentTypeDTO
   ): Promise<IncidentTypeDTO> {
 
     const response = await fetch(this.baseUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...dto, createdBy })
+      body: JSON.stringify(dto)
     });
 
     if (!response.ok) {
@@ -44,11 +32,11 @@ export class IncidentTypeService {
     return response.json();
   }
 
-  /* ================= UPDATE ================= */
+  /* ========== UPDATE ========== */
 
   async updateIncidentType(
     id: string,
-    updates: Partial<IncidentTypeDTO>
+    updates: Partial<CreateIncidentTypeDTO>
   ): Promise<IncidentTypeDTO> {
 
     const response = await fetch(`${this.baseUrl}/${id}`, {
@@ -65,7 +53,7 @@ export class IncidentTypeService {
     return response.json();
   }
 
-  /* ================= READ ================= */
+  /* ========== READ ========== */
 
   async getIncidentTypeById(id: string): Promise<IncidentTypeDTO> {
     const response = await fetch(`${this.baseUrl}/${id}`);
@@ -117,11 +105,11 @@ export class IncidentTypeService {
     return response.json();
   }
 
-  /* ================= DEACTIVATE ================= */
+  /* ========== DEACTIVATE ========== */
 
   async deactivateIncidentType(id: string): Promise<void> {
-    const response = await fetch(`${this.baseUrl}/${id}/deactivate`, {
-      method: 'PATCH'
+    const response = await fetch(`${this.baseUrl}/${id}`, {
+      method: 'DELETE'
     });
 
     if (!response.ok) {
