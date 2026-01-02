@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
@@ -13,9 +13,20 @@ import {
   providedIn: 'root'
 })
 export class OperationPlanService {
-  private http = inject(HttpClient);
-  // Garante que não há barras duplas na URL
-  private baseUrl = `${environment.apiUrl.replace(/\/$/, '')}/operation-plans`;
+
+  private baseUrl: string;
+
+  constructor(private http: HttpClient) {
+    // CORREÇÃO: Verifica se a URL do environment termina em '/' e remove-a se necessário
+    const apiUrl = environment.apiUrl.endsWith('/')
+      ? environment.apiUrl.slice(0, -1)
+      : environment.apiUrl;
+
+    this.baseUrl = `${apiUrl}/operation-plans`;
+
+    // Se quiseres testar localmente, podes descomentar a linha abaixo:
+    // this.baseUrl = 'http://localhost:4000/api/operation-plans';
+  }
 
   getAll(): Observable<OperationPlanDTO[]> {
     return this.http.get<OperationPlanDTO[]>(this.baseUrl);
