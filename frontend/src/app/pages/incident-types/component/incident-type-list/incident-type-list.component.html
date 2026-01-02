@@ -1,57 +1,78 @@
-<div class="incident-types-container">
+<!-- incident-type-list.component.html -->
+<mat-card>
+  <mat-card-header>
+    <mat-card-title>Catálogo de Tipos de Incidente</mat-card-title>
+    <button mat-raised-button color="primary" (click)="createNew()">
+      <mat-icon>add</mat-icon>
+      Novo Tipo
+    </button>
+  </mat-card-header>
 
-  <!-- FILTER -->
-  <mat-form-field appearance="outline" class="filter-field">
-    <mat-label>Pesquisar tipo</mat-label>
-    <input
-      matInput
-      placeholder="Nome ou código"
-      [value]="filter()"
-      (input)="filter.set($event.target.value || '')"
-    />
-  </mat-form-field>
+  <mat-card-content>
+    <div *ngIf="loading" class="loading">
+      <mat-spinner></mat-spinner>
+    </div>
 
-  <!-- LOADING -->
-  <mat-progress-spinner *ngIf="loading()" mode="indeterminate" diameter="30"></mat-progress-spinner>
+    <div *ngIf="!loading && hierarchy.length === 0" class="empty">
+      <mat-icon>info</mat-icon>
+      <p>Nenhum tipo de incidente registado.</p>
+    </div>
 
-  <!-- TREE -->
-  <mat-tree [dataSource]="treeData()" [treeControl]="treeControl" class="incident-tree">
+    <!-- Hierarquia -->
+    <div *ngIf="!loading && hierarchy.length > 0" class="hierarchy">
+      <div *ngFor="let root of hierarchy" class="root-type">
 
-    <!-- NODE -->
-    <mat-tree-node *matTreeNodeDef="let node" matTreeNodePadding>
+        <!-- Root Type -->
+        <mat-card class="type-card root">
+          <div class="type-header">
+            <div class="type-info">
+              <span class="code">{{ root.code }}</span>
+              <h3>{{ root.name }}</h3>
+              <mat-chip [color]="getSeverityColor(root.severity)">
+                {{ root.severity }}
+              </mat-chip>
+            </div>
+            <div class="type-actions">
+              <button mat-icon-button (click)="edit(root)">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button color="warn" (click)="deactivate(root)">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </div>
+          <p class="description">{{ root.description }}</p>
+        </mat-card>
 
-      <div class="node-row" *ngIf="matchesFilter(node)">
-        <span class="node-label">
-          {{ node.code }} — {{ node.name }}
-        </span>
-
-        <span class="status" [class.inactive]="!node.isActive">
-          {{ node.isActive ? 'Ativo' : 'Inativo' }}
-        </span>
-
-        <button
-          mat-icon-button
-          color="warn"
-          *ngIf="node.isActive"
-          (click)="deactivate(node.domainId)"
-          matTooltip="Desativar"
-        >
-          <mat-icon>toggle_off</mat-icon>
-        </button>
-
-        <button
-          mat-icon-button
-          color="primary"
-          (click)="edit(node)"
-          matTooltip="Editar"
-        >
-          <mat-icon>edit</mat-icon>
-        </button>
+        <!-- Children -->
+        <div *ngIf="root.children && root.children.length > 0" class="children">
+          <div *ngFor="let child of root.children" class="child-type">
+            <mat-card class="type-card child">
+              <div class="type-header">
+                <div class="type-info">
+                  <mat-icon class="indent-icon">subdirectory_arrow_right</mat-icon>
+                  <span class="code">{{ child.code }}</span>
+                  <h4>{{ child.name }}</h4>
+                  <mat-chip [color]="getSeverityColor(child.severity)">
+                    {{ child.severity }}
+                  </mat-chip>
+                </div>
+                <div class="type-actions">
+                  <button mat-icon-button (click)="edit(child)">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button mat-icon-button color="warn" (click)="deactivate(child)">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+              </div>
+              <p class="description">{{ child.description }}</p>
+            </mat-card>
+          </div>
+        </div>
 
       </div>
+    </div>
 
-    </mat-tree-node>
-
-  </mat-tree>
-
-</div>
+  </mat-card-content>
+</mat-card>
