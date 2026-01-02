@@ -73,15 +73,21 @@ export async function fetchVesselStatus(apiBase, token) {
 }
 
 export function updateVesselStatuses(vesselMeshes, statusArray) {
+  if (!Array.isArray(vesselMeshes) || !Array.isArray(statusArray)) return;
+
+  // Criamos um mapa para saber o estado de cada ID
   const byId = new Map(statusArray.map(s => [String(s.vesselId), s.status]));
 
   vesselMeshes.forEach(mesh => {
+    // Vamos buscar o ID que guardámos no navio 3D
     const meshId = (mesh.userData.id || mesh.userData.info?.id || "").toString();
     const newStatus = byId.get(meshId);
 
     if (newStatus) {
       const sm = mesh.userData.statusManager;
-      if (sm) sm.updateStatus(newStatus);
+      if (sm && typeof sm.updateStatus === 'function') {
+        sm.updateStatus(newStatus);
+      }
     }
   });
 }
