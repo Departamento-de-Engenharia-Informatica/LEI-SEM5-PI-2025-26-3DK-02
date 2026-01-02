@@ -5,9 +5,15 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/app.routes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/app.routes.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/control-panel/controlpanel.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/control-panel/controlpanel.component.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/operation-plan/operation-plan.routes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/operation-plan/operation-plan.routes.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/component/incident-type-create/incident-type-create.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/component/incident-type-create/incident-type-create.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/component/incident-type-create/incident-type-create.component.scss" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/component/incident-type-create/incident-type-create.component.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/component/incident-type-create/incident-type-create.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/component/incident-type-create/incident-type-create.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/component/incident-type-list/incident-type-list.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/component/incident-type-list/incident-type-list.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/component/incident-type-list/incident-type-list.component.scss" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/component/incident-type-list/incident-type-list.component.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/component/incident-type-list/incident-type-list.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/component/incident-type-list/incident-type-list.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/incident-type.route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/incident-type.route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/service/incident-type.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/service/incident-type.service.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -17,11 +23,11 @@
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
+        <option value="UML Sequence" />
+        <option value="JavaScript File" />
         <option value="HTML File" />
         <option value="SCSS File" />
-        <option value="UML Sequence" />
         <option value="TypeScript File" />
-        <option value="JavaScript File" />
       </list>
     </option>
   </component>
@@ -127,44 +133,47 @@
   &quot;associatedIndex&quot;: 3
 }</component>
   <component name="ProjectId" id="34Pbslv5NRlEdXgzlMRbpXT7eFS" />
+  <component name="ProjectLevelVcsManager">
+    <ConfirmationsSetting value="2" id="Add" />
+  </component>
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "Cypress.all tests in user.cy.ts (1).executor": "Run",
-    "Cypress.all tests in user.cy.ts (3).executor": "Run",
-    "Cypress.all tests in user.cy.ts.executor": "Run",
-    "DefaultHtmlFileTemplate": "HTML File",
-    "DefaultPlantUmlFileTemplate": "UML Sequence",
-    "Karma.AdminService.executor": "Run",
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "ToolWindow.GitHub Copilot Chat.ShowToolbar": "false",
-    "Vitest.AdminService.executor": "Run",
-    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultAutoModeForALLUsers.v1": "true",
-    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
-    "dart.analysis.tool.window.visible": "false",
-    "database.data.extractors.current.export.id": "Markdown-Groovy.md.groovy",
-    "git-widget-placeholder": "main",
-    "junie.onboarding.icon.badge.shown": "true",
-    "last_opened_file_path": "C:/Users/PC/Desktop/LEI-SEM5-PI-2025-26-3DK-02",
-    "list.type.of.created.stylesheet": "SCSS",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "settings.editor.selected.configurable": "com.github.copilot.settings.completions.CompletionsConfigurable",
-    "show.migrate.to.gradle.popup": "false",
-    "to.speed.mode.migration.done": "true",
-    "ts.external.directory.path": "C:\\Users\\henri\\Desktop\\LEI-SEM5-PI-2025-26-3DK-02\\frontend\\node_modules\\typescript\\lib",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Cypress.all tests in user.cy.ts (1).executor&quot;: &quot;Run&quot;,
+    &quot;Cypress.all tests in user.cy.ts (3).executor&quot;: &quot;Run&quot;,
+    &quot;Cypress.all tests in user.cy.ts.executor&quot;: &quot;Run&quot;,
+    &quot;DefaultHtmlFileTemplate&quot;: &quot;HTML File&quot;,
+    &quot;DefaultPlantUmlFileTemplate&quot;: &quot;UML Sequence&quot;,
+    &quot;Karma.AdminService.executor&quot;: &quot;Run&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;ToolWindow.GitHub Copilot Chat.ShowToolbar&quot;: &quot;false&quot;,
+    &quot;Vitest.AdminService.executor&quot;: &quot;Run&quot;,
+    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultAutoModeForALLUsers.v1&quot;: &quot;true&quot;,
+    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
+    &quot;dart.analysis.tool.window.visible&quot;: &quot;false&quot;,
+    &quot;database.data.extractors.current.export.id&quot;: &quot;Markdown-Groovy.md.groovy&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/PC/Desktop/LEI-SEM5-PI-2025-26-3DK-02&quot;,
+    &quot;list.type.of.created.stylesheet&quot;: &quot;SCSS&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;com.github.copilot.settings.completions.CompletionsConfigurable&quot;,
+    &quot;show.migrate.to.gradle.popup&quot;: &quot;false&quot;,
+    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;C:\\Users\\henri\\Desktop\\LEI-SEM5-PI-2025-26-3DK-02\\frontend\\node_modules\\typescript\\lib&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
       <recent name="C:\Users\PC\Desktop\LEI-SEM5-PI-2025-26-3DK-02" />
@@ -230,54 +239,6 @@
       <workItem from="1767130576902" duration="2441000" />
       <workItem from="1767293348342" duration="5817000" />
       <workItem from="1767354697606" duration="1531000" />
-    </task>
-    <task id="LOCAL-00054" summary="some updates in us 4.1.2 #143">
-      <option name="closed" value="true" />
-      <created>1766099530563</created>
-      <option name="number" value="00054" />
-      <option name="presentableId" value="LOCAL-00054" />
-      <option name="project" value="LOCAL" />
-      <updated>1766099530563</updated>
-    </task>
-    <task id="LOCAL-00055" summary="first implementation us 4.1.4 #145">
-      <option name="closed" value="true" />
-      <created>1766101165279</created>
-      <option name="number" value="00055" />
-      <option name="presentableId" value="LOCAL-00055" />
-      <option name="project" value="LOCAL" />
-      <updated>1766101165279</updated>
-    </task>
-    <task id="LOCAL-00056" summary="operation service #145">
-      <option name="closed" value="true" />
-      <created>1766101206449</created>
-      <option name="number" value="00056" />
-      <option name="presentableId" value="LOCAL-00056" />
-      <option name="project" value="LOCAL" />
-      <updated>1766101206449</updated>
-    </task>
-    <task id="LOCAL-00057" summary="us 4.1.4 #145">
-      <option name="closed" value="true" />
-      <created>1766103698212</created>
-      <option name="number" value="00057" />
-      <option name="presentableId" value="LOCAL-00057" />
-      <option name="project" value="LOCAL" />
-      <updated>1766103698212</updated>
-    </task>
-    <task id="LOCAL-00058" summary="more implementations of us 4.1.4 #145">
-      <option name="closed" value="true" />
-      <created>1766103717036</created>
-      <option name="number" value="00058" />
-      <option name="presentableId" value="LOCAL-00058" />
-      <option name="project" value="LOCAL" />
-      <updated>1766103717036</updated>
-    </task>
-    <task id="LOCAL-00059" summary="minor erros change">
-      <option name="closed" value="true" />
-      <created>1766103725599</created>
-      <option name="number" value="00059" />
-      <option name="presentableId" value="LOCAL-00059" />
-      <option name="project" value="LOCAL" />
-      <updated>1766103725599</updated>
     </task>
     <task id="LOCAL-00060" summary="4.1.4 put route #145">
       <option name="closed" value="true" />
@@ -623,7 +584,55 @@
       <option name="project" value="LOCAL" />
       <updated>1767367015694</updated>
     </task>
-    <option name="localTasksCounter" value="103" />
+    <task id="LOCAL-00103" summary="operation plan now on frontend">
+      <option name="closed" value="true" />
+      <created>1767367691091</created>
+      <option name="number" value="00103" />
+      <option name="presentableId" value="LOCAL-00103" />
+      <option name="project" value="LOCAL" />
+      <updated>1767367691091</updated>
+    </task>
+    <task id="LOCAL-00104" summary="operation plant list and create now in control panel">
+      <option name="closed" value="true" />
+      <created>1767369824730</created>
+      <option name="number" value="00104" />
+      <option name="presentableId" value="LOCAL-00104" />
+      <option name="project" value="LOCAL" />
+      <updated>1767369824730</updated>
+    </task>
+    <task id="LOCAL-00105" summary="incident dto route and service frontend #153">
+      <option name="closed" value="true" />
+      <created>1767369848778</created>
+      <option name="number" value="00105" />
+      <option name="presentableId" value="LOCAL-00105" />
+      <option name="project" value="LOCAL" />
+      <updated>1767369848779</updated>
+    </task>
+    <task id="LOCAL-00106" summary="incident type create #153">
+      <option name="closed" value="true" />
+      <created>1767369860868</created>
+      <option name="number" value="00106" />
+      <option name="presentableId" value="LOCAL-00106" />
+      <option name="project" value="LOCAL" />
+      <updated>1767369860868</updated>
+    </task>
+    <task id="LOCAL-00107" summary="incident type list on frontend #153">
+      <option name="closed" value="true" />
+      <created>1767369880697</created>
+      <option name="number" value="00107" />
+      <option name="presentableId" value="LOCAL-00107" />
+      <option name="project" value="LOCAL" />
+      <updated>1767369880697</updated>
+    </task>
+    <task id="LOCAL-00108" summary="list dialog #153">
+      <option name="closed" value="true" />
+      <created>1767369890437</created>
+      <option name="number" value="00108" />
+      <option name="presentableId" value="LOCAL-00108" />
+      <option name="project" value="LOCAL" />
+      <updated>1767369890437</updated>
+    </task>
+    <option name="localTasksCounter" value="109" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -680,12 +689,6 @@
   </component>
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
-    <MESSAGE value="first implementation us 4.1.4 #145" />
-    <MESSAGE value="operation service #145" />
-    <MESSAGE value="us 4.1.4 #145" />
-    <MESSAGE value="more implementations of us 4.1.4 #145" />
-    <MESSAGE value="minor erros change" />
-    <MESSAGE value="4.1.4 put route #145" />
     <MESSAGE value="4.1.4 html #145" />
     <MESSAGE value="docs now out of the backend" />
     <MESSAGE value="docs now out of backend pt2" />
@@ -705,7 +708,13 @@
     <MESSAGE value="Still doing the US4.2.4 #160" />
     <MESSAGE value="frontend minor change" />
     <MESSAGE value="inicident types now on frontend" />
-    <option name="LAST_COMMIT_MESSAGE" value="inicident types now on frontend" />
+    <MESSAGE value="operation plan now on frontend" />
+    <MESSAGE value="operation plant list and create now in control panel" />
+    <MESSAGE value="incident dto route and service frontend #153" />
+    <MESSAGE value="incident type create #153" />
+    <MESSAGE value="incident type list on frontend #153" />
+    <MESSAGE value="list dialog #153" />
+    <option name="LAST_COMMIT_MESSAGE" value="list dialog #153" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

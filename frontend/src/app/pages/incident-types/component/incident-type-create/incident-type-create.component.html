@@ -1,3 +1,4 @@
+<!-- incident-type-create.component.html -->
 <mat-card class="incident-card">
   <mat-card-header>
     <mat-card-title>Criar Tipo de Incidente</mat-card-title>
@@ -16,6 +17,10 @@
         <mat-form-field appearance="outline">
           <mat-label>Código</mat-label>
           <input matInput formControlName="code" placeholder="T-INC001">
+          <mat-hint>Formato: T-INCxxx (ex: T-INC001)</mat-hint>
+          <mat-error *ngIf="form.get('code')?.hasError('pattern')">
+            Formato inválido. Use T-INCxxx
+          </mat-error>
         </mat-form-field>
 
         <mat-form-field appearance="outline">
@@ -30,12 +35,24 @@
 
       <mat-form-field appearance="outline">
         <mat-label>Nome</mat-label>
-        <input matInput formControlName="name">
+        <input matInput formControlName="name" placeholder="Ex: Environmental Conditions">
       </mat-form-field>
 
       <mat-form-field appearance="outline">
         <mat-label>Descrição</mat-label>
-        <textarea matInput rows="3" formControlName="description"></textarea>
+        <textarea matInput rows="3" formControlName="description"
+                  placeholder="Descreva o tipo de incidente"></textarea>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Tipo Pai (Opcional)</mat-label>
+        <mat-select formControlName="parentTypeId">
+          <mat-option [value]="undefined">-- Nenhum (Root Type) --</mat-option>
+          <mat-option *ngFor="let type of allTypes" [value]="type.domainId">
+            {{ type.name }} ({{ type.code }})
+          </mat-option>
+        </mat-select>
+        <mat-hint>Deixe vazio para criar um tipo raiz (root)</mat-hint>
       </mat-form-field>
 
       <div class="actions">
