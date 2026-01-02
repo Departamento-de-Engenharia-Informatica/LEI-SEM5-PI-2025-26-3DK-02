@@ -160,12 +160,13 @@ async function startPort3D() {
   autoCenterCamera(ctx, layout);
 
   // --- US 4.2.4: Polling de Status do Backend ---
-  const API_BASE = '/api/port3d';
-  const token = localStorage.getItem('token') || localStorage.getItem('id_token');
+// Em vez de usar /api/port3d, vamos usar o caminho direto dos navios
+  const STATUS_API_BASE = '/api/vessels';
 
   async function updateVesselStatusPeriodically() {
     try {
-      const statusData = await fetchVesselStatus(API_BASE, token);
+      // Agora usamos a "morada" correta que criámos no VesselsController
+      const statusData = await fetchVesselStatus(STATUS_API_BASE, token);
       updateVesselStatuses(vesselMeshes, statusData);
     } catch (error) {
       console.warn('Erro ao sincronizar status:', error);

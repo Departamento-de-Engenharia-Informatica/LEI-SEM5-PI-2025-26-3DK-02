@@ -79,7 +79,7 @@ namespace DDDSample1.Controllers
 
         // Novo endpoint para polling de status
         [HttpGet("vessels/status")]
-        public async Task<ActionResult<List<VesselDto>>> GetByStatusAsync(string status)
+        public async Task<ActionResult<List<VesselDto>>> GetByStatusAsync([FromQuery] string status = null)
         {
             var vessels = await _vesselService.GetByStatusAsync(status);
             return Ok(vessels);
