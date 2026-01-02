@@ -81,21 +81,33 @@ export class CategoryCreateComponent implements OnInit {
   }
 
   submit(): void {
-    if (this.form.invalid) return;
+    if (this.form.invalid || !this.categoryId && this.isEditMode) return;
+
     this.loading = true;
 
-    const payload = this.form.getRawValue() as CreatingComplementaryTaskCategoryDTO;
+    const formValue = this.form.getRawValue();
 
-    const request = this.isEditMode && this.categoryId
-      ? this.categoryService.updateCategory(this.categoryId, payload)
+    const payload: CreatingComplementaryTaskCategoryDTO & { id?: string } = {
+      id: this.categoryId ?? undefined,
+      code: formValue.code!,
+      name: formValue.name!,
+      description: formValue.description!,
+      defaultDuration: formValue.defaultDuration ?? undefined,
+      expectedImpact: formValue.expectedImpact ?? undefined
+    };
+
+    const request = this.isEditMode
+      ? this.categoryService.updateCategory(payload as CreatingComplementaryTaskCategoryDTO & { id: string })
       : this.categoryService.createCategory(payload);
 
     request.subscribe({
       next: () => this.router.navigate(['/complementary-task-categories']),
-      error: (err) => {
+      error: () => {
         this.loading = false;
         this.error = 'Erro ao processar a operação.';
       }
     });
   }
+
+
 }

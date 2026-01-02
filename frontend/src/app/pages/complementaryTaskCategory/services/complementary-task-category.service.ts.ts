@@ -43,7 +43,8 @@ export class ComplementaryTaskCategoryService {
   }
 
 // Atualiza uma categoria existente via pedido PUT direcionado ao ID específico
-  updateCategory(id: string, dto: CreatingComplementaryTaskCategoryDTO): Observable<ComplementaryTaskCategoryDto> {
-    return this.http.put<ComplementaryTaskCategoryDto>(`${this.base}/${id}`, dto);
+  updateCategory(dto: CreatingComplementaryTaskCategoryDTO & { id: string }) {
+    return this.http.put<ComplementaryTaskCategoryDto>(`${this.base}`, dto);
   }
+
 }
