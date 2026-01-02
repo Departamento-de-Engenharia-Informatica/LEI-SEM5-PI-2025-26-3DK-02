@@ -141,8 +141,9 @@ async function startPort3D() {
   layout.vessels.forEach(v => {
     const mesh = addVessel(ctx.scene, v);
     if (mesh) {
-      // Cria a instância do gestor de status
-      mesh.userData.statusManager = new VesselStatusManager(mesh, 'WAITING');
+      // Guardamos o ID real que veio da base de dados aqui dentro
+      mesh.userData.id = v.id;
+      mesh.userData.statusManager = new VesselStatusManager(mesh, v.status || 'Waiting');
 
       interactableObjects.push(mesh);
       vesselMeshes.push(mesh);

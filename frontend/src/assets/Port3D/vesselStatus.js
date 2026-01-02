@@ -72,43 +72,18 @@ export async function fetchVesselStatus(apiBase, token) {
   return generateSimulatedStatus();
 }
 
-export async function updateVesselStatus(apiBase, token, vesselId, dto) {
-  const headers = { 'Content-Type': 'application/json' };
-  if (token) headers['Authorization'] = `Bearer ${token}`;
+export function updateVesselStatuses(vesselMeshes, statusArray) {
+  const byId = new Map(statusArray.map(s => [String(s.vesselId), s.status]));
 
-  const primary = joinUrl(apiBase, `vessels/${vesselId}/status`);
-  const attempts = [primary];
-  if (apiBase && apiBase.startsWith('/api')) {
-    const stripped = joinUrl(apiBase.replace(/^\/api/, ''), `vessels/${vesselId}/status`);
-    if (stripped !== primary) attempts.push(stripped);
-  }
-  attempts.push(`/api/vessels/${vesselId}/status`);
-  attempts.push(`/vessels/${vesselId}/status`);
+  vesselMeshes.forEach(mesh => {
+    const meshId = (mesh.userData.id || mesh.userData.info?.id || "").toString();
+    const newStatus = byId.get(meshId);
 
-  let lastError = null;
-  for (const url of attempts) {
-    try {
-      console.debug('updateVesselStatus: trying URL', url);
-      const res = await fetch(url, { method: 'PUT', headers, body: JSON.stringify(dto) });
-      if (res.status === 404) {
-        console.debug('updateVesselStatus: 404 from', url);
-        continue;
-      }
-      if (!res.ok) {
-        const text = await res.text().catch(() => '');
-        lastError = new Error(`Falha ao actualizar status (${res.status}) ${text}`);
-        console.warn('updateVesselStatus non-ok from', url, res.status, text);
-        continue;
-      }
-      return res;
-    } catch (err) {
-      lastError = err;
-      console.warn('updateVesselStatus: fetch failed for', url, err);
-      continue;
+    if (newStatus) {
+      const sm = mesh.userData.statusManager;
+      if (sm) sm.updateStatus(newStatus);
     }
-  }
-
-  throw lastError || new Error('updateVesselStatus: todos os endpoints falharam');
+  });
 }
 
 // Fallback de segurança

@@ -37,22 +37,22 @@ namespace DDDSample1.Controllers
         }
 
         // GET api/vessels/status
-        [HttpGet("status")]
-        public async Task<IActionResult> GetStatuses()
-        {
-            // Assume _service pode fornecer um mapeamento simples com Id e Status
-            var vessels = await _service.GetAllAsync();
-            var list = vessels
-                .Select(v => new VesselStatusDto
-                {
-                    VesselId = v.Id,
-                    Status = v.Status
-                })
-                .ToList();
+		[HttpGet("status")]
+		public async Task<IActionResult> GetStatuses()
+		{
+    		// 1. Vai buscar os navios todos ao serviço (que usa o ToDto que mostraste)
+    		var vessels = await _service.GetAllAsync(); 
+    
+   		   // 2. Cria a lista para enviar para o site
+    		var list = vessels.Select(v => new VesselStatusDto
+    		{
+        		VesselId = v.Id,
+        		Status = v.Status // <--- IMPORTANTE: Tem de ser v.Status e não "Waiting"
+    		}).ToList();
 
-            if (!list.Any()) return NotFound();
-            return Ok(list);
-        }
+    		if (!list.Any()) return NotFound();
+    		return Ok(list);
+		}
 
         // PUT api/vessels/{id}/status
         [HttpPut("{id}/status")]
