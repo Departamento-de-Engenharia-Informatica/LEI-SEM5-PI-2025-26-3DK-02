@@ -7,4 +7,5 @@ export const OPERATION_PLAN_ROUTES: Routes = [
     path: '',
     component: OperationPlanListComponent
   }
+
 ];

@@ -72,7 +72,8 @@ export class ControlPanelComponent implements OnInit {
       { name: 'Resumo de Recursos', description: 'Resumo de utilização de recursos', route: '/resource-summary', icon: '📊' },
       { name: 'Execução de Visitas (VVE)', description: 'Registar chegada real de navios', route: '/vve', icon: '🚦' },
       { name: 'Incidentes Operacionais', description: 'Gerir incidentes associados a VVE', route: '/incidents', icon: '⚠️' },
-      { name: 'Tipos de Incidentes', description: 'Gerir tipos de incidentes', route: '/incident-types', icon: '❗' }
+      { name: 'Tipos de Incidentes', description: 'Gerir tipos de incidentes', route: '/incident-types', icon: '❗' },
+      { name: 'Operation Plans', description: 'Manage operation plans', route: '/operation-plans', icon: '🗺️' }
     ],
     'PortOfficer': [
       { name: 'Embarcações', description: 'Criar, atualizar e listar embarcações', route: '/vessels', icon: '🚢' },
