@@ -25,48 +25,90 @@ export class VesselStatusManager {
 /**
  * US 4.2.4: Esta é a função que vai buscar os dados ao Backend
  */
-export async function fetchVesselStatus(apiBase, token) {
-  try {
-    const headers = { 'Content-Type': 'application/json' };
-    if (token) headers['Authorization'] = `Bearer ${token}`;
-
-    const response = await fetch(`${apiBase}/api/vessels/status`, {
-      method: 'GET',
-      headers: headers
-    });
-
-    if (response.status === 404) return generateSimulatedStatus();
-
-    if (!response.ok) throw new Error(`Erro: ${response.status}`);
-
-    // Espera um array de { vesselId, status }
-    return await response.json();
-  } catch (error) {
-    console.warn('⚠️ API de status offline. A usar dados simulados.', error);
-    return generateSimulatedStatus();
-  }
+function joinUrl(a, b) {
+  if (!a) return b;
+  if (!b) return a;
+  return a.replace(/\/+$/,'') + '/' + b.replace(/^\/+/, '');
 }
 
-/**
- * Atualiza o status de um vessel (apenas o campo status)
- * dto deve ser { status: "..." }
- */
+export async function fetchVesselStatus(apiBase, token) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+
+  const primary = joinUrl(apiBase, 'vessels/status');
+  const attempts = [primary];
+
+  // If apiBase accidentally contains '/api' and the server or proxy also prefixes '/api',
+  // we may end up with '/api/api/...'. Add a candidate that strips a leading '/api' from apiBase.
+  if (apiBase && apiBase.startsWith('/api')) {
+    const stripped = joinUrl(apiBase.replace(/^\/api/, ''), 'vessels/status');
+    if (stripped !== primary) attempts.push(stripped);
+  }
+
+  // Also add fallback absolute paths
+  attempts.push('/api/vessels/status');
+  attempts.push('/vessels/status');
+
+  for (const url of attempts) {
+    try {
+      console.debug('vesselStatus: trying URL', url);
+      const response = await fetch(url, { method: 'GET', headers });
+      if (response.status === 404) {
+        console.debug('vesselStatus: 404 from', url);
+        continue;
+      }
+      if (!response.ok) {
+        console.warn('vesselStatus: non-ok response from', url, response.status);
+        continue;
+      }
+      return await response.json();
+    } catch (err) {
+      console.warn('vesselStatus: fetch failed for', url, err);
+      continue;
+    }
+  }
+
+  console.warn('vesselStatus: all endpoint attempts failed — using simulated data');
+  return generateSimulatedStatus();
+}
+
 export async function updateVesselStatus(apiBase, token, vesselId, dto) {
   const headers = { 'Content-Type': 'application/json' };
   if (token) headers['Authorization'] = `Bearer ${token}`;
 
-  const res = await fetch(`${apiBase}/api/vessels/${vesselId}/status`, {
-    method: 'PUT',
-    headers,
-    body: JSON.stringify(dto)
-  });
+  const primary = joinUrl(apiBase, `vessels/${vesselId}/status`);
+  const attempts = [primary];
+  if (apiBase && apiBase.startsWith('/api')) {
+    const stripped = joinUrl(apiBase.replace(/^\/api/, ''), `vessels/${vesselId}/status`);
+    if (stripped !== primary) attempts.push(stripped);
+  }
+  attempts.push(`/api/vessels/${vesselId}/status`);
+  attempts.push(`/vessels/${vesselId}/status`);
 
-  if (!res.ok) {
-    const text = await res.text().catch(() => '');
-    throw new Error(`Falha ao actualizar status (${res.status}) ${text}`);
+  let lastError = null;
+  for (const url of attempts) {
+    try {
+      console.debug('updateVesselStatus: trying URL', url);
+      const res = await fetch(url, { method: 'PUT', headers, body: JSON.stringify(dto) });
+      if (res.status === 404) {
+        console.debug('updateVesselStatus: 404 from', url);
+        continue;
+      }
+      if (!res.ok) {
+        const text = await res.text().catch(() => '');
+        lastError = new Error(`Falha ao actualizar status (${res.status}) ${text}`);
+        console.warn('updateVesselStatus non-ok from', url, res.status, text);
+        continue;
+      }
+      return res;
+    } catch (err) {
+      lastError = err;
+      console.warn('updateVesselStatus: fetch failed for', url, err);
+      continue;
+    }
   }
 
-  return res;
+  throw lastError || new Error('updateVesselStatus: todos os endpoints falharam');
 }
 
 // Fallback de segurança
