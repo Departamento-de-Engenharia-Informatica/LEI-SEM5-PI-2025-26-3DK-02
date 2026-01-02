@@ -1,4 +1,3 @@
-// incident-type.service.ts
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -9,9 +8,21 @@ import { IncidentTypeDTO, CreateIncidentTypeDTO } from '../models/incident-type.
   providedIn: 'root'
 })
 export class IncidentTypeService {
-  private baseUrl = `${environment.apiUrl}/incident-types`;
 
-  constructor(private http: HttpClient) {}
+  private baseUrl: string;
+
+  constructor(private http: HttpClient) {
+    // CORREÇÃO: Verifica se a URL do environment termina em '/' e remove-a se necessário
+    // Isto evita o erro "api//incident-types"
+    const apiUrl = environment.apiUrl.endsWith('/')
+      ? environment.apiUrl.slice(0, -1)
+      : environment.apiUrl;
+
+    this.baseUrl = `${apiUrl}/incident-types`;
+
+    // Se quiseres testar localmente como o outro serviço, podes descomentar a linha abaixo:
+     this.baseUrl = 'http://localhost:4000/api/incident-types';
+  }
 
   getAll(): Observable<IncidentTypeDTO[]> {
     return this.http.get<IncidentTypeDTO[]>(this.baseUrl);
