@@ -1,7 +1,7 @@
 <div class="incident-types-container">
 
   <!-- FILTER -->
-  <mat-form-field appearance="outline">
+  <mat-form-field appearance="outline" class="filter-field">
     <mat-label>Pesquisar tipo</mat-label>
     <input
       matInput
@@ -12,13 +12,10 @@
   </mat-form-field>
 
   <!-- LOADING -->
-  <mat-progress-spinner *ngIf="loading()" mode="indeterminate"></mat-progress-spinner>
+  <mat-progress-spinner *ngIf="loading()" mode="indeterminate" diameter="30"></mat-progress-spinner>
 
   <!-- TREE -->
-    <mat-tree
-        [dataSource]="treeData()"
-        [childrenAccessor]="childrenAccessor"
-    >
+  <mat-tree [dataSource]="treeData()" [treeControl]="treeControl" class="incident-tree">
 
     <!-- NODE -->
     <mat-tree-node *matTreeNodeDef="let node" matTreeNodePadding>
@@ -28,10 +25,7 @@
           {{ node.code }} — {{ node.name }}
         </span>
 
-        <span
-          class="status"
-          [class.inactive]="!node.isActive"
-        >
+        <span class="status" [class.inactive]="!node.isActive">
           {{ node.isActive ? 'Ativo' : 'Inativo' }}
         </span>
 
@@ -39,15 +33,17 @@
           mat-icon-button
           color="warn"
           *ngIf="node.isActive"
-          (click)="deactivate(node.id)"
+          (click)="deactivate(node.domainId)"
+          matTooltip="Desativar"
         >
           <mat-icon>toggle_off</mat-icon>
         </button>
 
         <button
           mat-icon-button
-          matTooltip="Editar"
+          color="primary"
           (click)="edit(node)"
+          matTooltip="Editar"
         >
           <mat-icon>edit</mat-icon>
         </button>
