@@ -9,6 +9,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { ActivatedRoute } from '@angular/router';
 
 import { ComplementaryTaskCategoryService } from '../../services/complementary-task-category.service.ts';
 import { CreatingComplementaryTaskCategoryDTO } from '../../models/complementary-task-category.dto';
@@ -37,6 +38,10 @@ export class CategoryCreateComponent implements OnInit {
   loading = false;
   error: string | null = null;
 
+  private route = inject(ActivatedRoute);
+  isEditMode = false;
+  categoryId: string | null = null;
+
   private codePattern = /^[A-Z]{3}\d{3}$/;
 
   form = this.fb.group({
@@ -48,6 +53,27 @@ export class CategoryCreateComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.categoryId = this.route.snapshot.paramMap.get('id');
+
+    if (this.categoryId) {
+      this.isEditMode = true;
+      this.loadCategoryData(this.categoryId);
+    }
+  }
+
+  loadCategoryData(id: string): void {
+    this.loading = true;
+    this.categoryService.getCategoryById(id).subscribe({
+      next: (category) => {
+        this.form.patchValue(category);
+        this.form.get('code')?.disable();
+        this.loading = false;
+      },
+      error: () => {
+        this.error = 'Erro ao carregar dados da categoria.';
+        this.loading = false;
+      }
+    });
   }
 
   goBack(): void {
@@ -56,20 +82,19 @@ export class CategoryCreateComponent implements OnInit {
 
   submit(): void {
     if (this.form.invalid) return;
-
     this.loading = true;
-    this.error = null;
 
     const payload = this.form.getRawValue() as CreatingComplementaryTaskCategoryDTO;
 
-    this.categoryService.createCategory(payload).subscribe({
-      next: () => {
-        this.loading = false;
-        this.router.navigate(['/complementary-task-categories']);
-      },
+    const request = this.isEditMode && this.categoryId
+      ? this.categoryService.updateCategory(this.categoryId, payload)
+      : this.categoryService.createCategory(payload);
+
+    request.subscribe({
+      next: () => this.router.navigate(['/complementary-task-categories']),
       error: (err) => {
         this.loading = false;
-        this.error = err?.error?.error || 'Erro ao criar categoria. Verifique se o código já existe.';
+        this.error = 'Erro ao processar a operação.';
       }
     });
   }

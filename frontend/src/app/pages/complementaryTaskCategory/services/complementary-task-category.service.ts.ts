@@ -37,8 +37,13 @@ export class ComplementaryTaskCategoryService {
     return this.http.post<ComplementaryTaskCategoryDto>(this.base, dto);
   }
 
-// Atualiza uma categoria existente
-  updateCategory(dto: ComplementaryTaskCategoryDto): Observable<ComplementaryTaskCategoryDto> {
-    return this.http.put<ComplementaryTaskCategoryDto>(this.base, dto);
+// Obtém uma categoria específica pelo seu ID interno (usado no ngOnInit do CreateComponent)
+  getCategoryById(id: string): Observable<ComplementaryTaskCategoryDto> {
+    return this.http.get<ComplementaryTaskCategoryDto>(`${this.base}/${id}`);
+  }
+
+// Atualiza uma categoria existente via pedido PUT direcionado ao ID específico
+  updateCategory(id: string, dto: CreatingComplementaryTaskCategoryDTO): Observable<ComplementaryTaskCategoryDto> {
+    return this.http.put<ComplementaryTaskCategoryDto>(`${this.base}/${id}`, dto);
   }
 }

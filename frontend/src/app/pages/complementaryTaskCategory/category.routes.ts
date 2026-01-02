@@ -12,5 +12,10 @@ export const CATEGORY_ROUTES: Routes = [
     loadComponent: () =>
       import('./compontens/complementary-task-category-create/category-create.component')
         .then(m => m.CategoryCreateComponent)
+  },
+  {
+    path: 'edit/:id',
+    loadComponent: () => import('./compontens/complementary-task-category-create/category-create.component')
+      .then(m => m.CategoryCreateComponent)
   }
 ];

@@ -83,6 +83,6 @@ export class CategoryListComponent implements OnInit {
   }
 
   onEdit(category: ComplementaryTaskCategoryDto): void {
-    console.log('Editar categoria:', category.id);
+    this.router.navigate(['/complementary-task-categories/edit', category.id]);
   }
 }
