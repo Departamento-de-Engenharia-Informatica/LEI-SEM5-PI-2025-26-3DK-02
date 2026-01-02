@@ -239,6 +239,16 @@ export const routes: Routes = [
       import('./pages/incident-types/incident-type.route').then((m) => m.INCIDENT_TYPE_ROUTES)
   },
 
+  {
+    path: 'operation-plans',
+    title: 'Operation Plans',
+    canActivate: [RoleGuard],
+    data: { roles: ['PortOfficer', 'Admin'] },
+    loadChildren: () =>
+      import('./pages/operation-plan/operation-plan.routes').then((m) => m.OPERATION_PLAN_ROUTES)
+  },
+
+
   // Access Control - Allowed Client Endpoints
   {
     path: 'access-control',

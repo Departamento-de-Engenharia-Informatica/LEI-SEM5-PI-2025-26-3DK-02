@@ -5,9 +5,9 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/frontend/src/app/app.routes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/app.routes.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/incident-type.route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/incident-type.route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/control-panel/controlpanel.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/control-panel/controlpanel.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/operation-plan/operation-plan.routes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/operation-plan/operation-plan.routes.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -230,14 +230,6 @@
       <workItem from="1767130576902" duration="2441000" />
       <workItem from="1767293348342" duration="5817000" />
       <workItem from="1767354697606" duration="1531000" />
-    </task>
-    <task id="LOCAL-00053" summary="minor change">
-      <option name="closed" value="true" />
-      <created>1765483309595</created>
-      <option name="number" value="00053" />
-      <option name="presentableId" value="LOCAL-00053" />
-      <option name="project" value="LOCAL" />
-      <updated>1765483309595</updated>
     </task>
     <task id="LOCAL-00054" summary="some updates in us 4.1.2 #143">
       <option name="closed" value="true" />
@@ -623,7 +615,15 @@
       <option name="project" value="LOCAL" />
       <updated>1767366367883</updated>
     </task>
-    <option name="localTasksCounter" value="102" />
+    <task id="LOCAL-00102" summary="inicident types now on frontend">
+      <option name="closed" value="true" />
+      <created>1767367015694</created>
+      <option name="number" value="00102" />
+      <option name="presentableId" value="LOCAL-00102" />
+      <option name="project" value="LOCAL" />
+      <updated>1767367015694</updated>
+    </task>
+    <option name="localTasksCounter" value="103" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -680,7 +680,6 @@
   </component>
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
-    <MESSAGE value="some updates in us 4.1.2 #143" />
     <MESSAGE value="first implementation us 4.1.4 #145" />
     <MESSAGE value="operation service #145" />
     <MESSAGE value="us 4.1.4 #145" />
@@ -705,7 +704,8 @@
     <MESSAGE value="Created an API for status #160" />
     <MESSAGE value="Still doing the US4.2.4 #160" />
     <MESSAGE value="frontend minor change" />
-    <option name="LAST_COMMIT_MESSAGE" value="frontend minor change" />
+    <MESSAGE value="inicident types now on frontend" />
+    <option name="LAST_COMMIT_MESSAGE" value="inicident types now on frontend" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
