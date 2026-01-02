@@ -34,7 +34,7 @@ export default class IncidentTypeController implements IIncidentTypeController {
 
         } catch (e) {
             next(e);
-            return res.status(500).json({ error: 'Internal server error' }); // ← ADICIONAR
+            return res.status(500).json({ error: 'Internal server error' }); 
         }
     }
 
