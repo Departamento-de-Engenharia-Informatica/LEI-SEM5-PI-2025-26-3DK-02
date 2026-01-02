@@ -12,8 +12,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 
-import { IncidentTypeDTO } from '../../service/incident-type.service';
-
+import { IncidentTypeDTO } from '../../models/incident-type.dto';
 @Component({
   standalone: true,
   imports: [

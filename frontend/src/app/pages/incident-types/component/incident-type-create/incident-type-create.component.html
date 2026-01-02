@@ -7,7 +7,7 @@
 
     <div class="error-msg" *ngIf="error">
       <mat-icon>error</mat-icon>
-      {{ error }}
+      <span>{{ error }}</span>
     </div>
 
     <form [formGroup]="form" (ngSubmit)="submit()" class="form-grid">
@@ -16,6 +16,13 @@
         <mat-form-field appearance="outline">
           <mat-label>Código</mat-label>
           <input matInput formControlName="code" placeholder="T-INC001">
+          <mat-hint>Obrigatório: T-INC seguido de 3 números</mat-hint>
+          <mat-error *ngIf="form.get('code')?.hasError('required')">
+            Obrigatório
+          </mat-error>
+          <mat-error *ngIf="form.get('code')?.hasError('pattern')">
+            Formato inválido (Use ex: T-INC001)
+          </mat-error>
         </mat-form-field>
 
         <mat-form-field appearance="outline">
@@ -25,17 +32,38 @@
             <mat-option value="Major">Major</mat-option>
             <mat-option value="Critical">Critical</mat-option>
           </mat-select>
+          <mat-error *ngIf="form.get('severity')?.hasError('required')">
+            Obrigatório
+          </mat-error>
         </mat-form-field>
       </div>
 
       <mat-form-field appearance="outline">
         <mat-label>Nome</mat-label>
-        <input matInput formControlName="name">
+        <input matInput formControlName="name" placeholder="Ex: Condições Ambientais">
+        <mat-error *ngIf="form.get('name')?.hasError('required')">
+          Obrigatório
+        </mat-error>
       </mat-form-field>
 
       <mat-form-field appearance="outline">
         <mat-label>Descrição</mat-label>
-        <textarea matInput rows="3" formControlName="description"></textarea>
+        <textarea matInput rows="3" formControlName="description"
+                  placeholder="Descreva o tipo de incidente"></textarea>
+        <mat-error *ngIf="form.get('description')?.hasError('required')">
+          Obrigatório
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Tipo Pai (Opcional)</mat-label>
+        <mat-select formControlName="parentTypeId">
+          <mat-option [value]="null">-- Nenhum (Criar como Raiz) --</mat-option>
+          <mat-option *ngFor="let type of allTypes" [value]="type.domainId">
+            {{ type.name }} ({{ type.code }})
+          </mat-option>
+        </mat-select>
+        <mat-hint>Selecione apenas se for um subtipo</mat-hint>
       </mat-form-field>
 
       <div class="actions">
@@ -47,7 +75,8 @@
                 [disabled]="form.invalid || loading">
           <mat-icon *ngIf="!loading">save</mat-icon>
           <mat-spinner diameter="20" *ngIf="loading"></mat-spinner>
-          Criar Tipo
+          <span *ngIf="!loading">Criar Tipo</span>
+          <span *ngIf="loading">A guardar...</span>
         </button>
       </div>
 

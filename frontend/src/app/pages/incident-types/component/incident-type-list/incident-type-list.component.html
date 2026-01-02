@@ -1,57 +1,94 @@
-<div class="incident-types-container">
+<mat-card>
+  <mat-card-header>
+    <mat-card-title>Catálogo de Tipos de Incidente</mat-card-title>
+    <mat-card-subtitle>Gerir classificações e estrutura</mat-card-subtitle>
+  </mat-card-header>
 
-  <!-- FILTER -->
-  <mat-form-field appearance="outline" class="filter-field">
-    <mat-label>Pesquisar tipo</mat-label>
-    <input
-      matInput
-      placeholder="Nome ou código"
-      [value]="filter()"
-      (input)="filter.set($event.target.value || '')"
-    />
-  </mat-form-field>
+  <mat-card-content>
 
-  <!-- LOADING -->
-  <mat-progress-spinner *ngIf="loading()" mode="indeterminate" diameter="30"></mat-progress-spinner>
+    <div class="actions-toolbar">
 
-  <!-- TREE -->
-  <mat-tree [dataSource]="treeData()" [treeControl]="treeControl" class="incident-tree">
-
-    <!-- NODE -->
-    <mat-tree-node *matTreeNodeDef="let node" matTreeNodePadding>
-
-      <div class="node-row" *ngIf="matchesFilter(node)">
-        <span class="node-label">
-          {{ node.code }} — {{ node.name }}
-        </span>
-
-        <span class="status" [class.inactive]="!node.isActive">
-          {{ node.isActive ? 'Ativo' : 'Inativo' }}
-        </span>
-
-        <button
-          mat-icon-button
-          color="warn"
-          *ngIf="node.isActive"
-          (click)="deactivate(node.domainId)"
-          matTooltip="Desativar"
-        >
-          <mat-icon>toggle_off</mat-icon>
+      <div class="left-actions">
+        <button *ngIf="isHierarchyMode" mat-stroked-button color="primary" (click)="loadAll()">
+          <mat-icon>arrow_back</mat-icon>
+          Voltar à Lista
         </button>
 
-        <button
-          mat-icon-button
-          color="primary"
-          (click)="edit(node)"
-          matTooltip="Editar"
-        >
-          <mat-icon>edit</mat-icon>
+        <button *ngIf="!isHierarchyMode" mat-stroked-button color="accent" (click)="loadHierarchy()">
+          <mat-icon>account_tree</mat-icon>
+          Ver Hierarquia
         </button>
-
       </div>
 
-    </mat-tree-node>
+      <div class="right-actions">
+        <button mat-raised-button color="primary" (click)="createNew()">
+          <mat-icon>add</mat-icon>
+          Novo Tipo
+        </button>
+      </div>
+    </div>
 
-  </mat-tree>
+    <div *ngIf="loading" class="loading">
+      <mat-spinner diameter="50"></mat-spinner>
+    </div>
 
-</div>
+    <div *ngIf="!loading && hierarchy.length === 0" class="empty">
+      <mat-icon>info</mat-icon>
+      <p>Nenhum tipo de incidente registado.</p>
+    </div>
+
+    <div *ngIf="!loading && hierarchy.length > 0" class="hierarchy">
+      <div *ngFor="let root of hierarchy" class="root-type">
+
+        <mat-card class="type-card root">
+          <div class="type-header">
+            <div class="type-info">
+              <span class="code">{{ root.code }}</span>
+              <h3>{{ root.name }}</h3>
+              <mat-chip *ngIf="root.severity" [color]="getSeverityColor(root.severity)" selected>
+                {{ root.severity }}
+              </mat-chip>
+            </div>
+            <div class="type-actions">
+              <button mat-icon-button color="primary" (click)="edit(root)" matTooltip="Editar">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button color="warn" (click)="deactivate(root)" matTooltip="Desativar">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </div>
+          <p class="description">{{ root.description }}</p>
+        </mat-card>
+
+        <div *ngIf="root.children && root.children.length > 0" class="children">
+          <div *ngFor="let child of root.children" class="child-type">
+            <mat-card class="type-card child">
+              <div class="type-header">
+                <div class="type-info">
+                  <mat-icon class="indent-icon">subdirectory_arrow_right</mat-icon>
+                  <span class="code">{{ child.code }}</span>
+                  <h4>{{ child.name }}</h4>
+                  <mat-chip *ngIf="child.severity" [color]="getSeverityColor(child.severity)" selected>
+                    {{ child.severity }}
+                  </mat-chip>
+                </div>
+                <div class="type-actions">
+                  <button mat-icon-button color="primary" (click)="edit(child)" matTooltip="Editar">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button mat-icon-button color="warn" (click)="deactivate(child)" matTooltip="Desativar">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+              </div>
+              <p class="description">{{ child.description }}</p>
+            </mat-card>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </mat-card-content>
+</mat-card>

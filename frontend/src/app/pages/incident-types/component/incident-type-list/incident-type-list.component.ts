@@ -1,47 +1,30 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { BehaviorSubject, combineLatest, map } from 'rxjs';
 import { Router } from '@angular/router';
 
-import { MatTreeModule } from '@angular/material/tree';
-import { MatIconModule } from '@angular/material/icon';
+import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTableModule } from '@angular/material/table';
+import { MatChipsModule } from '@angular/material/chips';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { FlatTreeControl } from '@angular/cdk/tree';
-import { MatTreeFlattener, MatTreeFlatDataSource } from '@angular/material/tree';
+import { MatTooltipModule } from '@angular/material/tooltip'; // Adicionado para funcionar os tooltips
 
 import { IncidentTypeService } from '../../service/incident-type.service';
 import { IncidentTypeDTO } from '../../models/incident-type.dto';
 
-/* ========================= TIPOS ========================= */
-interface IncidentTypeTreeNode extends IncidentTypeDTO {
-  children?: IncidentTypeTreeNode[];
-  level?: number;
-}
-
-interface FlatNode {
-  expandable: boolean;
-  code: string;
-  name: string;
-  isActive: boolean;
-  level: number;
-  domainId: string;
-}
-
-/* ========================= COMPONENTE ========================= */
 @Component({
   selector: 'app-incident-type-list',
   standalone: true,
   imports: [
     CommonModule,
-    MatTreeModule,
-    MatIconModule,
+    MatCardModule,
     MatButtonModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatProgressSpinnerModule
+    MatIconModule,
+    MatTableModule,
+    MatChipsModule,
+    MatProgressSpinnerModule,
+    MatTooltipModule
   ],
   templateUrl: './incident-type-list.component.html',
   styleUrls: ['./incident-type-list.component.scss']
@@ -51,76 +34,83 @@ export class IncidentTypeListComponent implements OnInit {
   private service = inject(IncidentTypeService);
   private router = inject(Router);
 
-  loading$ = new BehaviorSubject<boolean>(true);
-  filter = new BehaviorSubject<string>('');
-  treeData$ = new BehaviorSubject<IncidentTypeTreeNode[]>([]);
+  loading = false;
+  hierarchy: any[] = [];
 
-  treeControl: FlatTreeControl<FlatNode>;
-  treeFlattener: MatTreeFlattener<IncidentTypeTreeNode, FlatNode>;
-  treeData: MatTreeFlatDataSource<IncidentTypeTreeNode, FlatNode>;
+  // Variável para controlar qual botão mostrar (Voltar ou Ver Hierarquia)
+  isHierarchyMode = false;
 
-  constructor() {
-    /* ================= FLATTENER ================= */
-    this.treeFlattener = new MatTreeFlattener<IncidentTypeTreeNode, FlatNode>(
-      node => ({
-        expandable: !!node.children?.length,
-        code: node.code,
-        name: node.name,
-        isActive: node.isActive ?? true,
-        level: node.level ?? 0,
-        domainId: node.domainId
-      }),
-      node => node.level ?? 0,
-      node => node.expandable,
-      node => node.children || []
-    );
-
-    this.treeControl = new FlatTreeControl<FlatNode>(
-      node => node.level,
-      node => node.expandable
-    );
-
-    this.treeData = new MatTreeFlatDataSource(this.treeControl, this.treeFlattener);
-  }
+  displayedColumns = ['code', 'name', 'severity', 'description', 'actions'];
 
   ngOnInit(): void {
-    this.loadTree();
-
-    combineLatest([this.treeData$, this.filter])
-      .pipe(
-        map(([nodes, _search]) => nodes)
-      )
-      .subscribe(data => {
-        this.treeData.data = data;
-      });
+    this.loadAll();
   }
 
-  loadTree(): void {
-    this.loading$.next(true);
+  loadAll(): void {
+    this.loading = true;
+    this.isHierarchyMode = false; // Define que estamos em modo Lista
 
-    this.service.getHierarchy()
-      .then(data => {
-        this.treeData$.next(data as IncidentTypeTreeNode[]);
-        this.loading$.next(false);
-      })
-      .catch(() => this.loading$.next(false));
+    this.service.getAll().subscribe({
+      next: (data) => {
+        this.hierarchy = data;
+        this.loading = false;
+      },
+      error: (err) => {
+        console.error('Erro ao carregar tipos de incidente', err);
+        this.loading = false;
+      }
+    });
   }
 
-  matchesFilter(node: FlatNode): boolean {
-    const search = this.filter.getValue().toLowerCase();
-    return !search || node.name.toLowerCase().includes(search) || node.code.toLowerCase().includes(search);
+  loadHierarchy(): void {
+    this.loading = true;
+    this.isHierarchyMode = true; // Define que estamos em modo Hierarquia
+
+    this.service.getHierarchy().subscribe({
+      next: (data) => {
+        this.hierarchy = data;
+        this.loading = false;
+      },
+      error: (err) => {
+        console.error('Erro ao carregar hierarquia', err);
+        this.loading = false;
+      }
+    });
   }
 
-  deactivate(id: string): void {
-    if (!id) return;
-
-    this.service.deactivateIncidentType(id)
-      .then(() => this.loadTree())
-      .catch(err => console.error('Erro ao desativar tipo', err));
+  createNew(): void {
+    this.router.navigate(['/incident-types/create']);
   }
 
-  edit(node: FlatNode): void {
-    this.router.navigate(['/incident-types/edit', node.domainId]);
+  edit(type: IncidentTypeDTO): void {
+    this.router.navigate(['/incident-types/edit', type.domainId]);
   }
 
+  deactivate(type: IncidentTypeDTO): void {
+    if (!confirm(`Desativar "${type.name}"?`)) return;
+
+    this.service.deactivate(type.domainId).subscribe({
+      next: () => {
+        alert('Tipo desativado com sucesso!');
+        // Recarrega a lista correta dependendo de onde estamos
+        if (this.isHierarchyMode) {
+          this.loadHierarchy();
+        } else {
+          this.loadAll();
+        }
+      },
+      error: (err) => {
+        alert(err?.error?.error || 'Erro ao desativar tipo');
+      }
+    });
+  }
+
+  getSeverityColor(severity: string): string {
+    switch(severity) {
+      case 'Critical': return 'warn';
+      case 'Major': return 'accent';
+      case 'Minor': return 'primary';
+      default: return '';
+    }
+  }
 }

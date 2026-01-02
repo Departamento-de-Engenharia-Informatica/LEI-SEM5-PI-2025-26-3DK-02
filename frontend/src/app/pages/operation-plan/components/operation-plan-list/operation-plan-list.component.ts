@@ -1,6 +1,5 @@
 import { Component, OnInit, signal, computed } from '@angular/core';
-import { Router } from '@angular/router';
-import { OperationPlanService } from '../services/operation-plan.service';
+import { OperationPlanService } from '../../services/operation-plan.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatTableModule } from '@angular/material/table';
@@ -94,7 +93,7 @@ export class OperationPlanListComponent implements OnInit {
 
   constructor(
     private operationPlanService: OperationPlanService,
-    private router: Router
+    // router removed (unused)
   ) {}
 
   /* ================= INIT ================= */
@@ -110,7 +109,7 @@ export class OperationPlanListComponent implements OnInit {
     this.error.set(null);
 
     try {
-      let result: any[] = [];
+      let result: any[];
 
       if (this.vesselIdentifier()) {
         result = await this.operationPlanService.getByVesselIdentifier(

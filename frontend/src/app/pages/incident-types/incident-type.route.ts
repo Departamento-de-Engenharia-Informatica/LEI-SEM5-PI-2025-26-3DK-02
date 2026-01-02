@@ -1,22 +1,19 @@
+// app.routes.ts (ou incident-type.routes.ts)
 import { Routes } from '@angular/router';
+import { IncidentTypeListComponent } from './component/incident-type-list/incident-type-list.component';
+import { IncidentTypeCreateComponent } from './component/incident-type-create/incident-type-create.component';
 
 export const INCIDENT_TYPE_ROUTES: Routes = [
   {
     path: '',
-    loadComponent: () =>
-      import('./component/incident-type-list/incident-type-list.component')
-        .then(m => m.IncidentTypeListComponent)
+    component: IncidentTypeListComponent
   },
   {
     path: 'create',
-    loadComponent: () =>
-      import('./component/incident-type-create/incident-type-create.component')
-        .then(m => m.IncidentTypeCreateComponent)
+    component: IncidentTypeCreateComponent
   },
   {
     path: 'edit/:id',
-    loadComponent: () =>
-      import('./component/incident-type-create/incident-type-create.component')
-        .then(m => m.IncidentTypeCreateComponent)
+    component: IncidentTypeCreateComponent // Reutilizar para edit
   }
 ];
