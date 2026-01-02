@@ -6,7 +6,9 @@
   <component name="ChangeListManager">
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/component/incident-type-list/incident-type-list.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/component/incident-type-list/incident-type-list.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/component/incident-type-create/incident-type-create.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/component/incident-type-create/incident-type-create.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/component/incident-type-list/incident-type-list.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/component/incident-type-list/incident-type-list.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/component/incident-type-list/incident-type-list.component.scss" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/incident-types/component/incident-type-list/incident-type-list.component.scss" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -232,22 +234,6 @@
       <workItem from="1767130576902" duration="2441000" />
       <workItem from="1767293348342" duration="5817000" />
       <workItem from="1767354697606" duration="1531000" />
-    </task>
-    <task id="LOCAL-00064" summary="us 4.1.2 documentation done">
-      <option name="closed" value="true" />
-      <created>1766175440305</created>
-      <option name="number" value="00064" />
-      <option name="presentableId" value="LOCAL-00064" />
-      <option name="project" value="LOCAL" />
-      <updated>1766175440305</updated>
-    </task>
-    <task id="LOCAL-00065" summary="Minor error #113">
-      <option name="closed" value="true" />
-      <created>1766574623731</created>
-      <option name="number" value="00065" />
-      <option name="presentableId" value="LOCAL-00065" />
-      <option name="project" value="LOCAL" />
-      <updated>1766574623732</updated>
     </task>
     <task id="LOCAL-00066" summary="Minor error #113">
       <option name="closed" value="true" />
@@ -625,7 +611,23 @@
       <option name="project" value="LOCAL" />
       <updated>1767377059068</updated>
     </task>
-    <option name="localTasksCounter" value="113" />
+    <task id="LOCAL-00113" summary="minor changes in list #153">
+      <option name="closed" value="true" />
+      <created>1767377787574</created>
+      <option name="number" value="00113" />
+      <option name="presentableId" value="LOCAL-00113" />
+      <option name="project" value="LOCAL" />
+      <updated>1767377787574</updated>
+    </task>
+    <task id="LOCAL-00114" summary="minor changes #153">
+      <option name="closed" value="true" />
+      <created>1767378220929</created>
+      <option name="number" value="00114" />
+      <option name="presentableId" value="LOCAL-00114" />
+      <option name="project" value="LOCAL" />
+      <updated>1767378220929</updated>
+    </task>
+    <option name="localTasksCounter" value="115" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -682,8 +684,6 @@
   </component>
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
-    <MESSAGE value="Minor error #113" />
-    <MESSAGE value="Started doing the US4.1.5 #146" />
     <MESSAGE value="minor change" />
     <MESSAGE value="minor change on create a operation plan" />
     <MESSAGE value="change in operation plan route , post now working" />
@@ -707,7 +707,9 @@
     <MESSAGE value="incident type list mistakes fixed #153" />
     <MESSAGE value="minor mistake fixed" />
     <MESSAGE value="minor errors fixed #153" />
-    <option name="LAST_COMMIT_MESSAGE" value="minor errors fixed #153" />
+    <MESSAGE value="minor changes in list #153" />
+    <MESSAGE value="minor changes #153" />
+    <option name="LAST_COMMIT_MESSAGE" value="minor changes #153" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
