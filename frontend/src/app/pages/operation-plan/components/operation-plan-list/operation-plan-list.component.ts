@@ -1,182 +1,108 @@
-import { Component, OnInit, signal, computed } from '@angular/core';
-import { OperationPlanService } from '../../services/operation-plan.service';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatTableModule } from '@angular/material/table';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { Router } from '@angular/router';
 
-/* ================= DTOs used by the table ================= */
-
-export interface OperationPlanRow {
-  planId: string;
-  date: string;
-  vesselName: string;
-  dock: string;
-  startTime: number;
-  endTime: number;
-  totalDelay: number;
-}
-
-/* ================= COMPONENT ================= */
+import { OperationPlanService } from '../../services/operation-plan.service';
+import { OperationPlanDTO } from '../../models/operation-plan.dto';
+import { OperationPlanEditDialog } from './operation-plan.dialog';
 
 @Component({
   selector: 'app-operation-plan-list',
-  templateUrl: './operation-plan-list.component.html',
-  styleUrls: ['./operation-plan-list.component.scss'],
+  standalone: true,
   imports: [
-    CommonModule,
-    FormsModule,
-    MatTableModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatButtonModule,
-    MatIconModule,
-    MatProgressSpinnerModule,
-    MatTooltipModule
+    CommonModule, FormsModule, MatTableModule, MatButtonModule,
+    MatIconModule, MatInputModule, MatFormFieldModule,
+    MatDatepickerModule, MatProgressSpinnerModule, MatTooltipModule, MatDialogModule
   ],
-    standalone: true
+  templateUrl: './operation-plan-list.component.html',
+  styleUrls: ['./operation-plan-list.component.scss']
 })
 export class OperationPlanListComponent implements OnInit {
+  private service = inject(OperationPlanService);
+  private dialog = inject(MatDialog);
+  private router = inject(Router);
 
-  /* ================= TABLE ================= */
-
-  displayedColumns: string[] = [
-    'date',
-    'vesselName',
-    'dock',
-    'startTime',
-    'endTime',
-    'totalDelay'
-  ];
-
-  /* ================= STATE ================= */
-
+  plans = signal<OperationPlanDTO[]>([]);
   loading = signal(false);
-  error = signal<string | null>(null);
 
-  plans = signal<OperationPlanRow[]>([]);
+  // Filtros
+  startDate = signal('');
+  endDate = signal('');
+  vesselId = signal('');
 
-  /* ================= FILTERS ================= */
+  displayedColumns = ['date', 'vvnId', 'algorithm', 'totalDelay', 'actions'];
 
-  startDate = signal<string>('');
-  endDate = signal<string>('');
-  vesselIdentifier = signal<string>('');
-
-  /* ================= SORTING ================= */
-
-  sortField = signal<'startTime' | 'vesselName' | 'totalDelay'>('startTime');
-  sortDirection = signal<'asc' | 'desc'>('asc');
-
-  /* ================= FILTERED + SORTED DATA ================= */
-
-  filteredPlans = computed(() => {
-    const data = [...this.plans()];
-
-    data.sort((a, b) => {
-      const field = this.sortField();
-      const dir = this.sortDirection() === 'asc' ? 1 : -1;
-
-      if (a[field] < b[field]) return -1 * dir;
-      if (a[field] > b[field]) return 1 * dir;
-      return 0;
-    });
-
-    return data;
-  });
-
-  /* ================= CONSTRUCTOR ================= */
-
-  constructor(
-    private operationPlanService: OperationPlanService,
-    // router removed (unused)
-  ) {}
-
-  /* ================= INIT ================= */
-
-  ngOnInit(): void {
-    this.search();
+  ngOnInit() {
+    this.loadAll();
   }
 
-  /* ================= SEARCH ================= */
-
-  async search(): Promise<void> {
+  loadAll() {
     this.loading.set(true);
-    this.error.set(null);
-
-    try {
-      let result: any[];
-
-      if (this.vesselIdentifier()) {
-        result = await this.operationPlanService.getByVesselIdentifier(
-          this.vesselIdentifier()
-        );
-
-      } else if (this.startDate() && this.endDate()) {
-        result = await this.operationPlanService.getByDateRange(
-          this.startDate(),
-          this.endDate()
-        );
-
-      } else if (this.startDate()) {
-        result = await this.operationPlanService.getByDate(this.startDate());
-
-      } else {
-        result = await this.operationPlanService.getAll();
-      }
-
-      this.plans.set(this.flattenPlans(result));
-
-    } catch (err: any) {
-      this.error.set(err.message || 'Erro ao carregar planos de operação');
-    } finally {
-      this.loading.set(false);
-    }
+    this.service.getAll().subscribe({
+      next: (data) => {
+        this.plans.set(data);
+        this.loading.set(false);
+      },
+      error: () => this.loading.set(false)
+    });
   }
 
-  /* ================= TRANSFORM BACKEND DATA ================= */
+  search() {
+    this.loading.set(true);
 
-  private flattenPlans(plans: any[]): OperationPlanRow[] {
-    const rows: OperationPlanRow[] = [];
-
-    for (const plan of plans) {
-      for (const op of plan.operations || []) {
-        rows.push({
-          planId: plan.id,
-          date: plan.date,
-          vesselName: op.vesselName,
-          dock: op.dock,
-          startTime: op.startTime,
-          endTime: op.endTime,
-          totalDelay: plan.totalDelay ?? 0
-        });
-      }
-    }
-
-    return rows;
-  }
-
-  /* ================= SORTING ================= */
-
-  setSort(field: 'startTime' | 'vesselName' | 'totalDelay'): void {
-    if (this.sortField() === field) {
-      this.sortDirection.set(this.sortDirection() === 'asc' ? 'desc' : 'asc');
+    if (this.startDate() && this.endDate()) {
+      this.service.getByDateRange(this.startDate(), this.endDate()).subscribe({
+        next: (data) => {
+          this.plans.set(data);
+          this.loading.set(false);
+        },
+        error: () => this.loading.set(false)
+      });
+    } else if (this.vesselId()) {
+      this.service.getByVessel(this.vesselId()).subscribe({
+        next: (data) => {
+          this.plans.set(data);
+          this.loading.set(false);
+        },
+        error: () => this.loading.set(false)
+      });
     } else {
-      this.sortField.set(field);
-      this.sortDirection.set('asc');
+      this.loadAll();
     }
   }
 
-  /* ================= UI HELPERS ================= */
-
-  clearFilters(): void {
+  clearFilters() {
     this.startDate.set('');
     this.endDate.set('');
-    this.vesselIdentifier.set('');
-    this.search();
+    this.vesselId.set('');
+    this.loadAll();
+  }
+
+  create() {
+    this.router.navigate(['/operation-plans/create']);
+  }
+
+  // Abre o Dialog de Edição
+  edit(plan: OperationPlanDTO) {
+    const dialogRef = this.dialog.open(OperationPlanEditDialog, {
+      width: '800px',
+      data: plan
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        this.search(); // Recarrega a lista se houve alteração
+      }
+    });
   }
 }

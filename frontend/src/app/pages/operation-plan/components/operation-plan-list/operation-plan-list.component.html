@@ -1,164 +1,71 @@
-<div class="operation-plans-container">
-
-  <!-- ================= ACTIONS / FILTERS ================= -->
-
-  <div class="actions">
-
-    <!-- Date filter (single day or start date) -->
-    <mat-form-field appearance="outline">
-      <mat-label>Data início</mat-label>
-      <input
-        matInput
-        type="date"
-        [value]="startDate()"
-        (change)="startDate.set($event.target.value)"
-      />
-    </mat-form-field>
-
-    <!-- End date -->
-    <mat-form-field appearance="outline">
-      <mat-label>Data fim</mat-label>
-      <input
-        matInput
-        type="date"
-        [value]="endDate()"
-        (change)="endDate.set($event.target.value)"
-      />
-    </mat-form-field>
-
-    <!-- Vessel filter -->
-    <mat-form-field appearance="outline" class="search">
-      <mat-label>Navio</mat-label>
-      <input
-        matInput
-        placeholder="Identificador do navio"
-        [value]="vesselIdentifier()"
-        (input)="vesselIdentifier.set($event.target.value || '')"
-      />
-      <button
-        mat-icon-button
-        matSuffix
-        *ngIf="vesselIdentifier()"
-        (click)="vesselIdentifier.set('')"
-      >
-        <mat-icon>close</mat-icon>
-      </button>
-    </mat-form-field>
-
-    <!-- Search / Clear -->
-    <button mat-flat-button color="primary" (click)="search()">
-      Pesquisar
+<div class="container">
+  <div class="header">
+    <h2>Planos de Operação</h2>
+    <button mat-raised-button color="primary" (click)="create()">
+      <mat-icon>add</mat-icon> Novo Plano
     </button>
-
-    <button mat-button (click)="clearFilters()">
-      Limpar
-    </button>
-
   </div>
 
-  <!-- ================= LOADING ================= -->
+  <div class="filters">
+    <mat-form-field appearance="outline">
+      <mat-label>Data Início</mat-label>
+      <input matInput type="date" [ngModel]="startDate()" (ngModelChange)="startDate.set($event)">
+    </mat-form-field>
 
-  <mat-progress-spinner
-    *ngIf="loading()"
-    mode="indeterminate"
-  ></mat-progress-spinner>
+    <mat-form-field appearance="outline">
+      <mat-label>Data Fim</mat-label>
+      <input matInput type="date" [ngModel]="endDate()" (ngModelChange)="endDate.set($event)">
+    </mat-form-field>
 
-  <!-- ================= TABLE ================= -->
+    <mat-form-field appearance="outline">
+      <mat-label>Navio (ID)</mat-label>
+      <input matInput placeholder="Ex: MSC123" [ngModel]="vesselId()" (ngModelChange)="vesselId.set($event)">
+    </mat-form-field>
 
-  <table
-    mat-table
-    [dataSource]="filteredPlans()"
-    class="mat-elevation-z2"
-    *ngIf="!loading()"
-  >
+    <button mat-flat-button color="accent" (click)="search()">Pesquisar</button>
+    <button mat-button (click)="clearFilters()">Limpar</button>
+  </div>
 
-    <!-- Date -->
+  <div *ngIf="loading()" class="loading">
+    <mat-spinner diameter="40"></mat-spinner>
+  </div>
+
+  <table mat-table [dataSource]="plans()" class="mat-elevation-z2" *ngIf="!loading()">
+
     <ng-container matColumnDef="date">
       <th mat-header-cell *matHeaderCellDef> Data </th>
-      <td mat-cell *matCellDef="let p"> {{ p.date }} </td>
+      <td mat-cell *matCellDef="let p"> {{p.date}} </td>
     </ng-container>
 
-    <!-- Vessel -->
-    <ng-container matColumnDef="vesselName">
-      <th
-        mat-header-cell
-        *matHeaderCellDef
-        (click)="setSort('vesselName')"
-        class="sortable"
-      >
-        Navio
-      </th>
-      <td mat-cell *matCellDef="let p"> {{ p.vesselName }} </td>
+    <ng-container matColumnDef="vvnId">
+      <th mat-header-cell *matHeaderCellDef> VVN ID </th>
+      <td mat-cell *matCellDef="let p"> {{p.vvnId}} </td>
     </ng-container>
 
-    <!-- Dock -->
-    <ng-container matColumnDef="dock">
-      <th mat-header-cell *matHeaderCellDef> Doca </th>
-      <td mat-cell *matCellDef="let p"> {{ p.dock }} </td>
+    <ng-container matColumnDef="algorithm">
+      <th mat-header-cell *matHeaderCellDef> Algoritmo </th>
+      <td mat-cell *matCellDef="let p"> {{p.algorithm}} </td>
     </ng-container>
 
-    <!-- Start time -->
-    <ng-container matColumnDef="startTime">
-      <th
-        mat-header-cell
-        *matHeaderCellDef
-        (click)="setSort('startTime')"
-        class="sortable"
-      >
-        Início
-      </th>
-      <td mat-cell *matCellDef="let p">
-        {{ p.startTime }}h
-      </td>
-    </ng-container>
-
-    <!-- End time -->
-    <ng-container matColumnDef="endTime">
-      <th mat-header-cell *matHeaderCellDef> Fim </th>
-      <td mat-cell *matCellDef="let p">
-        {{ p.endTime }}h
-      </td>
-    </ng-container>
-
-    <!-- Delay -->
     <ng-container matColumnDef="totalDelay">
-      <th
-        mat-header-cell
-        *matHeaderCellDef
-        (click)="setSort('totalDelay')"
-        class="sortable"
-      >
-        Atraso
-      </th>
+      <th mat-header-cell *matHeaderCellDef> Atraso Total </th>
+      <td mat-cell *matCellDef="let p"> {{p.totalDelay}} min </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef> Ações </th>
       <td mat-cell *matCellDef="let p">
-        <span
-          class="delay-badge"
-          [ngClass]="{ 'delay-warning': p.totalDelay > 0 }"
-        >
-          {{ p.totalDelay }} min
-        </span>
+        <button mat-icon-button color="primary" (click)="edit(p)" matTooltip="Editar Plano">
+          <mat-icon>edit</mat-icon>
+        </button>
       </td>
     </ng-container>
 
-    <!-- Rows -->
     <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
     <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-
   </table>
 
-  <!-- ================= EMPTY STATE ================= -->
-
-  <div
-    *ngIf="!loading() && filteredPlans().length === 0"
-    class="empty"
-  >
-    <p>Nenhum plano de operação encontrado.</p>
+  <div *ngIf="!loading() && plans().length === 0" class="empty">
+    <p>Nenhum plano encontrado.</p>
   </div>
-
-  <!-- ================= ERROR ================= -->
-
-  <div *ngIf="error()" class="error">
-    {{ error() }}
-  </div>
-
 </div>
