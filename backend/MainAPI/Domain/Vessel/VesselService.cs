@@ -110,7 +110,9 @@ namespace DDDSample1.Domain.Vessels
        		 	Name = vessel.Name ?? string.Empty,
         		VesselTypeId = vessel.Type != null ? vessel.Type.Id.AsString() : string.Empty,
         		OperatorName = vessel.OperatorName ?? string.Empty,
-        		Status = vessel.Status ?? "Waiting"
+        		// NOTE: removed default fallback here to surface the actual DB value (may be null).
+				// This helps debugging whether EF is populating `Status` from the DB.
+				Status = vessel.Status
     	};
 		}
     }

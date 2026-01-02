@@ -69,6 +69,8 @@ namespace DDDSample1.Controllers
                         : null,
                     // Campos adicionados para o frontend Port3D
                     operationalStatus = vv.Status ?? "APPROVED",
+                    // Expor também o status do próprio Vessel (caso exista) para o frontend inicializar corretamente
+                    status = v.Status ?? vv.Status ?? "Waiting",
                     loading_progress = 0, // campo não modelado atualmente — default 0
                     updated_at = vv.CreatedAt
                 }))

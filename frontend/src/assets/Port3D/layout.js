@@ -232,6 +232,8 @@ export function buildProceduralLayout(portData) {
       dockId: dockRef.id,
       vesselType: v.vesselType,
       operatorName: v.operatorName,
+      // preserve status (normalized earlier in app.js) so meshes initialize with correct state
+      status: v.status || v.Status || v.state || v.StatusName || 'Waiting',
       position: {
         x: dockRef.position.x,
         y: vesselSize.y * 0.15,

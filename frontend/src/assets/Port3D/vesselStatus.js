@@ -75,19 +75,28 @@ export async function fetchVesselStatus(apiBase, token) {
 export function updateVesselStatuses(vesselMeshes, statusArray) {
   if (!Array.isArray(vesselMeshes) || !Array.isArray(statusArray)) return;
 
-  // Indexar por vesselId para atualização eficiente
-  const byId = new Map(statusArray.map(s => [String(s.vesselId), s.status || s.state || s.statusName]));
+  // Helper to read id/status from different casings produced by the backend
+  const readId = s => (s?.vesselId ?? s?.VesselId ?? s?.id ?? s?.Id ?? '').toString();
+  const readStatus = s => (s?.status ?? s?.Status ?? s?.state ?? s?.statusName ?? s?.StatusName ?? '').toString();
+
+  const normalize = id => id ? id.replace(/[{}]/g, '').toLowerCase() : '';
+
+  // Indexar por vesselId (normalizado) para atualização eficiente
+  const byId = new Map(statusArray.map(s => [normalize(readId(s)), readStatus(s)]));
 
   vesselMeshes.forEach(mesh => {
     // Tentamos obter id do mesh (padrões comuns: mesh.userData.id, mesh.name ou mesh.userData.info?.id)
-    const meshId = (mesh?.userData?.id ?? mesh?.name ?? mesh?.userData?.info?.id ?? '').toString();
-    const newStatus = byId.get(meshId);
+    const rawMeshId = (mesh?.userData?.id ?? mesh?.name ?? mesh?.userData?.info?.id ?? '').toString();
+    const meshId = normalize(rawMeshId);
 
-    // Se não houver match por id, tentar match por nome
-    const altName = mesh?.userData?.info?.name ?? mesh?.name;
-    const altStatus = byId.get(altName?.toString());
+    let finalStatus = byId.get(meshId);
 
-    const finalStatus = newStatus ?? altStatus;
+    // Se não houver match por id, tentar match por nome (normalizado)
+    if (!finalStatus) {
+      const altName = mesh?.userData?.info?.name ?? mesh?.name ?? '';
+      finalStatus = byId.get(normalize(altName.toString()));
+    }
+
     if (!finalStatus) return;
 
     // Se existir um gestor de status ligado ao mesh, atualiza-o

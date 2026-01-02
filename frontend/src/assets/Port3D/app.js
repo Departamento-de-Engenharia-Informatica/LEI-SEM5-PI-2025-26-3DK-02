@@ -64,6 +64,8 @@ async function loadPortData() {
         dockId: v.assignedDockId || v.dockId || null,
         vesselType: v.vesselType,
         operatorName: v.operatorName,
+        // Normalize different casings for status coming from backend
+        status: v.status || v.Status || v.state || v.StatusName || 'Waiting',
         size: vesselSizeFromType(v)
       })),
       docks: (docksRaw || []).map(d => ({
