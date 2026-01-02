@@ -8,11 +8,7 @@
   </mat-card-header>
 
   <mat-card-content>
-    <table
-      mat-table
-      [dataSource]="dataSource"
-      *ngIf="dataSource.data.length">
-
+    <table mat-table [dataSource]="dataSource">
       <!-- ID Nomeação -->
       <ng-container matColumnDef="vvnId">
         <th mat-header-cell *matHeaderCellDef> ID Nomeação </th>
@@ -23,7 +19,7 @@
 
       <ng-container matColumnDef="plannedDockId">
         <th mat-header-cell *matHeaderCellDef> Dock </th>
-        <td mat-cell *matCellDef="let vve">
+        <td mat-cell *matCellDef="let element">
           {{ vve.plannedDockId || '—' }}
         </td>
       </ng-container>
@@ -40,7 +36,7 @@
       <ng-container matColumnDef="actualArrivalTime">
         <th mat-header-cell *matHeaderCellDef> Chegada Real </th>
         <td mat-cell *matCellDef="let element">
-          {{ element.actualArrivalTime | date:'dd/MM/yyyy HH:mm' }}
+          {{ element.actualArrivalTime ? (element.actualArrivalTime | date:'dd/MM/yyyy HH:mm') : '—' }}
         </td>
       </ng-container>
 
@@ -64,7 +60,7 @@
       <ng-container matColumnDef="status">
         <th mat-header-cell *matHeaderCellDef> Estado </th>
         <td mat-cell *matCellDef="let element">
-          {{ element.status }}…
+          {{ element.status }}
         </td>
       </ng-container>
 
