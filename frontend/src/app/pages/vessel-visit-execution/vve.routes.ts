@@ -15,10 +15,10 @@ export const VVE_ROUTES: Routes = [
       import('./components/vve-create/vve-create.component')
         .then(m => m.VveCreateComponent)
   },
-  
-  {
-  path: 'vve/:id/berth',
-  component: VveBerthEditComponent
- }
 
+  {
+    path: ':id/berth',
+    component: VveBerthEditComponent
+  }
 ];
+

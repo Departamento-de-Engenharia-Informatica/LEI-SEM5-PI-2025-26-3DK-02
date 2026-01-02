@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
-import { environment } from '../environments/environment';
+import { environment } from '../environments/environment.prod';
 
 @Injectable({
   providedIn: 'root'
 })
 export class PrologService {
-  private baseUrl = environment.apiUrl.replace(/\/$/, '') + ':5208';
+  private baseUrl = environment.prologApiUrl
 
   constructor() { }
 
