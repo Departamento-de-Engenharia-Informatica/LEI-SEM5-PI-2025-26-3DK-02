@@ -1,0 +1,48 @@
+<mat-card *ngIf="!loading && vve">
+  <mat-card-title>Registar Acostagem</mat-card-title>
+
+  <mat-card-content>
+
+    <!-- CONTEXT (READ ONLY) -->
+    <p><strong>VVN:</strong> {{ vve.vvnId }}</p>
+    <p><strong>Navio:</strong> {{ vve.vesselIdentifier }}</p>
+    <p><strong>Dock Planeado:</strong> {{ vve.plannedDockId || '—' }}</p>
+    <p>
+      <strong>Chegada:</strong>
+      {{ vve.actualArrivalTime | date:'dd/MM/yyyy HH:mm' }}
+    </p>
+    <p><strong>Estado:</strong> {{ vve.status }}</p>
+    <p><strong>Operador:</strong> {{ authService.email }}</p>
+
+    <form [formGroup]="form" class="form">
+
+      <mat-form-field appearance="outline">
+        <mat-label>Hora de Acostagem</mat-label>
+        <input
+          matInput
+          type="datetime-local"
+          formControlName="actualBerthTime">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Dock Real</mat-label>
+        <input
+          matInput
+          formControlName="actualDockId">
+      </mat-form-field>
+
+    </form>
+
+  </mat-card-content>
+
+  <mat-card-actions align="end">
+    <button mat-button routerLink="/vve">Cancelar</button>
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="save()"
+      [disabled]="form.invalid">
+      Guardar
+    </button>
+  </mat-card-actions>
+</mat-card>

@@ -20,7 +20,7 @@
       <ng-container matColumnDef="plannedDockId">
         <th mat-header-cell *matHeaderCellDef> Dock </th>
         <td mat-cell *matCellDef="let element">
-          {{ vve.plannedDockId || '—' }}
+          {{ element.plannedDockId || '—' }}
         </td>
       </ng-container>
 
@@ -61,6 +61,19 @@
         <th mat-header-cell *matHeaderCellDef> Estado </th>
         <td mat-cell *matCellDef="let element">
           {{ element.status }}
+        </td>
+      </ng-container>
+
+      <!-- Ações -->
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef> Ações </th>
+        <td mat-cell *matCellDef="let element">
+          <button
+            mat-icon-button
+            color="primary"
+            [routerLink]="['/vve', element.domainId, 'berth']">
+            <mat-icon>edit</mat-icon>
+          </button>
         </td>
       </ng-container>
 
