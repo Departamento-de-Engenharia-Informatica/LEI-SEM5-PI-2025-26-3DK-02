@@ -62,6 +62,7 @@ export class CategoryListComponent implements OnInit {
 
     this.categoryService.getCategories(this.filterName).subscribe({
       next: (data) => {
+        console.log('Resultados da pesquisa:', data);
         this.categories = data || [];
         this.loading = false;
       },
