@@ -1,0 +1,59 @@
+<mat-card class="category-card">
+  <mat-card-header>
+    <mat-card-title>Configurar Nova Categoria de Tarefa</mat-card-title>
+  </mat-card-header>
+
+  <mat-card-content>
+    <div class="error-msg" *ngIf="error">
+      <mat-icon>error</mat-icon>
+      <span>{{ error }}</span>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="form-grid">
+
+      <div class="form-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Código da Categoria</mat-label>
+          <input matInput formControlName="code" placeholder="Ex: CTC001">
+          <mat-hint>Formato: 3 letras + 3 números</mat-hint>
+          <mat-error *ngIf="form.get('code')?.hasError('pattern')">
+            Deve ter 3 letras maiúsculas e 3 números.
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Nome da Categoria</mat-label>
+          <input matInput formControlName="name" placeholder="Ex: Inspeção de Segurança">
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Descrição Detalhada</mat-label>
+        <textarea matInput formControlName="description" rows="3" placeholder="Descreva a finalidade desta tarefa..."></textarea>
+      </mat-form-field>
+
+      <div class="form-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Duração Padrão</mat-label>
+          <input matInput formControlName="defaultDuration" placeholder="Ex: 01:30">
+          <mat-icon matSuffix>schedule</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Impacto Esperado</mat-label>
+          <input matInput formControlName="expectedImpact" placeholder="Ex: Bloqueio de Cais">
+          <mat-icon matSuffix>warning</mat-icon>
+        </mat-form-field>
+      </div>
+
+      <div class="actions">
+        <button mat-button type="button" (click)="goBack()" [disabled]="loading">Cancelar</button>
+        <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || loading">
+          <mat-spinner diameter="20" *ngIf="loading"></mat-spinner>
+          <mat-icon *ngIf="!loading">save</mat-icon>
+          Criar Categoria
+        </button>
+      </div>
+    </form>
+  </mat-card-content>
+</mat-card>

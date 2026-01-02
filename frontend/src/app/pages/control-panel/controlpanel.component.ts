@@ -22,7 +22,7 @@ interface RoleFeature {
   name: string;
   description: string;
   route: string;
-  icon?: string; // ícone opcional para exibição consistente nos cartões
+  icon?: string;
 }
 
 @Component({
@@ -73,6 +73,7 @@ export class ControlPanelComponent implements OnInit {
       { name: 'Execução de Visitas (VVE)', description: 'Registar chegada real de navios', route: '/vve', icon: '🚦' },
       { name: 'Incidentes Operacionais', description: 'Gerir incidentes associados a VVE', route: '/incidents', icon: '⚠️' },
       { name: 'Tipos de Incidentes', description: 'Gerir tipos de incidentes', route: '/incident-types', icon: '❗' },
+      {name: 'Categorias de Tarefas', description: 'Gerir categorias de tarefas complementares', route: '/complementary-task-categories', icon: '📋'},
       { name: 'Operation Plans', description: 'Manage operation plans', route: '/operation-plans', icon: '🗺️' }
     ],
     'PortOfficer': [
@@ -85,7 +86,8 @@ export class ControlPanelComponent implements OnInit {
       { name: 'Porto 3D', description: 'Visualização 3D do porto', route: '/port-3d', icon: '🌐' },
       { name: 'Resumo de Recursos', description: 'Resumo de utilização de recursos', route: '/resource-summary', icon: '📊' },
       { name: 'Incidentes Operacionais', description: 'Gerir e desassociar incidentes de VVEs', route: '/incidents', icon: '⚠️' },
-      { name: 'Tipos de Incidentes', description: 'Gerir tipos de incidentes', route: '/incident-types', icon: '❗' }
+      { name: 'Tipos de Incidentes', description: 'Gerir tipos de incidentes', route: '/incident-types', icon: '❗' },
+      {name: 'Categorias de Tarefas', description: 'Consultar e gerir catálogo de tarefas', route: '/complementary-task-categories', icon: '📋'}
     ],
     'ShippingRepresentative': [
       { name: 'Minhas Notificações', description: 'Criar e gerir as minhas notificações', route: '/my-notifications', icon: '📝' },

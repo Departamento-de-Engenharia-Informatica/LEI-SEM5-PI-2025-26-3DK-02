@@ -117,6 +117,17 @@ export const routes: Routes = [
         .then((m) => m.RESOURCE_SUMMARY_ROUTES)
   },
 
+  // Task Management - Complementary Task Categories
+  {
+    path: 'complementary-task-categories',
+    title: 'Task Categories',
+    canActivate: [RoleGuard],
+    data: { roles: ['PortOfficer', 'Admin'] },
+    loadChildren: () =>
+      import('./pages/complementaryTaskCategory/category.routes')
+        .then((m) => m.CATEGORY_ROUTES)
+  },
+
   // =========================================================
   // SHIPPING AGENT REPRESENTATIVE ROUTES
   // =========================================================
