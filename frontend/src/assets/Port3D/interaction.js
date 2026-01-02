@@ -196,7 +196,7 @@ export function setupInteractions(camera, scene, renderer, controls, interactabl
     scene.add(selectedHelper);
 
     // 4. Spotlight e Câmara (mantemos o que já tinhas)
-    spotlight.updateTarget(object, interactableObjects);
+    spotlight.updateTarget(object);
     if (controls) {
       focusCameraHorizontal(object);
     }
