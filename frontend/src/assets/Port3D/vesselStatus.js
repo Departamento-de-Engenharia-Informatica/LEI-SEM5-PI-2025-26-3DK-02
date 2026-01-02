@@ -75,36 +75,6 @@ export async function fetchVesselStatus(apiBase, token) {
 export function updateVesselStatuses(vesselMeshes, statusArray) {
   if (!Array.isArray(vesselMeshes) || !Array.isArray(statusArray)) return;
 
-  // Criamos um mapa para saber o estado de cada ID
-  const byId = new Map(statusArray.map(s => [String(s.vesselId), s.status]));
-
-  vesselMeshes.forEach(mesh => {
-    // Vamos buscar o ID que guardámos no navio 3D
-    const meshId = (mesh.userData.id || mesh.userData.info?.id || "").toString();
-    const newStatus = byId.get(meshId);
-
-    if (newStatus) {
-      const sm = mesh.userData.statusManager;
-      if (sm && typeof sm.updateStatus === 'function') {
-        sm.updateStatus(newStatus);
-      }
-    }
-  });
-}
-
-// Fallback de segurança
-function generateSimulatedStatus() {
-  const statuses = ['Waiting', 'Loading', 'Unloading', 'Ready'];
-  return Array.from({ length: 10 }, (_, i) => ({
-    vesselId: String(i + 1),
-    status: statuses[Math.floor(Math.random() * statuses.length)]
-  }));
-}
-
-// NEW: Atualiza múltiplos vessels na cena usando os dados devolvidos pelo backend
-export function updateVesselStatuses(vesselMeshes, statusArray) {
-  if (!Array.isArray(vesselMeshes) || !Array.isArray(statusArray)) return;
-
   // Indexar por vesselId para atualização eficiente
   const byId = new Map(statusArray.map(s => [String(s.vesselId), s.status || s.state || s.statusName]));
 
@@ -129,4 +99,13 @@ export function updateVesselStatuses(vesselMeshes, statusArray) {
       mesh.userData.status = finalStatus;
     }
   });
+}
+
+// Fallback de segurança
+function generateSimulatedStatus() {
+  const statuses = ['Waiting', 'Loading', 'Unloading', 'Ready'];
+  return Array.from({ length: 10 }, (_, i) => ({
+    vesselId: String(i + 1),
+    status: statuses[Math.floor(Math.random() * statuses.length)]
+  }));
 }
