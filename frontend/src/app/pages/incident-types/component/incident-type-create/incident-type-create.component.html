@@ -1,0 +1,56 @@
+<mat-card class="incident-card">
+  <mat-card-header>
+    <mat-card-title>Criar Tipo de Incidente</mat-card-title>
+  </mat-card-header>
+
+  <mat-card-content>
+
+    <div class="error-msg" *ngIf="error">
+      <mat-icon>error</mat-icon>
+      {{ error }}
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="form-grid">
+
+      <div class="form-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Código</mat-label>
+          <input matInput formControlName="code" placeholder="T-INC001">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Severidade</mat-label>
+          <mat-select formControlName="severity">
+            <mat-option value="Minor">Minor</mat-option>
+            <mat-option value="Major">Major</mat-option>
+            <mat-option value="Critical">Critical</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Nome</mat-label>
+        <input matInput formControlName="name">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Descrição</mat-label>
+        <textarea matInput rows="3" formControlName="description"></textarea>
+      </mat-form-field>
+
+      <div class="actions">
+        <button mat-button type="button" (click)="goBack()" [disabled]="loading">
+          Cancelar
+        </button>
+
+        <button mat-raised-button color="primary" type="submit"
+                [disabled]="form.invalid || loading">
+          <mat-icon *ngIf="!loading">save</mat-icon>
+          <mat-spinner diameter="20" *ngIf="loading"></mat-spinner>
+          Criar Tipo
+        </button>
+      </div>
+
+    </form>
+  </mat-card-content>
+</mat-card>
