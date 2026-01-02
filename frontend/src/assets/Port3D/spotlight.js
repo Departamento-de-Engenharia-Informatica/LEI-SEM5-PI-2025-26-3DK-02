@@ -20,13 +20,13 @@ export class DynamicSpotlight {
 
   initSpotlight() {
     // Criar o spotlight com penumbra visível
-    this.spotlight = new THREE.SpotLight(0xffffff, 3);
+    this.spotlight = new THREE.SpotLight(0xffffff, 500); // Intensidade inicial alta
 
     // Configurações para penumbra clara e visível (US 4.2.5 requirement)
     this.spotlight.angle = Math.PI / 6; // 30 graus - cone de luz
     this.spotlight.penumbra = 0.6; // 60% de penumbra para transição suave e VISÍVEL
-    this.spotlight.decay = 2; // Decay natural da luz
-    this.spotlight.distance = 150; // Alcance da luz
+    this.spotlight.decay = 1; // Decay natural da luz
+    this.spotlight.distance = 1000; // Alcance da luz
     this.spotlight.castShadow = true;
 
     // Configurações de sombra para melhor qualidade visual
