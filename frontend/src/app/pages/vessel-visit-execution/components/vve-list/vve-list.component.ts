@@ -10,9 +10,12 @@ import { MatInputModule } from '@angular/material/input';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 
 import { VveService } from '../../services/vve.service';
 import { VesselVisitExecutionDto } from '../../models/vve.dto';
+
+// dialog component loaded dynamically to avoid static import resolution issues
 
 @Component({
   selector: 'app-vve-list',
@@ -29,6 +32,7 @@ import { VesselVisitExecutionDto } from '../../models/vve.dto';
     MatTooltipModule,
     MatDatepickerModule,
     MatNativeDateModule,
+    MatDialogModule,
   ],
   templateUrl: 'vve-list.component.html',
   styleUrls: ['vve-list.component.scss']
@@ -36,6 +40,7 @@ import { VesselVisitExecutionDto } from '../../models/vve.dto';
 export class VveListComponent implements OnInit {
 
   private vveService = inject(VveService);
+  private dialog = inject(MatDialog);
 
   /** DataSource correto do Angular Material */
   dataSource = new MatTableDataSource<VesselVisitExecutionDto>();
@@ -193,6 +198,29 @@ export class VveListComponent implements OnInit {
       endISO = e.toISOString();
     }
     this.dataSource.filter = `${text}|${startISO}|${endISO}`;
+  }
+
+  // Open the complete dialog and call API
+  openCompleteDialog(vve: VesselVisitExecutionDto) {
+    // load the dialog component file at runtime (avoids static module resolution issues)
+    import('./vve-complete-dialog.component').then(m => {
+      const ref = this.dialog.open(m.VveCompleteDialogComponent, { data: { vve } });
+      ref.afterClosed().subscribe(result => {
+        if (!result) return; // cancelled
+        const operatorId = result.operatorId || 'system';
+        this.vveService.completeVVE(vve.domainId, result.actualUnberthTime, result.actualPortDepartureTime, operatorId)
+          .subscribe({
+            next: () => this.loadVvesFromServer(),
+            error: (err) => {
+              console.error('Failed to complete VVE', err);
+              alert('Failed to mark VVE as completed: ' + (err?.error?.error || err?.message || err));
+            }
+          });
+      });
+    }).catch(err => {
+      console.error('Could not load VVE complete dialog', err);
+      alert('Failed to open completion dialog');
+    });
   }
 
 }

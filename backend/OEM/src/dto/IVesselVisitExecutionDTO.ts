@@ -8,6 +8,8 @@ export default interface IVVEDTO {
     actualArrivalTime: string;
     actualBerthTime?: string;
     actualDockId?: string;
+    actualUnberthTime?: string;
+    actualPortDepartureTime?: string;
     creatorUserId: string;
     status?: string;
     executedOperations?: IExecutedOperationDTO[];

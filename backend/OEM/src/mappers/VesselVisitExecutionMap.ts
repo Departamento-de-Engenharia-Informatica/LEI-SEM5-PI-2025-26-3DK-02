@@ -51,6 +51,8 @@ export class VesselVisitExecutionMap extends Mapper<VesselVisitExecution> {
                 ? vve.props.actualBerthTime.toISOString()
                 : undefined,
             actualDockId: vve.props.actualDockId,
+            actualUnberthTime: vve.props.actualUnberthTime ? vve.props.actualUnberthTime.toISOString() : undefined,
+            actualPortDepartureTime: vve.props.actualPortDepartureTime ? vve.props.actualPortDepartureTime.toISOString() : undefined,
             auditLogs: vve.props.auditLogs,
             notes: vve.props.notes,
             metrics: {
@@ -62,7 +64,7 @@ export class VesselVisitExecutionMap extends Mapper<VesselVisitExecution> {
                 operationsDelayMinutes
             }
         };
-    }
+    } 
 
 
     // Converte os dados da Base de Dados para a Entidade de Domínio (Ler da DB)
@@ -79,6 +81,9 @@ export class VesselVisitExecutionMap extends Mapper<VesselVisitExecution> {
                     ? raw.actualBerthTime.toISOString()
                     : undefined,
                 actualDockId: raw.actualDockId,
+                // use raw as any for newly added optional fields to avoid type mismatch in older snapshots
+                actualUnberthTime: (raw as any).actualUnberthTime ? (raw as any).actualUnberthTime.toISOString() : undefined,
+                actualPortDepartureTime: (raw as any).actualPortDepartureTime ? (raw as any).actualPortDepartureTime.toISOString() : undefined,
                 auditLogs: raw.auditLogs ?? [],
                 notes: raw.notes ?? [],
                 executedOperations: raw.executedOperations?.map(opRaw => ({
@@ -107,7 +112,7 @@ export class VesselVisitExecutionMap extends Mapper<VesselVisitExecution> {
 
     // Converte a Entidade para o formato da Base de Dados (Guardar na DB)
         public static toPersistence(vve: VesselVisitExecution): IVVEPersistence {
-        return {
+        const out: any = {
             domainId: vve.id.toString(),
             vvnId: vve.vvnId,
             vesselIdentifier: vve.vesselIdentifier,
@@ -120,9 +125,14 @@ export class VesselVisitExecutionMap extends Mapper<VesselVisitExecution> {
             plannedDockId: vve.props.plannedDockId,
             actualBerthTime: vve.props.actualBerthTime,
             actualDockId: vve.props.actualDockId,
+            // newly added optional fields
+            actualUnberthTime: vve.props.actualUnberthTime,
+            actualPortDepartureTime: vve.props.actualPortDepartureTime,
             auditLogs: vve.props.auditLogs,
             notes: vve.props.notes
         };
-    }
+
+        return out as IVVEPersistence;
+     }
 
 }

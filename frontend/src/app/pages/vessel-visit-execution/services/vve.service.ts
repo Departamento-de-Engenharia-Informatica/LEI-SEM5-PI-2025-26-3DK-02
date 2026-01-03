@@ -88,6 +88,24 @@ export class VveService {
     );
   }
 
+  // --- NEW: completeVVE endpoint to mark a VVE as Completed ---
+  completeVVE(
+    vveId: string,
+    actualUnberthTime: string,
+    actualPortDepartureTime: string,
+    operatorId: string
+  ): Observable<any> {
+    return this.http.patch(
+      `${this.base}/${vveId}/complete`,
+      { actualUnberthTime, actualPortDepartureTime },
+      {
+        headers: {
+          'x-operator-id': operatorId
+        }
+      }
+    );
+  }
+
   // Query with filters and pagination - server-side
   query(options: {
     startDate?: string;
