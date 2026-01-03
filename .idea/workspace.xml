@@ -6,6 +6,9 @@
   <component name="ChangeListManager">
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/OEM/src/api/routes/complementaryTaskRoute.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/api/routes/complementaryTaskRoute.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/complementaryTask/compontens/complementary-task-list/complementary-task-list.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/complementaryTask/compontens/complementary-task-list/complementary-task-list.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/complementaryTask/compontens/complementary-task-list/complementary-task-list.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/complementaryTask/compontens/complementary-task-list/complementary-task-list.component.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

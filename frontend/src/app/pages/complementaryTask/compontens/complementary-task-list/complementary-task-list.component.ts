@@ -25,7 +25,8 @@ export class ComplementaryTaskListComponent implements OnInit {
   error: string | null = null;
 
   ngOnInit(): void {
-    this.loadTasks();
+    // Removed automatic load on init so the user must click "Pesquisar" to GET tasks.
+    // this.loadTasks();
   }
 
   loadTasks(): void {
