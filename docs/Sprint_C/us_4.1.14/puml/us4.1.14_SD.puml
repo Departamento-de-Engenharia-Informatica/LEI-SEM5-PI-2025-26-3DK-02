@@ -70,7 +70,6 @@ deactivate List
 User -> List: Clicks "Create New"
 activate List
 List -> Create: Navigate to /complementary-task-categories/create
-deactivate List
 activate Create
 User -> Create: Fills form and clicks "Submit"
 Create -> ServiceAngular: createCategory(dto)
@@ -104,7 +103,6 @@ deactivate ServiceAngular
 Create -> List: Navigate back to list
 deactivate Create
 
-activate List
 List --> User: Displays updated table
 deactivate List
 
@@ -113,7 +111,6 @@ deactivate List
 User -> List: Clicks "Edit"
 activate List
 List -> Create: Navigate to /complementary-task-categories/edit/:id
-deactivate List
 activate Create
 Create -> ServiceAngular: getCategoryById(id)
 activate ServiceAngular
@@ -166,7 +163,6 @@ ServiceAngular --> Create: success
 deactivate ServiceAngular
 Create -> List: Navigate back to list
 deactivate Create
-activate List
 List --> User: Displays updated table
 deactivate List
 deactivate User

@@ -1,0 +1,47 @@
+@startuml
+title System Sequence Diagram (SSD) – US 4.1.13
+
+actor "Logistics Operator" as User
+participant "System" as System
+
+activate User
+
+User -> System : request incident list (filters: severity, status, vessel, date range)
+activate System
+System --> User : display filtered incident list
+deactivate System
+
+User -> System : start new incident recording
+activate System
+System --> User : prompt for details (type, description, severity, startTime) and scope options
+deactivate System
+
+alt Scope Selection: All Ongoing (Automatic)
+    User -> System : select "All Ongoing" scope
+    activate System
+    System --> User : auto-fill incident with all current VVEs (In Progress)
+    deactivate System
+else Scope Selection: Manual
+    User -> System : select "Manual" scope and choose specific VVEs
+    activate System
+    System --> User : associate selected VVEs with the incident form
+    deactivate System
+end
+
+User -> System : confirm and submit incident data
+activate System
+System --> User : confirm successful registration (201 Created)
+deactivate System
+
+User -> System : request to detach a specific VVE from an incident
+activate System
+System --> User : confirm updated association list
+deactivate System
+
+User -> System : mark incident as resolved (provide endTime)
+activate System
+System --> User : display incident as 'resolved' with auto-computed duration
+deactivate System
+
+deactivate User
+@enduml

@@ -1,0 +1,137 @@
+@startuml
+title Sequence Diagram – US 4.1.13 (Incident Management with Scope Logic)
+
+actor "Logistics Operator" as User
+participant "ControlPanel" as CP
+participant "IncidentListComponent" as List
+participant "IncidentCreateComponent" as Create
+participant "VveService (Angular)" as AngularVve
+participant "IncidentService (Angular)" as AngularService
+participant "IncidentController (Node)" as Controller
+participant "IncidentService (Node)" as Service
+participant "Incident (Domain)" as Domain
+participant "IncidentRepo (Node)" as Repo
+database "MongoDB" as DB
+
+== Dynamic Filtering & Listing ==
+
+activate User
+User -> List: Select Filter (Severity, Status, Vessel or Date Range)
+activate List
+List -> List: loadIncidents()
+
+List -> AngularService: getIncidents(params)
+activate AngularService
+AngularService -> Controller: GET /api/incidents?severity=...&status=...&startDate=...
+activate Controller
+
+Controller -> Service: getIncidents(filters)
+activate Service
+Service -> Repo: findByFilters(filters)
+activate Repo
+Repo -> DB: find({ filters })
+activate DB
+DB --> Repo: records
+deactivate DB
+Repo --> Service: incidentEntities
+deactivate Repo
+Service --> Controller: incidentDTOs
+deactivate Service
+
+Controller --> AngularService: 200 OK [DTOs]
+deactivate Controller
+AngularService --> List: data
+deactivate AngularService
+
+List --> User: Update table with filtered results
+deactivate List
+
+== Creation & Scope Logic ==
+
+User -> List: Click "Novo Incidente"
+activate List
+List -> Create: Route to /incidents/create
+activate Create
+
+Create -> AngularVve: getAll()
+activate AngularVve
+AngularVve --> Create: availableVVEs
+deactivate AngularVve
+
+alt Scope: All Ongoing
+    User -> Create: Select "All Ongoing"
+    Create -> Create: applyScopeLogic('all-ongoing')
+    Note right of Create: Logic: filter(vve.status == 'in progress')\nPatch affectedVVEIds with all IDs
+else Scope: Manual
+    User -> Create: Select "Manual"
+    Create -> Create: applyScopeLogic('manual')
+    Note right of Create: Logic: Reset affectedVVEIds\nUser selects specific VVEs from list
+end
+
+User -> Create: Fill details & Submit
+Create -> AngularService: createIncident(payload)
+activate AngularService
+AngularService -> Controller: POST /api/incidents
+activate Controller
+
+Controller -> Service: createIncident(dto)
+activate Service
+Service -> Domain**: Incident.create(dto)
+activate Domain
+Domain --> Service: incidentEntity
+deactivate Domain
+Service -> Repo: save(incidentEntity)
+activate Repo
+Repo -> DB: create
+activate DB
+DB --> Repo: OK
+deactivate DB
+Repo --> Service: OK
+deactivate Repo
+
+Service --> Controller: Result.ok(dto)
+deactivate Service
+Controller --> AngularService: 201 Created
+deactivate Controller
+AngularService --> Create: success
+deactivate AngularService
+Create -> List: Navigate back
+deactivate Create
+
+List --> User: Updated table
+deactivate List
+
+== Detach VVE (Manual Management) ==
+
+User -> List: Click "Close" icon on a VVE Chip
+activate List
+List -> AngularService: removeVVEFromIncident(incId, vveId)
+activate AngularService
+AngularService -> Controller: DELETE /api/incidents/{id}/vve/{vveId}
+activate Controller
+Controller -> Service: removeVVEFromIncident(id, vveId)
+activate Service
+Service -> Domain: detachVVE(vveId)
+activate Domain
+Domain --> Service: success
+deactivate Domain
+Service -> Repo: save(incidentEntity)
+activate Repo
+Repo -> DB: save
+activate DB
+DB --> Repo: OK
+deactivate DB
+Repo --> Service: OK
+deactivate Repo
+Service --> Controller: OK
+deactivate Service
+Controller --> AngularService: 200 OK
+deactivate Controller
+AngularService --> List: reloadData()
+deactivate AngularService
+
+List --> User: Updated table
+deactivate List
+
+deactivate User
+@enduml
