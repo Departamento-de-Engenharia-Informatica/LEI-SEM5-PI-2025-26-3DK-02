@@ -46,6 +46,8 @@ export class VveListComponent implements OnInit {
   // explicit vessel and status filters (server-side)
   vesselFilter = '';
   statusFilter = '';
+  // explicit VVN filter (server-side)
+  vvnFilter = '';
 
   // filtro por intervalo de datas (actualArrivalTime)
   startDate: Date | null = null;
@@ -121,6 +123,7 @@ export class VveListComponent implements OnInit {
     if (this.startDate) options.startDate = new Date(this.startDate).toISOString();
     if (this.endDate) options.endDate = new Date(this.endDate).toISOString();
     if (this.vesselFilter) options.vesselIdentifier = this.vesselFilter;
+    if (this.vvnFilter) options.vvnId = this.vvnFilter;
     if (this.statusFilter) options.status = this.statusFilter;
 
     this.vveService.query(options).subscribe({
@@ -141,9 +144,8 @@ export class VveListComponent implements OnInit {
     this.currentFilter = filterValue || '';
     // keep client-side text filtering for quick searches but also update server-side
     this.updateFilterString();
-    // if user expects vessel name search use vesselFilter field; for now, if text looks like a vessel name set vesselFilter
-    this.vesselFilter = this.currentFilter;
-    this.loadVvesFromServer();
+    // Do NOT auto-map the free-text filter to server-side vessel/vvn filters.
+    // Global text filtering remains client-side only. For server-side searches use the dedicated inputs (Navio, Estado, VVN).
   }
 
   // chamador genérico para atualizar data de início
@@ -167,6 +169,11 @@ export class VveListComponent implements OnInit {
 
   onStatusFilterChange(value: string): void {
     this.statusFilter = value || '';
+    this.loadVvesFromServer();
+  }
+
+  onVvnFilterChange(value: string): void {
+    this.vvnFilter = value || '';
     this.loadVvesFromServer();
   }
 

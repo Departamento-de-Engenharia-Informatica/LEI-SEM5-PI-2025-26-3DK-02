@@ -62,6 +62,7 @@ export default class VesselVisitExecutionService implements IVVEService {
         startDate?: string;
         endDate?: string;
         vesselIdentifier?: string;
+        vvnId?: string;
         status?: string;
         page?: number;
         pageSize?: number;
@@ -78,6 +79,7 @@ export default class VesselVisitExecutionService implements IVVEService {
             if (options.startDate) filter.startDate = new Date(options.startDate);
             if (options.endDate) filter.endDate = new Date(options.endDate);
             if (options.vesselIdentifier) filter.vesselIdentifier = options.vesselIdentifier;
+            if (options.vvnId) filter.vvnId = options.vvnId;
             if (options.status) filter.status = options.status;
 
             const { items, total } = await this.vveRepo.findByFilter(filter);

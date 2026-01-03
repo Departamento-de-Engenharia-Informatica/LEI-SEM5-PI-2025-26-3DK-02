@@ -35,13 +35,14 @@ export default class VesselVisitExecutionController implements IVVEController {
     public async getAllVVEs(req: Request, res: Response, next: NextFunction): Promise<Response> {
         try {
             // If query parameters are present, delegate to queryVves (server-side filtering/pagination)
-            const { startDate, endDate, vesselIdentifier, status, page, pageSize } = req.query;
+            const { startDate, endDate, vesselIdentifier, vvnId, status, page, pageSize } = req.query;
 
-            if (this.vveServiceInstance.queryVves && (startDate || endDate || vesselIdentifier || status || page || pageSize)) {
+            if (this.vveServiceInstance.queryVves && (startDate || endDate || vesselIdentifier || vvnId || status || page || pageSize)) {
                 const q = await this.vveServiceInstance.queryVves({
                     startDate: startDate as string | undefined,
                     endDate: endDate as string | undefined,
                     vesselIdentifier: vesselIdentifier as string | undefined,
+                    vvnId: vvnId as string | undefined,
                     status: status as string | undefined,
                     page: page ? parseInt(page as string, 10) : undefined,
                     pageSize: pageSize ? parseInt(pageSize as string, 10) : undefined

@@ -67,6 +67,7 @@ export default class VesselVisitExecutionRepo implements IVVERepo {
         startDate?: Date;
         endDate?: Date;
         vesselIdentifier?: string;
+        vvnId?: string;
         status?: string;
         skip?: number;
         limit?: number;
@@ -82,13 +83,20 @@ export default class VesselVisitExecutionRepo implements IVVERepo {
             query.actualArrivalTime = { ...(query.actualArrivalTime || {}), $lte: filter.endDate };
         }
 
+        if (filter.vvnId) {
+            // exact match for vvnId
+            query.vvnId = filter.vvnId;
+        }
+
         if (filter.vesselIdentifier) {
             // match exact vessel identifier; adjust to regex if partial match desired
-            query.vesselIdentifier = filter.vesselIdentifier;
+            // partial, case-insensitive match
+            query.vesselIdentifier = { $regex: new RegExp(filter.vesselIdentifier, 'i') };
         }
 
         if (filter.status) {
-            query.status = filter.status;
+            // case-insensitive match for status
+            query.status = { $regex: new RegExp(filter.status, 'i') };
         }
 
         const skip = filter.skip ?? 0;

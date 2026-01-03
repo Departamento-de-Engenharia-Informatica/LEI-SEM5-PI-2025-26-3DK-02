@@ -78,6 +78,7 @@ export class VveService {
     startDate?: string;
     endDate?: string;
     vesselIdentifier?: string;
+    vvnId?: string;
     status?: string;
     page?: number;
     pageSize?: number;
@@ -86,6 +87,7 @@ export class VveService {
     if (options.startDate) params.startDate = options.startDate;
     if (options.endDate) params.endDate = options.endDate;
     if (options.vesselIdentifier) params.vesselIdentifier = options.vesselIdentifier;
+    if (options.vvnId) params.vvnId = options.vvnId;
     if (options.status) params.status = options.status;
     if (options.page) params.page = options.page.toString();
     if (options.pageSize) params.pageSize = options.pageSize.toString();
