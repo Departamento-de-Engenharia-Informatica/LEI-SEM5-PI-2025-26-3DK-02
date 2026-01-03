@@ -9,7 +9,7 @@
       "./node_modules/@types",
       "./src/types"
     ],
-    "types": [],
+    "types": ["node", "mocha", "chai"],  
     "allowSyntheticDefaultImports": true,
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
@@ -24,10 +24,11 @@
     "esModuleInterop": true
   },
   "include": [
-    "./src/**/*", "index.js"
+    "./src/**/*",
+    "./tests/**/*",  
+    "index.js"
   ],
   "exclude": [
-    "node_modules",
-    "tests"
+    "node_modules"
   ]
 }
