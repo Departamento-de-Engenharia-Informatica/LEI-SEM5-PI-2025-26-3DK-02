@@ -2,12 +2,16 @@
 
   <h2>Operation Plans</h2>
 
-  <!-- Filters -->
+  <!-- =========================
+       FILTERS
+       ========================= -->
   <div class="filters">
 
+    <!-- Date range -->
     <div class="filter-group">
-      <label>Start Date</label>
+      <label for="startDate">Start Date</label>
       <input
+        id="startDate"
         type="date"
         [(ngModel)]="startDate"
         class="form-control"
@@ -15,8 +19,9 @@
     </div>
 
     <div class="filter-group">
-      <label>End Date</label>
+      <label for="endDate">End Date</label>
       <input
+        id="endDate"
         type="date"
         [(ngModel)]="endDate"
         class="form-control"
@@ -31,9 +36,11 @@
       Filter by Date
     </button>
 
+    <!-- Vessel filter -->
     <div class="filter-group">
-      <label>Vessel</label>
+      <label for="vessel">Vessel</label>
       <input
+        id="vessel"
         type="text"
         placeholder="Vessel identifier"
         [(ngModel)]="vesselIdentifier"
@@ -49,6 +56,7 @@
       Filter by Vessel
     </button>
 
+    <!-- Clear -->
     <button
       class="btn btn-outline"
       (click)="clearFilters()"
@@ -59,24 +67,34 @@
 
   </div>
 
-  <!-- Loading -->
+  <!-- =========================
+       LOADING
+       ========================= -->
   <div *ngIf="isLoading" class="loading">
     Loading operation plans...
   </div>
 
-  <!-- Error -->
+  <!-- =========================
+       ERROR
+       ========================= -->
   <div *ngIf="errorMessage" class="error">
     {{ errorMessage }}
   </div>
 
-  <!-- Table -->
-  <table *ngIf="!isLoading && operationPlans.length" class="table table-striped">
+  <!-- =========================
+       TABLE
+       ========================= -->
+  <table
+    *ngIf="!isLoading && operationPlans.length"
+    class="table table-striped"
+  >
 
     <thead>
       <tr>
         <th>Date</th>
         <th>Vessel</th>
-        <th>Operation</th>
+        <th>Algorithm</th>
+        <th>Total Delay</th>
         <th>Status</th>
         <th>Notes</th>
       </tr>
@@ -85,17 +103,23 @@
     <tbody>
       <tr *ngFor="let plan of operationPlans">
         <td>{{ plan.date | date:'yyyy-MM-dd' }}</td>
-        <td>{{ plan.vesselIdentifier }}</td>
-        <td>{{ plan.operationType }}</td>
-        <td>{{ plan.status }}</td>
+        <td>{{ plan.vesselIdentifier || '-' }}</td>
+        <td>{{ plan.algorithm || '-' }}</td>
+        <td>{{ plan.totalDelay ?? '-' }}</td>
+        <td>{{ plan.status || '-' }}</td>
         <td>{{ plan.notes || '-' }}</td>
       </tr>
     </tbody>
 
   </table>
 
-  <!-- Empty state -->
-  <div *ngIf="!isLoading && !operationPlans.length" class="empty">
+  <!-- =========================
+       EMPTY STATE
+       ========================= -->
+  <div
+    *ngIf="!isLoading && !operationPlans.length && !errorMessage"
+    class="empty"
+  >
     No operation plans found.
   </div>
 

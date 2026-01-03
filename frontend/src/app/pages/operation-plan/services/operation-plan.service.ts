@@ -1,58 +1,140 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { environment } from '../../../../environments/environment';
-import {
-  OperationPlanDTO,
-  CreateOperationPlanDTO,
-  UpdateOperationPlanDTO,
-  MissingPlanVVN
-} from '../models/operation-plan.dto';
+ import { environment } from '../../../../environments/environment';
+
+export interface OperationPlan {
+  id: string;
+  date: string;
+  algorithm?: string;
+  totalDelay?: number;
+  operations?: any[];
+  vesselIdentifier?: string;
+  status?: string;
+  notes?: string;
+}
 
 @Injectable({
   providedIn: 'root'
 })
 export class OperationPlanService {
 
-  private baseUrl: string;
 
-  constructor(private http: HttpClient) {
-    // CORREÇÃO: Verifica se a URL do environment termina em '/' e remove-a se necessário
-    const apiUrl = environment.apiUrl.endsWith('/')
-      ? environment.apiUrl.slice(0, -1)
-      : environment.apiUrl;
 
-    //this.baseUrl = `${apiUrl}/operation-plans`;
+private baseUrl = `${environment.oemUrl}/operation-plans`;
 
-    // Se quiseres testar localmente, podes descomentar a linha abaixo:
-    this.baseUrl = 'http://localhost:4000/api/operation-plans';
+
+  constructor(private http: HttpClient) {}
+
+  /* =========================
+   * CREATE
+   * ========================= */
+  create(plan: any): Observable<OperationPlan> {
+    return this.http.post<OperationPlan>(this.baseUrl, plan);
   }
 
-  getAll(): Observable<OperationPlanDTO[]> {
-    return this.http.get<OperationPlanDTO[]>(this.baseUrl);
+  /* =========================
+   * UPDATE
+   * ========================= */
+  update(
+    id: string,
+    payload: {
+      date?: string;
+      algorithm?: string;
+      totalDelay?: number;
+      operations?: any[];
+      updatedBy?: string;
+      changeReason: string;
+    }
+  ): Observable<OperationPlan> {
+    return this.http.put<OperationPlan>(
+      `${this.baseUrl}/${id}`,
+      payload
+    );
   }
 
-  getByDateRange(startDate: string, endDate: string): Observable<OperationPlanDTO[]> {
-    const params = new HttpParams().set('startDate', startDate).set('endDate', endDate);
-    return this.http.get<OperationPlanDTO[]>(`${this.baseUrl}/range`, { params });
+  /* =========================
+   * GET ALL
+   * ========================= */
+  getAll(): Observable<OperationPlan[]> {
+    return this.http.get<OperationPlan[]>(this.baseUrl);
   }
 
-  getByVessel(vesselIdentifier: string): Observable<OperationPlanDTO[]> {
-    return this.http.get<OperationPlanDTO[]>(`${this.baseUrl}/vessel/${vesselIdentifier}`);
+  /* =========================
+   * GET BY DATE (single date)
+   * ========================= */
+  getByDate(date: string): Observable<OperationPlan[]> {
+    return this.http.get<OperationPlan[]>(
+      `${this.baseUrl}/date/${date}`
+    );
   }
 
-  // Busca VVNs que ainda não têm plano (para o Create)
-  getMissingPlans(date?: string): Observable<MissingPlanVVN[]> {
+  /* =========================
+   * GET BY DATE RANGE
+   * ========================= */
+  getByDateRange(
+    startDate: string,
+    endDate: string
+  ): Observable<OperationPlan[]> {
+
+    const params = new HttpParams()
+      .set('startDate', startDate)
+      .set('endDate', endDate);
+
+    return this.http.get<OperationPlan[]>(
+      `${this.baseUrl}/date-range`,
+      { params }
+    );
+  }
+
+  /* =========================
+   * GET BY VESSEL IDENTIFIER
+   * (IMPORTANT FIX)
+   * ========================= */
+  getByVesselIdentifier(
+    vesselIdentifier: string
+  ): Observable<OperationPlan[]> {
+
+    return this.http.get<OperationPlan[]>(
+      `${this.baseUrl}/vessel/${encodeURIComponent(vesselIdentifier)}`
+    );
+  }
+
+  /* =========================
+   * GET VVNs WITHOUT OPERATION PLAN
+   * ========================= */
+  getVVNsWithoutOperationPlan(
+    date?: string
+  ): Observable<any[]> {
+
     let params = new HttpParams();
-    if (date) params = params.set('date', date);
-    return this.http.get<MissingPlanVVN[]>(`${this.baseUrl}/missing`, { params });
+    if (date) {
+      params = params.set('date', date);
+    }
+
+    return this.http.get<any[]>(
+      `${this.baseUrl}/vvns-without-operation-plan`,
+      { params }
+    );
   }
 
-  create(plan: CreateOperationPlanDTO): Observable<OperationPlanDTO> {
-    return this.http.post<OperationPlanDTO>(this.baseUrl, plan);
-  }
+  getMissingPlans() {
+  return this.getVVNsWithoutOperationPlan();
+}
 
-  update(id: string, plan: UpdateOperationPlanDTO): Observable<OperationPlanDTO> {
-    return this.http.put<OperationPlanDTO>(`${this.baseUrl}/${id}`, plan);
+  /* =========================
+   * REGENERATE FOR DATE
+   * ========================= */
+  regenerateForDate(payload: {
+    date: string;
+    algorithm?: string;
+    overwrite?: boolean;
+    author?: string;
+  }): Observable<any> {
+
+    return this.http.post<any>(
+      `${this.baseUrl}/regenerate`,
+      payload
+    );
   }
 }
