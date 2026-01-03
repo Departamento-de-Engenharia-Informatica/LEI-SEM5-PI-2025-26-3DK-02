@@ -96,14 +96,13 @@ export class IncidentCreateComponent implements OnInit {
 
     if (scope === 'all-ongoing') {
       ids = this.availableVVEs
-        .filter(vve =>
-          vve.status?.toLowerCase() === 'in progress'
-        )
+        .filter(vve => vve.status?.toLowerCase() === 'in progress')
         .map(vve => vve.domainId);
-    }
 
-    if (scope !== 'manual') {
       this.form.patchValue({ affectedVVEIds: ids });
+    }
+    else if (scope === 'manual') {
+      this.form.patchValue({ affectedVVEIds: [] });
     }
   }
 

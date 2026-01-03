@@ -47,14 +47,11 @@
 
       <mat-form-field appearance="outline">
         <mat-label>VVEs Impactadas</mat-label>
-        <mat-select formControlName="affectedVVEIds" multiple [disabled]="selectedScope !== 'manual'">
+        <mat-select formControlName="affectedVVEIds" multiple>
           <mat-option *ngFor="let vve of availableVVEs" [value]="vve.domainId">
-            {{ vve.vesselIdentifier }} - [{{ vve.status | uppercase }}]
+            [{{ vve.domainId | slice:0:8 }}...] - [{{ vve.status | uppercase }}]
           </mat-option>
         </mat-select>
-        <mat-hint *ngIf="selectedScope !== 'manual'">
-          Preenchimento automático ativo ({{ selectedScope }})
-        </mat-hint>
       </mat-form-field>
 
       <div class="actions">
