@@ -1,0 +1,48 @@
+<mat-card class="list-card">
+  <div class="header">
+    <h1>Tarefas Complementares</h1>
+    <button mat-flat-button color="primary" (click)="onCreate()">Nova Tarefa</button>
+  </div>
+
+  <div *ngIf="loading">Carregando...</div>
+  <div *ngIf="error" class="error">{{ error }}</div>
+
+  <table mat-table [dataSource]="tasks" class="mat-elevation-z1" *ngIf="!loading && !error">
+    <ng-container matColumnDef="title">
+      <th mat-header-cell *matHeaderCellDef> Título </th>
+      <td mat-cell *matCellDef="let t"> {{ t.title }} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="categoryId">
+      <th mat-header-cell *matHeaderCellDef> Categoria ID </th>
+      <td mat-cell *matCellDef="let t"> {{ t.categoryId }} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="startTime">
+      <th mat-header-cell *matHeaderCellDef> Início </th>
+      <td mat-cell *matCellDef="let t"> {{ t.startTime }} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="endTime">
+      <th mat-header-cell *matHeaderCellDef> Fim </th>
+      <td mat-cell *matCellDef="let t"> {{ t.endTime || '—' }} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="runsInParallel">
+      <th mat-header-cell *matHeaderCellDef> Paralelo </th>
+      <td mat-cell *matCellDef="let t"> {{ t.runsInParallel ? 'Sim' : 'Não' }} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef> Ações </th>
+      <td mat-cell *matCellDef="let t">
+        <button mat-icon-button color="primary" (click)="onEdit(t)">Editar</button>
+        <button mat-icon-button color="warn" (click)="onDelete(t)">Remover</button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+  </table>
+</mat-card>
+

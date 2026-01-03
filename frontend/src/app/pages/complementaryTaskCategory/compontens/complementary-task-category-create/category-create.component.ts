@@ -11,7 +11,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ActivatedRoute } from '@angular/router';
 
-import { ComplementaryTaskCategoryService } from '../../services/complementary-task-category.service.ts';
+import { ComplementaryTaskCategoryService } from '../../services/complementary-task-category.service';
 import { CreatingComplementaryTaskCategoryDTO } from '../../models/complementary-task-category.dto';
 
 @Component({

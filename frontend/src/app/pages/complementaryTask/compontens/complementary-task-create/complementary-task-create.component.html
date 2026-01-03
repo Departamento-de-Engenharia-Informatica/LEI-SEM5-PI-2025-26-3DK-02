@@ -1,0 +1,46 @@
+<mat-card class="create-card">
+  <h1>{{ isEditMode ? 'Editar Tarefa' : 'Nova Tarefa Complementar' }}</h1>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Vessel Visit ID</mat-label>
+      <input matInput formControlName="vesselVisitId" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Categoria</mat-label>
+      <mat-select formControlName="categoryId">
+        <mat-option *ngFor="let c of categories" [value]="c.id">{{ c.name }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Título</mat-label>
+      <input matInput formControlName="title" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Descrição</mat-label>
+      <input matInput formControlName="description" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Início (ISO)</mat-label>
+      <input matInput formControlName="startTime" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Fim (ISO)</mat-label>
+      <input matInput formControlName="endTime" />
+    </mat-form-field>
+
+    <mat-checkbox formControlName="runsInParallel">Executa em paralelo</mat-checkbox>
+
+    <div class="actions">
+      <button mat-flat-button color="primary" type="submit">Salvar</button>
+      <button mat-flat-button type="button" (click)="cancel()">Cancelar</button>
+    </div>
+
+    <div *ngIf="error" class="error">{{ error }}</div>
+  </form>
+</mat-card>

@@ -178,6 +178,15 @@ export const routes: Routes = [
       )
   },
 
+  // Complementary Tasks - Logging/Operational activities recorded during visits
+  {
+    path: 'complementary-tasks',
+    title: 'Complementary Tasks',
+    canActivate: [RoleGuard],
+    data: { roles: ['LogisticsOperator', 'Admin'] },
+    loadChildren: () => import('./pages/complementaryTask/complementary-task.routes').then(m => m.COMPLEMENTARY_TASK_ROUTES)
+  },
+
   // Staff & Resources - Qualifications
   {
     path: 'qualifications',

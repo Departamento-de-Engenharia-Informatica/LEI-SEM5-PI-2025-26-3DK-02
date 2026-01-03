@@ -8,6 +8,7 @@ import '../controllers/operationPlanController';
 import incidentRoutes from './routes/incidentRoute';
 import incidentTypeRoute from "./routes/incidentTypeRoute";
 import complementaryTaskCategoryRoute from './routes/complementaryTaskCategoryRoute';
+import complementaryTaskRoute from './routes/complementaryTaskRoute';
 
 export default () => {
   const app = Router();
@@ -20,6 +21,7 @@ export default () => {
     incidentRoutes(app);           // attaches /incidents
     incidentTypeRoute(app);        // attaches /incident-types
     complementaryTaskCategoryRoute(app); // attaches /complementary-task-categories
+    complementaryTaskRoute(app); // attaches /complementary-tasks
 
     return app;
 };

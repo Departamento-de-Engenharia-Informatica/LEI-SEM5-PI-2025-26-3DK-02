@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 
-import { ComplementaryTaskCategoryService } from '../../services/complementary-task-category.service.ts';
+import { ComplementaryTaskCategoryService } from '../../services/complementary-task-category.service';
 import { ComplementaryTaskCategoryDto } from '../../models/complementary-task-category.dto';
 
 import { MatTableModule } from '@angular/material/table';
@@ -63,7 +63,7 @@ export class CategoryListComponent implements OnInit {
       next: (data) => {
         this.categories = data || [];
       },
-      error: (err) => {
+      error: (_err: any) => {
         this.error = 'Erro ao carregar categorias.';
       }
     });

@@ -20,6 +20,7 @@ export default async ({ expressApp }) => {
     const incidentSchema = { name: config.schemas.incident.name, schema: config.schemas.incident.schema };
     const incidentTypeSchema = { name: config.schemas.incidentType.name, schema: config.schemas.incidentType.schema };
     const complementaryTaskCategorySchema = { name: config.schemas.complementaryTaskCategory.name, schema: config.schemas.complementaryTaskCategory.schema };
+    const complementaryTaskSchema = { name: config.schemas.complementaryTask.name, schema: config.schemas.complementaryTask.schema };
     const privacyPolicySchema = { name: config.schemas.privacyPolicySchema.name, schema: config.schemas.privacyPolicySchema.schema };
 
     const roleController = { name: config.controllers.role.name, path: config.controllers.role.path };
@@ -29,6 +30,7 @@ export default async ({ expressApp }) => {
     const incidentController = { name: config.controllers.incident.name, path: config.controllers.incident.path };
     const incidentTypeController = { name: config.controllers.incidentType.name, path: config.controllers.incidentType.path };
     const complementaryTaskCategoryController = { name: config.controllers.complementaryTaskCategory.name, path: config.controllers.complementaryTaskCategory.path };
+    const complementaryTaskController = { name: config.controllers.complementaryTask.name, path: config.controllers.complementaryTask.path };
     const privacyPolicyController = { name: config.controllers.privacyPolicyController.name, path: config.controllers.privacyPolicyController.path };
 
     const roleRepo = { name: config.repos.role.name, path: config.repos.role.path };
@@ -39,6 +41,7 @@ export default async ({ expressApp }) => {
     const incidentRepo = { name: config.repos.incident.name, path: config.repos.incident.path };
     const incidentTypeRepo = { name: config.repos.incidentType.name, path: config.repos.incidentType.path };
     const complementaryTaskCategoryRepo = { name: config.repos.complementaryTaskCategory.name, path: config.repos.complementaryTaskCategory.path };
+    const complementaryTaskRepo = { name: config.repos.complementaryTask.name, path: config.repos.complementaryTask.path };
     const privacyPolicyRepo = { name: config.repos.privacyPolicyRepo.name, path: config.repos.privacyPolicyRepo.path };
 
     const roleService = { name: config.services.role.name, path: config.services.role.path };
@@ -48,14 +51,15 @@ export default async ({ expressApp }) => {
     const incidentService = { name: config.services.incident.name, path: config.services.incident.path };
     const incidentTypeService = { name: config.services.incidentType.name, path: config.services.incidentType.path };
     const complementaryTaskCategoryService = { name: config.services.complementaryTaskCategory.name, path: config.services.complementaryTaskCategory.path };
+    const complementaryTaskService = { name: config.services.complementaryTask.name, path: config.services.complementaryTask.path };
     const privacyPolicyService = { name: config.services.privacyPolicy.name, path: config.services.privacyPolicy.path };
 
     await dependencyInjectorLoader({
         mongoConnection,
-        schemas: [userSchema, roleSchema, operationPlanSchema, vveSchema, incidentSchema, incidentTypeSchema, complementaryTaskCategorySchema, privacyPolicySchema],
-        controllers: [roleController, operationPlanController, vveController, resourceSummaryController, incidentController, incidentTypeController, complementaryTaskCategoryController,privacyPolicyController],
-        repos: [roleRepo, userRepo, operationPlanRepo, vveRepo, resourceSummaryRepo, incidentRepo, incidentTypeRepo, complementaryTaskCategoryRepo, privacyPolicyRepo],
-        services: [roleService, operationPlanService, vveService, resourceSummaryService, incidentService, incidentTypeService, complementaryTaskCategoryService, privacyPolicyService],
+        schemas: [userSchema, roleSchema, operationPlanSchema, vveSchema, incidentSchema, incidentTypeSchema, complementaryTaskCategorySchema, complementaryTaskSchema, privacyPolicySchema],
+        controllers: [roleController, operationPlanController, vveController, resourceSummaryController, incidentController, incidentTypeController, complementaryTaskCategoryController, complementaryTaskController, privacyPolicyController],
+        repos: [roleRepo, userRepo, operationPlanRepo, vveRepo, resourceSummaryRepo, incidentRepo, incidentTypeRepo, complementaryTaskCategoryRepo, complementaryTaskRepo, privacyPolicyRepo],
+        services: [roleService, operationPlanService, vveService, resourceSummaryService, incidentService, incidentTypeService, complementaryTaskCategoryService, complementaryTaskService, privacyPolicyService],
     });
 
     Logger.info(' Schemas, Controllers, Repositories, Services, etc. loaded');

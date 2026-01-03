@@ -74,6 +74,7 @@ export class ControlPanelComponent implements OnInit {
       { name: 'Incidentes Operacionais', description: 'Gerir incidentes associados a VVE', route: '/incidents', icon: '⚠️' },
       { name: 'Tipos de Incidentes', description: 'Gerir tipos de incidentes', route: '/incident-types', icon: '❗' },
       {name: 'Categorias de Tarefas', description: 'Gerir categorias de tarefas complementares', route: '/complementary-task-categories', icon: '📋'},
+      { name: 'Tarefas Complementares', description: 'Registar e gerir tarefas complementares', route: '/complementary-tasks', icon: '🛠️' },
       { name: 'Operation Plans', description: 'Manage operation plans', route: '/operation-plans', icon: '🗺️' }
     ],
     'PortOfficer': [
@@ -100,7 +101,9 @@ export class ControlPanelComponent implements OnInit {
       { name: 'Agendamento', description: 'Gerar e comparar horários', route: '/scheduling', icon: '📅' },
       { name: 'Operações 3D', description: 'Visualização 3D de operações', route: '/operations-3d', icon: '🌐' },
       { name: 'Resumo de Recursos', description: 'Resumo de utilização de recursos', route: '/resource-summary', icon: '📊' },
-      { name: 'Execução de Visitas (VVE)', description: 'Registar chegada real de navios', route: '/vve', icon: '🚦' }
+      { name: 'Execução de Visitas (VVE)', description: 'Registar chegada real de navios', route: '/vve', icon: '🚦' },
+      { name: 'Categorias de Tarefas', description: 'Gerir categorias de tarefas complementares', route: '/complementary-task-categories', icon: '📋'},
+      { name: 'Tarefas Complementares', description: 'Registar e gerir tarefas complementares', route: '/complementary-tasks', icon: '🛠️' }
     ]
   };
 

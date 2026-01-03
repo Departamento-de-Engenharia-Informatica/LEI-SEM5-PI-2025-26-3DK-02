@@ -71,6 +71,10 @@ export default {
             name: "ComplementaryTaskCategoryController",
             path: "../controllers/complementaryTaskCategoryController"
         },
+        complementaryTask: {
+            name: "ComplementaryTaskController",
+            path: "../controllers/complementaryTaskController"
+        },
         privacyPolicyController: {
             name: "PrivacyPolicyController",    
             path: "../controllers/privacyPolicyController"
@@ -105,6 +109,10 @@ export default {
         complementaryTaskCategory: {
             name: "complementaryTaskCategorySchema",
             schema: "../persistence/schemas/complementaryTaskCategorySchema"
+        },
+        complementaryTask: {
+            name: "complementaryTaskSchema",
+            schema: "../persistence/schemas/complementaryTaskSchema"
         },
         privacyPolicySchema: {
             name: "privacyPolicySchema",
@@ -145,6 +153,10 @@ export default {
             name: "ComplementaryTaskCategoryRepo",
             path: "../repos/complementaryTaskCategoryRepo"
         },
+        complementaryTask: {
+            name: "ComplementaryTaskRepo",
+            path: "../repos/complementaryTaskRepo"
+        },
         privacyPolicyRepo: {
             name: "PrivacyPolicyRepo",
             path: "../repos/privacyPolicyRepo"
@@ -179,6 +191,10 @@ export default {
         complementaryTaskCategory: {
             name: "ComplementaryTaskCategoryService",
             path: "../services/ComplementaryTaskCategoryService"
+        },
+        complementaryTask: {
+            name: "ComplementaryTaskService",
+            path: "../services/ComplementaryTaskService"
         },
         privacyPolicy: {
             name: "PrivacyPolicyService",
