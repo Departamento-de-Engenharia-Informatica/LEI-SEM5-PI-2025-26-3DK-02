@@ -43,6 +43,10 @@ export class VveListComponent implements OnInit {
   // filtro atual (guardado por conveniência)
   currentFilter = '';
 
+  // explicit vessel and status filters (server-side)
+  vesselFilter = '';
+  statusFilter = '';
+
   // filtro por intervalo de datas (actualArrivalTime)
   startDate: Date | null = null;
   endDate: Date | null = null;
@@ -93,6 +97,9 @@ export class VveListComponent implements OnInit {
     'vesselIdentifier',
     'actualArrivalTime',
     'creatorUserId',
+    'totalTurnaroundMinutes',
+    'berthOccupancyMinutes',
+    'waitingForBerthMinutes',
     'domainId',
     'status',
     'actions'
@@ -104,32 +111,63 @@ export class VveListComponent implements OnInit {
     this.loadVves();
   }
 
+  // Load using server-side query (will fetch initial page when no filters)
   loadVves(): void {
-    this.vveService.getAll().subscribe({
-      next: (data) => {
-        this.dataSource.data = data;
-        console.log('Dados carregados:', data);
+    this.loadVvesFromServer();
+  }
+
+  loadVvesFromServer(page = 1, pageSize = 100): void {
+    const options: any = { page, pageSize };
+    if (this.startDate) options.startDate = new Date(this.startDate).toISOString();
+    if (this.endDate) options.endDate = new Date(this.endDate).toISOString();
+    if (this.vesselFilter) options.vesselIdentifier = this.vesselFilter;
+    if (this.statusFilter) options.status = this.statusFilter;
+
+    this.vveService.query(options).subscribe({
+      next: (resp) => {
+        // API returns { items, total, page, pageSize }
+        this.dataSource.data = resp.items || [];
       },
-      error: (err) => console.error('Erro ao carregar VVEs', err)
+      error: (err) => {
+        console.warn('Server-side query failed, falling back to getAll', err);
+        // fallback to client-side full fetch
+        this.vveService.getAll().subscribe({ next: data => this.dataSource.data = data, error: e => console.error(e) });
+      }
     });
   }
 
   // Aplica filtro global no DataSource (chamar a cada alteração do input)
   applyFilter(filterValue: string): void {
     this.currentFilter = filterValue || '';
+    // keep client-side text filtering for quick searches but also update server-side
     this.updateFilterString();
+    // if user expects vessel name search use vesselFilter field; for now, if text looks like a vessel name set vesselFilter
+    this.vesselFilter = this.currentFilter;
+    this.loadVvesFromServer();
   }
 
   // chamador genérico para atualizar data de início
   onStartDateChange(value: Date | null): void {
     this.startDate = value;
     this.updateFilterString();
+    this.loadVvesFromServer();
   }
 
   // chamador genérico para atualizar data de fim
   onEndDateChange(value: Date | null): void {
     this.endDate = value;
     this.updateFilterString();
+    this.loadVvesFromServer();
+  }
+
+  onVesselFilterChange(value: string): void {
+    this.vesselFilter = value || '';
+    this.loadVvesFromServer();
+  }
+
+  onStatusFilterChange(value: string): void {
+    this.statusFilter = value || '';
+    this.loadVvesFromServer();
   }
 
   // Constrói a string de filtro que o predicate entende: text|startISO|endISO

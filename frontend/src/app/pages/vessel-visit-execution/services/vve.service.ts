@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs'; // <--- IMPORTANTE: Adicionar 'map'
 
 import {
@@ -13,9 +13,6 @@ export class VveService {
   private base = 'http://localhost:4000/api/vve';
 
   constructor(private http: HttpClient) {}
-
-
-
 
   getById(domainId: string): Observable<VesselVisitExecutionDto | undefined> {
     return this.getAll().pipe(
@@ -76,5 +73,23 @@ export class VveService {
     );
   }
 
+  // Query with filters and pagination - server-side
+  query(options: {
+    startDate?: string;
+    endDate?: string;
+    vesselIdentifier?: string;
+    status?: string;
+    page?: number;
+    pageSize?: number;
+  }): Observable<{ items: VesselVisitExecutionDto[]; total: number; page: number; pageSize: number }> {
+    let params: any = {};
+    if (options.startDate) params.startDate = options.startDate;
+    if (options.endDate) params.endDate = options.endDate;
+    if (options.vesselIdentifier) params.vesselIdentifier = options.vesselIdentifier;
+    if (options.status) params.status = options.status;
+    if (options.page) params.page = options.page.toString();
+    if (options.pageSize) params.pageSize = options.pageSize.toString();
 
+    return this.http.get<{ items: VesselVisitExecutionDto[]; total: number; page: number; pageSize: number }>(this.base, { params });
+  }
 }

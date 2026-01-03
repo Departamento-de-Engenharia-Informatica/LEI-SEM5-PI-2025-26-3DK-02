@@ -24,6 +24,15 @@ export interface VesselVisitExecutionDto {
   plannedDockId: string;
   // Adicionar a lista de operações
   executedOperations?: ExecutedOperationDto[];
+  // execution metrics provided by backend (minutes)
+  metrics?: {
+    totalTurnaroundMinutes?: number | null;
+    berthOccupancyMinutes?: number | null;
+    waitingForBerthMinutes?: number | null;
+    arrivalDelayMinutes?: number | null;
+    departureDelayMinutes?: number | null;
+    operationsDelayMinutes?: number | null;
+  };
 }
 
 export interface CreatingVesselVisitExecutionDTO {

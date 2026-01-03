@@ -57,6 +57,42 @@ export default class VesselVisitExecutionService implements IVVEService {
         return Result.ok(vves.map(VesselVisitExecutionMap.toDTO));
     }
 
+    // Server-side query with filters and pagination
+    public async queryVves(options: {
+        startDate?: string;
+        endDate?: string;
+        vesselIdentifier?: string;
+        status?: string;
+        page?: number;
+        pageSize?: number;
+    }): Promise<Result<{ items: IVVEDTO[]; total: number; page: number; pageSize: number }>> {
+        try {
+            const page = options.page && options.page > 0 ? options.page : 1;
+            const pageSize = options.pageSize && options.pageSize > 0 ? options.pageSize : 50;
+
+            const filter: any = {
+                skip: (page - 1) * pageSize,
+                limit: pageSize
+            };
+
+            if (options.startDate) filter.startDate = new Date(options.startDate);
+            if (options.endDate) filter.endDate = new Date(options.endDate);
+            if (options.vesselIdentifier) filter.vesselIdentifier = options.vesselIdentifier;
+            if (options.status) filter.status = options.status;
+
+            const { items, total } = await this.vveRepo.findByFilter(filter);
+
+            const dtoItems = items.map(VesselVisitExecutionMap.toDTO);
+
+            return Result.ok({ items: dtoItems, total, page, pageSize });
+
+        } catch (error: any) {
+            return Result.fail<{ items: IVVEDTO[]; total: number; page: number; pageSize: number }>(
+                `Failed to query VVEs: ${error.message}`
+            );
+        }
+    }
+
     public async updateVVE(
         vveDTO: IVVEDTO,
         operatorId: string

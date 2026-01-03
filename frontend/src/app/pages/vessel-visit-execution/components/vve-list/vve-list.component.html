@@ -10,6 +10,25 @@
         <mat-icon>close</mat-icon>
       </button>
     </mat-form-field>
+
+    <!-- Vessel filter (server-side) -->
+    <mat-form-field appearance="outline" style="margin-right:12px; width:180px;">
+      <mat-label>Navio (server)</mat-label>
+      <input matInput placeholder="Nome do Navio" aria-label="Filtrar por navio" (input)="onVesselFilterChange($any($event.target).value)" [value]="vesselFilter">
+      <button matSuffix mat-icon-button aria-label="Limpar navio" *ngIf="vesselFilter" (click)="onVesselFilterChange('')">
+        <mat-icon>close</mat-icon>
+      </button>
+    </mat-form-field>
+
+    <!-- Status filter (server-side) -->
+    <mat-form-field appearance="outline" style="margin-right:12px; width:160px;">
+      <mat-label>Estado (server)</mat-label>
+      <input matInput placeholder="In Progress / Completed" aria-label="Filtrar por estado" (input)="onStatusFilterChange($any($event.target).value)" [value]="statusFilter">
+      <button matSuffix mat-icon-button aria-label="Limpar status" *ngIf="statusFilter" (click)="onStatusFilterChange('')">
+        <mat-icon>close</mat-icon>
+      </button>
+    </mat-form-field>
+
     <!-- Date range filters -->
     <mat-form-field appearance="outline" style="margin-right:8px; width:160px;">
       <mat-label>Data Início</mat-label>
@@ -61,6 +80,30 @@
         <th mat-header-cell *matHeaderCellDef> Chegada Real </th>
         <td mat-cell *matCellDef="let element">
           {{ element.actualArrivalTime ? (element.actualArrivalTime | date:'dd/MM/yyyy HH:mm') : '—' }}
+        </td>
+      </ng-container>
+
+      <!-- Total Turnaround -->
+      <ng-container matColumnDef="totalTurnaroundMinutes">
+        <th mat-header-cell *matHeaderCellDef> Turnaround (min) </th>
+        <td mat-cell *matCellDef="let element">
+          {{ element.metrics?.totalTurnaroundMinutes ?? '—' }}
+        </td>
+      </ng-container>
+
+      <!-- Berth Occupancy -->
+      <ng-container matColumnDef="berthOccupancyMinutes">
+        <th mat-header-cell *matHeaderCellDef> Ocupação cais (min) </th>
+        <td mat-cell *matCellDef="let element">
+          {{ element.metrics?.berthOccupancyMinutes ?? '—' }}
+        </td>
+      </ng-container>
+
+      <!-- Waiting For Berth -->
+      <ng-container matColumnDef="waitingForBerthMinutes">
+        <th mat-header-cell *matHeaderCellDef> Espera por atracação (min) </th>
+        <td mat-cell *matCellDef="let element">
+          {{ element.metrics?.waitingForBerthMinutes ?? '—' }}
         </td>
       </ng-container>
 
