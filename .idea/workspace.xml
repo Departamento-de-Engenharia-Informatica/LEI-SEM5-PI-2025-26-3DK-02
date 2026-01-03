@@ -5,15 +5,13 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/frontend/src/app/pages/operation-plan/components/operation-plan-list/operation-plan.dialog.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/frontend/src/app/pages/operation-plan/models/operation-plan.dto.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/operation-plan/components/operation-plan-create/operation-plan-create.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/operation-plan/components/operation-plan-create/operation-plan-create.component.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/operation-plan/components/operation-plan-create/operation-plan-create.component.scss" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/operation-plan/components/operation-plan-create/operation-plan-create.component.scss" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/operation-plan/components/operation-plan-create/operation-plan-create.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/operation-plan/components/operation-plan-create/operation-plan-create.component.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/operation-plan/components/operation-plan-list/operation-plan-list.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/operation-plan/components/operation-plan-list/operation-plan-list.component.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/operation-plan/components/operation-plan-list/operation-plan-list.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/operation-plan/components/operation-plan-list/operation-plan-list.component.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/operation-plan/services/operation-plan.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/operation-plan/services/operation-plan.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/OEM/src/api/routes/vveRoute.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/api/routes/vveRoute.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/OEM/src/controllers/IControllers/IVVEController.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/controllers/IControllers/IVVEController.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/OEM/src/controllers/VesselVisitExecutionController.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/controllers/VesselVisitExecutionController.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/OEM/src/domain/vesselVisitExecution.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/domain/vesselVisitExecution.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/OEM/src/services/IServices/IVVEService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/services/IServices/IVVEService.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/OEM/src/services/VVEService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/services/VVEService.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -43,7 +41,7 @@
   <component name="GithubPullRequestsUISettings">{
   &quot;selectedUrlAndAccountId&quot;: {
     &quot;url&quot;: &quot;https://github.com/Departamento-de-Engenharia-Informatica/LEI-SEM5-PI-2025-26-3DK-02.git&quot;,
-    &quot;accountId&quot;: &quot;ac4841da-afff-44b8-8b80-cac2fe1b5bac&quot;
+    &quot;accountId&quot;: &quot;a8c76ecc-0469-4112-92a9-f22cb702020d&quot;
   }
 }</component>
   <component name="HighlightingSettingsPerFile">
@@ -58,8 +56,6 @@
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/HealthController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/ImageProxyController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/PhysicalResourceController.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://C:/Users/PC/Desktop/LEI-SEM5-PI-2025-26-3DK-02/backend/MainAPI/Controllers/Port3DController.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://C:/Users/PC/Desktop/LEI-SEM5-PI-2025-26-3DK-02/backend/MainAPI/Controllers/Port3DController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/Port3DController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/StorageAreaController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/UserController.cs" root0="SKIP_HIGHLIGHTING" />
@@ -91,8 +87,8 @@
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Vessel/UpdateVesselStatusDto.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Vessel/Vessel.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Vessel/VesselDTO.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Vessel/VesselService.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Vessel/VesselStatusDto.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Vessel/VesselService.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Vessel/VesselStatusDto.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/VesselTypes/VesselType.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/VesselVisitNotifications/CargoManifest/CargoManifest.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/VesselVisitNotifications/Container/Container.cs" root0="SKIP_HIGHLIGHTING" />
@@ -109,7 +105,6 @@
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Infraestructure/VesselVisitNotifications/VesselVisitNotificationRepository.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Infrastructure/Authorization/AuthorizationMiddleware.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Infrastructure/Authorization/RoleRequirementAttribute.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Migrations/20260101221347_AddVesselEntity.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Migrations/DDDSample1DbContextModelSnapshot.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Program.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Startup.cs" root0="FORCE_HIGHLIGHTING" />
@@ -239,54 +234,8 @@
       <workItem from="1767130576902" duration="2441000" />
       <workItem from="1767293348342" duration="5817000" />
       <workItem from="1767354697606" duration="1531000" />
-    </task>
-    <task id="LOCAL-00069" summary="Minor fixes on the US4.1.5 #146">
-      <option name="closed" value="true" />
-      <created>1767014365496</created>
-      <option name="number" value="00069" />
-      <option name="presentableId" value="LOCAL-00069" />
-      <option name="project" value="LOCAL" />
-      <updated>1767014365496</updated>
-    </task>
-    <task id="LOCAL-00070" summary="minor change">
-      <option name="closed" value="true" />
-      <created>1767130928773</created>
-      <option name="number" value="00070" />
-      <option name="presentableId" value="LOCAL-00070" />
-      <option name="project" value="LOCAL" />
-      <updated>1767130928775</updated>
-    </task>
-    <task id="LOCAL-00071" summary="minor change on create a operation plan">
-      <option name="closed" value="true" />
-      <created>1767131064736</created>
-      <option name="number" value="00071" />
-      <option name="presentableId" value="LOCAL-00071" />
-      <option name="project" value="LOCAL" />
-      <updated>1767131064736</updated>
-    </task>
-    <task id="LOCAL-00072" summary="change in operation plan route , post now working">
-      <option name="closed" value="true" />
-      <created>1767131528258</created>
-      <option name="number" value="00072" />
-      <option name="presentableId" value="LOCAL-00072" />
-      <option name="project" value="LOCAL" />
-      <updated>1767131528258</updated>
-    </task>
-    <task id="LOCAL-00073" summary="Minor fixes on the US4.1.5 #146">
-      <option name="closed" value="true" />
-      <created>1767172006114</created>
-      <option name="number" value="00073" />
-      <option name="presentableId" value="LOCAL-00073" />
-      <option name="project" value="LOCAL" />
-      <updated>1767172006114</updated>
-    </task>
-    <task id="LOCAL-00074" summary="Minor fixes on the US4.1.5 #146">
-      <option name="closed" value="true" />
-      <created>1767172602287</created>
-      <option name="number" value="00074" />
-      <option name="presentableId" value="LOCAL-00074" />
-      <option name="project" value="LOCAL" />
-      <updated>1767172602287</updated>
+      <workItem from="1767396977505" duration="3546000" />
+      <workItem from="1767436338838" duration="3464000" />
     </task>
     <task id="LOCAL-00075" summary="Minor fixes on the US4.1.5 #146">
       <option name="closed" value="true" />
@@ -632,7 +581,55 @@
       <option name="project" value="LOCAL" />
       <updated>1767381258897</updated>
     </task>
-    <option name="localTasksCounter" value="118" />
+    <task id="LOCAL-00118" summary="operation plan dto and service frontend #145">
+      <option name="closed" value="true" />
+      <created>1767385036416</created>
+      <option name="number" value="00118" />
+      <option name="presentableId" value="LOCAL-00118" />
+      <option name="project" value="LOCAL" />
+      <updated>1767385036416</updated>
+    </task>
+    <task id="LOCAL-00119" summary="operation plan create #145">
+      <option name="closed" value="true" />
+      <created>1767385059639</created>
+      <option name="number" value="00119" />
+      <option name="presentableId" value="LOCAL-00119" />
+      <option name="project" value="LOCAL" />
+      <updated>1767385059639</updated>
+    </task>
+    <task id="LOCAL-00120" summary="operation plan create #145">
+      <option name="closed" value="true" />
+      <created>1767385076109</created>
+      <option name="number" value="00120" />
+      <option name="presentableId" value="LOCAL-00120" />
+      <option name="project" value="LOCAL" />
+      <updated>1767385076109</updated>
+    </task>
+    <task id="LOCAL-00121" summary="minor changes">
+      <option name="closed" value="true" />
+      <created>1767385246409</created>
+      <option name="number" value="00121" />
+      <option name="presentableId" value="LOCAL-00121" />
+      <option name="project" value="LOCAL" />
+      <updated>1767385246409</updated>
+    </task>
+    <task id="LOCAL-00122" summary="minro changes">
+      <option name="closed" value="true" />
+      <created>1767385743986</created>
+      <option name="number" value="00122" />
+      <option name="presentableId" value="LOCAL-00122" />
+      <option name="project" value="LOCAL" />
+      <updated>1767385743987</updated>
+    </task>
+    <task id="LOCAL-00123" summary="frontend for iarti">
+      <option name="closed" value="true" />
+      <created>1767400444217</created>
+      <option name="number" value="00123" />
+      <option name="presentableId" value="LOCAL-00123" />
+      <option name="project" value="LOCAL" />
+      <updated>1767400444219</updated>
+    </task>
+    <option name="localTasksCounter" value="124" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -689,11 +686,6 @@
   </component>
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
-    <MESSAGE value="Minor fixes on the US4.1.5 #146" />
-    <MESSAGE value="Almost finished the US4.1.5 #146" />
-    <MESSAGE value="Started doing the US4.2.4 #160" />
-    <MESSAGE value="Corrected a minor error on US4.2.4 #160" />
-    <MESSAGE value="Trying to correct a minor error on US4.2.4 #160" />
     <MESSAGE value="Added the status atribute to vessel #160" />
     <MESSAGE value="Created an API for status #160" />
     <MESSAGE value="Still doing the US4.2.4 #160" />
@@ -714,7 +706,12 @@
     <MESSAGE value="incident type list now with hierarchy #153" />
     <MESSAGE value="incident type working #153" />
     <MESSAGE value="create incident type minor change #153" />
-    <option name="LAST_COMMIT_MESSAGE" value="create incident type minor change #153" />
+    <MESSAGE value="operation plan dto and service frontend #145" />
+    <MESSAGE value="operation plan create #145" />
+    <MESSAGE value="minor changes" />
+    <MESSAGE value="minro changes" />
+    <MESSAGE value="frontend for iarti" />
+    <option name="LAST_COMMIT_MESSAGE" value="frontend for iarti" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
