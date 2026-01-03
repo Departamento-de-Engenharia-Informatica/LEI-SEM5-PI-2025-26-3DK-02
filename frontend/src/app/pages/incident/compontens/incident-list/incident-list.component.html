@@ -148,7 +148,7 @@
                   <mat-label>Selecionar VVE disponível</mat-label>
                   <mat-select (selectionChange)="onAttachVVE(element.domainId, $event.value)">
                     <mat-option *ngFor="let vve of getAvailableVVEsForIncident(element)" [value]="vve.domainId">
-                      ID: {{ vve.domainId | slice:0:8 }}
+                      ID: {{ vve.domainId | slice:0:8 } + "..."}
                     </mat-option>
 
                     <mat-option *ngIf="getAvailableVVEsForIncident(element).length === 0" disabled>

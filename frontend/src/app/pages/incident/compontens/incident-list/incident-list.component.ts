@@ -47,6 +47,7 @@ export class IncidentListComponent implements OnInit {
   vessels: VesselVisitExecutionDto[] = [];
   loading = false;
   error: string | null = null;
+  allVVEs: VesselVisitExecutionDto[] = [];
 
   filterSeverity = '';
   filterStatus = '';
@@ -76,6 +77,7 @@ export class IncidentListComponent implements OnInit {
 
     this.vveService.getAll().subscribe({
       next: (vves) => {
+        this.allVVEs = vves;
         this.vessels = this.getUniqueVessels(vves);
         this.loadIncidents();
       },
@@ -134,11 +136,8 @@ export class IncidentListComponent implements OnInit {
   }
 
   getAvailableVVEsForIncident(incident: IncidentDto): VesselVisitExecutionDto[] {
-    if (!this.vessels || !incident.affectedVVEIds) return this.vessels;
-
-    return this.vessels.filter(vve =>
-      !incident.affectedVVEIds.includes(vve.domainId)
-    );
+    if (!this.allVVEs) return [];
+      return this.allVVEs.filter(vve => !incident.affectedVVEIds?.includes(vve.domainId));
   }
 
   onAttachVVE(incidentId: string, vveId: string): void {
