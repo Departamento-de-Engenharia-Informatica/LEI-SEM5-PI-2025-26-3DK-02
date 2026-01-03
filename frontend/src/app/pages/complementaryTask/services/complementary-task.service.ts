@@ -6,7 +6,7 @@ import { ComplementaryTaskDto, CreatingComplementaryTaskDTO } from '../models/co
 
 @Injectable({ providedIn: 'root' })
 export class ComplementaryTaskService {
-  private base = environment.apiUrl + 'complementary-tasks';
+  private base = environment.oemUrl + '/complementary-tasks';
 
   constructor(private http: HttpClient) {}
 
