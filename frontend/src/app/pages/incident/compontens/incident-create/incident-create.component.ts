@@ -101,14 +101,6 @@ export class IncidentCreateComponent implements OnInit {
         )
         .map(vve => vve.domainId);
     }
-    else if (scope === 'upcoming') {
-      ids = this.availableVVEs
-        .filter(vve =>
-          vve.status?.toLowerCase() === 'planned' ||
-          vve.status?.toLowerCase() === 'scheduled'
-        )
-        .map(vve => vve.domainId);
-    }
 
     if (scope !== 'manual') {
       this.form.patchValue({ affectedVVEIds: ids });
