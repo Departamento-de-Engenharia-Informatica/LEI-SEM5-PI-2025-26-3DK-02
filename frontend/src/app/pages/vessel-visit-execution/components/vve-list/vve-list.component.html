@@ -2,6 +2,14 @@
   <mat-card-header>
     <mat-card-title>Execuções de Visitas de Navios (VVE)</mat-card-title>
     <span class="spacer"></span>
+    <mat-form-field appearance="outline" class="vve-filter" style="margin-right:12px;">
+      <mat-label>Filtrar VVEs</mat-label>
+      <input matInput placeholder="VVN, navio, dock, estado, domainId..." aria-label="Filtrar VVEs"
+             (input)="applyFilter($any($event.target).value)" [value]="currentFilter">
+      <button matSuffix mat-icon-button aria-label="Limpar filtro" *ngIf="currentFilter" (click)="applyFilter('')">
+        <mat-icon>close</mat-icon>
+      </button>
+    </mat-form-field>
     <button mat-raised-button color="primary" [routerLink]="['create']">
       <mat-icon>add</mat-icon> Novo Registo
     </button>
@@ -86,7 +94,7 @@
 
       <!-- Headers e linhas -->
       <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      <tr mat-row *matRowDef="columns: displayedColumns"></tr>
 
       <!-- Sem dados -->
       <tr class="mat-row" *matNoDataRow>
