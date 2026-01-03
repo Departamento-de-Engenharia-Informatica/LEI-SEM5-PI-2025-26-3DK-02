@@ -11,6 +11,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { VveCompleteDialogComponent } from './vve-complete-dialog.component';
 
 import { VveService } from '../../services/vve.service';
 import { VesselVisitExecutionDto } from '../../models/vve.dto';
