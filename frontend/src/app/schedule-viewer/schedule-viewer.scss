@@ -1,417 +1,788 @@
+/* ============================================
+   SCHEDULE BOX - MAIN CONTAINER
+   ============================================ */
+
 .schedule-box {
-  max-width: 900px;
-  margin: 0 auto;
+  background: #f8f9fa;
+  border-radius: 8px;
   padding: 20px;
-  background: #fff;
-  border-radius: 10px;
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1);
+  margin: 20px 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 
   h2 {
-    text-align: center;
+    color: #2c3e50;
     margin-bottom: 20px;
-    color: #333;
+    font-weight: 600;
+  }
+}
+
+/* ============================================
+   CONTROLS & BUTTONS
+   ============================================ */
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+
+  label {
+    font-weight: 500;
+    color: #34495e;
   }
 
-  .controls {
+  input[type="date"] {
+    padding: 8px 12px;
+    border: 2px solid #bdc3c7;
+    border-radius: 4px;
+    font-size: 14px;
+    transition: border-color 0.3s;
+
+    &:focus {
+      outline: none;
+      border-color: #3498db;
+      box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+    }
+  }
+}
+
+.strategy-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+
+  button {
+    padding: 10px 20px;
+    border: 2px solid #bdc3c7;
+    background: white;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s;
+
+    &:hover:not(:disabled) {
+      border-color: #3498db;
+      color: #3498db;
+    }
+
+    &.active {
+      background: #3498db;
+      color: white;
+      border-color: #3498db;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+}
+
+/* ============================================
+   GENETIC ALGORITHM PANEL
+   ============================================ */
+
+.ga-panel {
+  background: white;
+  border: 2px solid #9b59b6;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 12px rgba(155, 89, 182, 0.15);
+
+  .ga-header {
     display: flex;
-    flex-wrap: wrap;
+    justify-content: space-between;
     align-items: center;
-    justify-content: center;
-    gap: 10px;
-    margin-bottom: 15px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #ecf0f1;
+    padding-bottom: 15px;
 
-    label {
-      font-weight: 500;
+    h3 {
+      color: #9b59b6;
+      margin: 0;
+      font-size: 18px;
     }
 
-    input {
-      padding: 8px 12px;
-      border: 1px solid #ccc;
-      border-radius: 5px;
-      font-size: 14px;
-    }
-
-    button {
-      padding: 8px 16px;
+    .close-btn {
+      background: none;
       border: none;
-      background-color: #007bff;
-      color: #fff;
-      border-radius: 5px;
+      font-size: 24px;
       cursor: pointer;
-      transition: background-color 0.2s;
+      color: #7f8c8d;
+      transition: color 0.3s;
 
-      &:hover:not(:disabled) {
-        background-color: #0056b3;
-      }
-
-      &:disabled {
-        background-color: #ccc;
-        cursor: not-allowed;
+      &:hover {
+        color: #e74c3c;
       }
     }
   }
+}
 
-  .strategy-buttons {
+/* ============================================
+   SCENARIO SECTION
+   ============================================ */
+
+.scenario-section {
+  margin-bottom: 20px;
+
+  label {
+    display: block;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 10px;
+  }
+
+  .scenario-buttons {
     display: flex;
-    justify-content: center;
     gap: 10px;
-    margin: 15px 0;
     flex-wrap: wrap;
 
     button {
-      padding: 8px 16px;
-      border: 2px solid #007bff;
+      flex: 1;
+      min-width: 100px;
+      padding: 10px 15px;
+      border: 2px solid #ecf0f1;
       background: white;
-      color: #007bff;
-      border-radius: 5px;
+      border-radius: 4px;
       cursor: pointer;
-      transition: all 0.2s;
       font-weight: 500;
+      transition: all 0.3s;
 
       &:hover:not(:disabled) {
-        background: #007bff;
-        color: white;
+        border-color: #9b59b6;
+        background: #f4ecf7;
       }
 
       &.active {
-        background: #007bff;
+        background: #9b59b6;
         color: white;
+        border-color: #9b59b6;
       }
 
       &:disabled {
-        border-color: #ccc;
-        color: #ccc;
+        opacity: 0.5;
         cursor: not-allowed;
-
-        &:hover {
-          background: white;
-          color: #ccc;
-        }
-      }
-
-      // Cor para botão multi-crane
-      &:nth-child(2) {
-        border-color: #28a745;
-        color: #28a745;
-
-        &:hover:not(:disabled),
-        &.active {
-          background: #28a745;
-          color: white;
-        }
-      }
-
-      // Cor para botão compare
-      &:nth-child(3) {
-        border-color: #ffc107;
-        color: #856404;
-
-        &:hover:not(:disabled),
-        &.active {
-          background: #ffc107;
-          color: #856404;
-        }
       }
     }
   }
+}
 
-  .comparison-box {
-    background: #fff3cd;
-    border: 1px solid #ffeaa7;
-    border-radius: 8px;
-    padding: 15px;
-    margin: 15px 0;
-    border-left: 4px solid #ffc107;
+/* ============================================
+   PARAMETERS GRID
+   ============================================ */
 
-    h3 {
-      margin-top: 0;
-      color: #856404;
-      text-align: center;
-    }
+.parameters-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
 
-    .comparison-metrics {
-      display: flex;
-      justify-content: space-around;
-      gap: 15px;
-      margin: 20px 0;
-      flex-wrap: wrap;
-
-      .metric {
-        text-align: center;
-        padding: 10px;
-        min-width: 100px;
-
-        .metric-value {
-          display: block;
-          font-size: 1.5em;
-          font-weight: bold;
-          color: #333;
-        }
-
-        .metric-label {
-          font-size: 0.9em;
-          color: #666;
-          margin-top: 5px;
-        }
-
-        &.improvement {
-          .metric-value {
-            color: #28a745;
-          }
-        }
-      }
-    }
-
-    .comparison-toggle {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      margin: 15px 0;
-
-      button {
-        padding: 8px 16px;
-        border: 2px solid #6c757d;
-        background: white;
-        color: #6c757d;
-        border-radius: 5px;
-        cursor: pointer;
-        transition: all 0.2s;
-
-        &:hover,
-        &.active {
-          background: #6c757d;
-          color: white;
-        }
-      }
-    }
-
-    .improvement-message {
-      background: #d4edda;
-      color: #155724;
-      padding: 10px 15px;
-      border-radius: 5px;
-      text-align: center;
-      border-left: 4px solid #28a745;
-      margin: 10px 0;
-    }
-
-    .info-message {
-      background: #d1ecf1;
-      color: #0c5460;
-      padding: 10px 15px;
-      border-radius: 5px;
-      text-align: center;
-      border-left: 4px solid #17a2b8;
-      margin: 10px 0;
-    }
-  }
-
-  .schedule-header {
+  .param-group {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 15px;
-    margin-bottom: 20px;
-    padding: 15px;
-    background: #f8f9fa;
-    border-radius: 8px;
-    border-left: 4px solid #007bff;
+    flex-direction: column;
 
-    h3, h4 {
-      margin: 0;
-      color: #333;
+    label {
+      font-weight: 600;
+      color: #2c3e50;
+      margin-bottom: 8px;
+      font-size: 14px;
     }
 
-    .cranes-info {
-      background: #6f42c1;
-      color: white;
-      padding: 5px 12px;
-      border-radius: 15px;
-      font-size: 0.9em;
-      font-weight: 500;
-    }
+    input,
+    select {
+      padding: 10px;
+      border: 1px solid #bdc3c7;
+      border-radius: 4px;
+      font-size: 14px;
+      transition: border-color 0.3s;
 
-    .strategy-indicator {
-      background: #007bff;
-      color: white;
-      padding: 5px 12px;
-      border-radius: 15px;
-      font-size: 0.9em;
-      font-weight: 500;
-
-      &.multi-crane {
-        background: #28a745;
-      }
-    }
-  }
-
-  .loading {
-    text-align: center;
-    font-weight: bold;
-    color: #007bff;
-    margin: 15px 0;
-  }
-
-  .error-box {
-    background-color: #f8d7da;
-    border: 1px solid #f5c6cb;
-    color: #721c24;
-    padding: 15px;
-    border-radius: 8px;
-    margin: 15px 0;
-
-    h3 {
-      margin-top: 0;
-      color: #721c24;
-    }
-  }
-
-  .result-box {
-    margin-top: 20px;
-
-    .dock {
-      margin-bottom: 20px;
-      padding: 15px;
-      border: 1px solid #ddd;
-      border-radius: 8px;
-      background: #f9f9f9;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-
-      .dock-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 10px;
-        flex-wrap: wrap;
-        gap: 10px;
-
-        h3 {
-          margin: 0;
-          color: #333;
-        }
-
-        p {
-          margin: 0;
-          font-weight: 500;
-          color: #555;
-        }
-
-        .dock-cranes {
-          background: #6f42c1;
-          color: white;
-          padding: 3px 8px;
-          border-radius: 10px;
-          font-size: 0.8em;
-          font-weight: 500;
-        }
+      &:focus {
+        outline: none;
+        border-color: #9b59b6;
+        box-shadow: 0 0 0 3px rgba(155, 89, 182, 0.1);
       }
 
-      .schedule-table {
-        width: 100%;
-        border-collapse: collapse;
-
-        th, td {
-          border: 1px solid #ddd;
-          padding: 8px;
-          text-align: left;
-        }
-
-        th {
-          background-color: #f2f2f2;
-          font-weight: 600;
-        }
-
-        tr:nth-child(even) {
-          background-color: #fafafa;
-        }
-
-        .cranes-cell {
-          font-weight: bold;
-          color: #6f42c1;
-          text-align: center;
-        }
-
-        .has-delay {
-          color: #dc3545;
-          font-weight: bold;
-          text-align: center;
-        }
+      &:disabled {
+        background: #ecf0f1;
+        cursor: not-allowed;
       }
+    }
+
+    .param-hint {
+      font-size: 12px;
+      color: #7f8c8d;
+      margin-top: 4px;
     }
   }
 }
-.no-schedule, .no-vessels {
-  text-align: center;
-  padding: 20px;
-  color: #666;
-  font-style: italic;
-  background: #f9f9f9;
-  border-radius: 5px;
-  margin: 10px 0;
+
+/* ============================================
+   ADVANCED PARAMETERS
+   ============================================ */
+
+.advanced-toggle {
+  background: none;
+  border: none;
+  color: #9b59b6;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 15px;
+  padding: 0;
+  transition: color 0.3s;
+
+  &:hover {
+    color: #8e44ad;
+  }
 }
 
-.loading {
-  text-align: center;
-  font-weight: bold;
-  color: #007bff;
-  margin: 15px 0;
-}
-
-.error-box {
-  background-color: #f8d7da;
-  border: 1px solid #f5c6cb;
-  color: #721c24;
+.advanced-params {
+  background: #f8f9fa;
+  border-left: 4px solid #9b59b6;
   padding: 15px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+
+  .param-group {
+    margin-bottom: 15px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+}
+
+/* ============================================
+   GA ACTIONS
+   ============================================ */
+
+.ga-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 2px solid #ecf0f1;
+
+  button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-size: 14px;
+
+    &.run-btn {
+      background: #27ae60;
+      color: white;
+
+      &:hover:not(:disabled) {
+        background: #229954;
+      }
+    }
+
+    &.pause-btn {
+      background: #f39c12;
+      color: white;
+
+      &:hover {
+        background: #e67e22;
+      }
+    }
+
+    &.reset-btn {
+      background: #e74c3c;
+      color: white;
+
+      &:hover:not(:disabled) {
+        background: #c0392b;
+      }
+    }
+
+    &.default-btn {
+      background: #95a5a6;
+      color: white;
+
+      &:hover:not(:disabled) {
+        background: #7f8c8d;
+      }
+    }
+
+    &.compare-btn {
+      background: #3498db;
+      color: white;
+
+      &:hover:not(:disabled) {
+        background: #2980b9;
+      }
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+}
+
+/* ============================================
+   GA PROGRESS
+   ============================================ */
+
+.ga-progress {
+  background: #ecf7ff;
+  border-left: 4px solid #3498db;
+  padding: 15px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+
+  .progress-header {
+    margin-bottom: 15px;
+
+    h4 {
+      color: #2c3e50;
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+    }
+  }
+
+  .progress-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 15px;
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+      background: white;
+      padding: 10px;
+      border-radius: 4px;
+      border-left: 3px solid #3498db;
+
+      .stat-label {
+        font-size: 12px;
+        color: #7f8c8d;
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+
+      .stat-value {
+        font-size: 16px;
+        color: #2c3e50;
+        font-weight: 700;
+      }
+    }
+  }
+
+  .progress-bar {
+    background: white;
+    border: 1px solid #bdc3c7;
+    border-radius: 4px;
+    height: 24px;
+    overflow: hidden;
+
+    .progress-fill {
+      background: linear-gradient(90deg, #3498db, #2980b9);
+      height: 100%;
+      transition: width 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 12px;
+      font-weight: 600;
+    }
+  }
+}
+
+/* ============================================
+   COMPARISON BOX
+   ============================================ */
+
+.comparison-box {
+  background: white;
+  border: 2px solid #3498db;
   border-radius: 8px;
-  margin: 15px 0;
+  padding: 20px;
+  margin-bottom: 20px;
 
   h3 {
-    margin-top: 0;
-    color: #721c24;
+    color: #2c3e50;
+    margin-bottom: 20px;
+  }
+
+  .comparison-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+
+    .metric {
+      background: #ecf7ff;
+      border-left: 4px solid #3498db;
+      padding: 15px;
+      border-radius: 4px;
+      text-align: center;
+
+      &.improvement {
+        background: #d5f4e6;
+        border-left-color: #27ae60;
+      }
+
+      .metric-value {
+        display: block;
+        font-size: 24px;
+        font-weight: 700;
+        color: #2c3e50;
+        margin-bottom: 8px;
+      }
+
+      .metric-label {
+        display: block;
+        font-size: 12px;
+        color: #7f8c8d;
+        font-weight: 600;
+      }
+    }
+  }
+
+  .comparison-toggle {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+
+    button {
+      flex: 1;
+      padding: 10px;
+      border: 2px solid #bdc3c7;
+      background: white;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+
+      &:hover {
+        border-color: #3498db;
+        color: #3498db;
+      }
+
+      &.active {
+        background: #3498db;
+        color: white;
+        border-color: #3498db;
+      }
+    }
+  }
+
+  .improvement-message {
+    background: #d5f4e6;
+    color: #27ae60;
+    padding: 12px;
+    border-radius: 4px;
+    margin-top: 15px;
+    font-weight: 600;
   }
 }
-// Responsividade
-@media (max-width: 768px) {
-  .schedule-box {
-    padding: 15px;
 
-    .strategy-buttons {
-      flex-direction: column;
-      align-items: center;
+/* ============================================
+   RESULT BOX & SCHEDULE
+   ============================================ */
 
-      button {
-        width: 200px;
+.result-box {
+  background: white;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+
+  .schedule-header {
+    background: #ecf0f1;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+
+    h3, h4 {
+      margin: 10px 0;
+      color: #2c3e50;
+    }
+
+    .cranes-info,
+    .strategy-indicator {
+      padding: 10px 15px;
+      background: white;
+      border-radius: 4px;
+      display: inline-block;
+      margin-top: 10px;
+      font-weight: 600;
+
+      &.single-crane {
+        border-left: 4px solid #3498db;
+        color: #3498db;
+      }
+
+      &.multi-crane {
+        border-left: 4px solid #9b59b6;
+        color: #9b59b6;
+      }
+
+      &.genetic-algo {
+        border-left: 4px solid #27ae60;
+        color: #27ae60;
       }
     }
 
-    .comparison-metrics {
-      flex-direction: column;
-      align-items: center;
+    .ga-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
 
-      .metric {
-        min-width: 150px;
+      .stat-item {
+        display: flex;
+        justify-content: space-between;
+        background: white;
+        padding: 12px;
+        border-radius: 4px;
+        border-left: 3px solid #27ae60;
+
+        .stat-label {
+          font-weight: 600;
+          color: #7f8c8d;
+        }
+
+        .stat-value {
+          font-weight: 700;
+          color: #27ae60;
+        }
       }
     }
+  }
 
+  .dock {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-left: 4px solid #3498db;
 
+    .dock-header {
+      margin-bottom: 20px;
 
-    .schedule-header {
-      flex-direction: column;
-      text-align: center;
-    }
+      h3 {
+        margin: 0 0 10px 0;
+        color: #2c3e50;
+      }
 
-    .dock .dock-header {
-      flex-direction: column;
-      text-align: center;
+      p {
+        margin: 5px 0;
+        color: #7f8c8d;
+      }
+
+      .dock-cranes {
+        margin-top: 10px;
+        padding: 10px;
+        background: white;
+        border-radius: 4px;
+      }
     }
 
     .schedule-table {
-      font-size: 0.9em;
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
 
-      th, td {
-        padding: 6px 4px;
+      thead {
+        background: #34495e;
+        color: white;
+      }
+
+      th {
+        padding: 12px;
+        text-align: left;
+        font-weight: 600;
+        border: 1px solid #bdc3c7;
+        font-size: 12px;
+      }
+
+      td {
+        padding: 12px;
+        border: 1px solid #bdc3c7;
+        font-size: 14px;
+
+        &.cranes-cell {
+          background: #fff3cd;
+          font-weight: 600;
+          text-align: center;
+        }
+
+        &.has-delay {
+          color: #e74c3c;
+          font-weight: 600;
+        }
+      }
+
+      tbody tr {
+        &:nth-child(even) {
+          background: white;
+        }
+
+        &:hover {
+          background: #ecf7ff;
+        }
       }
     }
+  }
+}
+
+/* ============================================
+   LOADING, ERROR & MESSAGES
+   ============================================ */
+
+.loading {
+  background: #ecf7ff;
+  border: 2px solid #3498db;
+  padding: 20px;
+  text-align: center;
+  border-radius: 8px;
+  color: #3498db;
+  font-weight: 600;
+  margin: 20px 0;
+}
+
+.error-box {
+  background: #fadbd8;
+  border-left: 4px solid #e74c3c;
+  padding: 20px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+
+  h3 {
+    color: #c0392b;
+    margin-top: 0;
+  }
+
+  p {
+    color: #a93226;
+    margin-bottom: 0;
+  }
+
+  ul {
+    color: #a93226;
+    margin: 10px 0 0 20px;
+  }
+}
+
+.improvement-message,
+.info-message {
+  padding: 15px;
+  border-radius: 8px;
+  margin: 20px 0;
+  font-weight: 600;
+}
+
+.improvement-message {
+  background: #d5f4e6;
+  color: #27ae60;
+  border-left: 4px solid #27ae60;
+}
+
+.info-message {
+  background: #ecf7ff;
+  color: #3498db;
+  border-left: 4px solid #3498db;
+}
+
+.no-vessels,
+.no-schedule {
+  background: #ecf0f1;
+  padding: 40px;
+  text-align: center;
+  border-radius: 8px;
+  color: #7f8c8d;
+  margin: 20px 0;
+}
+
+/* ============================================
+   SAVE BOX
+   ============================================ */
+
+.save-box,
+.update-box {
+  padding: 20px;
+  background: #ecf0f1;
+  border-radius: 8px;
+  text-align: center;
+  margin-top: 20px;
+
+  button {
+    padding: 12px 30px;
+    margin: 0 10px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s;
+
+    &.save-btn {
+      background: #27ae60;
+      color: white;
+
+      &:hover:not(:disabled) {
+        background: #229954;
+      }
+    }
+
+    &.update-btn {
+      background: #f39c12;
+      color: white;
+
+      &:hover:not(:disabled) {
+        background: #e67e22;
+      }
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+
+@media (max-width: 768px) {
+  .strategy-buttons,
+  .scenario-buttons,
+  .ga-actions,
+  .comparison-toggle {
+    flex-direction: column;
+
+    button {
+      width: 100%;
+    }
+  }
+
+  .parameters-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .schedule-table {
+    font-size: 12px;
+
+    th, td {
+      padding: 8px;
+    }
+  }
+
+  .comparison-metrics,
+  .ga-stats {
+    grid-template-columns: 1fr;
   }
 }

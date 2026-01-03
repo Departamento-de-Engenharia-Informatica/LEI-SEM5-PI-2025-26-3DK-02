@@ -1,32 +1,247 @@
 <div class="schedule-box">
-  <h2>Make Schedule</h2>
+  <h2>Schedule Management</h2>
 
+  <!-- Date Input -->
   <div class="controls">
     <label for="date">Choose a date:</label>
     <input id="date" type="date" [(ngModel)]="date" />
+  </div>
 
-    <div class="strategy-buttons">
-      <button (click)="getSchedule()"
-              [class.active]="strategy() === 'single'"
-              [disabled]="loading()">
-        Single Crane
-      </button>
-      <button (click)="getMultiCraneSchedule()"
-              [class.active]="strategy() === 'multi'"
-              [disabled]="loading()">
-        Multi Crane Auto
-      </button>
-      <!-- <button (click)="compareStrategies()"
-              [class.active]="strategy() === 'comparison'"
-              [disabled]="loading()">
-        Compare Strategies
-      </button>  -->
-      <button (click)="generateAutoOperationPlan()"
-              [class.active]="strategy() === 'auto'"
-              [disabled]="loading()">
-        Auto Schedule
+  <!-- Strategy Buttons -->
+  <div class="strategy-buttons">
+    <button (click)="getSchedule()"
+            [class.active]="strategy() === 'single'"
+            [disabled]="loading() || gaRunning()"
+            title="Single-Crane Scheduling">
+      Single Crane
+    </button>
+    <button (click)="getMultiCraneSchedule()"
+            [class.active]="strategy() === 'multi'"
+            [disabled]="loading() || gaRunning()"
+            title="Multi-Crane Scheduling">
+      Multi Crane Auto
+    </button>
+    <button (click)="toggleGAPanel()"
+            [class.active]="showGAPanel()"
+            [disabled]="loading()"
+            title="Genetic Algorithm">
+      🧬 Genetic Algorithm
+    </button>
+    <button (click)="generateAutoOperationPlan()"
+            [class.active]="strategy() === 'auto'"
+            [disabled]="loading() || gaRunning()"
+            title="Auto Schedule">
+      Auto Schedule
+    </button>
+  </div>
+
+  <!-- GENETIC ALGORITHM PANEL -->
+  <div *ngIf="showGAPanel()" class="ga-panel">
+    <div class="ga-header">
+      <h3>🧬 Genetic Algorithm Configuration</h3>
+      <button type="button" class="close-btn" (click)="toggleGAPanel()">✕</button>
+    </div>
+
+    <!-- Validation Errors -->
+    <div *ngIf="gaValidationErrors().length > 0" class="error-box">
+      <strong>Parameter Errors:</strong>
+      <ul>
+        <li *ngFor="let error of gaValidationErrors()">{{ error }}</li>
+      </ul>
+    </div>
+
+    <!-- Scenario Selection -->
+    <div class="scenario-section">
+      <label>Preset Scenarios</label>
+      <div class="scenario-buttons">
+        <button [class.active]="selectedScenario() === 'fast'"
+                (click)="applyGAScenario('fast')"
+                [disabled]="gaRunning()"
+                title="Fast execution: fewer generations">
+          ⚡ Fast
+        </button>
+        <button [class.active]="selectedScenario() === 'balanced'"
+                (click)="applyGAScenario('balanced')"
+                [disabled]="gaRunning()"
+                title="Balanced: good quality/time ratio">
+          ⚙️ Balanced
+        </button>
+        <button [class.active]="selectedScenario() === 'thorough'"
+                (click)="applyGAScenario('thorough')"
+                [disabled]="gaRunning()"
+                title="Thorough: more generations">
+          🔬 Thorough
+        </button>
+      </div>
+    </div>
+
+    <!-- Basic Parameters -->
+    <div class="parameters-grid">
+      <div class="param-group">
+        <label for="popSize">Population Size</label>
+        <input #popSizeInput
+               type="number"
+               id="popSize"
+               [ngModel]="gaParams().population_size"
+               (change)="updateGAParameter('population_size', +popSizeInput.value)"
+               min="10"
+               max="1000"
+               [disabled]="gaRunning()"
+               title="Number of individuals in each generation" />
+        <span class="param-hint">10 - 1000</span>
+      </div>
+
+      <div class="param-group">
+        <label for="generations">Generations</label>
+        <input #generationsInput
+               type="number"
+               id="generations"
+               [ngModel]="gaParams().generations"
+               (change)="updateGAParameter('generations', +generationsInput.value)"
+               min="5"
+               max="10000"
+               [disabled]="gaRunning()"
+               title="Maximum number of generations" />
+        <span class="param-hint">5 - 10000</span>
+      </div>
+
+      <div class="param-group">
+        <label for="crossover">Crossover Rate (%)</label>
+        <input #crossoverInput
+               type="number"
+               id="crossover"
+               [ngModel]="gaParams().prob_crossover"
+               (change)="updateGAParameter('prob_crossover', +crossoverInput.value)"
+               min="0"
+               max="100"
+               [disabled]="gaRunning()"
+               title="Probability of crossover operation" />
+        <span class="param-hint">0 - 100</span>
+      </div>
+
+      <div class="param-group">
+        <label for="mutation">Mutation Rate (%)</label>
+        <input #mutationInput
+               type="number"
+               id="mutation"
+               [ngModel]="gaParams().prob_mutation"
+               (change)="updateGAParameter('prob_mutation', +mutationInput.value)"
+               min="0"
+               max="100"
+               [disabled]="gaRunning()"
+               title="Probability of mutation operation" />
+        <span class="param-hint">0 - 100</span>
+      </div>
+
+      <div class="param-group">
+        <label for="strategy">Strategy</label>
+        <select #strategySelect
+                id="strategy"
+                [ngModel]="gaParams().strategy"
+                (change)="updateStrategyParameter(strategySelect.value)"
+                [disabled]="gaRunning()">
+          <option value="single">Single-Crane</option>
+          <option value="multi">Multi-Crane</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Advanced Parameters Toggle -->
+    <button type="button"
+            class="advanced-toggle"
+            (click)="showAdvancedGA.set(!showAdvancedGA())">
+      {{ showAdvancedGA() ? '▼' : '▶' }} Advanced Parameters
+    </button>
+
+    <!-- Advanced Parameters -->
+    <div *ngIf="showAdvancedGA()" class="advanced-params">
+      <div class="param-group">
+        <label for="stable">Stable Generations (Stop Criterion)</label>
+        <input #stableInput
+               type="number"
+               id="stable"
+               [ngModel]="gaParams().stable_generations"
+               (change)="updateGAParameter('stable_generations', +stableInput.value)"
+               min="1"
+               [disabled]="gaRunning()" />
+        <span class="param-hint">Stop if no improvement for N generations</span>
+      </div>
+
+      <div class="param-group">
+        <label for="maxDelay">Max Delay Target (hours)</label>
+        <input #maxDelayInput
+               type="number"
+               id="maxDelay"
+               [ngModel]="gaParams().max_delay"
+               (change)="updateGAParameter('max_delay', +maxDelayInput.value)"
+               min="1"
+               [disabled]="gaRunning()" />
+        <span class="param-hint">Target delay to achieve</span>
+      </div>
+    </div>
+
+    <!-- GA Action Buttons -->
+    <div class="ga-actions">
+      <button class="run-btn"
+              (click)="runGeneticAlgorithm()"
+              [disabled]="gaRunning() || loading() || !date"
+              title="Execute Genetic Algorithm">
+        {{ gaRunning() ? '⏳ Running...' : '▶️ Run GA' }}
       </button>
 
+      <button class="pause-btn"
+              *ngIf="gaRunning()"
+              (click)="pauseGeneticAlgorithm()"
+              title="Pause execution">
+        ⏸️ Pause
+      </button>
+
+      <button class="reset-btn"
+              (click)="resetGeneticAlgorithm()"
+              [disabled]="loading()"
+              title="Reset GA execution">
+        🔄 Reset
+      </button>
+
+      <button class="default-btn"
+              (click)="resetGAParameters()"
+              [disabled]="gaRunning()"
+              title="Reset to default parameters">
+        ↺ Default
+      </button>
+
+      <button class="compare-btn"
+              (click)="compareGeneticWithOthers()"
+              [disabled]="gaRunning() || !date"
+              title="Compare with other algorithms">
+        📊 Compare
+      </button>
+    </div>
+  </div>
+
+  <!-- GA PROGRESS -->
+  <div *ngIf="gaRunning() && showGAPanel()" class="ga-progress">
+    <div class="progress-header">
+      <h4>Execution Progress</h4>
+    </div>
+
+    <div class="progress-stats">
+      <div class="stat">
+        <span class="stat-label">Generation</span>
+        <span class="stat-value">{{ gaProgress().currentGeneration }} / {{ gaParams().generations }}</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Best Delay</span>
+        <span class="stat-value">{{ formatTime(gaProgress().bestDelay) }}</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Progress</span>
+        <span class="stat-value">{{ gaProgress().progressPercent.toFixed(0) }}%</span>
+      </div>
+    </div>
+
+    <div class="progress-bar">
+      <div class="progress-fill" [style.width.%]="gaProgress().progressPercent"></div>
     </div>
   </div>
 
@@ -65,23 +280,22 @@
     </div>
 
     <div *ngIf="isMultiCraneBeneficial()" class="improvement-message">
-       Multi-crane strategy reduced delays by {{ getDelayReduction() }} hours!
-    </div>
-    <div *ngIf="!isMultiCraneBeneficial() && getDelayReduction() === 0" class="info-message">
-       Both strategies have the same performance
+      Multi-crane strategy reduced delays by {{ getDelayReduction() }} hours!
     </div>
   </div>
 
-  <div *ngIf="loading()" class="loading">
+  <!-- Loading -->
+  <div *ngIf="loading() && !error()" class="loading">
     Loading...
   </div>
 
+  <!-- Error -->
   <div *ngIf="error() && !loading()" class="error-box">
     <h3>Error:</h3>
     <p>{{ error() }}</p>
   </div>
 
-  <!-- CORREÇÃO: Adicionar verificações de segurança -->
+  <!-- Results -->
   <div *ngIf="schedule() && !error() && !loading()" class="result-box">
     <div class="schedule-header">
       <h3>Date: {{ schedule().date || 'Unknown' }}</h3>
@@ -89,12 +303,37 @@
       <div *ngIf="schedule().maxCranesUsed" class="cranes-info">
         Max Cranes Used: {{ schedule().maxCranesUsed }}
       </div>
-      <div class="strategy-indicator" [class.multi-crane]="strategy() === 'multi' || strategy() === 'comparison'">
-        {{ strategy() === 'single' ? 'Single Crane' : 'Multi Crane' }} Strategy
+      <div class="strategy-indicator"
+           [ngClass]="{
+             'single-crane': strategy() === 'single',
+             'multi-crane': strategy() === 'multi' || strategy() === 'comparison',
+             'genetic-algo': strategy() === 'genetic'
+           }">
+        {{ strategy() | uppercase }} Strategy
+      </div>
+
+      <!-- GA Statistics -->
+      <div *ngIf="gaStatistics() && strategy() === 'genetic'" class="ga-stats">
+        <div class="stat-item">
+          <span class="stat-label">Average Delay:</span>
+          <span class="stat-value">{{ formatTime(gaStatistics().averageDelay) }}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Max Delay:</span>
+          <span class="stat-value">{{ formatTime(gaStatistics().maxDelay) }}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Utilization:</span>
+          <span class="stat-value">{{ formatPercent(gaStatistics().utilizationRate) }}</span>
+        </div>
+        <div class="stat-item" *ngIf="schedule().executionTime">
+          <span class="stat-label">Execution Time:</span>
+          <span class="stat-value">{{ formatExecutionTime(schedule().executionTime) }}</span>
+        </div>
       </div>
     </div>
 
-    <!-- CORREÇÃO: Verificar se schedule existe e tem dados -->
+    <!-- Schedule Details -->
     <div *ngIf="schedule().schedule && schedule().schedule.length > 0; else noSchedule">
       <div class="dock" *ngFor="let d of schedule().schedule">
         <div class="dock-header">
@@ -105,7 +344,6 @@
           </div>
         </div>
 
-        <!-- CORREÇÃO: Verificar se existem vessels -->
         <div *ngIf="d.vessels && d.vessels.length > 0; else noVessels">
           <table class="schedule-table">
             <thead>
@@ -117,7 +355,9 @@
               <th>Load Time</th>
               <th>Start</th>
               <th>End</th>
-              <th *ngIf="strategy() === 'multi' || strategy() === 'comparison'">Cranes Used</th>
+              <th *ngIf="strategy() === 'multi' || strategy() === 'comparison' || strategy() === 'genetic'">
+                Cranes Used
+              </th>
               <th>Delay</th>
             </tr>
             </thead>
@@ -130,9 +370,9 @@
               <td>{{ v.vessel?.lt || 0 }}</td>
               <td>{{ v.startTime || '-' }}</td>
               <td>{{ v.endTime || '-' }}</td>
-              <td *ngIf="strategy() === 'multi' || strategy() === 'comparison'" class="cranes-cell">
+              <td *ngIf="strategy() === 'multi' || strategy() === 'comparison' || strategy() === 'genetic'"
+                  class="cranes-cell">
                 {{ v.cranesUsed || 1 }}
-
               </td>
               <td [class.has-delay]="(v.endTime || 0) > (v.vessel?.etd || 0)">
                 {{ (v.endTime || 0) > (v.vessel?.etd || 0) ? ((v.endTime - v.vessel.etd).toFixed(1) + 'H') : '0H' }}
@@ -156,23 +396,20 @@
       </div>
     </ng-template>
 
-    <!-- SAVE OPERATION PLAN -->
+    <!-- Save Operations -->
     <div class="save-box" *ngIf="schedule()">
       <button class="save-btn"
               (click)="saveAutoOperationPlan()"
-              [disabled]="loading()">
-        Save Operation Plan
+              [disabled]="loading()"
+              title="Save this schedule as operation plan">
+        💾 Save Operation Plan
       </button>
-    </div>
-
-    <!-- UPDATE OPERATION PLAN -->
-    <div class="update-box" *ngIf="schedule()">
       <button class="update-btn"
               (click)="saveUpdatedOperationPlan()"
-              [disabled]="loading()">
-        Save Updated Operation Plan
+              [disabled]="loading()"
+              title="Save with change reason">
+        📝 Save Updated Plan
       </button>
     </div>
-
   </div>
 </div>
