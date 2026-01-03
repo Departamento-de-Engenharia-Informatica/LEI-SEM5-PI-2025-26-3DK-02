@@ -16,15 +16,7 @@
 
 ## 2. Requirements
 
-### 2.1 Customer specifications and clarifications
-
-*From the specifications document:*
-
-> 
-
-*From the customer's perspective:*
-
-### 2.2 Acceptance Criteria:
+### 2.1 Acceptance Criteria:
 
 - US4.1.7.1 The REST API must allow creating a new VVE referencing an existing VVN.
 - US4.1.7.2 The system must allow the Port Authority Officer to update vessel types.
@@ -36,12 +28,12 @@
 - US4.1.7.4 The SPA must easy the VVE creation using available VVN information.
 - US4.1.7.5 Once created, the VVE must be marked as “In Progress.”
 
-### 2.3 Dependencies/References:
+### 2.2 Dependencies/References:
 
 - **US2.2.8** - Create/submit a Vessel Visit Notification (VVN)
 - **US4.1.2** - Automatically generate and store Operation Plans for all Vessel Visit Notifications (VVNs) scheduled for a given day using one of the available scheduling algorithms
 
-### 2.4 Input and Output Data
+### 2.3 Input and Output Data
 
 **Input/Output data**
 
@@ -55,8 +47,9 @@
 **Output Data:**
 - Success or failure message of the operation.
 
-### 2.5 System Sequence Diagram (SSD)
+### 2.4 System Sequence Diagram (SSD)
 
+![sdUS4.1.7.svg](svg/us4.1.7_SSD-SSD___VVE_Creation_and_Listing.svg)
 ---
 
 ## 3. Analysis
@@ -70,10 +63,6 @@ To create and update vessel types, the following must be considered:
 - A VVE can only be created if the corresponding VVN exists and is valid.
 - The SPA must simplify VVE creation by pre-filling relevant information from the selected VVN.
 - The system must ensure data consistency between VVN and VVE, particularly regarding vessel information.
-
-### 2.5 System Sequence Diagram (SSD)
-
-![sdUS4.1.7.svg](svg/us4.1.7_SSD-SSD___VVE_Creation_and_Listing.svg)
 
 
 ---

@@ -12,11 +12,11 @@ participant "ComplementaryTaskCategory (Domain)" as Domain
 participant "ComplementaryTaskCategoryRepo" as Repo
 database "MongoDB" as DB
 
-== Listagem e Pesquisa ==
+== Listing and Searching ==
 
 activate User
-alt Pesquisa por Nome (searchByName)
-    User -> List: Insere nome e clica em "Search"
+alt Search by Name (searchByName)
+    User -> List: Enters name and clicks "Search"
     activate List
     List -> ServiceAngular: getCategories(name)
     activate ServiceAngular
@@ -27,7 +27,9 @@ alt Pesquisa por Nome (searchByName)
     ServiceNode -> Repo: findByName(name)
     activate Repo
     Repo -> DB: find({ name: { $regex: name, $options: 'i' } })
+    activate DB
     DB --> Repo: records
+    deactivate DB
     Repo --> ServiceNode: records
     deactivate Repo
     ServiceNode --> Controller: Result.ok(dtos)
@@ -37,8 +39,8 @@ alt Pesquisa por Nome (searchByName)
     ServiceAngular --> List: categories[]
     deactivate ServiceAngular
 
-else Pesquisa por Código (searchByCode)
-    User -> List: Insere código e clica em "Search"
+else Search by Code (searchByCode)
+    User -> List: Enters code and clicks "Search"
     List -> ServiceAngular: getCategoryByCode(code)
     activate ServiceAngular
     ServiceAngular -> Controller: GET /api/.../code/:code
@@ -48,7 +50,9 @@ else Pesquisa por Código (searchByCode)
     ServiceNode -> Repo: findByCode(code)
     activate Repo
     Repo -> DB: findOne({ code: code })
+    activate DB
     DB --> Repo: record
+    deactivate DB
     Repo --> ServiceNode: record
     deactivate Repo
     ServiceNode --> Controller: Result.ok(dto)
@@ -58,17 +62,17 @@ else Pesquisa por Código (searchByCode)
     ServiceAngular --> List: [category]
     deactivate ServiceAngular
 end
-List --> User: Atualiza tabela com resultados
+List --> User: Updates table with results
 deactivate List
 
-== Criação de Categoria ==
+== Category Creation ==
 
-User -> List: Clica em "Create New"
+User -> List: Clicks "Create New"
 activate List
-List -> Create: /complementary-task-categories/create
+List -> Create: Navigate to /complementary-task-categories/create
 deactivate List
 activate Create
-User -> Create: Preenche form e clica em "Submit"
+User -> Create: Fills form and clicks "Submit"
 Create -> ServiceAngular: createCategory(dto)
 activate ServiceAngular
 ServiceAngular -> Controller: POST /api/complementary-task-categories
@@ -97,18 +101,18 @@ Controller --> ServiceAngular: 201 Created
 deactivate Controller
 ServiceAngular --> Create: success
 deactivate ServiceAngular
-Create -> List: Navega para a lista
+Create -> List: Navigate back to list
 deactivate Create
 
 activate List
-List --> User: Mostra tabela
+List --> User: Displays updated table
 deactivate List
 
-== Edição de Categoria ==
+== Category Edition ==
 
-User -> List: Clica em "Edit"
+User -> List: Clicks "Edit"
 activate List
-List -> Create: /complementary-task-categories/edit/:id
+List -> Create: Navigate to /complementary-task-categories/edit/:id
 deactivate List
 activate Create
 Create -> ServiceAngular: getCategoryById(id)
@@ -119,7 +123,7 @@ Controller -> Repo: findByDomainId(id)
 activate Repo
 Repo -> DB: findOne({ domainId: id })
 activate DB
-Note right of Repo: Record is null -> Error
+Note right of Repo: If record is null -> Return Error
 DB --> Repo: record
 deactivate DB
 Repo --> Controller: categoryData
@@ -130,19 +134,19 @@ ServiceAngular --> Create: categoryData
 deactivate ServiceAngular
 Create -> Create: patchValue(categoryData)
 
-User -> Create: Faz alterações e "Submit"
+User -> Create: Submits changes
 Create -> ServiceAngular: updateCategory(payload)
 activate ServiceAngular
 ServiceAngular -> Controller: PUT /api/categories/
 activate Controller
 Controller -> ServiceNode: updateCategory(dto)
-activate ServiceNode
+activate Node
 ServiceNode -> Repo: findByDomainId(dto.id)
 activate Repo
-Repo -> DB: findOne({ ({ domainId: id })
+Repo -> DB: findOne({ domainId: id })
 activate DB
-Note right of Repo: Record is null -> Error
-DB --> Repo: record
+Note right of Repo: If record is null -> Return Error
+DB --> Repo: Entity
 deactivate DB
 Repo --> ServiceNode: Entity
 deactivate Repo
@@ -160,10 +164,10 @@ Controller --> ServiceAngular: 200 OK
 deactivate Controller
 ServiceAngular --> Create: success
 deactivate ServiceAngular
-Create -> List: Navega para a lista
+Create -> List: Navigate back to list
 deactivate Create
 activate List
-List --> User: Mostra tabela
+List --> User: Displays updated table
 deactivate List
 deactivate User
 @enduml

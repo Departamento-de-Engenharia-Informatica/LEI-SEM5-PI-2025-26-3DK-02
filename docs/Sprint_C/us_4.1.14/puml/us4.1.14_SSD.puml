@@ -1,0 +1,37 @@
+@startuml
+title System Sequence Diagram (SSD) – US 4.1.14
+
+actor "Port Operations Supervisor" as User
+participant "System" as System
+
+activate User
+User -> System : Requests category list (optional: filter by name/code)
+activate System
+System --> User : Displays catalog of complementary task categories
+deactivate System
+
+User -> System : Initiates creation of a new category
+activate System
+System --> User : Requests data (Code, Name, Description, Duration*, Impact*)
+deactivate System
+
+User -> System : Submits the requested data
+activate System
+alt Valid Data (Regex & Uniqueness OK)
+    System --> User : Confirms successful creation and updates list
+else Invalid Data (e.g., duplicate code or incorrect format)
+    System --> User : Informs validation/uniqueness error
+end
+deactivate System
+
+User -> System : Selects a category to edit
+activate System
+System --> User : Displays current category data
+deactivate System
+
+User -> System : Updates Name, Description, or optional parameters
+activate System
+System --> User : Confirms data update
+deactivate System
+deactivate User
+@enduml
