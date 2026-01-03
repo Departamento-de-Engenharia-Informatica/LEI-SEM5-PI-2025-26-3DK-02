@@ -1,4 +1,6 @@
 import dotenv from 'dotenv';
+import path from 'path';
+import privacyPolicySchema from './src/persistence/schemas/privacyPolicySchema';
 
 // Set the NODE_ENV to 'development' by default
 process.env.NODE_ENV = process.env.NODE_ENV || 'development';
@@ -30,6 +32,8 @@ export default {
     logs: {
         level: process.env.LOG_LEVEL || 'info',
     },
+
+    
 
     /**
      * API configs
@@ -66,6 +70,10 @@ export default {
         complementaryTaskCategory: {
             name: "ComplementaryTaskCategoryController",
             path: "../controllers/complementaryTaskCategoryController"
+        },
+        privacyPolicyController: {
+            name: "PrivacyPolicyController",    
+            path: "../controllers/privacyPolicyController"
         }
     }, 
 
@@ -97,7 +105,11 @@ export default {
         complementaryTaskCategory: {
             name: "complementaryTaskCategorySchema",
             schema: "../persistence/schemas/complementaryTaskCategorySchema"
-        }
+        },
+        privacyPolicySchema: {
+            name: "privacyPolicySchema",
+            schema: "../persistence/schemas/privacyPolicySchema"
+        }  
     },
 
     repos: {
@@ -132,6 +144,10 @@ export default {
         complementaryTaskCategory: {
             name: "ComplementaryTaskCategoryRepo",
             path: "../repos/complementaryTaskCategoryRepo"
+        },
+        privacyPolicyRepo: {
+            name: "PrivacyPolicyRepo",
+            path: "../repos/privacyPolicyRepo"
         }
     },
 
@@ -163,6 +179,10 @@ export default {
         complementaryTaskCategory: {
             name: "ComplementaryTaskCategoryService",
             path: "../services/ComplementaryTaskCategoryService"
+        },
+        privacyPolicy: {
+            name: "PrivacyPolicyService",
+            path: "../services/PrivacyPolicyService"
         }
     }
 };
