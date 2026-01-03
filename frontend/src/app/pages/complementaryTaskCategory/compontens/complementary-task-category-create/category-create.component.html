@@ -40,8 +40,8 @@
 
       <div class="form-row">
         <mat-form-field appearance="outline">
-          <mat-label>Duração Padrão</mat-label>
-          <input matInput formControlName="defaultDuration" placeholder="Ex: 01:30">
+          <mat-label>Duração Padrão (em minutos)</mat-label>
+          <input matInput type="number" formControlName="defaultDuration" placeholder="Ex: 90" min="1">
           <mat-icon matSuffix>schedule</mat-icon>
         </mat-form-field>
 
