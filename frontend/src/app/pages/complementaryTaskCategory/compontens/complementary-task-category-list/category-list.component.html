@@ -33,15 +33,12 @@
     </div>
   </mat-card>
 
-  <div class="error-msg" *ngIf="error && !loading">
+  <div class="error-msg" *ngIf="error">
     <mat-icon>error</mat-icon>
     <span>{{ error }}</span>
   </div>
 
   <mat-card class="table-card">
-    <div class="loading-shade" *ngIf="loading">
-      <mat-spinner diameter="40"></mat-spinner>
-    </div>
 
     <table mat-table [dataSource]="categories" class="full-width-table">
 
@@ -98,7 +95,7 @@
       <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
     </table>
 
-    <div class="empty-msg" *ngIf="categories.length === 0 && !loading">
+    <div class="empty-msg" *ngIf="categories.length === 0">
       Nenhuma categoria encontrada.
     </div>
   </mat-card>

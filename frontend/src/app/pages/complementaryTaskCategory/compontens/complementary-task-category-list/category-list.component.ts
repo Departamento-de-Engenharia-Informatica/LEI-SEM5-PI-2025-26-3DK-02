@@ -38,7 +38,6 @@ export class CategoryListComponent implements OnInit {
   private router = inject(Router);
 
   categories: ComplementaryTaskCategoryDto[] = [];
-  loading = false;
   error: string | null = null;
 
   filterName = '';
@@ -58,17 +57,14 @@ export class CategoryListComponent implements OnInit {
   }
 
   loadAllCategories(): void {
-    this.loading = true;
     this.error = null;
 
     this.categoryService.getCategories().subscribe({
       next: (data) => {
         this.categories = data || [];
-        this.loading = false;
       },
       error: (err) => {
         this.error = 'Erro ao carregar categorias.';
-        this.loading = false;
       }
     });
   }
@@ -80,18 +76,15 @@ export class CategoryListComponent implements OnInit {
       return;
     }
 
-    this.loading = true;
     this.error = null;
 
     this.categoryService.getCategories(name).subscribe({
       next: (data: ComplementaryTaskCategoryDto[]) => {
         this.categories = data || [];
-        this.loading = false;
       },
       error: (err: any) => {
         if (err.status === 404) this.categories = [];
         else this.error = 'Erro ao carregar categorias.';
-        this.loading = false;
       }
     });
   }
@@ -104,18 +97,15 @@ export class CategoryListComponent implements OnInit {
       return;
     }
 
-    this.loading = true;
     this.error = null;
 
     this.categoryService.getCategoryByCode(code).subscribe({
       next: (data) => {
         this.categories = data ? [data] : [];
-        this.loading = false;
       },
       error: (err) => {
         if (err.status === 404) this.categories = [];
         else this.error = 'Erro ao carregar categorias.';
-        this.loading = false;
       }
     });
   }
