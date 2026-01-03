@@ -5,38 +5,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/backend/OEM/src/api/routes/complementaryTaskRoute.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/OEM/src/controllers/IControllers/IComplementaryTaskController.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/OEM/src/controllers/complementaryTaskController.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/OEM/src/dataschema/IComplementaryTaskPersistence.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/OEM/src/domain/complementaryTask.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/OEM/src/domain/complementaryTaskId.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/OEM/src/dto/IComplementaryTaskDTO.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/OEM/src/mappers/ComplementaryTaskMap.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/OEM/src/persistence/schemas/complementaryTaskSchema.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/OEM/src/repos/complementaryTaskRepo.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/OEM/src/services/ComplementaryTaskService.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/OEM/src/services/IRepos/IComplementaryTaskRepo.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/OEM/src/services/IServices/IComplementaryTaskService.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/frontend/src/app/pages/complementaryTask/complementary-task.routes.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/frontend/src/app/pages/complementaryTask/compontens/complementary-task-create/complementary-task-create.component.html" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/frontend/src/app/pages/complementaryTask/compontens/complementary-task-create/complementary-task-create.component.scss" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/frontend/src/app/pages/complementaryTask/compontens/complementary-task-create/complementary-task-create.component.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/frontend/src/app/pages/complementaryTask/compontens/complementary-task-list/complementary-task-list.component.html" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/frontend/src/app/pages/complementaryTask/compontens/complementary-task-list/complementary-task-list.component.scss" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/frontend/src/app/pages/complementaryTask/compontens/complementary-task-list/complementary-task-list.component.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/frontend/src/app/pages/complementaryTask/models/complementary-task.dto.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/frontend/src/app/pages/complementaryTask/services/complementary-task.service.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/frontend/src/app/pages/complementaryTaskCategory/services/complementary-task-category.service.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/config.js" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/config.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/api/index.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/api/index.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/loaders/index.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/loaders/index.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/app.routes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/app.routes.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/complementaryTaskCategory/compontens/complementary-task-category-create/category-create.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/complementaryTaskCategory/compontens/complementary-task-category-create/category-create.component.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/complementaryTaskCategory/compontens/complementary-task-category-list/category-list.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/complementaryTaskCategory/compontens/complementary-task-category-list/category-list.component.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/complementaryTaskCategory/services/complementary-task-category.service.ts.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/control-panel/controlpanel.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/control-panel/controlpanel.component.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -63,12 +32,12 @@
     &quot;assignee&quot;: &quot;vicentemartins2804&quot;
   }
 }</component>
-  <component name="GithubPullRequestsUISettings"><![CDATA[{
-  "selectedUrlAndAccountId": {
-    "url": "https://github.com/Departamento-de-Engenharia-Informatica/LEI-SEM5-PI-2025-26-3DK-02.git",
-    "accountId": "ac4841da-afff-44b8-8b80-cac2fe1b5bac"
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/Departamento-de-Engenharia-Informatica/LEI-SEM5-PI-2025-26-3DK-02.git&quot;,
+    &quot;accountId&quot;: &quot;ac4841da-afff-44b8-8b80-cac2fe1b5bac&quot;
   }
-}]]></component>
+}</component>
   <component name="HighlightingSettingsPerFile">
     <setting file="file://$PROJECT_DIR$/Migrations/20251030083529_InitialCreate.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/IartiAPI/Controllers/prologController.cs" root0="FORCE_HIGHLIGHTING" />
@@ -262,38 +231,7 @@
       <workItem from="1767396977505" duration="3546000" />
       <workItem from="1767436338838" duration="7113000" />
       <workItem from="1767463241252" duration="986000" />
-    </task>
-    <task id="LOCAL-00081" summary="Almost finished the US4.1.5 #146">
-      <option name="closed" value="true" />
-      <created>1767191532924</created>
-      <option name="number" value="00081" />
-      <option name="presentableId" value="LOCAL-00081" />
-      <option name="project" value="LOCAL" />
-      <updated>1767191532924</updated>
-    </task>
-    <task id="LOCAL-00082" summary="Started doing the US4.2.4 #160">
-      <option name="closed" value="true" />
-      <created>1767195917759</created>
-      <option name="number" value="00082" />
-      <option name="presentableId" value="LOCAL-00082" />
-      <option name="project" value="LOCAL" />
-      <updated>1767195917760</updated>
-    </task>
-    <task id="LOCAL-00083" summary="Still doing the US4.2.4 #160">
-      <option name="closed" value="true" />
-      <created>1767294611634</created>
-      <option name="number" value="00083" />
-      <option name="presentableId" value="LOCAL-00083" />
-      <option name="project" value="LOCAL" />
-      <updated>1767294611635</updated>
-    </task>
-    <task id="LOCAL-00084" summary="Still doing the US4.2.4 #160">
-      <option name="closed" value="true" />
-      <created>1767294980634</created>
-      <option name="number" value="00084" />
-      <option name="presentableId" value="LOCAL-00084" />
-      <option name="project" value="LOCAL" />
-      <updated>1767294980634</updated>
+      <workItem from="1767466858089" duration="4762000" />
     </task>
     <task id="LOCAL-00085" summary="Still doing the US4.2.4 #160">
       <option name="closed" value="true" />
@@ -655,7 +593,39 @@
       <option name="project" value="LOCAL" />
       <updated>1767445533564</updated>
     </task>
-    <option name="localTasksCounter" value="130" />
+    <task id="LOCAL-00130" summary="Still doing the us4.1.15 #156">
+      <option name="closed" value="true" />
+      <created>1767472127492</created>
+      <option name="number" value="00130" />
+      <option name="presentableId" value="LOCAL-00130" />
+      <option name="project" value="LOCAL" />
+      <updated>1767472127492</updated>
+    </task>
+    <task id="LOCAL-00131" summary="Still doing the us4.1.15 #156">
+      <option name="closed" value="true" />
+      <created>1767472662079</created>
+      <option name="number" value="00131" />
+      <option name="presentableId" value="LOCAL-00131" />
+      <option name="project" value="LOCAL" />
+      <updated>1767472662079</updated>
+    </task>
+    <task id="LOCAL-00132" summary="Still doing the us4.1.15 #156">
+      <option name="closed" value="true" />
+      <created>1767472794282</created>
+      <option name="number" value="00132" />
+      <option name="presentableId" value="LOCAL-00132" />
+      <option name="project" value="LOCAL" />
+      <updated>1767472794283</updated>
+    </task>
+    <task id="LOCAL-00133" summary="Still doing the us4.1.15 #156">
+      <option name="closed" value="true" />
+      <created>1767472861167</created>
+      <option name="number" value="00133" />
+      <option name="presentableId" value="LOCAL-00133" />
+      <option name="project" value="LOCAL" />
+      <updated>1767472861167</updated>
+    </task>
+    <option name="localTasksCounter" value="134" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -712,7 +682,6 @@
   </component>
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
-    <MESSAGE value="inicident types now on frontend" />
     <MESSAGE value="operation plan now on frontend" />
     <MESSAGE value="operation plant list and create now in control panel" />
     <MESSAGE value="incident dto route and service frontend #153" />
@@ -737,7 +706,8 @@
     <MESSAGE value="minor changes" />
     <MESSAGE value="Minor error correction on the us4.1.10 #151" />
     <MESSAGE value="Still doing the us4.1.10 #151" />
-    <option name="LAST_COMMIT_MESSAGE" value="Still doing the us4.1.10 #151" />
+    <MESSAGE value="Still doing the us4.1.15 #156" />
+    <option name="LAST_COMMIT_MESSAGE" value="Still doing the us4.1.15 #156" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

@@ -57,7 +57,27 @@ export class ComplementaryTaskCreateComponent implements OnInit {
   loadTask(id: string): void {
     this.loading = true;
     this.taskService.getById(id).subscribe({
-      next: (t: ComplementaryTaskDto) => { this.form.patchValue(t); this.loading = false; },
+      next: (t: ComplementaryTaskDto) => {
+        // convert ISO timestamps from backend to the format accepted by <input type="datetime-local">: YYYY-MM-DDTHH:mm
+        const toLocalInput = (iso?: string) => {
+          if (!iso) return '';
+          const d = new Date(iso);
+          if (isNaN(d.getTime())) return '';
+          const pad = (n: number) => n.toString().padStart(2, '0');
+          const yyyy = d.getFullYear();
+          const mm = pad(d.getMonth() + 1);
+          const dd = pad(d.getDate());
+          const hh = pad(d.getHours());
+          const min = pad(d.getMinutes());
+          return `${yyyy}-${mm}-${dd}T${hh}:${min}`;
+        };
+
+        const formValue: any = { ...t };
+        formValue.startTime = toLocalInput(t.startTime);
+        formValue.endTime = t.endTime ? toLocalInput(t.endTime) : '';
+        this.form.patchValue(formValue);
+        this.loading = false;
+      },
       error: () => { this.error = 'Erro ao carregar tarefa'; this.loading = false; }
     });
   }
@@ -65,7 +85,24 @@ export class ComplementaryTaskCreateComponent implements OnInit {
   submit(): void {
     if (this.form.invalid) return;
     this.loading = true;
-    const payload: CreatingComplementaryTaskDTO & { id?: string } = { ...(this.form.value as CreatingComplementaryTaskDTO) };
+    // convert datetime-local inputs back to ISO before sending to API
+    const convertToISO = (local?: string) => {
+      if (!local) return undefined;
+      // the local string is like 'YYYY-MM-DDTHH:mm' - creating a Date will treat it as local time
+      const d = new Date(local);
+      return isNaN(d.getTime()) ? undefined : d.toISOString();
+    };
+
+    const raw = this.form.value as any;
+    const payload: CreatingComplementaryTaskDTO & { id?: string } = {
+      vesselVisitId: raw.vesselVisitId,
+      categoryId: raw.categoryId,
+      title: raw.title,
+      description: raw.description,
+      startTime: convertToISO(raw.startTime) as string,
+      endTime: convertToISO(raw.endTime) as string | undefined,
+      runsInParallel: !!raw.runsInParallel
+    };
     if (this.isEditMode && this.id) payload.id = this.id;
 
     const obs = this.isEditMode ? this.taskService.update(payload as any) : this.taskService.create(payload as CreatingComplementaryTaskDTO);
