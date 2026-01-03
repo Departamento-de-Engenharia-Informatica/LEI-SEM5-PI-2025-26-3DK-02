@@ -1,71 +1,102 @@
-<div class="container">
-  <div class="header">
-    <h2>Planos de Operação</h2>
-    <button mat-raised-button color="primary" (click)="create()">
-      <mat-icon>add</mat-icon> Novo Plano
-    </button>
-  </div>
+<div class="operation-plan-list">
 
+  <h2>Operation Plans</h2>
+
+  <!-- Filters -->
   <div class="filters">
-    <mat-form-field appearance="outline">
-      <mat-label>Data Início</mat-label>
-      <input matInput type="date" [ngModel]="startDate()" (ngModelChange)="startDate.set($event)">
-    </mat-form-field>
 
-    <mat-form-field appearance="outline">
-      <mat-label>Data Fim</mat-label>
-      <input matInput type="date" [ngModel]="endDate()" (ngModelChange)="endDate.set($event)">
-    </mat-form-field>
+    <div class="filter-group">
+      <label>Start Date</label>
+      <input
+        type="date"
+        [(ngModel)]="startDate"
+        class="form-control"
+      />
+    </div>
 
-    <mat-form-field appearance="outline">
-      <mat-label>Navio (ID)</mat-label>
-      <input matInput placeholder="Ex: MSC123" [ngModel]="vesselId()" (ngModelChange)="vesselId.set($event)">
-    </mat-form-field>
+    <div class="filter-group">
+      <label>End Date</label>
+      <input
+        type="date"
+        [(ngModel)]="endDate"
+        class="form-control"
+      />
+    </div>
 
-    <button mat-flat-button color="accent" (click)="search()">Pesquisar</button>
-    <button mat-button (click)="clearFilters()">Limpar</button>
+    <button
+      class="btn btn-primary"
+      (click)="filterByDateRange()"
+      [disabled]="!startDate || !endDate || isLoading"
+    >
+      Filter by Date
+    </button>
+
+    <div class="filter-group">
+      <label>Vessel</label>
+      <input
+        type="text"
+        placeholder="Vessel identifier"
+        [(ngModel)]="vesselIdentifier"
+        class="form-control"
+      />
+    </div>
+
+    <button
+      class="btn btn-secondary"
+      (click)="filterByVessel()"
+      [disabled]="!vesselIdentifier || isLoading"
+    >
+      Filter by Vessel
+    </button>
+
+    <button
+      class="btn btn-outline"
+      (click)="clearFilters()"
+      [disabled]="isLoading"
+    >
+      Clear
+    </button>
+
   </div>
 
-  <div *ngIf="loading()" class="loading">
-    <mat-spinner diameter="40"></mat-spinner>
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading">
+    Loading operation plans...
   </div>
 
-  <table mat-table [dataSource]="plans()" class="mat-elevation-z2" *ngIf="!loading()">
+  <!-- Error -->
+  <div *ngIf="errorMessage" class="error">
+    {{ errorMessage }}
+  </div>
 
-    <ng-container matColumnDef="date">
-      <th mat-header-cell *matHeaderCellDef> Data </th>
-      <td mat-cell *matCellDef="let p"> {{p.date}} </td>
-    </ng-container>
+  <!-- Table -->
+  <table *ngIf="!isLoading && operationPlans.length" class="table table-striped">
 
-    <ng-container matColumnDef="vvnId">
-      <th mat-header-cell *matHeaderCellDef> VVN ID </th>
-      <td mat-cell *matCellDef="let p"> {{p.vvnId}} </td>
-    </ng-container>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Vessel</th>
+        <th>Operation</th>
+        <th>Status</th>
+        <th>Notes</th>
+      </tr>
+    </thead>
 
-    <ng-container matColumnDef="algorithm">
-      <th mat-header-cell *matHeaderCellDef> Algoritmo </th>
-      <td mat-cell *matCellDef="let p"> {{p.algorithm}} </td>
-    </ng-container>
+    <tbody>
+      <tr *ngFor="let plan of operationPlans">
+        <td>{{ plan.date | date:'yyyy-MM-dd' }}</td>
+        <td>{{ plan.vesselIdentifier }}</td>
+        <td>{{ plan.operationType }}</td>
+        <td>{{ plan.status }}</td>
+        <td>{{ plan.notes || '-' }}</td>
+      </tr>
+    </tbody>
 
-    <ng-container matColumnDef="totalDelay">
-      <th mat-header-cell *matHeaderCellDef> Atraso Total </th>
-      <td mat-cell *matCellDef="let p"> {{p.totalDelay}} min </td>
-    </ng-container>
-
-    <ng-container matColumnDef="actions">
-      <th mat-header-cell *matHeaderCellDef> Ações </th>
-      <td mat-cell *matCellDef="let p">
-        <button mat-icon-button color="primary" (click)="edit(p)" matTooltip="Editar Plano">
-          <mat-icon>edit</mat-icon>
-        </button>
-      </td>
-    </ng-container>
-
-    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
   </table>
 
-  <div *ngIf="!loading() && plans().length === 0" class="empty">
-    <p>Nenhum plano encontrado.</p>
+  <!-- Empty state -->
+  <div *ngIf="!isLoading && !operationPlans.length" class="empty">
+    No operation plans found.
   </div>
+
 </div>

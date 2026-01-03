@@ -22,10 +22,10 @@ export class OperationPlanService {
       ? environment.apiUrl.slice(0, -1)
       : environment.apiUrl;
 
-    this.baseUrl = `${apiUrl}/operation-plans`;
+    //this.baseUrl = `${apiUrl}/operation-plans`;
 
     // Se quiseres testar localmente, podes descomentar a linha abaixo:
-    // this.baseUrl = 'http://localhost:4000/api/operation-plans';
+    this.baseUrl = 'http://localhost:4000/api/operation-plans';
   }
 
   getAll(): Observable<OperationPlanDTO[]> {
