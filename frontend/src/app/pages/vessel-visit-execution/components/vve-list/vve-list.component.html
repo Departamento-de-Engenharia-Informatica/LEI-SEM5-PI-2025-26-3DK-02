@@ -94,7 +94,7 @@
 
       <!-- Headers e linhas -->
       <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="columns: displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns" [attr.data-domain]="row?.domainId"></tr>
 
       <!-- Sem dados -->
       <tr class="mat-row" *matNoDataRow>
