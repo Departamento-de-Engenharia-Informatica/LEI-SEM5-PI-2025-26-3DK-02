@@ -1,0 +1,169 @@
+@startuml
+title Sequence Diagram – US 4.1.14 (Manage Complementary Task Categories)
+
+actor "Supervisor / Admin" as User
+participant "CategoryListComponent" as List
+participant "CategoryCreateComponent" as Create
+participant "ComplementaryTaskCategoryService (Angular)" as ServiceAngular
+participant "ComplementaryTaskCategoryController (Node)" as Controller
+participant "ComplementaryTaskCategoryService (Node)" as ServiceNode
+participant "ComplementaryTaskCategoryMap" as Mapper
+participant "ComplementaryTaskCategory (Domain)" as Domain
+participant "ComplementaryTaskCategoryRepo" as Repo
+database "MongoDB" as DB
+
+== Listagem e Pesquisa ==
+
+activate User
+alt Pesquisa por Nome (searchByName)
+    User -> List: Insere nome e clica em "Search"
+    activate List
+    List -> ServiceAngular: getCategories(name)
+    activate ServiceAngular
+    ServiceAngular -> Controller: GET /api/.../search?name=term
+    activate Controller
+    Controller -> ServiceNode: searchCategoriesByName(name)
+    activate ServiceNode
+    ServiceNode -> Repo: findByName(name)
+    activate Repo
+    Repo -> DB: find({ name: { $regex: name, $options: 'i' } })
+    DB --> Repo: records
+    Repo --> ServiceNode: records
+    deactivate Repo
+    ServiceNode --> Controller: Result.ok(dtos)
+    deactivate ServiceNode
+    Controller --> ServiceAngular: 200 OK [DTOs]
+    deactivate Controller
+    ServiceAngular --> List: categories[]
+    deactivate ServiceAngular
+
+else Pesquisa por Código (searchByCode)
+    User -> List: Insere código e clica em "Search"
+    List -> ServiceAngular: getCategoryByCode(code)
+    activate ServiceAngular
+    ServiceAngular -> Controller: GET /api/.../code/:code
+    activate Controller
+    Controller -> ServiceNode: getCategoryByCode(code)
+    activate ServiceNode
+    ServiceNode -> Repo: findByCode(code)
+    activate Repo
+    Repo -> DB: findOne({ code: code })
+    DB --> Repo: record
+    Repo --> ServiceNode: record
+    deactivate Repo
+    ServiceNode --> Controller: Result.ok(dto)
+    deactivate ServiceNode
+    Controller --> ServiceAngular: 200 OK [DTO]
+    deactivate Controller
+    ServiceAngular --> List: [category]
+    deactivate ServiceAngular
+end
+List --> User: Atualiza tabela com resultados
+deactivate List
+
+== Criação de Categoria ==
+
+User -> List: Clica em "Create New"
+activate List
+List -> Create: /complementary-task-categories/create
+deactivate List
+activate Create
+User -> Create: Preenche form e clica em "Submit"
+Create -> ServiceAngular: createCategory(dto)
+activate ServiceAngular
+ServiceAngular -> Controller: POST /api/complementary-task-categories
+activate Controller
+Controller -> ServiceNode: createCategory(dto)
+activate ServiceNode
+
+ServiceNode -> Domain**: create(dto)
+activate Domain
+Domain --> ServiceNode: categoryEntity
+deactivate Domain
+ServiceNode -> Repo: save(categoryEntity)
+activate Repo
+Repo -> DB: findOne({ domainId: id })
+activate DB
+Note right of Repo: Record is null -> Create new
+Repo -> DB: create(rawCategory)
+DB --> Repo: success
+deactivate DB
+Repo --> ServiceNode: categoryEntity
+deactivate Repo
+
+ServiceNode --> Controller: Result.ok(dto)
+deactivate ServiceNode
+Controller --> ServiceAngular: 201 Created
+deactivate Controller
+ServiceAngular --> Create: success
+deactivate ServiceAngular
+Create -> List: Navega para a lista
+deactivate Create
+
+activate List
+List --> User: Mostra tabela
+deactivate List
+
+== Edição de Categoria ==
+
+User -> List: Clica em "Edit"
+activate List
+List -> Create: /complementary-task-categories/edit/:id
+deactivate List
+activate Create
+Create -> ServiceAngular: getCategoryById(id)
+activate ServiceAngular
+ServiceAngular -> Controller: GET /api/complementary-task-categories/:id
+activate Controller
+Controller -> Repo: findByDomainId(id)
+activate Repo
+Repo -> DB: findOne({ domainId: id })
+activate DB
+Note right of Repo: Record is null -> Error
+DB --> Repo: record
+deactivate DB
+Repo --> Controller: categoryData
+deactivate Repo
+Controller --> ServiceAngular: categoryData
+deactivate Controller
+ServiceAngular --> Create: categoryData
+deactivate ServiceAngular
+Create -> Create: patchValue(categoryData)
+
+User -> Create: Faz alterações e "Submit"
+Create -> ServiceAngular: updateCategory(payload)
+activate ServiceAngular
+ServiceAngular -> Controller: PUT /api/categories/
+activate Controller
+Controller -> ServiceNode: updateCategory(dto)
+activate ServiceNode
+ServiceNode -> Repo: findByDomainId(dto.id)
+activate Repo
+Repo -> DB: findOne({ ({ domainId: id })
+activate DB
+Note right of Repo: Record is null -> Error
+DB --> Repo: record
+deactivate DB
+Repo --> ServiceNode: Entity
+deactivate Repo
+ServiceNode -> Repo: save(updatedEntity)
+activate Repo
+Repo -> DB: findOne({ domainId: id })
+Note right of Repo: Record exists -> Mongoose Update
+Repo -> DB: record.save()
+Repo --> ServiceNode: updatedEntity
+deactivate Repo
+
+ServiceNode --> Controller: Result.ok(dto)
+deactivate ServiceNode
+Controller --> ServiceAngular: 200 OK
+deactivate Controller
+ServiceAngular --> Create: success
+deactivate ServiceAngular
+Create -> List: Navega para a lista
+deactivate Create
+activate List
+List --> User: Mostra tabela
+deactivate List
+deactivate User
+@enduml
