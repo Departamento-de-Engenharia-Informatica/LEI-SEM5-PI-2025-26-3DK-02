@@ -11,8 +11,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { ComplementaryTaskService } from '../../services/complementary-task.service';
 import { CreatingComplementaryTaskDTO, ComplementaryTaskDto } from '../../models/complementary-task.dto';
 import { ComplementaryTaskCategoryDto } from '../../../complementaryTaskCategory/models/complementary-task-category.dto';
-import { HttpClient } from '@angular/common/http';
-import { environment } from '../../../../../environments/environment';
+import { ComplementaryTaskCategoryService } from '../../../complementaryTaskCategory/services/complementary-task-category.service';
 
 @Component({
   selector: 'app-complementary-task-create',
@@ -24,7 +23,7 @@ import { environment } from '../../../../../environments/environment';
 export class ComplementaryTaskCreateComponent implements OnInit {
   private fb = inject(FormBuilder);
   private taskService = inject(ComplementaryTaskService);
-  private http = inject(HttpClient);
+  private categoryService = inject(ComplementaryTaskCategoryService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
 
@@ -52,8 +51,7 @@ export class ComplementaryTaskCreateComponent implements OnInit {
   }
 
   loadCategories(): void {
-    this.http.get<ComplementaryTaskCategoryDto[]>(environment.apiUrl + 'complementary-task-categories')
-      .subscribe({ next: (c: ComplementaryTaskCategoryDto[]) => this.categories = c, error: () => this.categories = [] });
+    this.categoryService.getCategories().subscribe({ next: (c: ComplementaryTaskCategoryDto[]) => this.categories = c, error: () => this.categories = [] });
   }
 
   loadTask(id: string): void {

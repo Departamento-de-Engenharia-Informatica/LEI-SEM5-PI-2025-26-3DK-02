@@ -63,7 +63,7 @@ export class CategoryListComponent implements OnInit {
       next: (data) => {
         this.categories = data || [];
       },
-      error: (_err: any) => {
+      error: () => {
         this.error = 'Erro ao carregar categorias.';
       }
     });

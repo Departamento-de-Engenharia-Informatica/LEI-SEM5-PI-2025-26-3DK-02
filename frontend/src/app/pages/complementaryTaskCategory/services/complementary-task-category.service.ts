@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../../../environments/environment';
 
 import {
   ComplementaryTaskCategoryDto,
@@ -10,7 +11,7 @@ import {
 @Injectable({ providedIn: 'root' })
 export class ComplementaryTaskCategoryService {
 
-  private base = 'http://localhost:4000/api/complementary-task-categories';
+  private base = environment.apiUrl + 'complementary-task-categories';
 
   constructor(private http: HttpClient) {}
 

@@ -2,3 +2,18 @@
 .header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
 .error { color: #c62828; }
 
+.view-toggle { display:flex; gap:8px; margin-bottom:12px; }
+.view-toggle button.active { background:#1976d2; color:white; }
+
+.filters { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+.filters input[type="date"], .filters input, .filters select { padding:6px 8px; border:1px solid #ddd; border-radius:4px; }
+
+.timeline { display:flex; flex-direction:column; gap:10px; }
+.timeline-item { border:1px solid #e0e0e0; border-radius:6px; padding:12px; background:#fff; }
+.timeline-item.impacting { border-left:6px solid #e74c3c; background:#fff7f7; }
+.timeline-item-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.timeline-item-header .title { font-weight:600; }
+.timeline-item-body .time { font-size:0.9rem; color:#666; }
+.timeline-item-body .desc { margin-top:6px; color:#333; }
+
+.mat-elevation-z1 tr.impacting td { background:#fff7f7; border-left:6px solid #e74c3c; }

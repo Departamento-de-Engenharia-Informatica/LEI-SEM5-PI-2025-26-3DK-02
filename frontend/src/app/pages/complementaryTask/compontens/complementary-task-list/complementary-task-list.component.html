@@ -1,21 +1,43 @@
 <mat-card class="list-card">
   <div class="header">
     <h1>Tarefas Complementares</h1>
-    <button mat-flat-button color="primary" (click)="onCreate()">Nova Tarefa</button>
+    <div class="actions-right">
+      <button mat-flat-button color="primary" (click)="onCreate()">Nova Tarefa</button>
+    </div>
+  </div>
+
+  <div class="view-toggle">
+    <button mat-button [class.active]="viewMode==='table'" (click)="switchToTable()">Tabela</button>
+    <button mat-button [class.active]="viewMode==='timeline'" (click)="switchToTimeline()">Linha do Tempo</button>
+  </div>
+
+  <div class="filters">
+    <input placeholder="VVN (vesselVisitId)" [(ngModel)]="filterVvn" (ngModelChange)="applyFilters()" />
+    <label>Início</label>
+    <input type="date" [(ngModel)]="filterStart" (change)="applyFilters()" />
+    <label>Fim</label>
+    <input type="date" [(ngModel)]="filterEnd" (change)="applyFilters()" />
+    <select [(ngModel)]="filterStatus" (change)="applyFilters()">
+      <option value="all">Todos</option>
+      <option value="ongoing">Em curso</option>
+      <option value="completed">Concluído</option>
+    </select>
+    <button mat-button (click)="clearFilters()">Limpar</button>
   </div>
 
   <div *ngIf="loading">Carregando...</div>
   <div *ngIf="error" class="error">{{ error }}</div>
 
-  <table mat-table [dataSource]="tasks" class="mat-elevation-z1" *ngIf="!loading && !error">
+  <!-- Table view -->
+  <table mat-table [dataSource]="filteredTasks" class="mat-elevation-z1" *ngIf="!loading && !error && viewMode==='table'">
     <ng-container matColumnDef="title">
       <th mat-header-cell *matHeaderCellDef> Título </th>
       <td mat-cell *matCellDef="let t"> {{ t.title }} </td>
     </ng-container>
 
     <ng-container matColumnDef="categoryId">
-      <th mat-header-cell *matHeaderCellDef> Categoria ID </th>
-      <td mat-cell *matCellDef="let t"> {{ t.categoryId }} </td>
+      <th mat-header-cell *matHeaderCellDef> Categoria </th>
+      <td mat-cell *matCellDef="let t"> {{ getCategoryName(t.categoryId) }} </td>
     </ng-container>
 
     <ng-container matColumnDef="startTime">
@@ -42,7 +64,22 @@
     </ng-container>
 
     <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns;" [class.impacting]="isImpacting(row)"></tr>
   </table>
-</mat-card>
 
+  <!-- Timeline view: simple stacked blocks -->
+  <div *ngIf="!loading && !error && viewMode==='timeline'" class="timeline">
+    <div *ngFor="let t of filteredTasks" class="timeline-item" [class.impacting]="isImpacting(t)">
+      <div class="timeline-item-header">
+        <div class="title">{{ t.title }}</div>
+        <div class="meta">{{ getCategoryName(t.categoryId) }} • {{ t.runsInParallel ? 'Paralelo' : 'Suspende Ops' }}</div>
+      </div>
+      <div class="timeline-item-body">
+        <div class="time">Início: {{ t.startTime }}</div>
+        <div class="time">Fim: {{ t.endTime || '—' }}</div>
+        <div class="desc">{{ t.description }}</div>
+      </div>
+    </div>
+    <div *ngIf="filteredTasks.length===0" class="empty">Nenhuma tarefa encontrada.</div>
+  </div>
+</mat-card>
