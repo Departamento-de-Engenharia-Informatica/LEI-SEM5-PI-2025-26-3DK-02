@@ -11,7 +11,7 @@ import {
 @Injectable({ providedIn: 'root' })
 export class ComplementaryTaskCategoryService {
 
-  private base = environment.apiUrl + 'complementary-task-categories';
+  private base = environment.apiUrl + '/complementary-task-categories';
 
   constructor(private http: HttpClient) {}
 
