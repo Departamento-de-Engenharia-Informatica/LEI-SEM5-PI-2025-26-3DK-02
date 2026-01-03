@@ -38,11 +38,22 @@
   width: 100%;
 }
 
+.vve-menu-container {
+  padding: 12px;
+  min-width: 250px;
+
+  mat-form-field {
+    width: 100%;
+    margin-bottom: -1.25em;
+  }
+}
+
 .vve-chip-list {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   padding: 8px 0;
+  max-width: 300px;
 
   .vve-chip-small {
     font-size: 11px !important;
@@ -91,6 +102,12 @@
   cursor: help;
 }
 
+.actions-cell {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
 .loading-shade {
   display: flex;
   justify-content: center;
@@ -120,25 +137,13 @@ button[mat-icon-button] {
   &.mat-primary {
     color: #1976d2;
   }
-}
-
-.duration-badge {
-  padding: 4px 10px;
-  border-radius: 12px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  background-color: #f3e5f5;
-  color: #7b1fa2;
-  display: inline-block;
+  &.mat-accent {
+    color: #ff4081;
+  }
 }
 
 .duration-active {
   color: #1976d2;
   font-style: italic;
   font-size: 0.85rem;
-}
-
-.end-time-active {
-  color: #999;
-  font-style: italic;
 }
