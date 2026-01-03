@@ -130,7 +130,8 @@
 
           <button mat-icon-button color="primary"
                   [routerLink]="['/vve', element.domainId, 'berth']"
-                  matTooltip="Editar Cais/Data">
+                  matTooltip="Editar Cais/Data"
+                  *ngIf="element.status !== 'Completed'">
             <mat-icon>edit</mat-icon>
           </button>
 
@@ -138,6 +139,11 @@
                   [routerLink]="['/vve', element.domainId, 'operations']"
                   matTooltip="Gerir Operações">
             <mat-icon>engineering</mat-icon>
+          </button>
+
+          <!-- Complete action visible only when not already completed -->
+          <button mat-icon-button color="warn" (click)="openCompleteDialog(element)" matTooltip="Marcar como Completed" *ngIf="element.status !== 'Completed'">
+            <mat-icon>check_circle</mat-icon>
           </button>
 
         </td>

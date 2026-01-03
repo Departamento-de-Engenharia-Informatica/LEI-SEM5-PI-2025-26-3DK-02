@@ -42,10 +42,19 @@ export default interface IVVEService {
         operatorId: string
     ): Promise<Result<IVVEDTO>>;
 
+    // US 4.1.11 - Mark VVE as completed
+    completeVVE(
+        vveId: string,
+        actualUnberthTime: string,
+        actualPortDepartureTime: string,
+        operatorId: string
+    ): Promise<Result<IVVEDTO>>;
+
     queryVves?(options: {
         startDate?: string;
         endDate?: string;
         vesselIdentifier?: string;
+        vvnId?: string;
         status?: string;
         page?: number;
         pageSize?: number;

@@ -1,0 +1,29 @@
+<!-- Use plain elements instead of mat-dialog-* structural directives to avoid scope errors -->
+<h2 class="mat-dialog-title">Confirmar Fecho da VVE</h2>
+<div class="mat-dialog-content">
+  <p>Preencha os tempos de desatracação e saída do porto.</p>
+
+  <mat-form-field appearance="outline" style="width:100%; margin-top:8px;">
+    <mat-label>Actual Unberth Time</mat-label>
+    <input matInput [matDatepicker]="unberthPicker" [(ngModel)]="actualUnberthTime" placeholder="DD/MM/YYYY">
+    <mat-datepicker-toggle matSuffix [for]="unberthPicker"></mat-datepicker-toggle>
+    <mat-datepicker #unberthPicker></mat-datepicker>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" style="width:100%; margin-top:8px;">
+    <mat-label>Actual Port Departure Time</mat-label>
+    <input matInput [matDatepicker]="departurePicker" [(ngModel)]="actualPortDepartureTime" placeholder="DD/MM/YYYY">
+    <mat-datepicker-toggle matSuffix [for]="departurePicker"></mat-datepicker-toggle>
+    <mat-datepicker #departurePicker></mat-datepicker>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" style="width:100%; margin-top:8px;">
+    <mat-label>Operator ID (opcional)</mat-label>
+    <input matInput [(ngModel)]="operatorId" placeholder="Operator ID">
+  </mat-form-field>
+
+</div>
+<div class="mat-dialog-actions" style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+  <button mat-button (click)="cancel()">Cancel</button>
+  <button mat-raised-button color="primary" (click)="confirm()" [disabled]="!actualUnberthTime || !actualPortDepartureTime">Confirm</button>
+</div>

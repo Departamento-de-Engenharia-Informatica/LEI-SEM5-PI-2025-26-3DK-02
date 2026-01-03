@@ -21,6 +21,8 @@ interface VVEProps {
 
     actualBerthTime?: Date;
     actualDockId?: string;
+    actualUnberthTime?: Date;
+    actualPortDepartureTime?: Date;
 
     plannedDockId: string;
 
@@ -83,6 +85,15 @@ export class VesselVisitExecution extends Entity<VVEProps> {
         return this.props.actualDockId;
     }
 
+    // New getters for unberth and departure times
+    get actualUnberthTime(): Date | undefined {
+        return this.props.actualUnberthTime;
+    }
+
+    get actualPortDepartureTime(): Date | undefined {
+        return this.props.actualPortDepartureTime;
+    }
+
     private constructor(props: VVEProps, id?: UniqueEntityID) {
         super(props, id);
     }
@@ -96,6 +107,10 @@ export class VesselVisitExecution extends Entity<VVEProps> {
         },
         operatorId: string
     ): Result<void> {
+
+        if (this.props.status === "Completed") {
+            return Result.fail("VVE is completed and read-only");
+        }
 
         const operation = this.props.executedOperations.find(
             op => op.id.toString() === operationId
@@ -122,6 +137,10 @@ export class VesselVisitExecution extends Entity<VVEProps> {
         cranesUsed?: number
     ): Result<void> {
 
+        if (this.props.status === "Completed") {
+            return Result.fail("VVE is completed and read-only");
+        }
+
         const operation = this.props.executedOperations.find(
             op => op.id.toString() === operationId
         );
@@ -146,6 +165,10 @@ export class VesselVisitExecution extends Entity<VVEProps> {
         cranesUsed?: number
     ): Result<void> {
 
+        if (this.props.status === "Completed") {
+            return Result.fail("VVE is completed and read-only");
+        }
+
         const operation = this.props.executedOperations.find(
             op => op.id.toString() === operationId
         );
@@ -161,6 +184,62 @@ export class VesselVisitExecution extends Entity<VVEProps> {
         }
 
         this.updateVVEStatus();
+        return Result.ok();
+    }
+
+    /**
+     * Mark the VVE as completed by setting unberth and port departure times.
+     * Validations:
+     * - VVE must not already be Completed
+     * - All executed operations must have status 'completed'
+     */
+    public markAsCompleted(
+        actualUnberthTime: Date,
+        actualPortDepartureTime: Date,
+        operatorId: string
+    ): Result<void> {
+
+        if (this.props.status === "Completed") {
+            return Result.fail("VVE is already completed");
+        }
+
+        const allOpsCompleted = this.props.executedOperations.every(op => op.status === "completed");
+        if (!allOpsCompleted) {
+            return Result.fail("Cannot complete VVE: not all operations are completed");
+        }
+
+        // Audit old values and set new ones
+        this.props.auditLogs.push({
+            timestamp: Date.now(),
+            updatedBy: operatorId,
+            field: "actualUnberthTime",
+            oldValue: this.props.actualUnberthTime,
+            newValue: actualUnberthTime
+        });
+
+        this.props.actualUnberthTime = actualUnberthTime;
+
+        this.props.auditLogs.push({
+            timestamp: Date.now(),
+            updatedBy: operatorId,
+            field: "actualPortDepartureTime",
+            oldValue: this.props.actualPortDepartureTime,
+            newValue: actualPortDepartureTime
+        });
+
+        this.props.actualPortDepartureTime = actualPortDepartureTime;
+
+        // Update status and record audit
+        this.props.auditLogs.push({
+            timestamp: Date.now(),
+            updatedBy: operatorId,
+            field: "status",
+            oldValue: this.props.status,
+            newValue: "Completed"
+        });
+
+        this.props.status = "Completed";
+
         return Result.ok();
     }
 
@@ -198,6 +277,10 @@ export class VesselVisitExecution extends Entity<VVEProps> {
         actualDockId: string,
         operatorId: string
     ): Result<void> {
+
+        if (this.props.status === "Completed") {
+            return Result.fail("VVE is completed and read-only");
+        }
 
         this.props.auditLogs.push({
             timestamp: Date.now(),
@@ -286,6 +369,8 @@ export class VesselVisitExecution extends Entity<VVEProps> {
                 actualArrivalTime: new Date(actualArrivalTime),
                 actualBerthTime: dto.actualBerthTime ? new Date(dto.actualBerthTime) : undefined,
                 actualDockId: dto.actualDockId, // Certifica-te que isto vem do DTO
+                actualUnberthTime: dto.actualUnberthTime ? new Date(dto.actualUnberthTime) : undefined,
+                actualPortDepartureTime: dto.actualPortDepartureTime ? new Date(dto.actualPortDepartureTime) : undefined,
                 plannedDockId: dto.plannedDockId ?? 'UNKNOWN',
                 creatorUserId,
                 status: dto.status || "In Progress",

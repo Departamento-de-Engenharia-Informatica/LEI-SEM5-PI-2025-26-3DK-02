@@ -8,6 +8,8 @@ export interface IVVEPersistence {
     actualArrivalTime: Date;
     actualBerthTime?: Date;
     actualDockId?: string;
+    actualUnberthTime?: Date;
+    actualPortDepartureTime?: Date;
     plannedDockId: string;
     creatorUserId: string;
     status: string;

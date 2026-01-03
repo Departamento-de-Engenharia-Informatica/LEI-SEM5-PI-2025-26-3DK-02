@@ -289,6 +289,39 @@ export default class VesselVisitExecutionService implements IVVEService {
         }
     }
 
+    // US 4.1.11 - Mark VVE as completed
+    public async completeVVE(
+        vveId: string,
+        actualUnberthTime: string,
+        actualPortDepartureTime: string,
+        operatorId: string
+    ): Promise<Result<IVVEDTO>> {
+        try {
+            const vve = await this.vveRepo.findByDomainId(vveId);
+
+            if (!vve) {
+                return Result.fail<IVVEDTO>("VVE not found");
+            }
+
+            const markResult = vve.markAsCompleted(
+                new Date(actualUnberthTime),
+                new Date(actualPortDepartureTime),
+                operatorId
+            );
+
+            if (markResult.isFailure) {
+                return Result.fail<IVVEDTO>(markResult.errorValue());
+            }
+
+            await this.vveRepo.save(vve);
+
+            return Result.ok<IVVEDTO>(VesselVisitExecutionMap.toDTO(vve));
+
+        } catch (error: any) {
+            return Result.fail<IVVEDTO>(`Failed to mark VVE completed: ${error.message}`);
+        }
+    }
+
     public async updateExecutedOperation(
         vveId: string,
         operationId: string,

@@ -38,15 +38,16 @@ export default class VesselVisitExecutionController implements IVVEController {
             const { startDate, endDate, vesselIdentifier, vvnId, status, page, pageSize } = req.query;
 
             if (this.vveServiceInstance.queryVves && (startDate || endDate || vesselIdentifier || vvnId || status || page || pageSize)) {
-                const q = await this.vveServiceInstance.queryVves({
-                    startDate: startDate as string | undefined,
-                    endDate: endDate as string | undefined,
-                    vesselIdentifier: vesselIdentifier as string | undefined,
-                    vvnId: vvnId as string | undefined,
-                    status: status as string | undefined,
-                    page: page ? parseInt(page as string, 10) : undefined,
-                    pageSize: pageSize ? parseInt(pageSize as string, 10) : undefined
-                });
+                const opts: any = {};
+                if (startDate) opts.startDate = startDate as string;
+                if (endDate) opts.endDate = endDate as string;
+                if (vesselIdentifier) opts.vesselIdentifier = vesselIdentifier as string;
+                if (vvnId) opts.vvnId = vvnId as string;
+                if (status) opts.status = status as string;
+                if (page) opts.page = page ? parseInt(page as string, 10) : undefined;
+                if (pageSize) opts.pageSize = pageSize ? parseInt(pageSize as string, 10) : undefined;
+
+                const q = await this.vveServiceInstance.queryVves(opts);
 
                 if (q.isFailure) return res.status(400).json({ error: q.errorValue() });
 
@@ -239,6 +240,44 @@ export default class VesselVisitExecutionController implements IVVEController {
                 vveId,
                 operationId,
                 updates,
+                operatorId
+            );
+
+            if (result.isFailure) {
+                return res.status(400).json({ error: result.errorValue() });
+            }
+
+            return res.status(200).json(result.getValue());
+
+        } catch (e) {
+            next(e);
+            return res.status(500).json({ error: 'Internal server error' });
+        }
+    }
+
+    // US 4.1.11 - Mark VVE as completed
+    public async completeVVE(
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ): Promise<Response> {
+        try {
+            const { vveId } = req.params;
+            const { actualUnberthTime, actualPortDepartureTime } = req.body;
+            const operatorId = req.headers['x-operator-id'] as string;
+
+            if (!operatorId) {
+                return res.status(400).json({ error: 'Operator ID is required' });
+            }
+
+            if (!actualUnberthTime || !actualPortDepartureTime) {
+                return res.status(400).json({ error: 'Both unberth and port departure times are required' });
+            }
+
+            const result = await this.vveServiceInstance.completeVVE(
+                vveId,
+                actualUnberthTime,
+                actualPortDepartureTime,
                 operatorId
             );
 
