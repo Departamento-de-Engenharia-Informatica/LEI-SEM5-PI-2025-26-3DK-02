@@ -1,3 +1,4 @@
+// VesselVisitExecutionService.ts
 import { Service, Inject } from "typedi";
 import config from "../../config";
 import { Result } from "../core/logic/Result";
@@ -19,8 +20,6 @@ export default class VesselVisitExecutionService implements IVVEService {
 
     public async createVVE(dto: IVVEDTO): Promise<Result<IVVEDTO>> {
         try {
-
-            // 1. Create domain entity
             const vveOrError = VesselVisitExecution.create(dto);
 
             if (vveOrError.isFailure) {
@@ -28,11 +27,8 @@ export default class VesselVisitExecutionService implements IVVEService {
             }
 
             const vve = vveOrError.getValue();
-
-            // 2. Persist
             await this.vveRepo.save(vve);
 
-            // 3. Return DTO
             return Result.ok<IVVEDTO>(
                 VesselVisitExecutionMap.toDTO(vve)
             );
@@ -111,7 +107,7 @@ export default class VesselVisitExecutionService implements IVVEService {
 
                     if (updateResult.isFailure) {
                         return Result.fail<IVVEDTO>(
-                            updateResult.errorValue()
+                            (updateResult.errorValue() as any) || "Operation update failed"
                         );
                     }
                 }
@@ -130,8 +126,6 @@ export default class VesselVisitExecutionService implements IVVEService {
         }
     }
 
-    //4.1.8 — UPDATE BERTH TIME & DOCK USED
-       
     public async updateBerthAndDock(
         vveId: string,
         actualBerthTime: string,
@@ -162,7 +156,7 @@ export default class VesselVisitExecutionService implements IVVEService {
 
             if (updateResult.isFailure) {
                 return Result.fail<IVVEDTO>(
-                    updateResult.errorValue()
+                    (updateResult.errorValue() as any) || "Failed to update berth and dock"
                 );
             }
 
@@ -175,6 +169,124 @@ export default class VesselVisitExecutionService implements IVVEService {
         } catch (error: any) {
             return Result.fail<IVVEDTO>(
                 `Failed to update berth and dock: ${error.message}`
+            );
+        }
+    }
+
+    // ========== US 4.1.9 - NOVOS MÉTODOS ==========
+
+    public async startOperation(
+        vveId: string,
+        operationId: string,
+        actualStartTime: number,
+        operatorId: string,
+        cranesUsed?: number
+    ): Promise<Result<IVVEDTO>> {
+        try {
+            const vve = await this.vveRepo.findByDomainId(vveId);
+
+            if (!vve) {
+                return Result.fail<IVVEDTO>("VVE not found");
+            }
+
+            const startResult = vve.startOperation(
+                operationId,
+                actualStartTime,
+                operatorId,
+                cranesUsed
+            );
+
+            if (startResult.isFailure) {
+                return Result.fail<IVVEDTO>(startResult.errorValue());
+            }
+
+            await this.vveRepo.save(vve);
+
+            return Result.ok<IVVEDTO>(
+                VesselVisitExecutionMap.toDTO(vve)
+            );
+
+        } catch (error: any) {
+            return Result.fail<IVVEDTO>(
+                `Failed to start operation: ${error.message}`
+            );
+        }
+    }
+
+    public async completeOperation(
+        vveId: string,
+        operationId: string,
+        actualEndTime: number,
+        operatorId: string,
+        cranesUsed?: number
+    ): Promise<Result<IVVEDTO>> {
+        try {
+            const vve = await this.vveRepo.findByDomainId(vveId);
+
+            if (!vve) {
+                return Result.fail<IVVEDTO>("VVE not found");
+            }
+
+            const completeResult = vve.completeOperation(
+                operationId,
+                actualEndTime,
+                operatorId,
+                cranesUsed
+            );
+
+            if (completeResult.isFailure) {
+                return Result.fail<IVVEDTO>(completeResult.errorValue());
+            }
+
+            await this.vveRepo.save(vve);
+
+            return Result.ok<IVVEDTO>(
+                VesselVisitExecutionMap.toDTO(vve)
+            );
+
+        } catch (error: any) {
+            return Result.fail<IVVEDTO>(
+                `Failed to complete operation: ${error.message}`
+            );
+        }
+    }
+
+    public async updateExecutedOperation(
+        vveId: string,
+        operationId: string,
+        updates: {
+            actualStartTime?: number;
+            actualEndTime?: number;
+            cranesUsed?: number;
+        },
+        operatorId: string
+    ): Promise<Result<IVVEDTO>> {
+        try {
+            const vve = await this.vveRepo.findByDomainId(vveId);
+
+            if (!vve) {
+                return Result.fail<IVVEDTO>("VVE not found");
+            }
+
+            const updateResult = vve.updateExecutedOperation(
+                operationId,
+                updates,
+                operatorId
+            );
+
+            if (updateResult.isFailure) {
+                return Result.fail<IVVEDTO>(updateResult.errorValue());
+            }
+
+            await this.vveRepo.save(vve);
+
+            return Result.ok<IVVEDTO>(
+                VesselVisitExecutionMap.toDTO(vve)
+            );
+
+        } catch (error: any) {
+            return Result.fail<IVVEDTO>(
+                `Failed to update operation: ${error.message}`
             );
         }
     }

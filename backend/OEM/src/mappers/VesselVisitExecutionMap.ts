@@ -9,6 +9,33 @@ export class VesselVisitExecutionMap extends Mapper<VesselVisitExecution> {
 
     // Converte a Entidade para DTO (Enviar para a SPA)
         public static toDTO(vve: VesselVisitExecution): IVVEDTO {
+
+        // compute metrics
+        const arrivalMs = vve.actualArrivalTime.getTime();
+
+        // last operation end (ms) as proxy for departure time
+        const opEndTimes = vve.executedOperations
+            .map(op => op.actualEndTime)
+            .filter((t): t is number => t !== undefined && t !== null);
+
+        const lastOpEndMs = opEndTimes.length > 0 ? Math.max(...opEndTimes) : undefined;
+
+        const actualBerthMs = vve.props.actualBerthTime ? vve.props.actualBerthTime.getTime() : undefined;
+
+        const totalTurnaroundMinutes = lastOpEndMs ? Math.round((lastOpEndMs - arrivalMs) / 60000) : null;
+        const berthOccupancyMinutes = (actualBerthMs !== undefined && lastOpEndMs !== undefined)
+            ? Math.round((lastOpEndMs - actualBerthMs) / 60000)
+            : null;
+        const waitingForBerthMinutes = (actualBerthMs !== undefined)
+            ? Math.round((actualBerthMs - arrivalMs) / 60000)
+            : null;
+
+        // operations delay (sum of operation delays in ms -> minutes). ExecutedOperation.delayHours returns ms per current domain implementation
+        const operationsDelayMs = vve.executedOperations
+            .map(op => op.delayHours || 0)
+            .reduce((a, b) => a + b, 0);
+        const operationsDelayMinutes = operationsDelayMs ? Math.round(operationsDelayMs / 60000) : null;
+
         return {
             domainId: vve.id.toString(),
             vvnId: vve.vvnId,
@@ -25,7 +52,15 @@ export class VesselVisitExecutionMap extends Mapper<VesselVisitExecution> {
                 : undefined,
             actualDockId: vve.props.actualDockId,
             auditLogs: vve.props.auditLogs,
-            notes: vve.props.notes
+            notes: vve.props.notes,
+            metrics: {
+                totalTurnaroundMinutes,
+                berthOccupancyMinutes,
+                waitingForBerthMinutes,
+                arrivalDelayMinutes: null,
+                departureDelayMinutes: null,
+                operationsDelayMinutes
+            }
         };
     }
 

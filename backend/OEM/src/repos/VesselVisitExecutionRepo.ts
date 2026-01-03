@@ -61,4 +61,51 @@ export default class VesselVisitExecutionRepo implements IVVERepo {
         });
         return !!record;
     }
+
+    // Added: find by filter with pagination support
+    public async findByFilter(filter: {
+        startDate?: Date;
+        endDate?: Date;
+        vesselIdentifier?: string;
+        status?: string;
+        skip?: number;
+        limit?: number;
+    }): Promise<{ items: VesselVisitExecution[]; total: number }> {
+
+        const query: any = {};
+
+        if (filter.startDate) {
+            query.actualArrivalTime = { ...(query.actualArrivalTime || {}), $gte: filter.startDate };
+        }
+
+        if (filter.endDate) {
+            query.actualArrivalTime = { ...(query.actualArrivalTime || {}), $lte: filter.endDate };
+        }
+
+        if (filter.vesselIdentifier) {
+            // match exact vessel identifier; adjust to regex if partial match desired
+            query.vesselIdentifier = filter.vesselIdentifier;
+        }
+
+        if (filter.status) {
+            query.status = filter.status;
+        }
+
+        const skip = filter.skip ?? 0;
+        const limit = filter.limit ?? 50;
+
+        const total = await this.vveSchema.countDocuments(query);
+
+        const records = await this.vveSchema
+            .find(query)
+            .sort({ actualArrivalTime: -1 })
+            .skip(skip)
+            .limit(limit);
+
+        const items = records
+            .map(record => VesselVisitExecutionMap.toDomain(record))
+            .filter(r => r !== null) as VesselVisitExecution[];
+
+        return { items, total };
+    }
 }

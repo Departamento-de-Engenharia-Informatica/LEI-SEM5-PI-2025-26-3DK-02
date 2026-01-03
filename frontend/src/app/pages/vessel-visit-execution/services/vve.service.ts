@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs'; // <--- IMPORTANTE: Adicionar 'map'
 
 import {
   CreatingVesselVisitExecutionDTO,
@@ -14,6 +14,13 @@ export class VveService {
 
   constructor(private http: HttpClient) {}
 
+
+
+  getById(domainId: string): Observable<VesselVisitExecutionDto | undefined> {
+    return this.getAll().pipe(
+      map(list => list.find(vve => vve.domainId === domainId))
+    );
+  }
   getAll(): Observable<VesselVisitExecutionDto[]> {
     return this.http.get<VesselVisitExecutionDto[]>(this.base);
   }
@@ -45,5 +52,28 @@ export class VveService {
     }
   );
 }
+
+  startOperation(
+    vveId: string,
+    operationId: string,
+    data: { actualStartTime: number, cranesUsed: number, operatorId: string }
+  ): Observable<any> {
+    return this.http.patch(
+      `${this.base}/${vveId}/operations/${operationId}/start`,
+      data
+    );
+  }
+
+  completeOperation(
+    vveId: string,
+    operationId: string,
+    data: { actualEndTime: number, cranesUsed: number, operatorId: string }
+  ): Observable<any> {
+    return this.http.patch(
+      `${this.base}/${vveId}/operations/${operationId}/complete`,
+      data
+    );
+  }
+
 
 }

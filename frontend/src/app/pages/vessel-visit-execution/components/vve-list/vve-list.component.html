@@ -74,6 +74,16 @@
             [routerLink]="['/vve', element.domainId, 'berth']">
             <mat-icon>edit</mat-icon>
           </button>
+
+          <button mat-icon-button color="primary" [routerLink]="['/vve', element.domainId, 'berth']">
+            <mat-icon>edit</mat-icon>
+          </button>
+
+          <button mat-icon-button color="accent"
+                  [routerLink]="['/vve', element.domainId, 'operations']"
+                  matTooltip="Gerir Operações">
+            <mat-icon>engineering</mat-icon>
+          </button>
         </td>
       </ng-container>
 

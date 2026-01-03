@@ -57,6 +57,40 @@ export default (app: Router) => {
      */
     route.post('', (req, res, next) => ctrl.createVVE(req, res, next));
 
+    /**
+     * @openapi
+     * /api/vve:
+     *   get:
+     *     tags:
+     *       - VesselVisitExecution
+     *     summary: Listar todas as execuções de visitas (VVEs)
+     *     description: Retorna uma lista com todos os registos de chegada de navios existentes no sistema.
+     *     responses:
+     *       200:
+     *         description: Lista de execuções recuperada com sucesso.
+     *         content:
+     *           application/json:
+     *             schema:
+     *               type: array
+     *               items:
+     *                 type: object
+     *                 properties:
+     *                   domainId:
+     *                     type: string
+     *                   vvnId:
+     *                     type: string
+     *                   vesselIdentifier:
+     *                     type: string
+     *                   actualArrivalTime:
+     *                     type: string
+     *                     format: date-time
+     *                   status:
+     *                     type: string
+     *                     example: "In Progress"
+     *       400:
+     *         description: Erro ao processar o pedido.
+     */
+    route.get('', (req, res, next) => ctrl.getAllVVEs(req, res, next));
 
     /**
      * @openapi
@@ -102,42 +136,6 @@ export default (app: Router) => {
 
     /**
      * @openapi
-     * /api/vve:
-     *   get:
-     *     tags:
-     *       - VesselVisitExecution
-     *     summary: Listar todas as execuções de visitas (VVEs)
-     *     description: Retorna uma lista com todos os registos de chegada de navios existentes no sistema.
-     *     responses:
-     *       200:
-     *         description: Lista de execuções recuperada com sucesso.
-     *         content:
-     *           application/json:
-     *             schema:
-     *               type: array
-     *               items:
-     *                 type: object
-     *                 properties:
-     *                   domainId:
-     *                     type: string
-     *                   vvnId:
-     *                     type: string
-     *                   vesselIdentifier:
-     *                     type: string
-     *                   actualArrivalTime:
-     *                     type: string
-     *                     format: date-time
-     *                   status:
-     *                     type: string
-     *                     example: "In Progress"
-     *       400:
-     *         description: Erro ao processar o pedido.
-     */
-    route.get('', (req, res, next) => ctrl.getAllVVEs(req, res, next));
-
-
-    /**
-     * @openapi
      * /api/vve/{vveId}/berth:
      *   patch:
      *     tags:
@@ -171,8 +169,161 @@ export default (app: Router) => {
      *         description: Atualizado com sucesso
      */
     route.patch('/:vveId/berth', (req, res, next) =>
-      ctrl.updateBerthAndDock(req, res, next)
+        ctrl.updateBerthAndDock(req, res, next)
     );
 
+    /**
+     * @openapi
+     * /api/vve/{vveId}/operations/{operationId}/start:
+     *   patch:
+     *     tags:
+     *       - VesselVisitExecution
+     *     summary: Marcar operação como iniciada (US 4.1.9)
+     *     description: Regista o início real de uma operação e atualiza o status
+     *     parameters:
+     *       - in: path
+     *         name: vveId
+     *         required: true
+     *         schema:
+     *           type: string
+     *         description: ID do VVE
+     *       - in: path
+     *         name: operationId
+     *         required: true
+     *         schema:
+     *           type: string
+     *         description: ID da operação executada
+     *     requestBody:
+     *       required: true
+     *       content:
+     *         application/json:
+     *           schema:
+     *             type: object
+     *             required:
+     *               - actualStartTime
+     *               - operatorId
+     *             properties:
+     *               actualStartTime:
+     *                 type: number
+     *                 description: Hora real de início (em horas decimais, ex 8.5 = 08:30)
+     *                 example: 8.5
+     *               cranesUsed:
+     *                 type: number
+     *                 description: Número de guindastes usados (opcional)
+     *                 example: 2
+     *               operatorId:
+     *                 type: string
+     *                 description: ID do operador que está a fazer o update
+     *                 example: operator-123
+     *     responses:
+     *       200:
+     *         description: Operação marcada como iniciada
+     *       400:
+     *         description: Erro de validação
+     *       404:
+     *         description: VVE ou operação não encontrada
+     */
+    route.patch('/:vveId/operations/:operationId/start', (req, res, next) =>
+        ctrl.startOperation(req, res, next)
+    );
 
+    /**
+     * @openapi
+     * /api/vve/{vveId}/operations/{operationId}/complete:
+     *   patch:
+     *     tags:
+     *       - VesselVisitExecution
+     *     summary: Marcar operação como completada (US 4.1.9)
+     *     description: Regista o fim real de uma operação e atualiza o status
+     *     parameters:
+     *       - in: path
+     *         name: vveId
+     *         required: true
+     *         schema:
+     *           type: string
+     *       - in: path
+     *         name: operationId
+     *         required: true
+     *         schema:
+     *           type: string
+     *     requestBody:
+     *       required: true
+     *       content:
+     *         application/json:
+     *           schema:
+     *             type: object
+     *             required:
+     *               - actualEndTime
+     *               - operatorId
+     *             properties:
+     *               actualEndTime:
+     *                 type: number
+     *                 description: Hora real de fim (em horas decimais)
+     *                 example: 12.75
+     *               cranesUsed:
+     *                 type: number
+     *                 description: Número final de guindastes usados
+     *                 example: 3
+     *               operatorId:
+     *                 type: string
+     *                 example: operator-123
+     *     responses:
+     *       200:
+     *         description: Operação marcada como completada
+     *       400:
+     *         description: Erro - operação não foi iniciada ou dados inválidos
+     */
+    route.patch('/:vveId/operations/:operationId/complete', (req, res, next) =>
+        ctrl.completeOperation(req, res, next)
+    );
+
+    /**
+     * @openapi
+     * /api/vve/{vveId}/operations/{operationId}:
+     *   patch:
+     *     tags:
+     *       - VesselVisitExecution
+     *     summary: Atualizar detalhes de uma operação (US 4.1.9)
+     *     description: Permite modificar tempos e recursos de uma operação em progresso
+     *     parameters:
+     *       - in: path
+     *         name: vveId
+     *         required: true
+     *         schema:
+     *           type: string
+     *       - in: path
+     *         name: operationId
+     *         required: true
+     *         schema:
+     *           type: string
+     *     requestBody:
+     *       required: true
+     *       content:
+     *         application/json:
+     *           schema:
+     *             type: object
+     *             required:
+     *               - operatorId
+     *             properties:
+     *               actualStartTime:
+     *                 type: number
+     *                 example: 8.5
+     *               actualEndTime:
+     *                 type: number
+     *                 example: 12.75
+     *               cranesUsed:
+     *                 type: number
+     *                 example: 2
+     *               operatorId:
+     *                 type: string
+     *                 example: operator-123
+     *     responses:
+     *       200:
+     *         description: Operação atualizada com sucesso
+     *       400:
+     *         description: Dados inválidos
+     */
+    route.patch('/:vveId/operations/:operationId', (req, res, next) =>
+        ctrl.updateExecutedOperation(req, res, next)
+    );
 };

@@ -244,31 +244,36 @@ export class VesselVisitExecution extends Entity<VVEProps> {
         } = dto;
 
         if (!vvnId) {
-            return Result.fail("VVE must reference an existing VVN");
+            return Result.fail<VesselVisitExecution>("VVE must reference an existing VVN");
         }
 
         if (!plannedDockId) {
-            return Result.fail("Planned dock must be provided");
+            return Result.fail<VesselVisitExecution>("Planned dock must be provided");
         }
 
         if (!vesselIdentifier || vesselIdentifier.length === 0) {
-            return Result.fail("Vessel identifier is required");
+            return Result.fail<VesselVisitExecution>("Vessel identifier is required");
         }
 
         if (!creatorUserId) {
-            return Result.fail("Creator User ID must be provided");
+            return Result.fail<VesselVisitExecution>("Creator User ID must be provided");
         }
 
         let operations: ExecutedOperation[] = [];
 
         if (executedOperations && executedOperations.length > 0) {
+            // CORREÇÃO AQUI: Passar o ID existente ao recriar a operação
             const operationsOrError = executedOperations.map(opDto =>
-                ExecutedOperation.create(opDto)
+                ExecutedOperation.create(
+                    opDto,
+                    // Garante que o ID da base de dados é preservado na entidade de domínio
+                    opDto.domainId ? new UniqueEntityID(opDto.domainId) : undefined
+                )
             );
 
             const hasError = operationsOrError.find(o => o.isFailure);
             if (hasError) {
-                return Result.fail("Invalid executed operation in VVE");
+                return Result.fail<VesselVisitExecution>("Invalid executed operation in VVE");
             }
 
             operations = operationsOrError.map(o => o.getValue());
@@ -279,18 +284,18 @@ export class VesselVisitExecution extends Entity<VVEProps> {
                 vvnId,
                 vesselIdentifier,
                 actualArrivalTime: new Date(actualArrivalTime),
-                actualBerthTime: undefined,
-                actualDockId: undefined,
+                actualBerthTime: dto.actualBerthTime ? new Date(dto.actualBerthTime) : undefined,
+                actualDockId: dto.actualDockId, // Certifica-te que isto vem do DTO
                 plannedDockId: dto.plannedDockId ?? 'UNKNOWN',
                 creatorUserId,
                 status: dto.status || "In Progress",
                 executedOperations: operations,
-                auditLogs: [],
-                notes: []
+                auditLogs: dto.auditLogs || [], // Mantém logs se existirem
+                notes: dto.notes || []
             },
             id
         );
 
-        return Result.ok(vve);
+        return Result.ok<VesselVisitExecution>(vve);
     }
 }
