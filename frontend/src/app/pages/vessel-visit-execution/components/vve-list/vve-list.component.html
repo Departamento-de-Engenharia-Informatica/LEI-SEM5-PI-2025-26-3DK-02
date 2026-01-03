@@ -68,14 +68,10 @@
       <ng-container matColumnDef="actions">
         <th mat-header-cell *matHeaderCellDef> Ações </th>
         <td mat-cell *matCellDef="let element">
-          <button
-            mat-icon-button
-            color="primary"
-            [routerLink]="['/vve', element.domainId, 'berth']">
-            <mat-icon>edit</mat-icon>
-          </button>
 
-          <button mat-icon-button color="primary" [routerLink]="['/vve', element.domainId, 'berth']">
+          <button mat-icon-button color="primary"
+                  [routerLink]="['/vve', element.domainId, 'berth']"
+                  matTooltip="Editar Cais/Data">
             <mat-icon>edit</mat-icon>
           </button>
 
@@ -84,6 +80,7 @@
                   matTooltip="Gerir Operações">
             <mat-icon>engineering</mat-icon>
           </button>
+
         </td>
       </ng-container>
 

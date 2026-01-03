@@ -16,6 +16,7 @@ export class VveService {
 
 
 
+
   getById(domainId: string): Observable<VesselVisitExecutionDto | undefined> {
     return this.getAll().pipe(
       map(list => list.find(vve => vve.domainId === domainId))

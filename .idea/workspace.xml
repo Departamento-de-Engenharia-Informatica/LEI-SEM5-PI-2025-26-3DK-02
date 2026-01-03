@@ -5,8 +5,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/frontend/src/app/pages/vessel-visit-execution/components/vve-operations/vve-operations.component.scss" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/vessel-visit-execution/components/vve-list/vve-list.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/vessel-visit-execution/components/vve-list/vve-list.component.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -230,15 +229,7 @@
       <workItem from="1767293348342" duration="5817000" />
       <workItem from="1767354697606" duration="1531000" />
       <workItem from="1767396977505" duration="3546000" />
-      <workItem from="1767436338838" duration="6164000" />
-    </task>
-    <task id="LOCAL-00077" summary="Minor fixes on the US4.1.5 #146">
-      <option name="closed" value="true" />
-      <created>1767173748285</created>
-      <option name="number" value="00077" />
-      <option name="presentableId" value="LOCAL-00077" />
-      <option name="project" value="LOCAL" />
-      <updated>1767173748285</updated>
+      <workItem from="1767436338838" duration="7113000" />
     </task>
     <task id="LOCAL-00078" summary="Minor fixes on the US4.1.5 #146">
       <option name="closed" value="true" />
@@ -624,7 +615,15 @@
       <option name="project" value="LOCAL" />
       <updated>1767442530145</updated>
     </task>
-    <option name="localTasksCounter" value="126" />
+    <task id="LOCAL-00126" summary="minor changes">
+      <option name="closed" value="true" />
+      <created>1767442699901</created>
+      <option name="number" value="00126" />
+      <option name="presentableId" value="LOCAL-00126" />
+      <option name="project" value="LOCAL" />
+      <updated>1767442699901</updated>
+    </task>
+    <option name="localTasksCounter" value="127" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -701,12 +700,12 @@
     <MESSAGE value="create incident type minor change #153" />
     <MESSAGE value="operation plan dto and service frontend #145" />
     <MESSAGE value="operation plan create #145" />
-    <MESSAGE value="minor changes" />
     <MESSAGE value="minro changes" />
     <MESSAGE value="frontend for iarti" />
     <MESSAGE value="us 4.1.9 fixed #150" />
     <MESSAGE value="us 4.1.9 frontend #150" />
-    <option name="LAST_COMMIT_MESSAGE" value="us 4.1.9 frontend #150" />
+    <MESSAGE value="minor changes" />
+    <option name="LAST_COMMIT_MESSAGE" value="minor changes" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

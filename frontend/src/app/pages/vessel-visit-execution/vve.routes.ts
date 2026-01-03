@@ -22,7 +22,10 @@ export const VVE_ROUTES: Routes = [
     component: VveBerthEditComponent
   },
 
-  // NOVA ROTA AQUI:
-  { path: 'vve/:id/operations', component: VveOperationsComponent },
+
+  {
+    path: ':id/operations',
+    component: VveOperationsComponent
+  },
 ];
 
