@@ -40,7 +40,9 @@ export class IncidentService {
   }
 
   addVVEToIncident(incidentId: string, vveId: string): Observable<IncidentDto> {
-    return this.http.post<IncidentDto>(`${this.base}/${incidentId}/vve`, { vveId });
+    return this.http.post<IncidentDto>(`${this.base}/${incidentId}/vve`, {
+      affectedVVEIds: [vveId]
+    });
   }
 
   removeVVEFromIncident(incidentId: string, vveId: string): Observable<IncidentDto> {
