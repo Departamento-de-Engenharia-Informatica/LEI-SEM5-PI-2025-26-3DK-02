@@ -17,15 +17,13 @@ export class OperationPlanService {
   private baseUrl: string;
 
   constructor(private http: HttpClient) {
-    // CORREÇÃO: Verifica se a URL do environment termina em '/' e remove-a se necessário
-    const apiUrl = environment.apiUrl.endsWith('/')
-      ? environment.apiUrl.slice(0, -1)
-      : environment.apiUrl;
+
+    // Usa o backend OEM (porta 4000)
+    const apiUrl = environment.apiOEMUrl.endsWith('/')
+      ? environment.apiOEMUrl.slice(0, -1)
+      : environment.apiOEMUrl;
 
     this.baseUrl = `${apiUrl}/operation-plans`;
-
-    // Se quiseres testar localmente, podes descomentar a linha abaixo:
-    // this.baseUrl = 'http://localhost:4000/api/operation-plans';
   }
 
   getAll(): Observable<OperationPlanDTO[]> {
@@ -33,7 +31,10 @@ export class OperationPlanService {
   }
 
   getByDateRange(startDate: string, endDate: string): Observable<OperationPlanDTO[]> {
-    const params = new HttpParams().set('startDate', startDate).set('endDate', endDate);
+    const params = new HttpParams()
+      .set('startDate', startDate)
+      .set('endDate', endDate);
+
     return this.http.get<OperationPlanDTO[]>(`${this.baseUrl}/range`, { params });
   }
 
@@ -41,10 +42,10 @@ export class OperationPlanService {
     return this.http.get<OperationPlanDTO[]>(`${this.baseUrl}/vessel/${vesselIdentifier}`);
   }
 
-  // Busca VVNs que ainda não têm plano (para o Create)
   getMissingPlans(date?: string): Observable<MissingPlanVVN[]> {
     let params = new HttpParams();
     if (date) params = params.set('date', date);
+
     return this.http.get<MissingPlanVVN[]>(`${this.baseUrl}/missing`, { params });
   }
 
