@@ -1,71 +1,143 @@
-<div class="container">
+<mat-card class="operation-plans-card">
+
+  <!-- Header -->
   <div class="header">
-    <h2>Planos de Operação</h2>
-    <button mat-raised-button color="primary" (click)="create()">
-      <mat-icon>add</mat-icon> Novo Plano
+    <h2>Operation Plans</h2>
+
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="create()">
+      <mat-icon>add</mat-icon>
+      New Plan
     </button>
   </div>
 
+  <!-- Filters -->
   <div class="filters">
+
     <mat-form-field appearance="outline">
-      <mat-label>Data Início</mat-label>
-      <input matInput type="date" [ngModel]="startDate()" (ngModelChange)="startDate.set($event)">
+      <mat-label>Start date</mat-label>
+      <input
+        matInput
+        [matDatepicker]="startPicker"
+        [(ngModel)]="startDate">
+      <mat-datepicker-toggle
+        matSuffix
+        [for]="startPicker">
+      </mat-datepicker-toggle>
+      <mat-datepicker #startPicker></mat-datepicker>
     </mat-form-field>
 
     <mat-form-field appearance="outline">
-      <mat-label>Data Fim</mat-label>
-      <input matInput type="date" [ngModel]="endDate()" (ngModelChange)="endDate.set($event)">
+      <mat-label>End date</mat-label>
+      <input
+        matInput
+        [matDatepicker]="endPicker"
+        [(ngModel)]="endDate">
+      <mat-datepicker-toggle
+        matSuffix
+        [for]="endPicker">
+      </mat-datepicker-toggle>
+      <mat-datepicker #endPicker></mat-datepicker>
     </mat-form-field>
 
     <mat-form-field appearance="outline">
-      <mat-label>Navio (ID)</mat-label>
-      <input matInput placeholder="Ex: MSC123" [ngModel]="vesselId()" (ngModelChange)="vesselId.set($event)">
+      <mat-label>Vessel</mat-label>
+      <input
+        matInput
+        placeholder="Vessel ID"
+        [(ngModel)]="vesselId">
     </mat-form-field>
 
-    <button mat-flat-button color="accent" (click)="search()">Pesquisar</button>
-    <button mat-button (click)="clearFilters()">Limpar</button>
+    <div class="filter-actions">
+      <button
+        mat-raised-button
+        color="primary"
+        (click)="search()">
+        <mat-icon>search</mat-icon>
+        Search
+      </button>
+
+      <button
+        mat-button
+        (click)="clearFilters()">
+        Clear
+      </button>
+    </div>
+
   </div>
 
-  <div *ngIf="loading()" class="loading">
+  <!-- Loading -->
+  <div class="loading" *ngIf="loading">
     <mat-spinner diameter="40"></mat-spinner>
   </div>
 
-  <table mat-table [dataSource]="plans()" class="mat-elevation-z2" *ngIf="!loading()">
+  <!-- Table -->
+  <div class="table-container" *ngIf="!loading">
 
-    <ng-container matColumnDef="date">
-      <th mat-header-cell *matHeaderCellDef> Data </th>
-      <td mat-cell *matCellDef="let p"> {{p.date}} </td>
-    </ng-container>
+    <table
+      mat-table
+      [dataSource]="dataSource"
+      class="mat-elevation-z2">
 
-    <ng-container matColumnDef="vvnId">
-      <th mat-header-cell *matHeaderCellDef> VVN ID </th>
-      <td mat-cell *matCellDef="let p"> {{p.vvnId}} </td>
-    </ng-container>
+      <!-- Date -->
+      <ng-container matColumnDef="date">
+        <th mat-header-cell *matHeaderCellDef>Date</th>
+        <td mat-cell *matCellDef="let plan">
+          {{ plan.date | date:'shortDate' }}
+        </td>
+      </ng-container>
 
-    <ng-container matColumnDef="algorithm">
-      <th mat-header-cell *matHeaderCellDef> Algoritmo </th>
-      <td mat-cell *matCellDef="let p"> {{p.algorithm}} </td>
-    </ng-container>
+      <!-- VVN -->
+      <ng-container matColumnDef="vvnId">
+        <th mat-header-cell *matHeaderCellDef>VVN</th>
+        <td mat-cell *matCellDef="let plan">
+          {{ plan.vvnId }}
+        </td>
+      </ng-container>
 
-    <ng-container matColumnDef="totalDelay">
-      <th mat-header-cell *matHeaderCellDef> Atraso Total </th>
-      <td mat-cell *matCellDef="let p"> {{p.totalDelay}} min </td>
-    </ng-container>
+      <!-- Algorithm -->
+      <ng-container matColumnDef="algorithm">
+        <th mat-header-cell *matHeaderCellDef>Algorithm</th>
+        <td mat-cell *matCellDef="let plan">
+          {{ plan.algorithm }}
+        </td>
+      </ng-container>
 
-    <ng-container matColumnDef="actions">
-      <th mat-header-cell *matHeaderCellDef> Ações </th>
-      <td mat-cell *matCellDef="let p">
-        <button mat-icon-button color="primary" (click)="edit(p)" matTooltip="Editar Plano">
-          <mat-icon>edit</mat-icon>
-        </button>
-      </td>
-    </ng-container>
+      <!-- Total Delay -->
+      <ng-container matColumnDef="totalDelay">
+        <th mat-header-cell *matHeaderCellDef>Total Delay</th>
+        <td mat-cell *matCellDef="let plan">
+          {{ plan.totalDelay }}
+        </td>
+      </ng-container>
 
-    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-  </table>
+      <!-- Actions -->
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Actions</th>
+        <td mat-cell *matCellDef="let plan">
 
-  <div *ngIf="!loading() && plans().length === 0" class="empty">
-    <p>Nenhum plano encontrado.</p>
+          <button
+            mat-icon-button
+            matTooltip="Edit"
+            (click)="edit(plan)">
+            <mat-icon>edit</mat-icon>
+          </button>
+
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+    </table>
+
+    <!-- Empty state -->
+    <div class="empty" *ngIf="dataSource.data.length === 0">
+      No operation plans found.
+    </div>
+
   </div>
-</div>
+
+</mat-card>
