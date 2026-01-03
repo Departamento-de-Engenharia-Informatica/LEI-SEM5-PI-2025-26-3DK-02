@@ -107,7 +107,7 @@ export default class VesselVisitExecutionService implements IVVEService {
 
                     if (updateResult.isFailure) {
                         return Result.fail<IVVEDTO>(
-                            updateResult.errorValue()
+                            (updateResult.errorValue() as any) || "Operation update failed"
                         );
                     }
                 }
@@ -156,7 +156,7 @@ export default class VesselVisitExecutionService implements IVVEService {
 
             if (updateResult.isFailure) {
                 return Result.fail<IVVEDTO>(
-                    updateResult.errorValue()
+                    (updateResult.errorValue() as any) || "Failed to update berth and dock"
                 );
             }
 

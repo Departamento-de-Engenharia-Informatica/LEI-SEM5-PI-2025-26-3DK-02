@@ -41,4 +41,13 @@ export default interface IVVEService {
         },
         operatorId: string
     ): Promise<Result<IVVEDTO>>;
+
+    queryVves?(options: {
+        startDate?: string;
+        endDate?: string;
+        vesselIdentifier?: string;
+        status?: string;
+        page?: number;
+        pageSize?: number;
+    }): Promise<Result<{ items: IVVEDTO[]; total: number; page: number; pageSize: number }>>;
 }

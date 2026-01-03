@@ -19,4 +19,17 @@ export default interface IVVEDTO {
         newValue: any;
     }[];
     notes?: string[];
+
+    // Added: computed metrics to support reporting/search requirements
+    metrics?: {
+        // minutes
+        totalTurnaroundMinutes?: number | null;
+        berthOccupancyMinutes?: number | null;
+        waitingForBerthMinutes?: number | null;
+        // minutes (arrival/departure delays if scheduled times available)
+        arrivalDelayMinutes?: number | null;
+        departureDelayMinutes?: number | null;
+        // aggregated operations delay in minutes
+        operationsDelayMinutes?: number | null;
+    };
 }
