@@ -5,13 +5,8 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/frontend/src/app/pages/vessel-visit-execution/components/vve-operations/vve-operations.component.scss" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/api/routes/vveRoute.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/api/routes/vveRoute.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/controllers/IControllers/IVVEController.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/controllers/IControllers/IVVEController.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/controllers/VesselVisitExecutionController.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/controllers/VesselVisitExecutionController.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/domain/vesselVisitExecution.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/domain/vesselVisitExecution.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/services/IServices/IVVEService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/services/IServices/IVVEService.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/services/VVEService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/services/VVEService.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -23,9 +18,9 @@
       <list>
         <option value="UML Sequence" />
         <option value="JavaScript File" />
+        <option value="TypeScript File" />
         <option value="HTML File" />
         <option value="SCSS File" />
-        <option value="TypeScript File" />
       </list>
     </option>
   </component>
@@ -235,23 +230,7 @@
       <workItem from="1767293348342" duration="5817000" />
       <workItem from="1767354697606" duration="1531000" />
       <workItem from="1767396977505" duration="3546000" />
-      <workItem from="1767436338838" duration="3464000" />
-    </task>
-    <task id="LOCAL-00075" summary="Minor fixes on the US4.1.5 #146">
-      <option name="closed" value="true" />
-      <created>1767172774706</created>
-      <option name="number" value="00075" />
-      <option name="presentableId" value="LOCAL-00075" />
-      <option name="project" value="LOCAL" />
-      <updated>1767172774706</updated>
-    </task>
-    <task id="LOCAL-00076" summary="Minor fixes on the US4.1.5 #146">
-      <option name="closed" value="true" />
-      <created>1767173005469</created>
-      <option name="number" value="00076" />
-      <option name="presentableId" value="LOCAL-00076" />
-      <option name="project" value="LOCAL" />
-      <updated>1767173005469</updated>
+      <workItem from="1767436338838" duration="6164000" />
     </task>
     <task id="LOCAL-00077" summary="Minor fixes on the US4.1.5 #146">
       <option name="closed" value="true" />
@@ -629,7 +608,23 @@
       <option name="project" value="LOCAL" />
       <updated>1767400444219</updated>
     </task>
-    <option name="localTasksCounter" value="124" />
+    <task id="LOCAL-00124" summary="us 4.1.9 fixed #150">
+      <option name="closed" value="true" />
+      <created>1767439959956</created>
+      <option name="number" value="00124" />
+      <option name="presentableId" value="LOCAL-00124" />
+      <option name="project" value="LOCAL" />
+      <updated>1767439959956</updated>
+    </task>
+    <task id="LOCAL-00125" summary="us 4.1.9 frontend #150">
+      <option name="closed" value="true" />
+      <created>1767442530145</created>
+      <option name="number" value="00125" />
+      <option name="presentableId" value="LOCAL-00125" />
+      <option name="project" value="LOCAL" />
+      <updated>1767442530145</updated>
+    </task>
+    <option name="localTasksCounter" value="126" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -686,8 +681,6 @@
   </component>
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
-    <MESSAGE value="Added the status atribute to vessel #160" />
-    <MESSAGE value="Created an API for status #160" />
     <MESSAGE value="Still doing the US4.2.4 #160" />
     <MESSAGE value="frontend minor change" />
     <MESSAGE value="inicident types now on frontend" />
@@ -711,7 +704,9 @@
     <MESSAGE value="minor changes" />
     <MESSAGE value="minro changes" />
     <MESSAGE value="frontend for iarti" />
-    <option name="LAST_COMMIT_MESSAGE" value="frontend for iarti" />
+    <MESSAGE value="us 4.1.9 fixed #150" />
+    <MESSAGE value="us 4.1.9 frontend #150" />
+    <option name="LAST_COMMIT_MESSAGE" value="us 4.1.9 frontend #150" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
