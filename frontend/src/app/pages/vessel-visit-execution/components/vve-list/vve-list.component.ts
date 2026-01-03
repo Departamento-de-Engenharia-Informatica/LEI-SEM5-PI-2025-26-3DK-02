@@ -203,24 +203,24 @@ export class VveListComponent implements OnInit {
 
   // Open the complete dialog and call API
   openCompleteDialog(vve: VesselVisitExecutionDto) {
-    // load the dialog component file at runtime (avoids static module resolution issues)
-    import('./vve-complete-dialog.component').then(m => {
-      const ref = this.dialog.open(m.VveCompleteDialogComponent, { data: { vve } });
-      ref.afterClosed().subscribe(result => {
-        if (!result) return; // cancelled
-        const operatorId = result.operatorId || 'system';
-        this.vveService.completeVVE(vve.domainId, result.actualUnberthTime, result.actualPortDepartureTime, operatorId)
-          .subscribe({
-            next: () => this.loadVvesFromServer(),
-            error: (err) => {
-              console.error('Failed to complete VVE', err);
-              alert('Failed to mark VVE as completed: ' + (err?.error?.error || err?.message || err));
-            }
-          });
-      });
-    }).catch(err => {
-      console.error('Could not load VVE complete dialog', err);
-      alert('Failed to open completion dialog');
+    // Open the bundled dialog component with a larger width so it doesn't look cramped
+    const ref = this.dialog.open(VveCompleteDialogComponent, {
+      data: { vve },
+      width: '800px',
+      maxWidth: '90vw'
+    });
+
+    ref.afterClosed().subscribe(result => {
+      if (!result) return; // cancelled
+      const operatorId = result.operatorId || 'system';
+      this.vveService.completeVVE(vve.domainId, result.actualUnberthTime, result.actualPortDepartureTime, operatorId)
+        .subscribe({
+          next: () => this.loadVvesFromServer(),
+          error: (err) => {
+            console.error('Failed to complete VVE', err);
+            alert('Failed to mark VVE as completed: ' + (err?.error?.error || err?.message || err));
+          }
+        });
     });
   }
 
