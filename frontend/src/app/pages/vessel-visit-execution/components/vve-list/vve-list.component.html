@@ -2,29 +2,12 @@
   <mat-card-header>
     <mat-card-title>Execuções de Visitas de Navios (VVE)</mat-card-title>
     <span class="spacer"></span>
-    <mat-form-field appearance="outline" class="vve-filter" style="margin-right:12px;">
-      <mat-label>Filtrar VVEs</mat-label>
-      <input matInput placeholder="VVN, navio, dock, estado, domainId..." aria-label="Filtrar VVEs"
-             (input)="applyFilter($any($event.target).value)" [value]="currentFilter">
-      <button matSuffix mat-icon-button aria-label="Limpar filtro" *ngIf="currentFilter" (click)="applyFilter('')">
-        <mat-icon>close</mat-icon>
-      </button>
-    </mat-form-field>
 
     <!-- Vessel filter (server-side) -->
     <mat-form-field appearance="outline" style="margin-right:12px; width:180px;">
       <mat-label>Navio (server)</mat-label>
       <input matInput placeholder="Nome do Navio" aria-label="Filtrar por navio" (input)="onVesselFilterChange($any($event.target).value)" [value]="vesselFilter">
       <button matSuffix mat-icon-button aria-label="Limpar navio" *ngIf="vesselFilter" (click)="onVesselFilterChange('')">
-        <mat-icon>close</mat-icon>
-      </button>
-    </mat-form-field>
-
-    <!-- VVN filter (server-side) -->
-    <mat-form-field appearance="outline" style="margin-right:12px; width:180px;">
-      <mat-label>VVN (server)</mat-label>
-      <input matInput placeholder="VVN ID" aria-label="Filtrar por VVN" (input)="onVvnFilterChange($any($event.target).value)" [value]="vvnFilter">
-      <button matSuffix mat-icon-button aria-label="Limpar vvn" *ngIf="vvnFilter" (click)="onVvnFilterChange('')">
         <mat-icon>close</mat-icon>
       </button>
     </mat-form-field>
