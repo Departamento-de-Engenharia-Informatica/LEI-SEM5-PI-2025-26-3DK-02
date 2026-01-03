@@ -137,6 +137,44 @@ export class VveOperationsComponent implements OnInit {
     }
   }
 
+
+  // ADICIONAR ESTA FUNÇÃO:
+  onEdit(op: ExecutedOperationDto) {
+    // 1. Pedir Nova Hora de Início
+    const newStartStr = prompt('Editar Hora de Início:', op.actualStartTime?.toString() || op.plannedStartTime.toString());
+    if (newStartStr === null) return; // Cancelou
+
+    // 2. Pedir Nova Hora de Fim (apenas se já tiver terminado ou se quiser definir agora)
+    let newEndStr = null;
+    if (op.status === 'completed' || op.actualEndTime) {
+      newEndStr = prompt('Editar Hora de Fim:', op.actualEndTime?.toString() || '');
+      if (newEndStr === null) return;
+    }
+
+    // 3. Pedir Grúas
+    const newCranesStr = prompt('Editar Nº Grúas:', op.cranesUsed.toString());
+    if (newCranesStr === null) return;
+
+    // Construir o objeto de atualização
+    const updates: any = {
+      operatorId: 'operator-editor', // Simulado
+      cranesUsed: parseInt(newCranesStr)
+    };
+
+    if (newStartStr) updates.actualStartTime = parseFloat(newStartStr);
+    if (newEndStr) updates.actualEndTime = parseFloat(newEndStr);
+
+    // Enviar para o Backend
+    if (this.vveId) {
+      this.vveService.updateOperation(this.vveId, op.domainId, updates).subscribe({
+        next: () => {
+          this.showSuccess('Dados atualizados com sucesso!');
+          this.loadData(); // Recarrega a tabela para ver as mudanças
+        },
+        error: (err: any) => this.showError('Erro ao atualizar: ' + (err.error?.error || 'Unknown'))
+      });
+    }
+  }
   private showSuccess(msg: string) {
     this.snackBar.open(msg, 'OK', { duration: 3000, panelClass: ['mat-toolbar', 'mat-primary'] });
   }

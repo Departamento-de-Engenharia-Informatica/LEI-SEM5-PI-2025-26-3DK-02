@@ -73,6 +73,21 @@ export class VveService {
     );
   }
 
+
+  // ADICIONAR ESTE MÉTODO:
+  updateOperation(
+    vveId: string,
+    operationId: string,
+    data: { actualStartTime?: number; actualEndTime?: number; cranesUsed?: number; operatorId: string }
+  ): Observable<any> {
+    // Nota: O endpoint exato depende de como definiste a rota no backend.
+    // Baseado no padrão, deve ser um PATCH direto na operação:
+    return this.http.patch(
+      `${this.base}/${vveId}/operations/${operationId}`,
+      data
+    );
+  }
+
   // Query with filters and pagination - server-side
   query(options: {
     startDate?: string;

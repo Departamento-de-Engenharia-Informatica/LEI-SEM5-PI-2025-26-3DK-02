@@ -71,6 +71,13 @@
               <mat-icon>check_circle</mat-icon> Terminar
             </button>
 
+            <button mat-icon-button
+                    matTooltip="Corrigir dados"
+                    *ngIf="op.status !== 'planned'"
+                    (click)="onEdit(op)">
+              <mat-icon>edit</mat-icon>
+            </button>
+
             <span *ngIf="op.status === 'completed'" style="color: green; display: flex; align-items: center;">
                <mat-icon>done_all</mat-icon> Fechado
              </span>
