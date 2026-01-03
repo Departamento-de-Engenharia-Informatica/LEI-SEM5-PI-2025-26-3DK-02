@@ -17,7 +17,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSelectModule } from '@angular/material/select';
 import { MatInputModule } from '@angular/material/input';
-import { MatMenuModule } from '@angular/material/menu'; 
+import { MatMenuModule } from '@angular/material/menu';
 
 @Component({
   selector: 'app-incident-list',
@@ -135,7 +135,10 @@ export class IncidentListComponent implements OnInit {
 
   getAvailableVVEsForIncident(incident: IncidentDto): VesselVisitExecutionDto[] {
     if (!this.vessels || !incident.affectedVVEIds) return this.vessels;
-    return this.vessels.filter(vve => !incident.affectedVVEIds.includes(vve.domainId));
+
+    return this.vessels.filter(vve =>
+      !incident.affectedVVEIds.includes(vve.domainId)
+    );
   }
 
   onAttachVVE(incidentId: string, vveId: string): void {
@@ -147,7 +150,7 @@ export class IncidentListComponent implements OnInit {
       },
       error: (err) => {
         console.error(err);
-        alert('Erro ao associar VVE: ' + (err.error?.error || 'Erro interno'));
+        alert('Erro ao associar: ' + (err.error?.error || 'Erro interno'));
       }
     });
   }

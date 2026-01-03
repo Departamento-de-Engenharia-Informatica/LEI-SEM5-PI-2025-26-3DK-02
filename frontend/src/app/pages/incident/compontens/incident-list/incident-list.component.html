@@ -145,13 +145,14 @@
             <mat-menu #vveMenu="matMenu">
               <div class="vve-menu-container" (click)="$event.stopPropagation()">
                 <mat-form-field appearance="outline" style="width: 100%; padding: 8px;">
-                  <mat-label>Selecionar VVE</mat-label>
+                  <mat-label>Selecionar VVE disponível</mat-label>
                   <mat-select (selectionChange)="onAttachVVE(element.domainId, $event.value)">
                     <mat-option *ngFor="let vve of getAvailableVVEsForIncident(element)" [value]="vve.domainId">
-                      {{ vve.vesselIdentifier }} ({{ vve.domainId.slice(-4) }})
+                      ID: {{ vve.domainId | slice:0:8 }}
                     </mat-option>
+
                     <mat-option *ngIf="getAvailableVVEsForIncident(element).length === 0" disabled>
-                      Nenhuma VVE disponível
+                      Todas as visitas já estão associadas
                     </mat-option>
                   </mat-select>
                 </mat-form-field>
