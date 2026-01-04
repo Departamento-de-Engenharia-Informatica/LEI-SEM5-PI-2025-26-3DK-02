@@ -1,0 +1,20 @@
+<div class="modal" *ngIf="show">
+  <div class="modal-content">
+    <h2>Privacy Policy</h2>
+
+    <div *ngIf="policy; else loading">
+      <small>
+        Version {{ policy.version }} •
+        {{ policy.createdAt | date:'medium' }}
+      </small>
+
+      <pre>{{ policy.content }}</pre>
+
+      <button (click)="accept()">Accept</button>
+    </div>
+
+    <ng-template #loading>
+      <p>Loading...</p>
+    </ng-template>
+  </div>
+</div>

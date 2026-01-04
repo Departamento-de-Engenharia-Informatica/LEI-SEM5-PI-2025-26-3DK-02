@@ -6,6 +6,8 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { environment } from '../environments/environment';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDividerModule } from '@angular/material/divider';
+import { PrivacyPolicyDTO } from './privacy-policy/models/privacy-policy.dto';
+import { PrivacyPolicyService } from './privacy-policy/services/privacy-policy.service';
 
 @Component({
   selector: 'app-root',
@@ -24,8 +26,10 @@ import { MatDividerModule } from '@angular/material/divider';
 export class App {
   protected readonly title = signal('frontend');
   mostrarModal = false;
+  policy: PrivacyPolicyDTO | null = null;
 
-  constructor(private translate: TranslateService, private authService: AuthService, private router: Router) {
+
+  constructor(private translate: TranslateService, private authService: AuthService, private router: Router, private privacyPolicyService: PrivacyPolicyService) {
     translate.addLangs(['en', 'pt']);
     translate.setDefaultLang('en');
     translate.use('en');
@@ -202,6 +206,9 @@ export class App {
   abrirModal(event?: Event) {
     event?.preventDefault();
     this.mostrarModal = true;
+    this.privacyPolicyService
+    .getCurrentPolicy()
+    .subscribe((policy: any) => this.policy = policy);
   }
 
   fecharModal() {
@@ -273,4 +280,16 @@ export class App {
    toggleUserMenu() {
      this.menuAberto = !this.menuAberto;
    }
+
+   aceitarPolitica() {
+  if (!this.policy) return;
+
+  localStorage.setItem(
+    'acceptedPrivacyPolicyVersion',
+    String(this.policy.version)
+  );
+
+  this.mostrarModal = false;
+}
+
 }

@@ -9,6 +9,8 @@ import incidentRoutes from './routes/incidentRoute';
 import incidentTypeRoute from "./routes/incidentTypeRoute";
 import complementaryTaskCategoryRoute from './routes/complementaryTaskCategoryRoute';
 import complementaryTaskRoute from './routes/complementaryTaskRoute';
+import { PrivacyPolicy } from '../domain/privacyPolicy';
+import privacyPolicyRoute from './routes/privacyPolicyRoute';
 
 export default () => {
   const app = Router();
@@ -22,6 +24,6 @@ export default () => {
     incidentTypeRoute(app);        // attaches /incident-types
     complementaryTaskCategoryRoute(app); // attaches /complementary-task-categories
     complementaryTaskRoute(app); // attaches /complementary-tasks
-
+    privacyPolicyRoute(app);     // attaches /privacy-policies
     return app;
 };

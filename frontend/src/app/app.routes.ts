@@ -135,8 +135,6 @@ export const routes: Routes = [
   // Vessel Visit Notifications - Create/Edit/Submit (Shipping Agent)
   {
     path: 'my-notifications',
-    canActivate: [RoleGuard],
-    data: { roles: ['ShippingRepresentative', 'Admin'] },
     loadChildren: () =>
       import('./pages/vessel-visit-notifications/vvn.routes')
         .then((m) => m.VESSEL_VISIT_NOTIFICATION_ROUTES)
@@ -235,8 +233,6 @@ export const routes: Routes = [
   {
     path: 'vve',
     title: 'Vessel Visit Execution',
-    canActivate: [RoleGuard],
-    data: { roles: ['PortOfficer', 'Admin'] },
     loadChildren: () =>
       import('./pages/vessel-visit-execution/vve.routes').then(m => m.VVE_ROUTES)
   },

@@ -11,7 +11,7 @@ export default (app: Router) => {
   app.use("/privacy-policy", route);
 
   const ctrl = Container.get(
-    config.controllers.privacyPolicy.name
+    config.controllers.privacyPolicyController.name
   ) as IPrivacyPolicyController;
 
   /**

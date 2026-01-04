@@ -62,6 +62,22 @@
   <div class="modal-content" (click)="$event.stopPropagation()">
     <span class="close-btn" (click)="fecharModal()">&times;</span>
     <h2>{{ 'MODAL.TITLE' | translate }}</h2>
-    <p>{{ 'MODAL.TEXT' | translate }}</p>
+    <div *ngIf="policy; else loading">
+  <small>
+    Version {{ policy.version }} •
+    {{ policy.createdAt | date:'medium' }}
+  </small>
+
+  <pre class="policy-content">
+    {{ policy.content }}
+  </pre>
+
+  <button (click)="aceitarPolitica()">Accept</button>
+</div>
+
+<ng-template #loading>
+  <p>Loading privacy policy...</p>
+</ng-template>
+
   </div>
 </div>
