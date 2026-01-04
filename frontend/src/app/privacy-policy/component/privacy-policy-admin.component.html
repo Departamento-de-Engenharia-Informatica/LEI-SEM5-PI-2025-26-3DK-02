@@ -1,0 +1,24 @@
+<h2>Publish Privacy Policy</h2>
+
+<textarea
+  rows="10"
+  [(ngModel)]="content"
+  placeholder="Write policy text..."
+></textarea>
+
+<br />
+
+<button (click)="publish()" [disabled]="publishing">
+  Publish
+</button>
+
+<hr />
+
+<h3>Policy History</h3>
+
+<ul>
+  <li *ngFor="let p of history">
+    Version {{ p.version }} —
+    {{ p.createdAt | date:'short' }}
+  </li>
+</ul>
