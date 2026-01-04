@@ -1,0 +1,63 @@
+@startuml
+title Architectural Views Mapping (Level 2)
+left to right direction
+
+skinparam packageStyle rectangle
+skinparam componentStyle uml2
+
+' Estilos para distinguir as vistas
+skinparam package {
+    BackgroundColor<<Logical>> #E6F0FF
+    BackgroundColor<<Implementation>> #F0FFF0
+    BackgroundColor<<Physical>> #FFF0F5
+    BorderColor Black
+}
+
+' ========================================================
+' 1. VISTA LÓGICA (Os Contentores definidos no C4)
+' ========================================================
+package "Logical View (Containers)" <<Logical>> {
+    component "Frontend (GUI)" as L_GUI
+    component "Main API App" as L_Main
+    component "OEM App" as L_OEM
+    component "Planning Service" as L_Plan
+}
+
+' ========================================================
+' 2. VISTA DE IMPLEMENTAÇÃO (Os Pacotes de Código)
+' ========================================================
+package "Implementation View (Packages)" <<Implementation>> {
+    component "SPA Frontend" as I_UI
+    component "Backend_MainAPI" as I_Main
+    component "Backend_OEM" as I_OEM
+    component "Backend_Planning" as I_Plan
+}
+
+' ========================================================
+' 3. VISTA FÍSICA (Os Nós/Servidores de Deploy)
+' ========================================================
+package "Physical View (Nodes)" <<Physical>> {
+    node "Client Workstation\n(Browser)" as P_Client
+    node "Master Data Server" as P_MainSrv
+    node "OEM Server" as P_OEMSrv
+    node "Planning Server" as P_PlanSrv
+}
+
+' ========================================================
+' MAPEAMENTOS (TRACEABILITY LINKS)
+' ========================================================
+
+' Lógico -> Implementação (Manifestação)
+L_GUI ..> I_UI : manifests as
+L_Main ..> I_Main : manifests as
+L_OEM ..> I_OEM : manifests as
+L_Plan ..> I_Plan : manifests as
+
+' Implementação -> Físico (Deployment)
+I_UI ..> P_Client : deployed to
+I_Main ..> P_MainSrv : deployed to
+I_OEM ..> P_OEMSrv : deployed to
+I_Plan ..> P_PlanSrv : deployed to
+
+
+@enduml
