@@ -1,0 +1,91 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+' Necessário para visualizar as portas (quadradinhos)
+skinparam componentStyle uml2
+
+LAYOUT_TOP_DOWN()
+
+title Level 2 - Logical View
+
+' Interfaces dos Atores
+interface admin  as "Administrator UI"
+interface agent   as "Port Operations Supervisor UI"
+interface officer as "Port Authority Officer UI"
+interface operator as "Logistics Operator UI"
+
+' Interfaces externas
+interface "UI" as webui_interface
+interface "Rest API" as restapi_interface
+interface "IAM" as iam_interface
+
+' Alterado de System_Boundary para component para permitir portas
+component "Port Management System" {
+
+  ' =================================================
+  ' DEFINIÇÃO DAS PORTAS (Quadradinhos na borda)
+  ' =================================================
+  port " " as p_ui
+  port " " as p_iam
+  port " " as p_rest
+
+  ' =================================================
+  ' O TEU CÓDIGO ORIGINAL (INTERNO)
+  ' =================================================
+  
+  ' Interfaces internas
+  interface "MainAPI" as backend_interface
+  interface "OEMAPI" as backend_interface2
+  interface "PlanningAPI" as planning_interface
+
+  Container(gui, "Frontend (GUI)")
+  Container(api, "Main API App", ".NET")
+  Container(api2, "OEM App", ".NET")
+  Container(planning, "Planning Service", "Service")
+  
+  ' Ligação das interfaces internas aos containers (MANTIDO IGUAL)
+  gui -down-( backend_interface
+  gui -down-( backend_interface2
+  backend_interface )-up- api
+  backend_interface2 )-up- api2
+  planning_interface )-up- gui
+  backend_interface )-down- planning
+  planning -up-( backend_interface2
+  
+  ' =================================================
+  ' LIGAÇÕES INTERNAS ÀS PORTAS (AJUSTE SOLICITADO)
+  ' =================================================
+  
+  ' 1. Ligação UI -> Frontend via porta
+  p_ui -down- gui
+
+  ' 2. Ligação Frontend -> IAM via porta
+  gui -up-> p_iam
+  
+  ' 3. Ligação Main API -> IAM via porta
+  api -up-> p_iam
+  
+  ' 4. Ligação Main API -> Rest API via porta
+  api -right-> p_rest
+}
+
+' =================================================
+' LIGAÇÕES EXTERNAS ÀS PORTAS
+' =================================================
+
+' Atores ligam à interface UI, que liga à porta UI
+webui_interface -- p_ui
+agent -d-( webui_interface : Uses
+officer -d-( webui_interface : Uses
+operator -d-( webui_interface : Uses
+admin -d-( webui_interface : Uses
+
+' Porta IAM liga à interface IAM
+p_iam -up-> iam_interface : Authentication/Authorization
+
+' Porta REST liga à interface REST
+p_rest -right-> restapi_interface
+
+' Ligação interna extra que tinhas fora do boundary
+planning_interface -d- planning
+
+@enduml
