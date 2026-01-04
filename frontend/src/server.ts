@@ -10,8 +10,23 @@ import fs from 'fs';
 import http from 'http';
 import https from 'https';
 
-// Path to the compiled browser application
-const browserDistFolder = join(import.meta.dirname, '../browser');
+// Try multiple candidate folders for the compiled browser application
+const candidateBrowserFolders = [
+  join(import.meta.dirname, '../browser'),
+  join(import.meta.dirname, '../../frontend/dist/frontend/browser'),
+  join(import.meta.dirname, '../../frontend/dist/browser'),
+  join(import.meta.dirname, '../dist/frontend/browser'),
+  join(import.meta.dirname, '../dist/browser'),
+  join(process.cwd(), 'dist/frontend/browser'),
+  join(process.cwd(), 'dist/browser'),
+  join(process.cwd(), 'browser')
+];
+
+let browserDistFolder = candidateBrowserFolders.find(p => {
+  try { return fs.existsSync(p); } catch { return false; }
+}) || join(import.meta.dirname, '../browser');
+
+console.log('[Server] Resolved browserDistFolder to:', browserDistFolder);
 
 // Create an Express application and Angular SSR engine
 const app = express();
@@ -23,42 +38,61 @@ const angularApp = new AngularNodeAppEngine();
  */
 
 /**
- * Serve static files from the browser distribution folder.
+ * Serve static files from the browser distribution folder (if exists).
  */
-app.use(
-  express.static(browserDistFolder, {
-    maxAge: '1y',
-    index: false,
-    redirect: false,
-  }),
-);
+if (fs.existsSync(browserDistFolder)) {
+  app.use(
+    express.static(browserDistFolder, {
+      maxAge: '1y',
+      index: false,
+      redirect: false,
+    }),
+  );
+} else {
+  console.warn('[Server] browserDistFolder does not exist, static assets will not be served:', browserDistFolder);
+}
 
 /**
  * Handle all other requests by rendering the Angular application.
+ * Preserve API routes (do not attempt to serve index.html for /api/*)
  */
-app.use((req, res, next) => {
-  angularApp
-    .handle(req)
-    .then((response) =>
-      response ? writeResponseToNodeResponse(response, res) : next(),
-    )
+app.use(async (req, res, next) => {
+  try {
+    // If the request is for API, don't attempt to serve the SPA
+    if (req.path && req.path.startsWith('/api')) {
+      return next();
+    }
 
-      // Fallback: se a engine SSR não retornou resposta, serve o index.html do build browser
-      try {
-        const indexPath = join(browserDistFolder, 'index.html');
-        if (fs.existsSync(indexPath)) {
-          const indexHtml = fs.readFileSync(indexPath, 'utf-8');
-          res.setHeader('Content-Type', 'text/html');
-          res.status(200).send(indexHtml);
-          return;
-        }
-      } catch (e) {
-        console.error('Error serving fallback index.html:', e);
+    const response = await angularApp.handle(req);
+
+    if (response) {
+      // If SSR produced a response, send it and end middleware
+      writeResponseToNodeResponse(response, res);
+      return;
+    }
+
+    // Fallback: serve index.html from browser build if present
+    try {
+      const indexPath = join(browserDistFolder, 'index.html');
+      if (fs.existsSync(indexPath)) {
+        console.log('[Server] Serving fallback index.html from', indexPath, 'for', req.path);
+        const indexHtml = fs.readFileSync(indexPath, 'utf-8');
+        res.setHeader('Content-Type', 'text/html');
+        res.status(200).send(indexHtml);
+        return;
+      } else {
+        console.debug('[Server] index.html not found at', indexPath);
       }
+    } catch (e) {
+      console.error('Error serving fallback index.html:', e);
+    }
 
-      // Se tudo falhar, avança para o next middleware
-      next();
-    })
+    // If no SSR response and no index.html, continue to next middleware
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
 
 /**
  * Start the server if this module is the main entry point, or it is ran via PM2.
