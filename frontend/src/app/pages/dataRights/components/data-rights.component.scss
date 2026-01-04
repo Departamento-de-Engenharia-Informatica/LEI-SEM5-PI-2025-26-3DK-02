@@ -25,6 +25,7 @@
     color: #666;
     margin-bottom: 1.5rem;
     font-size: 0.95rem;
+    line-height: 1.5;
   }
 }
 
@@ -33,12 +34,18 @@
   padding: 1.5rem;
   border-radius: 8px;
   border: 1px dashed #ffcdd2;
+
+  h3 { color: #d32f2f; }
 }
 
 .form-grid {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+
+  mat-form-field {
+    width: 100%;
+  }
 }
 
 .history-list {
@@ -46,16 +53,25 @@
   background: #f9f9f9;
   border-radius: 8px;
   padding: 1rem;
+  max-height: 300px;
+  overflow-y: auto;
 }
 
 .history-item {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 0;
+  padding: 12px 0;
   border-bottom: 1px solid #eee;
   font-size: 0.9rem;
   &:last-child { border-bottom: none; }
+
+  mat-icon {
+    color: #666;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
 }
 
 .error-msg {
@@ -67,6 +83,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  font-weight: 500;
 }
 
 .actions {
@@ -77,4 +94,9 @@
 
 mat-divider {
   margin: 1rem 0;
+}
+
+button mat-spinner {
+  display: inline-block;
+  margin-right: 8px;
 }

@@ -17,23 +17,30 @@ export class DataRightsService {
     });
   }
 
+  private getUserEmail(): string {
+    return localStorage.getItem('userEmail') || '';
+  }
+
   rectifyData(dto: RectifyDataRequest): Observable<{message: string, data: UserDataDto}> {
+    const payload = { ...dto, email: this.getUserEmail() };
     return this.http.put<{message: string, data: UserDataDto}>(
       `${this.base}/rectify`,
-      dto,
+      payload,
       { headers: this.getHeaders() }
     );
   }
 
   getMyHistory(): Observable<UserDataRequestDto[]> {
+    const email = this.getUserEmail();
     return this.http.get<UserDataRequestDto[]>(
-      `${this.base}/my-history`,
+      `${this.base}/my-history?email=${email}`,
       { headers: this.getHeaders() }
     );
   }
 
   exportMyData(): void {
-    this.http.get(`${this.base}/export`, {
+    const email = this.getUserEmail();
+    this.http.get(`${this.base}/export?email=${email}`, {
       headers: this.getHeaders(),
       responseType: 'blob'
     }).subscribe({
@@ -50,8 +57,9 @@ export class DataRightsService {
   }
 
   deleteAccount(): Observable<{message: string}> {
+    const email = this.getUserEmail();
     return this.http.delete<{message: string}>(
-      `${this.base}/delete-account`,
+      `${this.base}/delete-account?email=${email}`,
       { headers: this.getHeaders() }
     );
   }

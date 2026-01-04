@@ -1,5 +1,6 @@
 <mat-card class="data-rights-card">
   <mat-card-header>
+    <div mat-card-avatar class="header-image"></div>
     <mat-card-title>Privacidade e Gestão de Dados (GDPR)</mat-card-title>
     <mat-card-subtitle>Gerencie os seus direitos de acesso, retificação e esquecimento.</mat-card-subtitle>
   </mat-card-header>
@@ -15,19 +16,19 @@
       <form [formGroup]="form" (ngSubmit)="submitRectification()" class="form-grid">
         <mat-form-field appearance="outline">
           <mat-label>Nome Completo</mat-label>
-          <input matInput formControlName="name">
+          <input matInput formControlName="name" placeholder="Ex: Pedro Teixeira">
         </mat-form-field>
 
         <mat-form-field appearance="outline">
           <mat-label>URL da Foto de Perfil</mat-label>
-          <input matInput formControlName="foto">
+          <input matInput formControlName="foto" placeholder="https://exemplo.com/foto.jpg">
         </mat-form-field>
 
         <div class="actions">
           <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || loading">
-            <mat-icon *ngIf="!loading">edit</mat-icon>
+            <mat-icon *ngIf="!loading">save</mat-icon>
             <mat-spinner diameter="20" *ngIf="loading"></mat-spinner>
-            Atualizar Perfil
+            <span *ngIf="!loading">Atualizar Perfil</span>
           </button>
         </div>
       </form>
@@ -48,7 +49,7 @@
 
     <section class="section-container danger-zone">
       <h3>3. Direito ao Esquecimento</h3>
-      <p>Ao solicitar a eliminação, os seus dados serão anonimizados e o acesso à plataforma será revogado.</p>
+      <p>Ao solicitar a eliminação, os seus dados serão anonimizados e o acesso à plataforma será revogado de forma irreversível.</p>
       <button mat-flat-button color="warn" (click)="requestDeletion()" [disabled]="loading">
         <mat-icon>delete_forever</mat-icon>
         Eliminar Minha Conta
@@ -57,15 +58,25 @@
 
     <mat-divider></mat-divider>
 
-    <section class="section-container" *ngIf="history.length > 0">
+    <section class="section-container">
       <h3>Histórico de Pedidos</h3>
-      <div class="history-list">
+      <div class="history-list" *ngIf="history.length > 0; else noHistory">
         <div class="history-item" *ngFor="let item of history">
-          <mat-icon>history</mat-icon>
-          <span><strong>{{ item.requestType }}</strong> em {{ item.requestedAt | date:'medium' }}</span>
+          <mat-icon color="primary">history</mat-icon>
+          <div class="history-details">
+            <span class="type"><strong>{{ item.requestType }}</strong></span>
+            <span class="date">{{ item.requestedAt | date:'medium' }}</span>
+          </div>
         </div>
       </div>
+      <ng-template #noHistory>
+        <p class="empty-msg">Ainda não realizou nenhum pedido de alteração ou exportação.</p>
+      </ng-template>
     </section>
 
   </mat-card-content>
+
+  <mat-card-actions align="end">
+    <button mat-button (click)="goBack()">VOLTAR AO PAINEL</button>
+  </mat-card-actions>
 </mat-card>

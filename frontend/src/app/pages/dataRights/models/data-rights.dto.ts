@@ -1,4 +1,3 @@
-// DTO para a exportação de dados do utilizador
 export interface UserDataDto {
   email: string;
   name: string;
@@ -7,7 +6,6 @@ export interface UserDataDto {
   status: string;
 }
 
-// DTO para o histórico de pedidos de auditoria
 export interface UserDataRequestDto {
   id: string;
   userEmail: string;
@@ -15,8 +13,8 @@ export interface UserDataRequestDto {
   requestedAt: string;
 }
 
-// DTO para enviar a retificação
 export interface RectifyDataRequest {
+  email: string;
   name: string;
   foto: string;
 }
