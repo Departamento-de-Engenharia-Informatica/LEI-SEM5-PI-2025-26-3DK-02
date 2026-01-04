@@ -1,0 +1,64 @@
+@startuml
+title Traceability Mapping Level 3 (Logical vs Implementation)
+left to right direction
+
+skinparam componentStyle uml2
+skinparam packageStyle rectangle
+
+' Estilos
+skinparam component {
+    BackgroundColor<<Logical>> #E6F0FF
+    BorderColor Black
+}
+skinparam package {
+    BackgroundColor<<Implementation>> #F0FFF0
+    BorderColor Black
+}
+
+' ========================================================
+' 1. VISTA LÓGICA (Componentes do OEM Module)
+' ========================================================
+rectangle "Logical View (Components)" {
+    component "Routing" as L_Route <<Logical>>
+    component "Controller" as L_Ctrl <<Logical>>
+    component "Service" as L_Svc <<Logical>>
+    component "Domain" as L_Dom <<Logical>>
+    component "Repository" as L_Repo <<Logical>>
+    component "Persistence Driver" as L_Persist <<Logical>>
+}
+
+' ========================================================
+' 2. VISTA DE IMPLEMENTAÇÃO (Pacotes de Código)
+' ========================================================
+rectangle "Implementation View (Packages)" {
+    package "Routes" as I_Route <<Implementation>>
+    package "Controllers" as I_Ctrl <<Implementation>>
+    package "AppServices" as I_Svc <<Implementation>>
+    
+    ' O Domínio Lógico mapeia para vários pacotes
+    rectangle "Domain Layer Packages" as I_DomGroup <<Implementation>> {
+        package "Aggregates"
+        package "Value_Objects"
+        package "Services (Domain)"
+        package "IRepositories"
+    }
+    
+    package "Repositories" as I_Repo <<Implementation>>
+    package "Persistence" as I_Persist <<Implementation>>
+}
+
+' ========================================================
+' LINKS DE MAPEAMENTO
+' ========================================================
+
+L_Route ..> I_Route : manifests as
+L_Ctrl ..> I_Ctrl : manifests as
+L_Svc ..> I_Svc : manifests as
+
+' O Domínio Lógico é implementado por todos os sub-pacotes do domínio
+L_Dom ..> I_DomGroup : manifests as
+
+L_Repo ..> I_Repo : manifests as
+L_Persist ..> I_Persist : manifests as
+
+@enduml
