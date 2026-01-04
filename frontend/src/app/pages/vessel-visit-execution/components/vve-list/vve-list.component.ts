@@ -215,7 +215,23 @@ export class VveListComponent implements OnInit {
       const operatorId = result.operatorId || 'system';
       this.vveService.completeVVE(vve.domainId, result.actualUnberthTime, result.actualPortDepartureTime, operatorId)
         .subscribe({
-          next: () => this.loadVvesFromServer(),
+          next: (resp) => {
+            // If the server returned the updated VVE DTO, apply it to the local table for immediate feedback.
+            if (resp && resp.domainId) {
+              const items = this.dataSource.data.slice();
+              const idx = items.findIndex(i => i.domainId === resp.domainId);
+              if (idx >= 0) {
+                items[idx] = resp;
+              } else {
+                // If not present, prepend so user sees it
+                items.unshift(resp);
+              }
+              this.dataSource.data = items;
+            } else {
+              // fallback: reload from server
+              this.loadVvesFromServer();
+            }
+          },
           error: (err) => {
             console.error('Failed to complete VVE', err);
             alert('Failed to mark VVE as completed: ' + (err?.error?.error || err?.message || err));

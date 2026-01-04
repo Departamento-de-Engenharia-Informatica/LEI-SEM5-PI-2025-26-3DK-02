@@ -229,6 +229,12 @@ export class VesselVisitExecution extends Entity<VVEProps> {
             }
         }
 
+        // Ensure unberth is not before arrival
+        const arrivalMs = this.props.actualArrivalTime ? this.props.actualArrivalTime.getTime() : undefined;
+        if (arrivalMs !== undefined && unberthMs < arrivalMs) {
+            return Result.fail("actualUnberthTime cannot be before actualArrivalTime");
+        }
+
         // Ensure port departure is after unberth
         if (portDepMs < unberthMs) {
             return Result.fail("actualPortDepartureTime cannot be before actualUnberthTime");

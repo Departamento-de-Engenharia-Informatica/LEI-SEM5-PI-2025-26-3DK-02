@@ -33,7 +33,10 @@ export class VesselVisitExecutionMap extends Mapper<VesselVisitExecution> {
             .map(op => op.actualStartTime)
             .filter((t): t is number => t !== undefined && t !== null);
         const firstOpStartMs = opStartTimes.length > 0 ? Math.min(...opStartTimes) : undefined;
-        const effectiveBerthStartMs = (actualBerthMs !== undefined) ? actualBerthMs : (firstOpStartMs !== undefined ? firstOpStartMs : arrivalMs);
+        // Important: the Completion Dialog uses actualBerthTime if present, otherwise arrival as the preview base.
+        // To keep server-side metrics consistent with what the user previewed in the dialog, prefer arrivalMs
+        // over firstOpStartMs when actualBerthTime is missing.
+        const effectiveBerthStartMs = (actualBerthMs !== undefined) ? actualBerthMs : (arrivalMs !== undefined ? arrivalMs : firstOpStartMs);
 
         const toMinutes = (start?: number, end?: number) => {
             if (start === undefined || end === undefined) return null;
