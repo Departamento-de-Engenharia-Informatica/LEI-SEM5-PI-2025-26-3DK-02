@@ -4,6 +4,8 @@ import { CommonModule } from '@angular/common';
 import { AuthService } from './auth.service';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { environment } from '../environments/environment';
+import { MatIconModule } from '@angular/material/icon';
+import { MatDividerModule } from '@angular/material/divider';
 
 @Component({
   selector: 'app-root',
@@ -12,7 +14,9 @@ import { environment } from '../environments/environment';
     CommonModule,
     RouterOutlet,
     TranslateModule,
-    RouterLink
+    RouterLink,
+    MatIconModule,
+    MatDividerModule
   ],
   templateUrl: './app.html',
   styleUrls: ['./app.scss']

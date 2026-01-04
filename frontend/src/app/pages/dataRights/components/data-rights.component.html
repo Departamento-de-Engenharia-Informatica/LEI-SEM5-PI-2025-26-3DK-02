@@ -1,0 +1,71 @@
+<mat-card class="data-rights-card">
+  <mat-card-header>
+    <mat-card-title>Privacidade e Gestão de Dados (GDPR)</mat-card-title>
+    <mat-card-subtitle>Gerencie os seus direitos de acesso, retificação e esquecimento.</mat-card-subtitle>
+  </mat-card-header>
+
+  <mat-card-content>
+    <div class="error-msg" *ngIf="error">
+      <mat-icon>error</mat-icon>
+      <span>{{ error }}</span>
+    </div>
+
+    <section class="section-container">
+      <h3>1. Retificação de Dados Pessoais</h3>
+      <form [formGroup]="form" (ngSubmit)="submitRectification()" class="form-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Nome Completo</mat-label>
+          <input matInput formControlName="name">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>URL da Foto de Perfil</mat-label>
+          <input matInput formControlName="foto">
+        </mat-form-field>
+
+        <div class="actions">
+          <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || loading">
+            <mat-icon *ngIf="!loading">edit</mat-icon>
+            <mat-spinner diameter="20" *ngIf="loading"></mat-spinner>
+            Atualizar Perfil
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <mat-divider></mat-divider>
+
+    <section class="section-container">
+      <h3>2. Portabilidade e Acesso</h3>
+      <p>Descarregue uma cópia integral de todos os seus dados pessoais armazenados no nosso sistema (Formato JSON).</p>
+      <button mat-stroked-button color="accent" (click)="downloadMyData()" [disabled]="loading">
+        <mat-icon>download</mat-icon>
+        Exportar Meus Dados
+      </button>
+    </section>
+
+    <mat-divider></mat-divider>
+
+    <section class="section-container danger-zone">
+      <h3>3. Direito ao Esquecimento</h3>
+      <p>Ao solicitar a eliminação, os seus dados serão anonimizados e o acesso à plataforma será revogado.</p>
+      <button mat-flat-button color="warn" (click)="requestDeletion()" [disabled]="loading">
+        <mat-icon>delete_forever</mat-icon>
+        Eliminar Minha Conta
+      </button>
+    </section>
+
+    <mat-divider></mat-divider>
+
+    <section class="section-container" *ngIf="history.length > 0">
+      <h3>Histórico de Pedidos</h3>
+      <div class="history-list">
+        <div class="history-item" *ngFor="let item of history">
+          <mat-icon>history</mat-icon>
+          <span><strong>{{ item.requestType }}</strong> em {{ item.requestedAt | date:'medium' }}</span>
+        </div>
+      </div>
+    </section>
+
+  </mat-card-content>
+</mat-card>

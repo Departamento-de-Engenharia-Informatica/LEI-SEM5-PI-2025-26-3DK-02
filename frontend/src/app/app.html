@@ -28,6 +28,10 @@
       <!-- Dropdown -->
       <div class="user-dropdown" *ngIf="menuAberto" (click)="$event.stopPropagation()">
         <a [routerLink]="['/controlpanel']" (click)="menuAberto = false">{{ 'HEADER.CONTROL_PANEL' | translate }}</a>
+        <a [routerLink]="['/data-rights']" (click)="menuAberto = false">
+          <mat-icon style="font-size: 18px; vertical-align: middle;">security</mat-icon>
+          {{ 'HEADER.PRIVACY_SETTINGS' | translate }}
+        </a>
         <a (click)="logout()">{{ 'HEADER.LOGOUT' | translate }}</a>
       </div>
     </div>

@@ -279,6 +279,18 @@ export const routes: Routes = [
         .then((m) => m.VESSEL_VISIT_NOTIFICATION_ROUTES)
   },
 
+  // GDPR Data Rights (Export, Rectification, Deletion)
+  {
+    path: 'data-rights',
+    title: 'My Data Rights',
+    canActivate: [RoleGuard],
+    data: {
+      roles: ['Admin', 'PortOfficer', 'ShippingRepresentative', 'LogisticsOperator']
+    },
+    loadChildren: () =>
+      import('./pages/dataRights/data-rights.routes').then((m) => m.DATA_RIGHTS_ROUTES)
+  },
+
   // Public Files - Public Shared Folder
   {
     path: 'public-files',
