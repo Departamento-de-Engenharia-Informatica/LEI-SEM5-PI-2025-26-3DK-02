@@ -31,7 +31,6 @@ describe('Category Management - Listagem e Edição (Isolado)', () => {
       cy.wait('@getCategories');
 
       cy.get('table.mat-mdc-table').should('be.visible');
-      // Uso de seletor mais genérico para Tr/Row por causa das versões MDC do Material
       cy.get('.mat-mdc-row, tr[mat-row]', { timeout: 10000 }).should('have.length.at.least', 1);
       cy.get('.status-badge').contains('ABC123').should('be.visible');
       cy.contains('b', 'Limpeza de Cais').should('be.visible');
@@ -64,12 +63,10 @@ describe('Category Management - Listagem e Edição (Isolado)', () => {
     const editId = 'uuid-1';
 
     beforeEach(() => {
-      // Mock para carregar os dados
       cy.intercept('GET', `**/api/complementary-task-categories/${editId}`, {
         body: mockCategories[0]
       }).as('getCategoryDetail');
 
-      // Mock para o Update
       cy.intercept('PUT', '**/api/complementary-task-categories', {
         statusCode: 200
       }).as('putUpdate');
@@ -80,7 +77,6 @@ describe('Category Management - Listagem e Edição (Isolado)', () => {
 
     it('CT6: Deve carregar dados e manter o campo Código desativado', () => {
       cy.get('input[formControlName="name"]').should('have.value', 'Limpeza de Cais');
-      // Regra do seu componente: this.form.get('code')?.disable()
       cy.get('input[formControlName="code"]').should('be.disabled');
     });
 
@@ -89,7 +85,6 @@ describe('Category Management - Listagem e Edição (Isolado)', () => {
       cy.get('button[type="submit"]').click();
 
       cy.wait('@putUpdate').then((interception) => {
-        // Valida se o ID foi enviado no payload
         expect(interception.request.body).to.include({
           id: editId,
           name: 'Limpeza Editada'
