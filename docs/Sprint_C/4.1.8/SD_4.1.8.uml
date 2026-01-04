@@ -1,0 +1,64 @@
+@startuml
+title SD - Atualizar Acostagem de Vessel Visit Execution
+
+actor "Logistics Operator" as User
+
+participant "VveBerthEditComponent\n(SPA)" as UI
+participant "VVEService\n(SPA)" as FE_Service
+
+participant "VesselVisitExecutionController\n(API)" as Controller
+participant "VVEService\n(Domain)" as BE_Service
+participant "VesselVisitExecutionRepository" as Repo
+database "Database" as DB
+
+== Load VVE ==
+
+User -> UI : Abre página de edição da VVE
+UI -> FE_Service : getById(vveId)
+FE_Service -> Controller : GET /vve/{id}
+Controller -> BE_Service : getVVEById(id)
+BE_Service -> Repo : findById(id)
+Repo -> DB : SELECT VVE
+DB --> Repo : VesselVisitExecution
+Repo --> BE_Service : VVE
+BE_Service --> Controller : VVEDTO
+Controller --> FE_Service : HTTP 200 + VVEDTO
+FE_Service --> UI : VVE
+UI -> UI : Mostrar dados atuais
+
+== Update Berth and Dock ==
+
+User -> UI : Introduz hora de acostagem e dock real
+User -> UI : Clica "Guardar"
+
+UI -> FE_Service : updateBerthAndDock(vveId, berthTime, dockId, operatorId)
+FE_Service -> Controller : PATCH /vve/{id}/berth
+Controller -> BE_Service : updateBerthAndDock(id, berthTime, dockId, operatorId)
+
+BE_Service -> Repo : findById(id)
+Repo -> DB : SELECT VVE
+DB --> Repo : VesselVisitExecution
+
+BE_Service -> BE_Service : Validar estado da VVE
+BE_Service -> BE_Service : Atualizar berthTime e dockId
+BE_Service -> BE_Service : Criar registo de auditoria
+
+BE_Service -> Repo : save(VVE)
+Repo -> DB : UPDATE VVE
+DB --> Repo : OK
+
+Repo --> BE_Service : VVE atualizada
+BE_Service --> Controller : Result<VVEDTO>
+Controller --> FE_Service : HTTP 200 + VVEDTO
+FE_Service --> UI : VVE atualizada
+UI --> User : Confirmação de sucesso
+
+== Error Handling ==
+
+alt Dados inválidos ou VVE não encontrada
+Controller --> FE_Service : HTTP 400 / 404
+FE_Service --> UI : Erro
+UI --> User : Mostrar mensagem de erro
+end
+
+@enduml

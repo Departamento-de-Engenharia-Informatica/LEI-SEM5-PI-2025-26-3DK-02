@@ -1,0 +1,18 @@
+@startuml
+title SSD - Atualizar Acostagem de Vessel Visit Execution
+
+actor "Logistics Operator" as User
+participant "Vessel Visit Execution System" as System
+
+User -> System : Seleciona VVE
+User -> System : Introduz hora real de acostagem
+User -> System : Introduz dock real
+User -> System : Confirma atualização
+
+System -> System : Validar dados de acostagem
+System -> System : Atualizar VVE
+System -> System : Registar auditoria
+
+System --> User : VVE atualizada com sucesso
+
+@enduml
