@@ -1,0 +1,99 @@
+@startuml logical_view
+title Level 3 - Logical View (OEM Module)
+
+' Necessário para desenhar os "quadradinhos" (ports)
+skinparam componentStyle uml2
+
+skinparam rectangle {
+    BackgroundColor<<RestAPI>> LightBlue
+    BackgroundColor<<DatabaseAPI>> LightBlue
+    BackgroundColor<<Routing>> Cyan
+    BackgroundColor<<Database>> Cyan
+    BackgroundColor<<Controller>> LightGreen
+    BackgroundColor<<Repository>> LightGreen
+    BackgroundColor<<Service>> LightCoral
+    BackgroundColor<<Domain>> Orange
+    BorderColor Black
+    FontSize 11
+}
+
+skinparam interface {
+    BackgroundColor White
+    BorderColor Black
+}
+
+' Interfaces Externas
+interface "API (Http)" as RestAPI
+interface "DB (SQL)" as DatabaseAPI
+
+' Componente principal com portas
+component "OEM Module (Backend)" {
+    
+    ' ================= PORTAS =================
+    port " " as p_http
+    port " " as p_db
+
+    ' ================= CAMADAS =================
+    
+    package "FrameworksAndDriversLayer" <<container (C4)>> #438DD5 {
+        component "Routing" as Routing <<component>> {
+        }
+        component "Persistence Driver" as Database <<component>> {
+        }
+    }
+
+    package "InterfaceAdaptersLayer" <<container (C4)>> #438DD5 {
+        component "Controller" as Controller <<component>> {
+        }
+        component "Repository" as Repository <<component>> {
+        }
+    }
+
+    package "ApplicationBusinessRules" <<container (C4)>> #438DD5 {
+        component "Service" as Service <<component>> {
+        }
+    }
+
+    package "BusinessRules" <<container (C4)>> #438DD5 {
+        component "Domain" as Domain <<component>> {
+        }
+    }
+
+    ' ================= INTERFACES INTERNAS =================
+    () "IController" as ControllerAPI
+    () "IDbContext" as PersistenceAPI
+    () "IService" as AppServiceAPI
+    () "IRepository" as RepoAPI
+    () "IDomain" as DomainAPI
+
+    ' ================= LIGAÇÕES =================
+
+    ' Ligação Externa -> Porta -> Routing
+    RestAPI -- p_http
+    p_http -down- Routing
+
+    ' Routing -> Controller
+    Routing -down-( ControllerAPI
+    ControllerAPI -down- Controller
+    
+    ' Controller -> Service
+    Controller -down-( AppServiceAPI
+    AppServiceAPI -down- Service
+    
+    ' Service -> Domain
+    Service -down-( DomainAPI
+    DomainAPI -down- Domain
+    
+    ' Service -> Repository
+    Service -right-( RepoAPI
+    RepoAPI -down- Repository
+    
+    ' Repository -> Persistence Driver
+    Repository -up-( PersistenceAPI
+    PersistenceAPI -up- Database
+    
+    ' Persistence Driver -> Porta -> Interface BD
+    Database -down- p_db
+    p_db -- DatabaseAPI
+}
+@enduml
