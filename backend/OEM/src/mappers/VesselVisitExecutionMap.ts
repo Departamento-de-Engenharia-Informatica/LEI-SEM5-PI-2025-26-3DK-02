@@ -10,6 +10,40 @@ export class VesselVisitExecutionMap extends Mapper<VesselVisitExecution> {
     // Converte a Entidade para DTO (Enviar para a SPA)
         public static toDTO(vve: VesselVisitExecution): IVVEDTO {
 
+        // if entity has persisted metrics, expose them directly
+        const persistedMetrics = (vve as any).metrics;
+
+        if (persistedMetrics) {
+            return {
+                domainId: vve.id.toString(),
+                vvnId: vve.vvnId,
+                vesselIdentifier: vve.vesselIdentifier,
+                actualArrivalTime: vve.actualArrivalTime.toISOString(),
+                creatorUserId: vve.creatorUserId,
+                status: vve.status,
+                executedOperations: vve.executedOperations.map(op =>
+                    ExecutedOperationMap.toDTO(op)
+                ),
+                plannedDockId: vve.props.plannedDockId,
+                actualBerthTime: vve.props.actualBerthTime
+                    ? vve.props.actualBerthTime.toISOString()
+                    : undefined,
+                actualDockId: vve.props.actualDockId,
+                actualUnberthTime: vve.props.actualUnberthTime ? vve.props.actualUnberthTime.toISOString() : undefined,
+                actualPortDepartureTime: vve.props.actualPortDepartureTime ? vve.props.actualPortDepartureTime.toISOString() : undefined,
+                auditLogs: vve.props.auditLogs,
+                notes: vve.props.notes,
+                metrics: {
+                    totalTurnaroundMinutes: persistedMetrics.totalTurnaroundMinutes ?? null,
+                    berthOccupancyMinutes: persistedMetrics.berthOccupancyMinutes ?? null,
+                    waitingForBerthMinutes: persistedMetrics.waitingForBerthMinutes ?? null,
+                    arrivalDelayMinutes: persistedMetrics.arrivalDelayMinutes ?? null,
+                    departureDelayMinutes: persistedMetrics.departureDelayMinutes ?? null,
+                    operationsDelayMinutes: persistedMetrics.operationsDelayMinutes ?? null,
+                }
+            } as IVVEDTO;
+        }
+
         // compute metrics
         const arrivalMs = vve.actualArrivalTime.getTime();
 
@@ -117,7 +151,9 @@ export class VesselVisitExecutionMap extends Mapper<VesselVisitExecution> {
                     status: opRaw.status,
                     executedBy: opRaw.executedBy,
                     timestamp: opRaw.timestamp.toISOString()
-                })) || []
+                })) || [],
+                // include persisted metrics when present
+                metrics: (raw as any).metrics || undefined
             },
             new UniqueEntityID(raw.domainId)
         );
@@ -147,7 +183,8 @@ export class VesselVisitExecutionMap extends Mapper<VesselVisitExecution> {
             actualUnberthTime: vve.props.actualUnberthTime,
             actualPortDepartureTime: vve.props.actualPortDepartureTime,
             auditLogs: vve.props.auditLogs,
-            notes: vve.props.notes
+            notes: vve.props.notes,
+            metrics: (vve as any).metrics || undefined
         };
 
         return out as IVVEPersistence;

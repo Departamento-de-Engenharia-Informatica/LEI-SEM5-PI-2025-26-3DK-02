@@ -263,7 +263,7 @@ export default class VesselVisitExecutionController implements IVVEController {
     ): Promise<Response> {
         try {
             const { vveId } = req.params;
-            const { actualUnberthTime, actualPortDepartureTime } = req.body;
+            const { actualUnberthTime, actualPortDepartureTime, metrics } = req.body;
             const operatorId = req.headers['x-operator-id'] as string;
 
             if (!operatorId) {
@@ -278,7 +278,8 @@ export default class VesselVisitExecutionController implements IVVEController {
                 vveId,
                 actualUnberthTime,
                 actualPortDepartureTime,
-                operatorId
+                operatorId,
+                metrics
             );
 
             if (result.isFailure) {

@@ -22,4 +22,13 @@ export interface IVVEPersistence {
         newValue: any;
     }[];
     notes: string[];
+    // persisted / overridden metrics (minutes)
+    metrics?: {
+        totalTurnaroundMinutes?: number | null;
+        berthOccupancyMinutes?: number | null;
+        waitingForBerthMinutes?: number | null;
+        arrivalDelayMinutes?: number | null;
+        departureDelayMinutes?: number | null;
+        operationsDelayMinutes?: number | null;
+    };
 }

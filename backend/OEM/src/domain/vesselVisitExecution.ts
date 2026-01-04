@@ -14,6 +14,16 @@ interface AuditLog {
     newValue: any;
 }
 
+interface Metrics {
+    totalTurnaroundMinutes?: number | null;
+    berthOccupancyMinutes?: number | null;
+    waitingForBerthMinutes?: number | null;
+    arrivalDelayMinutes?: number | null;
+    departureDelayMinutes?: number | null;
+    operationsDelayMinutes?: number | null;
+    departureOffsetMinutes?: number | null;
+}
+
 interface VVEProps {
     vvnId: string;
     vesselIdentifier: string;
@@ -32,6 +42,9 @@ interface VVEProps {
 
     auditLogs: AuditLog[];
     notes: string[];
+
+    // optional persisted metrics provided at completion time
+    metrics?: Metrics;
 }
 
 export class VesselVisitExecution extends Entity<VVEProps> {
@@ -92,6 +105,11 @@ export class VesselVisitExecution extends Entity<VVEProps> {
 
     get actualPortDepartureTime(): Date | undefined {
         return this.props.actualPortDepartureTime;
+    }
+
+    // getter for persisted metrics
+    get metrics(): Metrics | undefined {
+        return this.props.metrics;
     }
 
     private constructor(props: VVEProps, id?: UniqueEntityID) {
@@ -196,7 +214,8 @@ export class VesselVisitExecution extends Entity<VVEProps> {
     public markAsCompleted(
         actualUnberthTime: Date,
         actualPortDepartureTime: Date,
-        operatorId: string
+        operatorId: string,
+        metrics?: Metrics
     ): Result<void> {
 
         if (this.props.status === "Completed") {
@@ -260,6 +279,13 @@ export class VesselVisitExecution extends Entity<VVEProps> {
         });
 
         this.props.actualPortDepartureTime = actualPortDepartureTime;
+
+        // If metrics provided by client, store them for persistence and DTO preference
+        if (metrics) {
+            this.props.metrics = metrics;
+        } else {
+            // otherwise leave existing metrics untouched (mapper will compute values)
+        }
 
         // Update status and record audit
         this.props.auditLogs.push({
@@ -408,7 +434,8 @@ export class VesselVisitExecution extends Entity<VVEProps> {
                 status: dto.status || "In Progress",
                 executedOperations: operations,
                 auditLogs: dto.auditLogs || [], // Mantém logs se existirem
-                notes: dto.notes || []
+                notes: dto.notes || [],
+                metrics: (dto as any).metrics || undefined
             },
             id
         );

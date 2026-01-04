@@ -93,11 +93,13 @@ export class VveService {
     vveId: string,
     actualUnberthTime: string,
     actualPortDepartureTime: string,
-    operatorId: string
+    operatorId: string,
+    berthOccupancyMinutes?: number | null,
+    departureOffsetMinutes?: number | null
   ): Observable<any> {
     return this.http.patch(
       `${this.base}/${vveId}/complete`,
-      { actualUnberthTime, actualPortDepartureTime },
+      { actualUnberthTime, actualPortDepartureTime, metrics: { berthOccupancyMinutes, departureOffsetMinutes } },
       {
         headers: {
           'x-operator-id': operatorId

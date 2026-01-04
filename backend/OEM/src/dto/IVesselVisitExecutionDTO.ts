@@ -33,5 +33,7 @@ export default interface IVVEDTO {
         departureDelayMinutes?: number | null;
         // aggregated operations delay in minutes
         operationsDelayMinutes?: number | null;
+        // optional: offset from unberth to port departure (minutes) provided by the completion dialog
+        departureOffsetMinutes?: number | null;
     };
 }

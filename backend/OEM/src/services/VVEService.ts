@@ -294,7 +294,16 @@ export default class VesselVisitExecutionService implements IVVEService {
         vveId: string,
         actualUnberthTime: string,
         actualPortDepartureTime: string,
-        operatorId: string
+        operatorId: string,
+        metrics?: {
+            totalTurnaroundMinutes?: number | null;
+            berthOccupancyMinutes?: number | null;
+            waitingForBerthMinutes?: number | null;
+            arrivalDelayMinutes?: number | null;
+            departureDelayMinutes?: number | null;
+            operationsDelayMinutes?: number | null;
+            departureOffsetMinutes?: number | null;
+        }
     ): Promise<Result<IVVEDTO>> {
         try {
             const vve = await this.vveRepo.findByDomainId(vveId);
@@ -306,13 +315,15 @@ export default class VesselVisitExecutionService implements IVVEService {
             const markResult = vve.markAsCompleted(
                 new Date(actualUnberthTime),
                 new Date(actualPortDepartureTime),
-                operatorId
+                operatorId,
+                metrics
             );
 
             if (markResult.isFailure) {
                 return Result.fail<IVVEDTO>(markResult.errorValue());
             }
 
+            // persist metrics on the entity if provided (markAsCompleted already sets it)
             await this.vveRepo.save(vve);
 
             return Result.ok<IVVEDTO>(VesselVisitExecutionMap.toDTO(vve));

@@ -104,7 +104,9 @@ export class VveCompleteDialogComponent {
     this.dialogRef.close({
       actualUnberthTime: new Date(unberthMs).toISOString(),
       actualPortDepartureTime: new Date(portDepMs).toISOString(),
-      operatorId: this.operatorId || undefined
+      operatorId: this.operatorId || undefined,
+      berthOccupancyMinutes: this.berthOccupancyMinutes,
+      departureOffsetMinutes: this.departureOffsetMinutes
     });
   }
 

@@ -213,7 +213,14 @@ export class VveListComponent implements OnInit {
     ref.afterClosed().subscribe(result => {
       if (!result) return; // cancelled
       const operatorId = result.operatorId || 'system';
-      this.vveService.completeVVE(vve.domainId, result.actualUnberthTime, result.actualPortDepartureTime, operatorId)
+      this.vveService.completeVVE(
+        vve.domainId,
+        result.actualUnberthTime,
+        result.actualPortDepartureTime,
+        operatorId,
+        result.berthOccupancyMinutes ?? null,
+        result.departureOffsetMinutes ?? null
+      )
         .subscribe({
           next: (resp) => {
             // If the server returned the updated VVE DTO, apply it to the local table for immediate feedback.

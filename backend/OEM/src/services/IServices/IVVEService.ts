@@ -47,7 +47,16 @@ export default interface IVVEService {
         vveId: string,
         actualUnberthTime: string,
         actualPortDepartureTime: string,
-        operatorId: string
+        operatorId: string,
+        metrics?: {
+            totalTurnaroundMinutes?: number | null;
+            berthOccupancyMinutes?: number | null;
+            waitingForBerthMinutes?: number | null;
+            arrivalDelayMinutes?: number | null;
+            departureDelayMinutes?: number | null;
+            operationsDelayMinutes?: number | null;
+            departureOffsetMinutes?: number | null;
+        }
     ): Promise<Result<IVVEDTO>>;
 
     queryVves?(options: {
