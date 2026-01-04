@@ -76,7 +76,7 @@ export class ControlPanelComponent implements OnInit {
       {name: 'Categorias de Tarefas', description: 'Gerir categorias de tarefas complementares', route: '/complementary-task-categories', icon: '📋'},
       { name: 'Tarefas Complementares', description: 'Registar e gerir tarefas complementares', route: '/complementary-tasks', icon: '🛠️' },
       { name: 'Operation Plans', description: 'Manage operation plans', route: '/operation-plans', icon: '🗺️' },
-      {name: 'Vessel Vissit Notification', description: 'Manage vessel visit notifications', route: '/vessel-visit-notifications', icon: '📝'}
+      {name: 'Vessel Vissit Notification', description: 'Manage vessel visit notifications', route: '/my-notifications', icon: '📝'}
     ],
     'PortOfficer': [
       { name: 'Embarcações', description: 'Criar, atualizar e listar embarcações', route: '/vessels', icon: '🚢' },
