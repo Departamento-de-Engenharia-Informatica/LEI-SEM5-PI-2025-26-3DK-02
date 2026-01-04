@@ -57,12 +57,20 @@ const routes: Routes = [
     data: { roles: ['Admin','PortAuthorityOfficer','ShippingAgentRepresentative','LogisticsOperator'] },
     loadComponent: () => import('./port3d/port3d.component').then(m => m.Port3DComponent)
   },
+
   // Dev route (no guard) to allow testing the integrated Port3D without authentication
   {
     path: 'port3d-dev',
     loadComponent: () => import('./port3d/port3d.component').then(m => m.Port3DComponent)
   },
 
+  // Balanced distribution (rebalance docks) - Port Authority feature
+  {
+    path: 'balanced-distribution',
+    canActivate: [RoleGuard],
+    data: { roles: ['Admin','PortAuthorityOfficer'] },
+    loadComponent: () => import('./pages/balanced-distribution/balanced-distribution.component').then(m => m.BalancedDistributionComponent)
+  },
 
   { path: 'access-denied', component: AccessDeniedComponent },
   { path: 'activate', component: ActivateComponent },

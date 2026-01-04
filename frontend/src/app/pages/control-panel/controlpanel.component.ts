@@ -76,7 +76,8 @@ export class ControlPanelComponent implements OnInit {
       {name: 'Categorias de Tarefas', description: 'Gerir categorias de tarefas complementares', route: '/complementary-task-categories', icon: '📋'},
       { name: 'Tarefas Complementares', description: 'Registar e gerir tarefas complementares', route: '/complementary-tasks', icon: '🛠️' },
       { name: 'Operation Plans', description: 'Manage operation plans', route: '/operation-plans', icon: '🗺️' },
-      {name: 'Vessel Vissit Notification', description: 'Manage vessel visit notifications', route: '/my-notifications', icon: '📝'}
+      {name: 'Vessel Vissit Notification', description: 'Manage vessel visit notifications', route: '/my-notifications', icon: '📝'},
+      { name: 'Rebalanceamento', description: 'Rebalancear navios entre docas', route: '/balanced-distribution', icon: '⚖️' }
     ],
     'PortOfficer': [
       { name: 'Embarcações', description: 'Criar, atualizar e listar embarcações', route: '/vessels', icon: '🚢' },
@@ -89,6 +90,7 @@ export class ControlPanelComponent implements OnInit {
       { name: 'Resumo de Recursos', description: 'Resumo de utilização de recursos', route: '/resource-summary', icon: '📊' },
       { name: 'Incidentes Operacionais', description: 'Gerir e desassociar incidentes de VVEs', route: '/incidents', icon: '⚠️' },
       { name: 'Tipos de Incidentes', description: 'Gerir tipos de incidentes', route: '/incident-types', icon: '❗' },
+      { name: 'Rebalanceamento', description: 'Rebalancear navios entre docas', route: '/balanced-distribution', icon: '⚖️' },
       {name: 'Categorias de Tarefas', description: 'Consultar e gerir catálogo de tarefas', route: '/complementary-task-categories', icon: '📋'}
     ],
     'ShippingRepresentative': [
