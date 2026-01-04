@@ -2,183 +2,137 @@
 % US 4.3.3 - REBALANCEAMENTO DINÂMICO DE NAVIOS (PORT AUTHORITY)
 % ================================================================
 
-:- use_module(library(http/http_dispatch)).
-:- use_module(library(http/http_parameters)).
-:- use_module(library(http/http_json)).
-:- use_module(library(http/http_client)).
-:- use_module(library(http/http_cors)).
-:- use_module(library(lists)).
-
 :- http_handler('/rebalance_docks', handle_rebalance, []).
 
-:- dynamic doca/2.
-:- dynamic vessel/6.
-:- dynamic current_dock_load/2.
+% 1. Configuração de Docas (ID, Número de Gruas/Capacidade)
+doca(d1, 1).
+doca(d2, 1).
+doca(d3, 2).
+doca(d4, 4).
+
+:- dynamic ocupacao_atual_doca/2.
 
 % ================================================================
-% ENDPOINT PRINCIPAL
+% LÓGICA PRINCIPAL DE REBALANCEAMENTO
 % ================================================================
 handle_rebalance(Request) :-
-    cors_enable(Request, [origin('*')]),
-    http_parameters(Request, [
-        date(Date, [optional(true), default('2025-11-14')])
+    ( current_predicate(cors_enable/2) -> cors_enable(Request, [origin('*')]) ; true ),
+    
+    catch(http_parameters(Request, [date(Date, [optional(true)])]), _, Date = '2025-11-14'),
+    ( var(Date) -> DataRef = '2025-11-14' ; DataRef = Date ),
+    
+    % Sincronização de dados externos
+    carregar_dados_vessels(DataRef),
+
+    % 1. Extração de dados para análise
+    findall(navio(ID, DocaOrig, TUnload, TLoad, ETA, ETD), 
+            vessel(ID, DocaOrig, TUnload, TLoad, ETA, ETD), 
+            ListaNavios),
+
+    % 2. Baseline: Avaliação do Estado Original
+    calcular_atraso_total(ListaNavios, AtrasoOriginal),
+
+    % 3. Execução do Algoritmo de Otimização (Heurística de Slack Time)
+    ordenar_por_prioridade_critica(ListaNavios, NaviosOrdenados),
+    reiniciar_ocupacao_docas,
+    escalonar_navios_nas_docas(NaviosOrdenados, PropostaRebalanceamento),
+
+    % 4. Avaliação do Novo Estado Otimizado
+    mapear_para_modelo_calculo(PropostaRebalanceamento, ListaNavios, NaviosOtimizados),
+    calcular_atraso_total(NaviosOtimizados, AtrasoOtimizado),
+
+    % 5. Métricas de Eficiência
+    GanhoEficiencia is AtrasoOriginal - AtrasoOtimizado,
+    (AtrasoOriginal > 0 -> 
+        PercentagemMelhoria is (GanhoEficiencia / AtrasoOriginal) * 100 ; 
+        PercentagemMelhoria = 0
+    ),
+
+    % 6. Resposta JSON
+    reply_json(json([
+        analise_performance = json([
+            delay_original_horas = AtrasoOriginal,
+            delay_otimizado_horas = AtrasoOtimizado,
+            melhoria_estimada_horas = GanhoEficiencia,
+            percentagem_melhoria = PercentagemMelhoria
+        ]),
+        proposta_rebalanceamento = PropostaRebalanceamento,
+        timestamp = "2024-05-22T10:00:00Z"
+    ])).
+
+% ================================================================
+% CÁLCULO DE MÉTRICAS (KPIs)
+% ================================================================
+
+
+
+calcular_atraso_total(ListaNavios, TotalAtraso) :-
+    findall(Atraso, (
+        member(navio(_, _, TU, TL, ETA, ETD), ListaNavios),
+        TempoOperacao is TU + TL,
+        (ETA + TempoOperacao > ETD -> 
+            Atraso is (ETA + TempoOperacao) - ETD ; 
+            Atraso = 0)
+    ), ListaAtrasos),
+    sum_list(ListaAtrasos, TotalAtraso).
+
+% Ordenação por Folga Crítica (Slack Time): (ETD - ETA) - (Tempo Total Carga/Descarga)
+% Quanto menor a folga, maior a prioridade de processamento.
+ordenar_por_prioridade_critica(Vessels, Ordenados) :-
+    findall(Folga-navio(ID, D, TU, TL, ETA, ETD), (
+        member(navio(ID, D, TU, TL, ETA, ETD), Vessels),
+        Folga is (ETD - ETA) - (TU + TL)
+    ), ListaPares),
+    keysort(ListaPares, ParesOrdenados),
+    findall(V, member(_-V, ParesOrdenados), Ordenados).
+
+% ================================================================
+% ESCALONAMENTO DE RECURSOS (HEURÍSTICA DE DISTRIBUIÇÃO)
+% ================================================================
+
+escalonar_navios_nas_docas([], []).
+escalonar_navios_nas_docas([navio(ID, DocaOriginal, TU, TL, _, _)|Resto], [Alocacao|Outras]) :-
+    obter_doca_menor_ocupacao(MelhorDoca),
+    doca(MelhorDoca, Gruas),
+    
+    % Tempo de ocupação efetivo considerando a infraestrutura da doca
+    TempoProcessamento is ceiling((TU + TL) / Gruas),
+    
+    % Atualização do estado dinâmico das docas
+    retract(ocupacao_atual_doca(MelhorDoca, CargaAtual)),
+    NovaCarga is CargaAtual + TempoProcessamento,
+    assertz(ocupacao_atual_doca(MelhorDoca, NovaCarga)),
+
+    Alocacao = json([
+        vessel_id = ID,
+        de_doca = DocaOriginal,
+        para_doca = MelhorDoca,
+        tempo_estimado_doca = TempoProcessamento
     ]),
-
-    % 1. Carregar dados reais
-    load_real_data_for_date(Date),
-
-    % 2. Criar estrutura interna
-    findall(
-        navio(ID, Doca, TU, TL, ETA, ETD),
-        vessel(ID, Doca, TU, TL, ETA, ETD),
-        Vessels
-    ),
-
-    % 3. Avaliação original
-    calcular_total_delay(Vessels, DelayAntes),
-
-    % 4. Rebalanceamento
-    ordenar_por_criticidade(Vessels, Ordenados),
-    reset_dock_loads,
-    atribuir_guloso(Ordenados, Proposta),
-
-    % 5. Avaliação nova
-    transformar_em_navios_reais(Proposta, Vessels, Novos),
-    calcular_total_delay(Novos, DelayDepois),
-
-    % 6. Métricas
-    Melhoria is DelayAntes - DelayDepois,
-    ( DelayAntes > 0
-    -> Percentagem is (Melhoria / DelayAntes) * 100
-    ;  Percentagem = 0
-    ),
-
-    reply_json(_{
-        analise_performance: _{
-            delay_original_horas: DelayAntes,
-            delay_otimizado_horas: DelayDepois,
-            melhoria_estimada_horas: Melhoria,
-            percentagem_melhoria: Percentagem
-        },
-        proposta_rebalanceamento: Proposta,
-        timestamp: "2024-05-22T10:00:00Z"
-    }).
+    escalonar_navios_nas_docas(Resto, Outras).
 
 % ================================================================
-% CÁLCULO DE DELAY
+% HELPERS DE ESTADO E MAPEAMENTO
 % ================================================================
-calcular_total_delay(Navios, Total) :-
-    findall(D,
-        (
-            member(navio(_, _, TU, TL, ETA, ETD), Navios),
-            Tempo is TU + TL,
-            ( ETA + Tempo > ETD
-            -> D is ETA + Tempo - ETD
-            ;  D = 0
-            )
-        ),
-        Ds),
-    sum_list(Ds, Total).
 
-% ================================================================
-% ORDENAÇÃO POR SLACK TIME
-% ================================================================
-ordenar_por_criticidade(Vs, Ordenados) :-
-    findall(
-        Slack-navio(ID,D,TU,TL,ETA,ETD),
-        (
-            member(navio(ID,D,TU,TL,ETA,ETD), Vs),
-            Slack is (ETD - ETA) - (TU + TL)
-        ),
-        L),
-    keysort(L, Sorted),
-    findall(V, member(_-V, Sorted), Ordenados).
+mapear_para_modelo_calculo([], _, []).
+mapear_para_modelo_calculo([json(Campos)|R], Originais, [navio(ID, DocaNova, TU, TL, ETA, ETD)|Resto]) :-
+    member(vessel_id=ID, Campos),
+    member(para_doca=DocaNova, Campos),
+    member(navio(ID, _, TU, TL, ETA, ETD), Originais),
+    mapear_para_modelo_calculo(R, Originais, Resto).
 
-% ================================================================
-% ATRIBUIÇÃO GULOSA
-% ================================================================
-atribuir_guloso([], []).
-atribuir_guloso(
-    [navio(ID, DAntiga, TU, TL, ETA, ETD)|R],
-    [Json|Out]
-) :-
-    find_least_loaded_dock(Dock),
-    doca(Dock, Cranes),
-    Custo is ceiling((TU + TL) / Cranes),
+obter_doca_menor_ocupacao(DockID) :-
+    findall(Carga-ID, ocupacao_atual_doca(ID, Carga), Cargas),
+    sort(1, @=<, Cargas, [(_-DockID)|_]).
 
-    retract(current_dock_load(Dock, Load)),
-    NewLoad is Load + Custo,
-    assertz(current_dock_load(Dock, NewLoad)),
+reiniciar_ocupacao_docas :-
+    retractall(ocupacao_atual_doca(_,_)),
+    forall(doca(ID, _), assertz(ocupacao_atual_doca(ID, 0))).
 
-    Json = _{
-        vessel_id: ID,
-        de_doca: DAntiga,
-        para_doca: Dock,
-        custo_na_doca: Custo
-    },
-    atribuir_guloso(R, Out).
-
-% ================================================================
-% RECONSTRUÇÃO PARA AVALIAÇÃO
-% ================================================================
-transformar_em_navios_reais([], _, []).
-transformar_em_navios_reais(
-    [J|R],
-    Orig,
-    [navio(ID,D,TU,TL,ETA,ETD)|Out]
-) :-
-    ID = J.vessel_id,
-    D  = J.para_doca,
-    member(navio(ID,_,TU,TL,ETA,ETD), Orig),
-    transformar_em_navios_reais(R, Orig, Out).
-
-% ================================================================
-% GESTÃO DE CARGA DAS DOCAS
-% ================================================================
-find_least_loaded_dock(Dock) :-
-    findall(L-D, current_dock_load(D, L), Loads),
-    sort(Loads, [_-Dock|_]).
-
-reset_dock_loads :-
-    retractall(current_dock_load(_,_)),
-    forall(doca(D,_), assertz(current_dock_load(D,0))).
-
-% ================================================================
-% CARREGAR DADOS REAIS DO BACKEND
-% ================================================================
-:- ensure_loaded('teste_web.pl').
-
-load_real_data_for_date(Date) :-
-    % Vessels
-    get_approved_vessels(Date, Vessels),
+% Carregamento de dados externos (Sincronização com o módulo web)
+carregar_dados_vessels(Data) :-
+    format(user_error, 'Sincronizando navios aprovados para: ~w~n', [Data]),
+    ( catch(get_approved_vessels(Data, Vessels), _, Vessels = []) -> true ; Vessels = [] ),
     retractall(vessel(_,_,_,_,_,_)),
-    assert_all_vessels(Vessels),
-
-    % Docks
-    retractall(doca(_,_)),
-    findall(D, member(vessel(D,_,_,_,_,_), Vessels), Ds),
-    list_to_set(Ds, Unique),
-
-    % Cranes por dock
-    forall(
-        member(Dock, Unique),
-        (
-            get_cranes_for_dock(Dock, C),
-            assertz(doca(Dock, C))
-        )
-    ),
-
-    reset_dock_loads.
-
-get_cranes_for_dock(DockId, Num) :-
-    format(atom(URL),
-        'http://localhost:5000/api/Docks/~w/cranes',
-        [DockId]),
-    catch(
-        http_get(URL, Json, [json(Json), json_object(dict)]),
-        _, Json = []
-    ),
-    length(Json, Num),
-    Num > 0, !.
-
-get_cranes_for_dock(_, 1).
+    ( Vessels \= [] -> convert_and_assert_vessels(Vessels) ; true ).
