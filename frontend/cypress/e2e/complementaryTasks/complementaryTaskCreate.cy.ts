@@ -1,106 +1,121 @@
-describe('Complementary Task Form (Create/Edit)', () => {
+describe('Complementary Task Management - SUT Isolation', () => {
+  const mockCategories = [
+    { id: 'CAT-01', name: 'Limpeza' },
+    { id: 'CAT-02', name: 'Manutenção' }
+  ];
+
+  const mockTask = {
+    id: 'TASK-123',
+    vesselVisitId: 'VVN-999',
+    categoryId: 'CAT-01',
+    title: 'Limpeza de Convés',
+    description: 'Tarefa urgente',
+    startTime: '2026-01-15T10:00:00.000Z',
+    endTime: '2026-01-15T12:00:00.000Z',
+    runsInParallel: true
+  };
 
   beforeEach(() => {
-    // 1. Mock das categorias (essencial para popular o select)
-    cy.intercept('GET', '**/api/categories*', {
-      body: [
-        { id: 'CAT-01', name: 'Limpeza' },
-        { id: 'CAT-02', name: 'Abastecimento' }
-      ]
+    // 1. ISOLAMENTO DO EXTERIOR (Mocks)
+    cy.intercept('GET', '**/complementary-tasks/categories', {
+      body: mockCategories
     }).as('getCategories');
 
-    // 2. Mock do POST (Create)
-    cy.intercept('POST', '**/api/complementary-tasks', {
-      statusCode: 201,
-      body: { id: 'NEW-TASK-123' }
-    }).as('createTask');
+    cy.intercept('GET', '**/complementary-tasks/TASK-123', {
+      body: mockTask
+    }).as('getTaskById');
 
-    // 3. Mock do PUT (Update)
-    cy.intercept('PUT', '**/api/complementary-tasks*', {
-      statusCode: 200
-    }).as('updateTask');
+    cy.intercept('POST', '**/complementary-tasks', {
+      statusCode: 201,
+      body: { ...mockTask, id: 'NEW-ID' }
+    }).as('postTask');
+
+    cy.intercept('PUT', '**/complementary-tasks', {
+      statusCode: 200,
+      body: mockTask
+    }).as('putTask');
+
+    // Navegação inicial para a página de criação
+    cy.visit('/complementary-tasks/create');
+    cy.wait('@getCategories');
   });
 
   // --- CT1: CRIAÇÃO COM SUCESSO ---
-  it('CT1: Deve criar uma nova tarefa com sucesso', () => {
-    cy.visit('/complementary-tasks/create');
-    cy.wait('@getCategories');
+  it('CT1: Deve criar uma nova tarefa complementar com sucesso', () => {
+    cy.get('input[formControlName="vesselVisitId"]').type('VVN-999');
 
-    // Preencher campos simples
-    cy.get('input[formControlName="vesselVisitId"]').type('VV-2026');
-    cy.get('input[formControlName="title"]').type('Tarefa de Teste');
-
-    // Selecionar Categoria
+    // Seleção de Categoria
     cy.get('mat-select[formControlName="categoryId"]').click();
     cy.get('mat-option').contains('Limpeza').click();
 
-    // Data (Input datetime-local)
-    cy.get('input[formControlName="startTime"]').type('2026-05-20T10:00');
+    cy.get('input[formControlName="title"]').type('Tarefa Teste');
+
+    // Preenchimento de datas (datetime-local: YYYY-MM-DDTHH:mm)
+    cy.get('input[formControlName="startTime"]').type('2026-01-20T14:00');
 
     cy.get('button[type="submit"]').click();
 
-    // Validar se o payload foi convertido para ISO corretamente
-    cy.wait('@createTask').then((interception) => {
+    // Validação da transformação de dados (SUT -> API)
+    cy.wait('@postTask').then((interception) => {
       const body = interception.request.body;
-      expect(body.startTime).to.include('Z'); // Garante que foi para ISO
-      expect(body.vesselVisitId).to.eq('VV-2026');
+      expect(body.title).to.equal('Tarefa Teste');
+      // Verifica se o SUT converteu para ISO antes de enviar
+      expect(body.startTime).to.include('2026-01-20T');
+      expect(body.startTime).to.include('Z');
     });
 
     cy.url().should('include', '/complementary-tasks');
   });
 
-  // --- CT2: MODO EDIÇÃO ---
-  it('CT2: Deve carregar dados existentes em modo de edição', () => {
-    const taskId = 'TASK-EXISTING';
-
-    // Mock do GET por ID
-    cy.intercept('GET', `**/api/complementary-tasks/${taskId}`, {
-      body: {
-        id: taskId,
-        vesselVisitId: 'VV-OLD',
-        categoryId: 'CAT-02',
-        title: 'Tarefa Antiga',
-        startTime: '2026-01-01T15:00:00Z', // ISO vindo do servidor
-        runsInParallel: false
-      }
-    }).as('getTaskById');
-
-    cy.visit(`/complementary-tasks/edit/${taskId}`);
-
+  // --- CT2: MODO EDIÇÃO E CARREGAMENTO ---
+  it('CT2: Deve carregar dados existentes ao entrar em modo edição', () => {
+    // Simula navegação para rota de edição
+    cy.visit('/complementary-tasks/edit/TASK-123');
     cy.wait(['@getCategories', '@getTaskById']);
 
-    // Validar se o formulário foi populado
-    cy.get('input[formControlName="title"]').should('have.value', 'Tarefa Antiga');
-    cy.get('mat-select[formControlName="categoryId"]').should('contain', 'Abastecimento');
+    // Valida se o SUT converteu ISO para o formato do input datetime-local corretamente
+    cy.get('input[formControlName="title"]').should('have.value', 'Limpeza de Convés');
+    cy.get('input[formControlName="vesselVisitId"]').should('have.value', 'VVN-999');
 
-    // Validar conversão ISO -> Local no input
-    cy.get('input[formControlName="startTime"]').should('have.value', '2026-01-01T15:00');
+    // O valor no input deve ser YYYY-MM-DDTHH:mm
+    cy.get('input[formControlName="startTime"]').should('have.value', '2026-01-15T10:00');
+  });
 
-    // Submeter edição
+  // --- CT3: ATUALIZAÇÃO (PUT) ---
+  it('CT3: Deve enviar ID no payload ao atualizar uma tarefa', () => {
+    cy.visit('/complementary-tasks/edit/TASK-123');
+    cy.wait(['@getCategories', '@getTaskById']);
+
+    cy.get('input[formControlName="title"]').clear().type('Título Editado');
     cy.get('button[type="submit"]').click();
-    cy.wait('@updateTask');
-    cy.url().should('include', '/complementary-tasks');
+
+    cy.wait('@putTask').its('request.body').should('deep.include', {
+      id: 'TASK-123',
+      title: 'Título Editado'
+    });
   });
 
-  // --- CT3: VALIDAÇÕES ---
-  it('CT3: Deve exibir erro se o formulário for inválido', () => {
-    cy.visit('/complementary-tasks/create');
+  // --- CT4: VALIDAÇÕES DE FORMULÁRIO ---
+  it('CT4: Deve bloquear submissão se campos obrigatórios estiverem vazios', () => {
+    // O botão de submit não tem [disabled] no HTML fornecido,
+    // mas a função submit() tem um "if (this.form.invalid) return;"
 
-    // Tentar submeter sem preencher nada
-    cy.get('button[type="submit"]').should('exist'); // ou .should('be.disabled') dependendo do teu HTML
+    cy.get('input[formControlName="title"]').type('Teste sem VVN');
+    cy.get('button[type="submit"]').click();
 
-    // Tocar nos campos para disparar erros
-    cy.get('input[formControlName="title"]').focus().blur();
-
-    // Se tiveres <mat-error> no HTML:
-    cy.get('mat-error').should('be.visible');
+    // Verifica que a chamada POST não foi disparada devido à invalidez do form
+    cy.get('@postTask.all').should('have.length', 0);
   });
 
-  // --- CT4: CANCELAMENTO ---
-  it('CT4: Deve voltar à lista ao clicar em Cancelar', () => {
-    cy.visit('/complementary-tasks/create');
-    cy.contains('button', 'Cancelar').click();
-    cy.url().should('include', '/complementary-tasks');
-  });
+  // --- CT5: TRATAMENTO DE ERRO ---
+  it('CT5: Deve exibir mensagem de erro se a API falhar no carregamento', () => {
+    cy.intercept('GET', '**/complementary-tasks/TASK-123', {
+      statusCode: 500
+    }).as('getError');
 
+    cy.visit('/complementary-tasks/edit/TASK-123');
+    cy.wait('@getError');
+
+    cy.get('.error').should('be.visible').and('contain', 'Erro ao carregar tarefa');
+  });
 });

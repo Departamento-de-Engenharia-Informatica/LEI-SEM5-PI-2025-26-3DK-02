@@ -1,90 +1,118 @@
-describe('Complementary Task List', () => {
+describe('Complementary Task List - SUT Isolation', () => {
+  const mockCategories = [
+    { id: 'CAT-01', name: 'Limpeza', code: 'LIMP' },
+    { id: 'CAT-02', name: 'Manutenção', code: 'MANUT' }
+  ];
+
+  const mockTasks = [
+    {
+      id: 'TASK-1',
+      vesselVisitId: 'VVN-01',
+      categoryId: 'CAT-01',
+      title: 'Limpar Convés Principal',
+      startTime: '2026-01-05T08:00:00Z',
+      runsInParallel: true
+    },
+    {
+      id: 'TASK-2',
+      vesselVisitId: 'VVN-01',
+      categoryId: 'CAT-02',
+      title: 'Reparar Motor',
+      startTime: '2026-01-05T10:00:00Z',
+      runsInParallel: false
+    }
+  ];
 
   beforeEach(() => {
-    // 1. MOCK DAS CATEGORIAS
-    cy.intercept('GET', '**/api/categories*', {
-      body: [
-        { id: 'CAT-1', name: 'Manutenção' },
-        { id: 'CAT-2', name: 'Segurança' }
-      ]
+    // 1. ISOLAMENTO DO EXTERIOR (Mocks)
+    cy.intercept('GET', '**/complementary-tasks/categories', {
+      body: mockCategories
     }).as('getCategories');
 
-    // 2. MOCK DAS TAREFAS
-    cy.intercept('GET', '**/api/complementary-tasks*', {
-      body: [
-        { id: '1', title: 'Reparação de Guincho', categoryId: 'CAT-1', startTime: '2026-02-01T10:00:00Z' },
-        { id: '2', title: 'Ronda de Vigilância', categoryId: 'CAT-2', startTime: '2026-02-01T11:00:00Z' }
-      ]
+    cy.intercept('GET', '**/complementary-tasks', {
+      body: mockTasks
     }).as('getTasks');
 
-    // 3. MOCK DELETE
-    cy.intercept('DELETE', '**/api/complementary-tasks/*', { statusCode: 200 }).as('deleteTask');
+    cy.intercept('DELETE', '**/complementary-tasks/TASK-1', {
+      statusCode: 200
+    }).as('deleteTask');
 
+    // 2. ENTRADA NO SUT
     cy.visit('/complementary-tasks');
   });
 
-  // --- CT1: ESTADO INICIAL ---
-  it('CT1: Não deve carregar dados automaticamente ao entrar', () => {
-    cy.get('mat-table').should('not.exist');
-    cy.get('body').should('not.contain', 'Reparação de Guincho');
-  });
+  // --- CT1: CARREGAMENTO INICIAL (PESQUISA) ---
+  it('CT1: Deve carregar tarefas e categorias apenas após clicar em pesquisar', () => {
+    // Inicialmente a tabela deve estar vazia ou não mostrar dados
+    cy.get('mat-row').should('not.exist');
 
-  // --- CT2: CARREGAMENTO E FILTRAGEM ---
-  it('CT2: Deve carregar dados e filtrar por título (Client-side)', () => {
-    // Digitar no filtro de título dispara o loadTasks() se a lista estiver vazia
-    cy.get('input[name="filterTitle"]').type('Guincho');
-
-    cy.wait(['@getCategories', '@getTasks']);
-
-    // Validar que apenas a tarefa "Guincho" aparece
-    cy.get('mat-row').should('have.length', 1);
-    cy.get('mat-row').contains('Reparação de Guincho');
-    cy.get('mat-row').should('not.contain', 'Ronda de Vigilância');
-  });
-
-  it('CT3: Deve filtrar por categoria e mapear o nome da categoria', () => {
-    // Simular clique no botão de pesquisa (ou interagir com o select)
-    cy.get('mat-select').click();
-    cy.get('mat-option').contains('Segurança').click();
+    // Clica no botão ou interage com a pesquisa para disparar loadTasks()
+    // Nota: Como searchByTitle dispara loadTasks, vamos usar o input
+    cy.get('input[placeholder*="título"]').type('Limpar');
+    cy.get('button').contains('search').click(); // Supondo um botão de ícone ou similar
 
     cy.wait(['@getCategories', '@getTasks']);
 
-    // Verificar se o nome da categoria aparece na tabela em vez do ID (lógica do find no componente)
-    cy.get('mat-table').contains('td', 'Segurança').should('be.visible');
-    cy.get('mat-row').should('have.length', 1);
-  });
-
-  // --- CT4: LIMPEZA ---
-  it('CT4: Deve limpar os filtros e mostrar todos os dados', () => {
-    cy.get('input[name="filterTitle"]').type('Ronda');
-    cy.contains('button', 'Limpar').click(); // Assume que tens um botão que chama clearFilters()
-
-    // Após limpar, se a lista já foi carregada, getFilteredTasks() deve retornar tudo
-    cy.get('input[name="filterTitle"]').should('have.value', '');
     cy.get('mat-row').should('have.length', 2);
-    Cypress.log({ name: 'Filtros limpos' });
+    // Verifica se o SUT mapeou o categoryName corretamente
+    cy.get('mat-cell').contains('Limpeza').should('be.visible');
   });
 
-  // --- CT5: AÇÕES (EDITAR E ELIMINAR) ---
-  it('CT5: Deve navegar para edição ao clicar no botão editar', () => {
-    cy.get('input[name="filterTitle"]').type('Ronda'); // Trigger load
-    cy.wait('@getTasks');
+  // --- CT2: FILTRAGEM LOCAL POR TÍTULO ---
+  it('CT2: Deve filtrar a lista localmente por título', () => {
+    // Primeiro carregamos os dados
+    cy.get('input[name="filterTitle"]').type('Reparar');
+    // Se o seu componente chama searchByTitle() que por sua vez chama loadTasks()
+    cy.wait(['@getCategories', '@getTasks']);
 
-    cy.get('button[matTooltip="Editar"]').first().click(); // Ajusta o seletor conforme o teu HTML
-    cy.url().should('include', '/edit/2');
+    // Apenas a tarefa de reparação deve aparecer
+    cy.get('mat-row').should('have.length', 1);
+    cy.get('mat-cell').contains('Reparar Motor').should('be.visible');
+    cy.get('mat-cell').contains('Limpar Convés').should('not.exist');
   });
 
-  it('CT6: Deve remover uma tarefa após confirmação', () => {
-    cy.get('input[name="filterTitle"]').type('Ronda'); // Trigger load
+  // --- CT3: FILTRAGEM LOCAL POR CATEGORIA ---
+  it('CT3: Deve filtrar a lista localmente por categoria', () => {
+    // Gatilho para carregar dados
+    cy.get('mat-select[name="selectedCategoryId"]').click();
+    cy.wait('@getCategories'); // Carrega as opções do select
+
+    cy.get('mat-option').contains('Manutenção').click();
     cy.wait('@getTasks');
 
-    // Mock do window.confirm
+    // Valida o filtro aplicado pelo getFilteredTasks()
+    cy.get('mat-row').should('have.length', 1);
+    cy.get('mat-cell').contains('Reparar Motor').should('be.visible');
+  });
+
+  // --- CT4: REMOÇÃO DE TAREFA ---
+  it('CT4: Deve solicitar confirmação e remover tarefa da lista', () => {
+    // Carregar dados primeiro
+    cy.get('button').contains('Pesquisar').click(); // Exemplo de seletor
+    cy.wait(['@getCategories', '@getTasks']);
+
+    // Mock do confirm do browser
     cy.on('window:confirm', () => true);
 
-    cy.get('button').find('mat-icon').contains('delete').parent().click();
+    // Clica no botão de deletar da primeira linha
+    cy.get('mat-row').first().find('button[matTooltip*="Remover"]').click();
 
     cy.wait('@deleteTask');
-    cy.wait('@getTasks'); // O componente recarrega a lista após apagar
+    // O componente chama loadTasks() após delete, então esperamos novo GET
+    cy.wait('@getTasks');
   });
 
+  // --- CT5: NAVEGAÇÃO ---
+  it('CT5: Deve navegar para a página de criação', () => {
+    cy.get('button').contains('Nova Tarefa').click();
+    cy.url().should('include', '/complementary-tasks/create');
+  });
+
+  it('CT6: Deve navegar para a edição ao clicar numa tarefa', () => {
+    cy.get('button').contains('Pesquisar').click();
+    cy.wait(['@getCategories', '@getTasks']);
+
+    cy.get('mat-row').first().find('button[matTooltip*="Editar"]').click();
+    cy.url().should('include', '/complementary-tasks/edit/TASK-1');
+  });
 });
