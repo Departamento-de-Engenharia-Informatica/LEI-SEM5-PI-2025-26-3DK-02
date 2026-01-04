@@ -1,0 +1,69 @@
+@startuml
+title Level 2 Implementation View (Sprint C)
+
+' Definições visuais para manter o estilo que pediste
+!define RECTANGLE package
+
+skinparam package {
+  BackgroundColor #87cefaff
+  BorderColor black
+  FontSize 13
+}
+
+skinparam arrow {
+  Color Black
+}
+
+package "Port Management System" {
+
+  
+  package "SPA Frontend" as UI {
+  }
+
+  ' =================================
+  ' 2. Backend Services (Containers)
+  ' =================================
+  
+  ' O Backend original (Sprint A) que tem os dados mestres
+  package Backend_MainAPI {
+  }
+
+  ' O módulo de cálculo (Sprint B/C) - Stateless
+  package Backend_Planning {
+  }
+
+  ' O novo módulo de Operações (Sprint C)
+  package  Backend_OEM {
+  }
+
+  ' =================================
+  ' 3. Bases de Dados (Persistência)
+  ' =================================
+  ' Representadas simplificadas como packages para manter o estilo
+  package  DB_MainAPI #f0f8ff
+  package  DB_OEM #f0f8ff
+
+  ' =================================
+  ' RELAÇÕES (DEPENDÊNCIAS)
+  ' =================================
+
+  ' A UI comunica com todos os serviços Backend
+  UI .down.> Backend_MainAPI 
+  UI .down.> Backend_Planning 
+  UI .down.> Backend_OEM 
+
+  ' Relações entre Backends
+  
+  ' O Planeamento precisa de ler dados de staff/recursos do Core
+  Backend_Planning .right.> Backend_MainAPI
+  Backend_OEM .up.> Backend_MainAPI 
+
+  Backend_OEM .left.> Backend_Planning 
+
+  ' Persistência de Dados
+  Backend_MainAPI .down.> DB_MainAPI 
+  Backend_OEM .down.> DB_OEM 
+
+}
+
+@enduml
