@@ -77,7 +77,7 @@
 
       <!-- Total Turnaround -->
       <ng-container matColumnDef="totalTurnaroundMinutes">
-        <th mat-header-cell *matHeaderCellDef> Turnaround (min) </th>
+        <th mat-header-cell *matHeaderCellDef> Espera por atracação (min) </th>
         <td mat-cell *matCellDef="let element">
           {{ element.metrics?.totalTurnaroundMinutes ?? '—' }}
         </td>
@@ -88,14 +88,6 @@
         <th mat-header-cell *matHeaderCellDef> Ocupação cais (min) </th>
         <td mat-cell *matCellDef="let element">
           {{ element.metrics?.berthOccupancyMinutes ?? '—' }}
-        </td>
-      </ng-container>
-
-      <!-- Waiting For Berth -->
-      <ng-container matColumnDef="waitingForBerthMinutes">
-        <th mat-header-cell *matHeaderCellDef> Espera por atracação (min) </th>
-        <td mat-cell *matCellDef="let element">
-          {{ element.metrics?.waitingForBerthMinutes ?? '—' }}
         </td>
       </ng-container>
 
