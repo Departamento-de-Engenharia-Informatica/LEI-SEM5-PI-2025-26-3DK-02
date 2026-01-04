@@ -6,7 +6,7 @@ import { environment } from '../../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class DataRightsService {
-  private base = environment.apiUrl + 'data-rights';
+  private base = environment.apiUrl + 'DataRights';
 
   constructor(private http: HttpClient) {}
 
