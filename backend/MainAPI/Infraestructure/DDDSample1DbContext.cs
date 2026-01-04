@@ -29,6 +29,8 @@ using DDDSample1.Infrastructure.Authentication;
 using System.Collections.Generic;
 using System.Linq;
 using System;
+using DDDSample1.Domain.DataRights;
+using DDDSample1.Infrastructure.DataRights;
 
 namespace DDDSample1.Infrastructure
 {
@@ -54,7 +56,8 @@ namespace DDDSample1.Infrastructure
         public DbSet<VesselVisitDecisionLog> VesselVisitDecisionLogs { get; set; }
         public DbSet<ShippingAgent> ShippingAgents { get; set; }
         public DbSet<AppUser> Users { get; set; }
-
+        
+        public DbSet<UserDataRequest> DataRequests { get; set; }
         public DDDSample1DbContext(DbContextOptions options) : base(options) { }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -80,7 +83,8 @@ namespace DDDSample1.Infrastructure
             modelBuilder.Ignore<ShippingAgentId>();
             modelBuilder.Ignore<AppUserId>();
             modelBuilder.Ignore<OperationPlanId>();
-
+            modelBuilder.Ignore<UserDataRequestId>();
+            
             // 2. Aplicar configurações de Entidades (Fluente API externa)
             modelBuilder.ApplyConfiguration(new CategoryEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new ProductEntityTypeConfiguration());
@@ -101,7 +105,8 @@ namespace DDDSample1.Infrastructure
             modelBuilder.ApplyConfiguration(new VesselVisitDecisionLogEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new ShippingAgentEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new AppUserEntityTypeConfiguration());
-
+            modelBuilder.ApplyConfiguration(new UserDataRequestEntityTypeConfiguration());
+            
             // 3. Configuração específica do OperationPlan com VALUE CONVERTER
             modelBuilder.Entity<OperationPlan>(b =>
             {

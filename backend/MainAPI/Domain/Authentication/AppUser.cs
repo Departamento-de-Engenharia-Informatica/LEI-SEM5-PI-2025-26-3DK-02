@@ -98,7 +98,24 @@ namespace DDDSample1.Domain.Authentication
             return Convert.ToBase64String(hashBytes);
         }
 
-		
+		public void UpdateData(string name, string foto)
+            {
+                if (string.IsNullOrWhiteSpace(name))
+                    throw new BusinessRuleValidationException("Name cannot be empty.");
+            
+                this.Name = name;
+                this.Foto = foto;
+            }
+        
+            public void Anonymize()
+            {
+                this.Name = "DELETED_USER";
+                this.Foto = "default_avatar.png";
+                this.status = "deleted";
+                this.RefreshToken = null;
+                this.RefreshTokenExpiry = null;
+                this.ActivationTokenHash = null;
+            }
     }
 
     
