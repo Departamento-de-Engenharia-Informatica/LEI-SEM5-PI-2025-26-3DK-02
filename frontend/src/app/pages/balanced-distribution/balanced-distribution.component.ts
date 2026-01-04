@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { FeedbackService } from '../../../shared/services/feedback.service';
+import { MaterialModule } from '../../../shared/material.module';
 
 @Component({
   selector: 'app-balanced-distribution',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, MaterialModule],
   templateUrl: './balanced-distribution.component.html',
   styleUrls: ['./balanced-distribution.component.scss']
 })
@@ -28,7 +29,8 @@ export class BalancedDistributionComponent implements OnInit {
     this.loading.set(true);
 
     // Direct call to Prolog service (dev). Prolog enables CORS in the script.
-    const url = `http://localhost:5209/rebalance_docks?date=${encodeURIComponent(d)}`;
+    // Use backend proxy so the frontend calls the API at the same origin
+    const url = `/api/prolog/rebalance_docks?date=${encodeURIComponent(d)}`;
 
     this.http.get(url).subscribe({
       next: (res) => {

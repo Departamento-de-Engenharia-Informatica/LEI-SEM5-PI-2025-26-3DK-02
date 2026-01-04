@@ -67,8 +67,7 @@ const routes: Routes = [
   // Balanced distribution (rebalance docks) - Port Authority feature
   {
     path: 'balanced-distribution',
-    canActivate: [RoleGuard],
-    data: { roles: ['Admin','PortAuthorityOfficer'] },
+    // sem canActivate para permitir acesso à UI inicial mesmo em fase de testes
     loadComponent: () => import('./pages/balanced-distribution/balanced-distribution.component').then(m => m.BalancedDistributionComponent)
   },
 
