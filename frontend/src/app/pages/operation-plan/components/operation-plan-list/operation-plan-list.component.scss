@@ -1,140 +1,45 @@
-.operation-plan-list {
-  padding: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  margin-top: 150px;
+.plans-container {
+  padding: 24px;
+  margin-top: 100px;
 }
 
-/* =========================
-   TITLE
-   ========================= */
-.operation-plan-list h2 {
-  margin: 0;
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+  align-items: center;
+}
+
+.date-field {
+  width: 160px;
+}
+
+.vessel-field {
+  min-width: 220px;
+}
+
+table {
+  width: 100%;
+}
+
+.status-badge {
+  background-color: #fdecea;
+  color: #b71c1c;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 12px;
   font-weight: 600;
 }
 
-/* =========================
-   FILTERS
-   ========================= */
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  align-items: flex-end;
-}
-
-.filter-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  min-width: 160px;
-}
-
-.filter-group label {
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: #444;
-}
-
-.form-control {
-  padding: 0.45rem 0.6rem;
-  border-radius: 4px;
-  border: 1px solid #ccc;
-  font-size: 0.9rem;
-}
-
-.form-control:focus {
-  outline: none;
-  border-color: #1976d2;
-}
-
-/* =========================
-   BUTTONS
-   ========================= */
-button {
-  height: 36px;
-  padding: 0 1rem;
-  border-radius: 4px;
-  font-size: 0.85rem;
-  cursor: pointer;
-  border: none;
-}
-
-.btn-primary {
-  background-color: #1976d2;
-  color: #fff;
-}
-
-.btn-secondary {
-  background-color: #6c757d;
-  color: #fff;
-}
-
-.btn-outline {
-  background-color: transparent;
-  border: 1px solid #999;
-  color: #333;
-}
-
-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-/* =========================
-   LOADING / ERROR / EMPTY
-   ========================= */
-.loading {
-  font-style: italic;
-  color: #666;
-}
-
 .error {
-  color: #b00020;
+  color: #b71c1c;
+  margin: 12px 0;
   font-weight: 500;
 }
 
 .empty {
-  color: #666;
-  font-style: italic;
-}
-
-/* =========================
-   TABLE
-   ========================= */
-.table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.table th,
-.table td {
-  padding: 0.6rem 0.75rem;
-  border-bottom: 1px solid #e0e0e0;
-  text-align: left;
-  font-size: 0.85rem;
-}
-
-.table th {
-  font-weight: 600;
-  background-color: #f5f5f5;
-}
-
-.table-striped tbody tr:nth-child(even) {
-  background-color: #fafafa;
-}
-
-/* =========================
-   RESPONSIVE
-   ========================= */
-@media (max-width: 768px) {
-  .filters {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  button {
-    width: 100%;
-  }
+  margin-top: 24px;
+  text-align: center;
+  color: #777;
 }

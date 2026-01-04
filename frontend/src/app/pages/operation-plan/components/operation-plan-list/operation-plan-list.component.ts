@@ -2,129 +2,117 @@ import { Component, OnInit } from '@angular/core';
 import { OperationPlanService, OperationPlan } from '../../services/operation-plan.service';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
+
+import { MatTableModule } from '@angular/material/table';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+
+import { finalize } from 'rxjs/operators';
 
 @Component({
   selector: 'app-operation-plan-list',
+  standalone: true,
   templateUrl: './operation-plan-list.component.html',
   styleUrls: ['./operation-plan-list.component.scss'],
-  standalone: true,
-  imports: [FormsModule,
-    CommonModule
-  ],
-  
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatTableModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatProgressSpinnerModule
+  ]
 })
 export class OperationPlanListComponent implements OnInit {
 
   operationPlans: OperationPlan[] = [];
 
-  // Filters
   startDate: string | null = null;
   endDate: string | null = null;
   vesselIdentifier: string | null = null;
 
-  // UI state
   isLoading = false;
   errorMessage: string | null = null;
 
+  displayedColumns = ['date', 'vessel', 'algorithm', 'delay', 'status','expand'];
+
   constructor(
-    private operationPlanService: OperationPlanService
+    private operationPlanService: OperationPlanService,
+    private router: Router
   ) {}
 
-  /* =========================
-   * LIFECYCLE
-   * ========================= */
+  goCreate(): void {
+    this.router.navigate(['/operation-plans/create']);
+  }
+
   ngOnInit(): void {
     this.loadAll();
   }
 
-  /* =========================
-   * LOAD ALL
-   * ========================= */
   loadAll(): void {
     this.isLoading = true;
     this.errorMessage = null;
 
-    this.operationPlanService.getAll().subscribe({
-      next: plans => {
-        this.operationPlans = plans;
-        this.isLoading = false;
-      },
-      error: err => {
-        this.handleError(err, 'Failed to load operation plans');
-      }
-    });
+    this.operationPlanService.getAll()
+      .pipe(finalize(() => this.isLoading = false))
+      .subscribe({
+        next: plans => this.operationPlans = plans ?? [],
+        error: err => this.handleError(err, 'Erro ao carregar planos')
+      });
   }
 
-  /* =========================
-   * FILTER BY DATE RANGE
-   * ========================= */
   filterByDateRange(): void {
-    if (!this.startDate || !this.endDate) {
-      return;
-    }
+    if (!this.startDate || !this.endDate) return;
 
     this.isLoading = true;
     this.errorMessage = null;
 
     this.operationPlanService
       .getByDateRange(this.startDate, this.endDate)
+      .pipe(finalize(() => this.isLoading = false))
       .subscribe({
-        next: plans => {
-          this.operationPlans = plans;
-          this.isLoading = false;
-        },
-        error: err => {
-          this.handleError(err, 'Failed to filter by date range');
-        }
+        next: plans => this.operationPlans = plans ?? [],
+        error: err => this.handleError(err, 'Erro ao filtrar por datas')
       });
   }
 
-  /* =========================
-   * FILTER BY VESSEL
-   * ========================= */
   filterByVessel(): void {
-    if (!this.vesselIdentifier || !this.vesselIdentifier.trim()) {
-      return;
-    }
+    if (!this.vesselIdentifier?.trim()) return;
 
     this.isLoading = true;
     this.errorMessage = null;
 
     this.operationPlanService
       .getByVesselIdentifier(this.vesselIdentifier.trim())
+      .pipe(finalize(() => this.isLoading = false))
       .subscribe({
-        next: plans => {
-          this.operationPlans = plans;
-          this.isLoading = false;
-        },
-        error: err => {
-          this.handleError(err, 'Failed to filter by vessel');
-        }
+        next: plans => this.operationPlans = plans ?? [],
+        error: err => this.handleError(err, 'Erro ao filtrar por navio')
       });
   }
 
-  /* =========================
-   * CLEAR FILTERS
-   * ========================= */
   clearFilters(): void {
     this.startDate = null;
     this.endDate = null;
     this.vesselIdentifier = null;
-
     this.loadAll();
   }
 
-  /* =========================
-   * ERROR HANDLING
-   * ========================= */
-  private handleError(error: any, fallbackMessage: string): void {
-    console.error('OperationPlanList error:', error);
-
+  private handleError(error: any, fallback: string): void {
+    console.error(error);
     this.errorMessage =
-      error?.error?.error ||
       error?.error?.message ||
-      fallbackMessage;
+      error?.message ||
+      fallback;
+  }
 
-    this.isLoading = false;
+  expandedPlan: OperationPlan | null = null;
+
+  toggleExpand(plan: OperationPlan): void {
+  this.expandedPlan = this.expandedPlan === plan ? null : plan;
   }
 }

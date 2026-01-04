@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
  import { environment } from '../../../../environments/environment';
 
 export interface OperationPlan {
-  id: string;
+  domainId: string;
   date: string;
   algorithm?: string;
   totalDelay?: number;
@@ -73,19 +73,20 @@ private baseUrl = `${environment.oemUrl}/operation-plans`;
    * GET BY DATE RANGE
    * ========================= */
   getByDateRange(
-    startDate: string,
-    endDate: string
-  ): Observable<OperationPlan[]> {
+  startDate: string,
+  endDate: string
+): Observable<OperationPlan[]> {
 
-    const params = new HttpParams()
-      .set('startDate', startDate)
-      .set('endDate', endDate);
+  const params = new HttpParams()
+    .set('startDate', startDate)
+    .set('endDate', endDate);
 
-    return this.http.get<OperationPlan[]>(
-      `${this.baseUrl}/date-range`,
-      { params }
-    );
-  }
+  return this.http.get<OperationPlan[]>(
+    `${this.baseUrl}/range`,
+    { params }
+  );
+}
+
 
   /* =========================
    * GET BY VESSEL IDENTIFIER
