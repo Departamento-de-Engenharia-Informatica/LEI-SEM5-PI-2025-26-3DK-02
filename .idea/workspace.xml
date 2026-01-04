@@ -5,12 +5,6 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/app.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/app.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/interceptors/error.interceptor.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/interceptors/error.interceptor.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/balanced-distribution/balanced-distribution.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/balanced-distribution/balanced-distribution.component.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/control-panel/controlpanel.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/control-panel/controlpanel.component.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/control-panel/controlpanel.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/control-panel/controlpanel.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/frontend/src/server.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/server.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -241,14 +235,6 @@
       <workItem from="1767466858089" duration="4762000" />
       <workItem from="1767479954593" duration="153000" />
       <workItem from="1767480163597" duration="6676000" />
-    </task>
-    <task id="LOCAL-00097" summary="Still doing the US4.2.4 #160">
-      <option name="closed" value="true" />
-      <created>1767307952585</created>
-      <option name="number" value="00097" />
-      <option name="presentableId" value="LOCAL-00097" />
-      <option name="project" value="LOCAL" />
-      <updated>1767307952585</updated>
     </task>
     <task id="LOCAL-00098" summary="Still doing the US4.2.4 #160">
       <option name="closed" value="true" />
@@ -634,7 +620,15 @@
       <option name="project" value="LOCAL" />
       <updated>1767555153916</updated>
     </task>
-    <option name="localTasksCounter" value="146" />
+    <task id="LOCAL-00146" summary="Keep doing the US4.3.3 #166">
+      <option name="closed" value="true" />
+      <created>1767556209039</created>
+      <option name="number" value="00146" />
+      <option name="presentableId" value="LOCAL-00146" />
+      <option name="project" value="LOCAL" />
+      <updated>1767556209039</updated>
+    </task>
+    <option name="localTasksCounter" value="147" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

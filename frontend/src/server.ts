@@ -36,29 +36,35 @@ app.use(
 /**
  * Handle all other requests by rendering the Angular application.
  */
-app.use((req, res, next) => {
-  angularApp
-    .handle(req)
-    .then((response) =>
-      response ? writeResponseToNodeResponse(response, res) : next(),
-    )
+app.use(async (req, res, next) => {
+  try {
+    const response = await angularApp.handle(req);
 
-      // Fallback: se a engine SSR não retornou resposta, serve o index.html do build browser
-      try {
-        const indexPath = join(browserDistFolder, 'index.html');
-        if (fs.existsSync(indexPath)) {
-          const indexHtml = fs.readFileSync(indexPath, 'utf-8');
-          res.setHeader('Content-Type', 'text/html');
-          res.status(200).send(indexHtml);
-          return;
-        }
-      } catch (e) {
-        console.error('Error serving fallback index.html:', e);
+    if (response) {
+      // If SSR produced a response, send it and end middleware
+      writeResponseToNodeResponse(response, res);
+      return;
+    }
+
+    // Fallback: serve index.html from browser build if present
+    try {
+      const indexPath = join(browserDistFolder, 'index.html');
+      if (fs.existsSync(indexPath)) {
+        const indexHtml = fs.readFileSync(indexPath, 'utf-8');
+        res.setHeader('Content-Type', 'text/html');
+        res.status(200).send(indexHtml);
+        return;
       }
+    } catch (e) {
+      console.error('Error serving fallback index.html:', e);
+    }
 
-      // Se tudo falhar, avança para o next middleware
-      next();
-    })
+    // If no SSR response and no index.html, continue to next middleware
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
 
 /**
  * Start the server if this module is the main entry point, or it is ran via PM2.
