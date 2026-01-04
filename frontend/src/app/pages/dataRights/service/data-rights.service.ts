@@ -18,7 +18,7 @@ export class DataRightsService {
   }
 
   private getUserEmail(): string {
-    return localStorage.getItem('userEmail') || '';
+    return localStorage.getItem('email') || '';
   }
 
   rectifyData(dto: RectifyDataRequest): Observable<{message: string, data: UserDataDto}> {
