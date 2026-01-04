@@ -812,7 +812,8 @@ handle_genetic_algorithm(Request) :-
         strategy(_Strategy, [default('multi'), atom]) % Preparado para futuro
     ]),
 
-    format(user_error, 'AG Request: Date=~w Params=[P:~w, G:~w]~n', [Date, PopSize]),
+  
+       format(user_error, 'AG Request: Date=~w Params=[Pop:~w, Gens:~w]~n', [Date, PopSize, NumGens]),
 
     ( is_future_or_today(Date) ->
         % 2. Obter Dados da API
