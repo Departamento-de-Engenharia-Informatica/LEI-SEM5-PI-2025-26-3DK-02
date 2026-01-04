@@ -121,8 +121,8 @@ export const routes: Routes = [
   {
     path: 'complementary-task-categories',
     title: 'Task Categories',
-    canActivate: [RoleGuard],
-    data: { roles: ['PortOfficer', 'Admin'] },
+    //canActivate: [RoleGuard],
+    //data: { roles: ['PortOfficer', 'Admin'] },
     loadChildren: () =>
       import('./pages/complementaryTaskCategory/category.routes')
         .then((m) => m.CATEGORY_ROUTES)
