@@ -1,0 +1,65 @@
+@startuml
+title Level 2 Physical View (Sprint C)
+
+skinparam defaultFontName Arial
+skinparam componentStyle rectangle
+skinparam node {
+  BackgroundColor #5DADE2
+  BorderColor #000000
+}
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+}
+
+' ==============================================
+' SERVIDORES DE BACKEND
+' ==============================================
+
+node "OEM Server" as SRV_OEM {
+  component "<<component>>\nOEM API" as OEM
+}
+
+node "Planning Server" as SRV_PLAN {
+  component "<<component>>\nPlanning Service" as PLAN
+}
+
+node "Master Data Server" as SRV_MAIN {
+  component "<<component>>\nMain API" as MAIN
+}
+
+' ==============================================
+' SERVIDORES DE FRONTEND & CLIENTE
+' ==============================================
+
+node "Web Server" as SRV_WEB {
+  component "<<component>>\nHTTP Server" as WEBHTTP
+}
+
+node "Client Workstation" as CLIENT {
+  component "<<component>>\nBrowser" as BROWSER {
+    component "<<component>>\nSPA Frontend" as SPA
+  }
+}
+
+' ==============================================
+' LIGAÇÕES DE REDE (Protocolos)
+' ==============================================
+
+' 1. O Browser carrega a aplicação estática do Web Server
+BROWSER .down.> WEBHTTP : http/https (Load Assets)
+
+' 2. O Frontend (SPA) comunica com as APIs
+SPA -[#1b4b5a]-> MAIN : http/s (JSON)
+SPA -[#1b4b5a]-> OEM : http/s (JSON)
+SPA -[#1b4b5a]-> PLAN : http/s (JSON)
+
+' 3. Comunicação entre Servidores Backend (Backend-to-Backend)
+' O OEM comunica fisicamente com o Planning e o Main
+OEM -down-> PLAN : http/s
+OEM -down-> MAIN : http/s
+
+' O Planning comunica fisicamente com o Main
+PLAN -right-> MAIN : http/s
+
+@enduml
