@@ -23,7 +23,8 @@ import { AuthService } from '../../../../auth.service';
     MatInputModule,
     MatButtonModule
   ],
-  templateUrl: './vve-edit-berth.component.html'
+  templateUrl: './vve-edit-berth.component.html',
+  styleUrls: ['./vve-edit-berth.component.scss']
 })
 export class VveBerthEditComponent implements OnInit {
 
@@ -46,12 +47,36 @@ export class VveBerthEditComponent implements OnInit {
     this.vveId = this.route.snapshot.paramMap.get('id')!;
     this.loadVve();
   }
-
-  loadVve(): void {
+  /*loadVve(): void {
     // getByVvnId returns an array → take first
     this.vveService.getByVvnId(this.vveId).subscribe({
       next: ([vve]) => {
         this.vve = vve;
+        this.loading = false;
+      },
+      error: () => {
+        alert('Erro ao carregar VVE');
+        this.router.navigate(['/vve']);
+      }
+    });
+  }*/
+
+    private loadVve(): void {
+    this.vveService.getById(this.vveId).subscribe({
+      next: (vve) => {
+        if (!vve) {
+          alert('VVE não encontrada');
+          this.router.navigate(['/vve']);
+          return;
+        }
+
+        this.vve = vve;
+
+        this.form.patchValue({
+          actualBerthTime: this.toDatetimeLocal(vve.actualArrivalTime),
+          actualDockId: vve.actualDockId ?? ''
+        });
+
         this.loading = false;
       },
       error: () => {
@@ -83,4 +108,14 @@ export class VveBerthEditComponent implements OnInit {
       error: () => alert('Erro ao guardar acostagem')
     });
   }
+
+  private toDatetimeLocal(value?: string): string {
+   if (!value) return '';
+    return new Date(value).toISOString().slice(0, 16);
+  }
+
+  cancel(): void {
+  this.router.navigate(['/vve']);
+}
+
 }

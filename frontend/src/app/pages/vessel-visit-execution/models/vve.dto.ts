@@ -19,6 +19,7 @@ export interface VesselVisitExecutionDto {
   vvnId: string;
   vesselIdentifier: string;
   actualArrivalTime: string;
+  actualDockId?: string;
   creatorUserId: string;
   status: string;
   plannedDockId: string;
@@ -39,6 +40,7 @@ export interface CreatingVesselVisitExecutionDTO {
   vvnId: string;
   vesselIdentifier: string;
   actualArrivalTime: string;
+  
   creatorUserId: string;
   status: string;
   // Se precisares de enviar operações na criação

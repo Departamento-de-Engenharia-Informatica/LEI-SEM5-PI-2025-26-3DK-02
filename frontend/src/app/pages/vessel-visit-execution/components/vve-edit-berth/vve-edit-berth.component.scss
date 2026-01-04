@@ -1,84 +1,27 @@
-:host {
-  display: block;
-  padding: 24px;
-  max-width: 800px;
-  margin: 0 auto;
+.berth-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 200px;     /* pushes card down */
+  padding: 0 16px;
 }
 
-/* -----------------------------
-   CARD
------------------------------- */
-
-mat-card {
-  padding: 16px;
+.berth-card {
+  width: 100%;
+  max-width: 720px;     /* keeps it from stretching */
 }
 
-mat-card-title {
-  font-size: 1.3rem;
-  font-weight: 600;
-  margin-bottom: 16px;
-}
-
-/* -----------------------------
-   CONTEXT (READ-ONLY INFO)
------------------------------- */
-
-mat-card-content > p {
+.context p {
   margin: 4px 0;
-  font-size: 0.9rem;
-  color: rgba(0, 0, 0, 0.75);
-
-  strong {
-    color: rgba(0, 0, 0, 0.9);
-    margin-right: 4px;
-  }
 }
 
-/* Divider spacing between context and form */
 .form {
-  margin-top: 24px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
   gap: 16px;
+  margin-top: 24px;
+  flex-wrap: wrap;
 }
-
-/* -----------------------------
-   FORM FIELDS
------------------------------- */
 
 mat-form-field {
-  width: 100%;
-}
-
-/* Make datetime input look aligned */
-input[type='datetime-local'] {
-  padding-right: 4px;
-}
-
-/* -----------------------------
-   ACTIONS
------------------------------- */
-
-mat-card-actions {
-  margin-top: 16px;
-  padding-top: 8px;
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
-}
-
-button[mat-raised-button] {
-  min-width: 120px;
-}
-
-/* -----------------------------
-   RESPONSIVE
------------------------------- */
-
-@media (max-width: 600px) {
-  :host {
-    padding: 16px;
-  }
-
-  .form {
-    grid-template-columns: 1fr;
-  }
+  flex: 1;
+  min-width: 280px;
 }

@@ -1,8 +1,7 @@
 import { Routes } from '@angular/router';
-import { VveBerthEditComponent } from './components/vve-edit-berth/vve-edit-berth.component';
-import { VveOperationsComponent } from './components/vve-operations/vve-operations.component';
 
 export const VVE_ROUTES: Routes = [
+
   {
     path: '',
     loadComponent: () =>
@@ -19,13 +18,16 @@ export const VVE_ROUTES: Routes = [
 
   {
     path: ':id/berth',
-    component: VveBerthEditComponent
+    loadComponent: () =>
+      import('./components/vve-edit-berth/vve-edit-berth.component')
+        .then(m => m.VveBerthEditComponent)
   },
-
 
   {
     path: ':id/operations',
-    component: VveOperationsComponent
+    loadComponent: () =>
+      import('./components/vve-operations/vve-operations.component')
+        .then(m => m.VveOperationsComponent)
   },
-];
 
+];

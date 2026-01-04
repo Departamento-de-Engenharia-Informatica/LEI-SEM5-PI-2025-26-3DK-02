@@ -1,48 +1,64 @@
-<mat-card *ngIf="!loading && vve">
-  <mat-card-title>Registar Acostagem</mat-card-title>
+<div class="berth-container">
+  <mat-card *ngIf="!loading && vve" class="berth-card">
 
-  <mat-card-content>
+    <mat-card-title>Registar Acostagem</mat-card-title>
 
-    <!-- CONTEXT (READ ONLY) -->
-    <p><strong>VVN:</strong> {{ vve.vvnId }}</p>
-    <p><strong>Navio:</strong> {{ vve.vesselIdentifier }}</p>
-    <p><strong>Dock Planeado:</strong> {{ vve.plannedDockId || '—' }}</p>
-    <p>
-      <strong>Chegada:</strong>
-      {{ vve.actualArrivalTime | date:'dd/MM/yyyy HH:mm' }}
-    </p>
-    <p><strong>Estado:</strong> {{ vve.status }}</p>
-    <p><strong>Operador:</strong> {{ authService.email }}</p>
+    <mat-card-content>
 
-    <form [formGroup]="form" class="form">
+      <!-- CONTEXT (READ ONLY) -->
+      <div class="context">
+        <p><strong>VVN:</strong> {{ vve.vvnId }}</p>
+        <p><strong>Navio:</strong> {{ vve.vesselIdentifier }}</p>
+        <p><strong>Dock Planeado:</strong> {{ vve.plannedDockId || '—' }}</p>
 
-      <mat-form-field appearance="outline">
-        <mat-label>Hora de Acostagem</mat-label>
-        <input
-          matInput
-          type="datetime-local"
-          formControlName="actualBerthTime">
-      </mat-form-field>
+        <p>
+          <strong>Chegada:</strong>
+          {{ vve.actualArrivalTime
+            ? (vve.actualArrivalTime | date:'dd/MM/yyyy HH:mm')
+            : '—' }}
+        </p>
 
-      <mat-form-field appearance="outline">
-        <mat-label>Dock Real</mat-label>
-        <input
-          matInput
-          formControlName="actualDockId">
-      </mat-form-field>
+        <p><strong>Estado:</strong> {{ vve.status }}</p>
+        <p><strong>Operador:</strong> {{ authService.email }}</p>
+      </div>
 
-    </form>
+      <form [formGroup]="form" class="form">
 
-  </mat-card-content>
+        <mat-form-field appearance="outline">
+          <mat-label>Hora de Acostagem</mat-label>
+          <input
+            matInput
+            type="datetime-local"
+            formControlName="actualBerthTime">
+        </mat-form-field>
 
-  <mat-card-actions align="end">
-    <button mat-button routerLink="/vve">Cancelar</button>
-    <button
-      mat-raised-button
-      color="primary"
-      (click)="save()"
-      [disabled]="form.invalid">
-      Guardar
-    </button>
-  </mat-card-actions>
-</mat-card>
+        <mat-form-field appearance="outline">
+          <mat-label>Dock Real</mat-label>
+          <input
+            matInput
+            formControlName="actualDockId">
+        </mat-form-field>
+
+      </form>
+
+    </mat-card-content>
+
+    <mat-card-actions align="end">
+      <button
+        mat-button
+        type="button"
+        (click)="cancel()">
+        Cancelar
+      </button>
+
+      <button
+        mat-raised-button
+        color="primary"
+        type="button"
+        (click)="save()"
+        [disabled]="form.invalid">
+        Guardar
+      </button>
+    </mat-card-actions>
+  </mat-card>
+</div>
