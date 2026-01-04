@@ -91,6 +91,14 @@
         </td>
       </ng-container>
 
+      <!-- Waiting For Berth -->
+      <ng-container matColumnDef="waitingForBerthMinutes">
+        <th mat-header-cell *matHeaderCellDef> Turnaround (min) </th>
+        <td mat-cell *matCellDef="let element">
+          {{ element.metrics?.waitingForBerthMinutes ?? '—' }}
+        </td>
+      </ng-container>
+
       <!-- Criado por -->
       <ng-container matColumnDef="creatorUserId">
         <th mat-header-cell *matHeaderCellDef> Criado por </th>
