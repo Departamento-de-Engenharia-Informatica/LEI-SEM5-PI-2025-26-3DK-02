@@ -1,0 +1,284 @@
+@startuml
+left to right direction
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor #E6F0FF
+  BorderColor #3366CC
+  ArrowColor #3366CC
+}
+
+title Use Case Diagram (Sprint A, B & C)
+
+actor "Port Authority Officer" as Officer
+actor "Shipping Agent Representative" as Agent
+actor "Logistics Operator" as Operator
+actor "Project Manager" as PM
+actor "System User" as User
+actor "Administrator" as Admin
+actor "IAM Provider" as IAM
+actor "Port Operations Supervisor" as Supervisor
+
+' ==========================
+' Original Back-end Module (Sprint A)
+' ==========================
+rectangle "Back-end Module (Core)" {
+  (Register & Manage Vessel Types) as UC1
+  (Register & Update Vessels) as UC2
+  (Register & Update Docks) as UC3
+  (Register & Update Storage Areas) as UC4
+  (Register Shipping Agent Organizations) as UC5
+  (Manage Organization Representatives) as UC6
+  (Review & Approve/Reject Vessel Visit Notifications) as UC7
+
+  (Create / Submit Vessel Visit Notification) as UC8
+  (Update In-progress Vessel Visit Notification) as UC9
+  (View Status of Vessel Visit Notifications) as UC10
+
+  (Manage Staff Members) as UC11
+  (Manage Physical Resources) as UC12
+  (Manage Qualifications) as UC13
+}
+
+Officer --> UC1
+Officer --> UC2
+Officer --> UC3
+Officer --> UC4
+Officer --> UC5
+Officer --> UC6
+Officer --> UC7
+
+Agent --> UC8
+Agent --> UC9
+Agent --> UC10
+
+Operator --> UC11
+Operator --> UC12
+Operator --> UC13
+
+
+' ==========================
+' Front-end SPA (Sprint B)
+' ==========================
+rectangle "SPA Front-End" {
+  (Set up SPA using modern framework) as FE1
+  (Unified layout with header & navigation) as FE2
+  (Role-based dynamic menus) as FE3
+  (User feedback: success, errors, loading) as FE4
+  (Pages/forms for authorized actions) as FE5
+  (Multilingual UI support) as FE6
+}
+
+PM --> FE1
+User --> FE2
+User --> FE3
+User --> FE4
+User --> FE5
+User --> FE6
+
+
+' ==========================
+' Authentication & Authorization (Sprint B)
+' ==========================
+rectangle "Authentication & Authorization" {
+  (Authenticate via external IAM) as AUTH1
+  (Load internal authorization roles) as AUTH2
+  (Maintain secure session) as AUTH3
+  (Restrict access based on role) as AUTH4
+  (Assign/update user roles) as AUTH5
+  (User activation via link) as AUTH6
+}
+
+User --> AUTH1
+IAM --> AUTH1
+User --> AUTH2
+User --> AUTH3
+User --> AUTH4
+Admin --> AUTH5
+User --> AUTH6
+
+
+' ==========================
+' 3D Visualization (Sprint B & C)
+' ==========================
+rectangle "3D Visualization Module" {
+  ' Sprint B
+  (Integrate 3D engine in SPA) as V3D1
+  (3D port layout from backend JSON) as V3D2
+  (Render vessels & resources in 3D) as V3D3
+  (Distinct textures and materials) as V3D4
+  (Scene lighting) as V3D5
+  (Mouse-controlled camera) as V3D6
+  
+  ' Sprint C
+  (Object picking: Facilities) as V3D7
+  (Object picking: Vessels & Resources) as V3D8
+  (Toggle Information Overlay) as V3D9
+  (Visualize Vessel Status) as V3D10
+  (Dynamic Spotlight on selection) as V3D11
+  (Smooth Camera/Spotlight transitions) as V3D12
+  (Reset Camera position) as V3D13
+}
+
+PM --> V3D1
+User --> V3D2
+User --> V3D3
+User --> V3D4
+User --> V3D5
+User --> V3D6
+
+' Sprint C Links
+User --> V3D7
+Operator --> V3D8
+Officer --> V3D8
+User --> V3D9
+Operator --> V3D10
+User --> V3D11
+User --> V3D12
+User --> V3D13
+
+
+' ==========================
+' Planning & Scheduling (Sprint B & C)
+' ==========================
+rectangle "Planning & Scheduling Module" {
+  ' Sprint B
+  (Scheduling API computation module) as PLAN1
+  (Generate daily schedule) as PLAN2
+  (Analyze scheduling complexity) as PLAN3
+  (Heuristic scheduling algorithm) as PLAN4
+  (Multi-crane scheduling support) as PLAN5
+  (SPA interface for scheduling results) as PLAN6
+  
+  ' Sprint C
+  (Genetic Algorithm scheduling) as PLAN7
+  (Automatic Algorithm Selection) as PLAN8
+  (Rebalance Approved VVN Distribution) as PLAN9
+  (Study Robotics/Computer Vision) as PLAN10
+  (Produce Explanatory Video) as PLAN11
+}
+
+PM --> PLAN1
+Operator --> PLAN2
+Operator --> PLAN3
+Operator --> PLAN4
+Operator --> PLAN5
+Operator --> PLAN6
+
+' Sprint C Links
+Operator --> PLAN7
+Operator --> PLAN8
+Officer --> PLAN9
+PM --> PLAN10
+PM --> PLAN11
+
+
+' ==========================
+' Systems Administration & BC (Sprint B & C)
+' ==========================
+rectangle "System Administration & Business Continuity" {
+  ' Sprint B
+  (Automated deployment pipeline) as ADM1
+  (Restrict access to DEI network/VPN) as ADM2
+  (Configurable allowed endpoints file) as ADM3
+  (Public shared folder) as ADM4
+  (Monitor Linux shell logins) as ADM5
+  (Risk identification & mitigation) as ADM6
+  (Define MBCO) as ADM7
+  (Backup strategy with RPO/WRT) as ADM8
+  
+  ' Sprint C
+  (Create Disaster Recovery Plan) as ADM9
+  (Document Infrastructure for MTD) as ADM10
+  (Perform Business Impact Analysis) as ADM11
+  (Validate Access Management) as ADM12
+  (Clustering / Load-balancing for SPA) as ADM13
+  (Automated DB Backup Script) as ADM14
+  (Backup Retention Policy Script) as ADM15
+  (Backup Logging & Alerts) as ADM16
+  (Auto-deletion of old backups) as ADM17
+  (Certificate-based SSH Access) as ADM18
+  (Configure Shared Network Directory) as ADM19
+  (Automate Backup Restoration & Validation) as ADM20
+}
+
+Admin --> ADM1
+Admin --> ADM2
+Admin --> ADM3
+Admin --> ADM4
+Admin --> ADM5
+Admin --> ADM6
+Admin --> ADM7
+Admin --> ADM8
+
+' Sprint C Links
+PM --> ADM9
+PM --> ADM10
+PM --> ADM11
+Admin --> ADM12
+PM --> ADM13
+Admin --> ADM14
+Admin --> ADM15
+Admin --> ADM16
+Admin --> ADM17
+Admin --> ADM18
+Admin --> ADM19
+Admin --> ADM20
+
+
+' ==========================
+' Operations & Execution (Sprint C - New)
+' ==========================
+rectangle "Operations & Execution Management (OEM)" {
+  (Develop OEM Backend Module) as OEM1
+  (Generate & Store Operation Plans) as OEM2
+  (Search & List Operation Plans) as OEM3
+  (Update Operation Plan) as OEM4
+  (Identify Missing Plans & Regenerate) as OEM5
+  (Query Resource Allocation Time) as OEM6
+  
+  (Create Vessel Visit Execution - VVE) as OEM7
+  (Update VVE Berth & Dock) as OEM8
+  (Update VVE Operations) as OEM9
+  (Search & List VVEs) as OEM10
+  (Complete VVE) as OEM11
+  
+  (Manage Incident Types) as OEM12
+  (Record & Manage Incidents) as OEM13
+  
+  (Manage Complementary Task Categories) as OEM14
+  (Record & Manage Complementary Tasks) as OEM15
+}
+
+PM --> OEM1
+Operator --> OEM2
+Operator --> OEM3
+Operator --> OEM4
+Operator --> OEM5
+Operator --> OEM6
+Operator --> OEM7
+Operator --> OEM8
+Operator --> OEM9
+Operator --> OEM10
+Operator --> OEM11
+Officer --> OEM12
+Operator --> OEM13
+Supervisor --> OEM14
+Operator --> OEM15
+
+
+' ==========================
+' GDPR Awareness (Sprint C - New)
+' ==========================
+rectangle "GDPR & Privacy" {
+  (Publish & Manage Privacy Policy) as GDPR1
+  (View Privacy Policy & Info) as GDPR2
+  (Request Data Rights - Access/Rectify/Delete) as GDPR3
+  (Non-User Data Rights Info) as GDPR4
+}
+
+Admin --> GDPR1
+User --> GDPR2
+User --> GDPR3
+User --> GDPR4
+
+@enduml
