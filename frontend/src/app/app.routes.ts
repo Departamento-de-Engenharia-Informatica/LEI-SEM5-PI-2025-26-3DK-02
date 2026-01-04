@@ -240,7 +240,6 @@ export const routes: Routes = [
   {
     path: 'incidents',
     title: 'Operational Incidents',
-    canActivate: [RoleGuard],
     data: { roles: ['PortOfficer', 'Admin'] },
     loadChildren: () =>
       import('./pages/incident/incident.routes').then((m) => m.INCIDENT_ROUTES)
@@ -249,6 +248,7 @@ export const routes: Routes = [
   {
     path: 'incident-types',
     title: 'Incident Types',
+    canActivate: [RoleGuard],
     data: { roles: ['PortOfficer', 'Admin'] },
     loadChildren: () =>
       import('./pages/incident-types/incident-type.route').then((m) => m.INCIDENT_TYPE_ROUTES)
