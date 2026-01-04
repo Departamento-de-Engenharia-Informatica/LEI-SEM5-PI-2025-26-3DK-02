@@ -307,6 +307,15 @@ export const routes: Routes = [
         .then((m) => m.VESSEL_VISIT_NOTIFICATION_ROUTES)
   },
 
+  {
+    path: 'balanced-distribution',
+    canActivate: [RoleGuard],
+    data: { roles: ['Admin'] },
+    loadComponent: () =>
+      import('./pages/balanced-distribution/balanced-distribution.component')
+        .then((m) => m.BalancedDistributionComponent)
+  },
+
   // Business Continuity (MBCO)
   {
     path: 'business-continuity',
