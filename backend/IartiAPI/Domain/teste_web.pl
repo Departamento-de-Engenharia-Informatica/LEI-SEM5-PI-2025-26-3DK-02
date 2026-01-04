@@ -8,6 +8,7 @@
 :- use_module(library(http/http_client)).
 :- use_module(library(http/json)).
 :- use_module(library(http/http_cors)).
+:- use_module(library(http/http_ssl_plugin)).
 
 % =========================================================
 %  MIDDLEWARE CORS GLOBAL - CORREÇÃO DEFINITIVA
@@ -122,8 +123,7 @@ shortest_delay_endpoint(Request) :-
     cors_enable(Request, [origin('*')]),
     http_parameters(Request,[date(Date, [optional(true), default('2025-11-14')])]),
          
-    % Verificar se é hoje ou futuro
-    ( is_future_or_today(Date) ->
+    
         % Buscar vessels aprovados
         get_approved_vessels(Date, Vessels),
         ( Vessels = [] ->
@@ -137,8 +137,8 @@ shortest_delay_endpoint(Request) :-
             build_json_response(Date, Schedule, JsonResp),
             reply_json(JsonResp)
         )
-    ;   reply_json(_{error: 'Date cannot be in the past'})
-    ).
+    ;   
+    
 
 % =========================================================
 % Endpoint shortest delay AUTO (COM MULTI-CRANE REAL)
@@ -550,7 +550,7 @@ total_delay([_-_-Delay | Rest], TotalDelay) :-
 % BUSCAR DADOS DA API EXTERNA
 % =========================================================
 get_approved_vessels(DateStr, Vessels) :-
-    API_URL = 'http://localhost:5000/api/VesselVisitNotifications/status/Approved',
+   API_URL = 'https://10.9.21.149.nip.io/api/VesselVisitNotifications/status/Approved',
 
     catch(
         http_get(API_URL, JsonList, [json(JsonList), json_object(dict)]),

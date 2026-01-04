@@ -50,8 +50,7 @@ export class PrologService {
       root = root.slice(0, -1);
     }
 
-    // 2. Verificar se já tem o sufixo "/api"
-    // Se o environment já tem ".../api", adicionamos apenas "/Prolog"
+
     if (root.endsWith('/api')) {
       return `${root}/Prolog`;
     }
