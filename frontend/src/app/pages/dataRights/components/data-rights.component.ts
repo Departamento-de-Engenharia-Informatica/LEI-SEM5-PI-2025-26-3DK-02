@@ -53,6 +53,7 @@ export class DataRightsComponent implements OnInit {
     this.loadHistory();
   }
 
+  // Carrega dados do usuário do localStorage
   loadUserData(): void {
     this.form.patchValue({
       name: localStorage.getItem('userName') || '',
@@ -60,8 +61,10 @@ export class DataRightsComponent implements OnInit {
     });
   }
 
+  // Carrega histórico de pedidos
   loadHistory(): void {
-    this.dataRightsService.getMyHistory().subscribe({
+    const email = localStorage.getItem('email') || '';
+    this.dataRightsService.getMyHistory(email).subscribe({
       next: (data) => this.history = data,
       error: (err) => {
         console.error(err);
@@ -70,14 +73,16 @@ export class DataRightsComponent implements OnInit {
     });
   }
 
+  // Retificar dados do usuário
   submitRectification(): void {
     if (this.form.invalid) return;
     this.loading = true;
+    const email = localStorage.getItem('email') || '';
 
     const payload: RectifyDataRequest = {
       name: this.form.value.name!,
       foto: this.form.value.foto!,
-      email: '' // O Service preencherá o valor real
+      email
     };
 
     this.dataRightsService.rectifyData(payload).subscribe({
@@ -95,23 +100,37 @@ export class DataRightsComponent implements OnInit {
     });
   }
 
+  // Exportar dados do usuário
   downloadMyData(): void {
+    const email = localStorage.getItem('email') || '';
     this.loading = true;
-    this.dataRightsService.exportMyData();
-    setTimeout(() => { this.loading = false; this.loadHistory(); }, 2000);
+
+    this.dataRightsService.exportMyData(email);
+
+    setTimeout(() => {
+      this.loading = false;
+      this.loadHistory();
+    }, 2000);
   }
 
+  // Solicitar eliminação da conta
   requestDeletion(): void {
+    const email = localStorage.getItem('email') || '';
     if (confirm('Tem a certeza? Esta ação é irreversível.')) {
-      this.dataRightsService.deleteAccount().subscribe({
+      this.dataRightsService.deleteAccount(email).subscribe({
         next: (res) => {
           this.snackBar.open(res.message, 'OK', { duration: 5000 });
           localStorage.clear();
           this.router.navigate(['/']);
+        },
+        error: (err) => {
+          this.error = err?.error?.error || 'Erro ao processar eliminação.';
         }
       });
     }
   }
 
-  goBack(): void { this.router.navigate(['/controlpanel']); }
+  goBack(): void {
+    this.router.navigate(['/controlpanel']);
+  }
 }
