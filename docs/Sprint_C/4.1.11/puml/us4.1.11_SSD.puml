@@ -1,0 +1,40 @@
+@startuml
+title System Sequence Diagram (SSD) – US 4.1.11
+
+actor "Logistics Operator" as User
+participant "System" as System
+
+activate User
+
+User -> System : navigate to VVE details page
+activate System
+System --> User : display VVE with operations list
+deactivate System
+
+User -> System : click "Mark as Completed"
+activate System
+System --> User : display completion dialog\n(Unberth Time, Port Departure Time, Metrics Preview)
+deactivate System
+
+User -> System : fill unberth time
+User -> System : fill port departure time
+System -> System : preview metrics calculation
+
+User -> System : confirm completion
+activate System
+
+alt All Operations Not Completed
+    System --> User : error "Cannot complete: not all operations are finished"
+else Unberth Time After Departure Time
+    System --> User : error "Port departure time cannot be before unberth time"
+else All Validations Pass
+    System -> System : mark VVE as "Completed"
+    System -> System : calculate and persist metrics
+    System -> System : record audit logs
+    System --> User : display success message with metrics
+    System --> User : VVE is now read-only
+end
+
+deactivate System
+deactivate User
+@enduml
