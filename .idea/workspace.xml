@@ -6,16 +6,7 @@
   <component name="ChangeListManager">
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/controllers/VesselVisitExecutionController.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/controllers/VesselVisitExecutionController.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/dataschema/IVVEPersistence.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/dataschema/IVVEPersistence.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/domain/vesselVisitExecution.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/domain/vesselVisitExecution.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/dto/IVesselVisitExecutionDTO.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/dto/IVesselVisitExecutionDTO.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/mappers/VesselVisitExecutionMap.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/mappers/VesselVisitExecutionMap.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/services/IServices/IVVEService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/services/IServices/IVVEService.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/OEM/src/services/VVEService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/services/VVEService.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/vessel-visit-execution/components/vve-list/vve-complete-dialog.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/vessel-visit-execution/components/vve-list/vve-complete-dialog.component.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/vessel-visit-execution/components/vve-list/vve-list.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/vessel-visit-execution/components/vve-list/vve-list.component.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/vessel-visit-execution/services/vve.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/vessel-visit-execution/services/vve.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/Domain_Model.puml" beforeDir="false" afterPath="$PROJECT_DIR$/docs/Domain_Model.puml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -25,11 +16,11 @@
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
-        <option value="UML Sequence" />
         <option value="JavaScript File" />
         <option value="TypeScript File" />
         <option value="HTML File" />
         <option value="SCSS File" />
+        <option value="UML Sequence" />
       </list>
     </option>
   </component>
@@ -140,40 +131,40 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Cypress.all tests in user.cy.ts (1).executor&quot;: &quot;Run&quot;,
-    &quot;Cypress.all tests in user.cy.ts (3).executor&quot;: &quot;Run&quot;,
-    &quot;Cypress.all tests in user.cy.ts.executor&quot;: &quot;Run&quot;,
-    &quot;DefaultHtmlFileTemplate&quot;: &quot;HTML File&quot;,
-    &quot;DefaultPlantUmlFileTemplate&quot;: &quot;UML Sequence&quot;,
-    &quot;Karma.AdminService.executor&quot;: &quot;Run&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;ToolWindow.GitHub Copilot Chat.ShowToolbar&quot;: &quot;false&quot;,
-    &quot;Vitest.AdminService.executor&quot;: &quot;Run&quot;,
-    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultAutoModeForALLUsers.v1&quot;: &quot;true&quot;,
-    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
-    &quot;dart.analysis.tool.window.visible&quot;: &quot;false&quot;,
-    &quot;database.data.extractors.current.export.id&quot;: &quot;Markdown-Groovy.md.groovy&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
-    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/Users/PC/Desktop/LEI-SEM5-PI-2025-26-3DK-02&quot;,
-    &quot;list.type.of.created.stylesheet&quot;: &quot;SCSS&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;com.github.copilot.settings.completions.CompletionsConfigurable&quot;,
-    &quot;show.migrate.to.gradle.popup&quot;: &quot;false&quot;,
-    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;,
-    &quot;ts.external.directory.path&quot;: &quot;C:\\Users\\PC\\Desktop\\LEI-SEM5-PI-2025-26-3DK-02\\frontend\\node_modules\\typescript\\lib&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Cypress.all tests in user.cy.ts (1).executor": "Run",
+    "Cypress.all tests in user.cy.ts (3).executor": "Run",
+    "Cypress.all tests in user.cy.ts.executor": "Run",
+    "DefaultHtmlFileTemplate": "HTML File",
+    "DefaultPlantUmlFileTemplate": "UML Sequence",
+    "Karma.AdminService.executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "ToolWindow.GitHub Copilot Chat.ShowToolbar": "false",
+    "Vitest.AdminService.executor": "Run",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultAutoModeForALLUsers.v1": "true",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
+    "dart.analysis.tool.window.visible": "false",
+    "database.data.extractors.current.export.id": "Markdown-Groovy.md.groovy",
+    "git-widget-placeholder": "main",
+    "junie.onboarding.icon.badge.shown": "true",
+    "last_opened_file_path": "C:/Users/PC/Desktop/LEI-SEM5-PI-2025-26-3DK-02",
+    "list.type.of.created.stylesheet": "SCSS",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "com.github.copilot.settings.completions.CompletionsConfigurable",
+    "show.migrate.to.gradle.popup": "false",
+    "to.speed.mode.migration.done": "true",
+    "ts.external.directory.path": "C:\\Users\\henri\\Desktop\\LEI-SEM5-PI-2025-26-3DK-02\\frontend\\node_modules\\typescript\\lib",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
       <recent name="C:\Users\PC\Desktop\LEI-SEM5-PI-2025-26-3DK-02" />
@@ -245,22 +236,6 @@
       <workItem from="1767466858089" duration="4762000" />
       <workItem from="1767479954593" duration="153000" />
       <workItem from="1767480163597" duration="6676000" />
-    </task>
-    <task id="LOCAL-00093" summary="Trying to correct a minor error on US4.2.4 #160">
-      <option name="closed" value="true" />
-      <created>1767299236397</created>
-      <option name="number" value="00093" />
-      <option name="presentableId" value="LOCAL-00093" />
-      <option name="project" value="LOCAL" />
-      <updated>1767299236397</updated>
-    </task>
-    <task id="LOCAL-00094" summary="Added the status atribute to vessel #160">
-      <option name="closed" value="true" />
-      <created>1767306036599</created>
-      <option name="number" value="00094" />
-      <option name="presentableId" value="LOCAL-00094" />
-      <option name="project" value="LOCAL" />
-      <updated>1767306036599</updated>
     </task>
     <task id="LOCAL-00095" summary="Created an API for status #160">
       <option name="closed" value="true" />
@@ -638,7 +613,23 @@
       <option name="project" value="LOCAL" />
       <updated>1767486062102</updated>
     </task>
-    <option name="localTasksCounter" value="142" />
+    <task id="LOCAL-00142" summary="doc for us 4.1.9 #150">
+      <option name="closed" value="true" />
+      <created>1767490366672</created>
+      <option name="number" value="00142" />
+      <option name="presentableId" value="LOCAL-00142" />
+      <option name="project" value="LOCAL" />
+      <updated>1767490366673</updated>
+    </task>
+    <task id="LOCAL-00143" summary="documentation for us 4.1.12">
+      <option name="closed" value="true" />
+      <created>1767490672378</created>
+      <option name="number" value="00143" />
+      <option name="presentableId" value="LOCAL-00143" />
+      <option name="project" value="LOCAL" />
+      <updated>1767490672378</updated>
+    </task>
+    <option name="localTasksCounter" value="144" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -695,8 +686,6 @@
   </component>
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
-    <MESSAGE value="incident type list on frontend #153" />
-    <MESSAGE value="list dialog #153" />
     <MESSAGE value="incident type create mistakes fixed #153" />
     <MESSAGE value="incident type list mistakes fixed #153" />
     <MESSAGE value="minor mistake fixed" />
@@ -720,7 +709,9 @@
     <MESSAGE value="Keep doing the US4.1.11 #152" />
     <MESSAGE value="Almost finished the US4.1.11 #152" />
     <MESSAGE value="Finished the US4.1.11 #152" />
-    <option name="LAST_COMMIT_MESSAGE" value="Finished the US4.1.11 #152" />
+    <MESSAGE value="doc for us 4.1.9 #150" />
+    <MESSAGE value="documentation for us 4.1.12" />
+    <option name="LAST_COMMIT_MESSAGE" value="documentation for us 4.1.12" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

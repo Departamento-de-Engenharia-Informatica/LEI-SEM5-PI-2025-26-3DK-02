@@ -200,7 +200,167 @@ package DomainModel {
       UNLOADING
     }
   }
+  
+  
+  
+  ' =======================
+  ' New Entities
+  ' =======================
+  
+  class OperationPlan {
+   vvnId
+      date
+      algorithm
+      totalDelay
+      operations
+      createdAt
+      createdBy
+  }
+  
+  class Operation {
+          plannedOperationId
+          dock
+          vesselName
+          plannedStartTime
+          plannedEndTime
+          actualStartTime
+          actualEndTime
+          cranesUsed
+          status
+          executedBy
+          timestamp
+  }
+  
+  class Incident {
+   incidentTypeId
+      description
+      severity
+      status
+      startTime
+      endTime
+      durationMinutes
+      responsibleUserId
+      affectedVVEIds
+      }
+      
+      class IncidentType {
+       code                  
+          name                 
+          description
+          severity
+          parentTypeId          
+          isActive
+          createdBy
+          createdAt
+          }
+  
+  
+  enum OperationStatus {
+      PENDING 
+      IN_PROGRESS 
+      COMPLETED 
+      DELAYED 
+      CANCELLED 
+  }
+  
+    enum SeverityLevel {
+        MINOR 
+        MAJOR 
+        CRITICAL 
+    }
+    
+    class VVE {
+      vvnId
+        vesselIdentifier
+        actualArrivalTime
+    
+        actualBerthTime
+        actualDockId
+        actualUnberthTime
+        actualPortDepartureTime
 
+        plannedDockId
+    
+        creatorUserId
+        status
+        executedOperations
+    
+        
+        notes
+    
+        
+        metrics
+    }
+    
+    class ExecutedOperation {
+        operationId
+        dockId
+        startTime
+        endTime
+        cranesUsed
+        status
+    }
+    
+    enum VVEStatus {
+        SCHEDULED 
+        IN_PORT 
+        COMPLETED 
+        CANCELLED 
+    }
+    
+    class VVEMetrics {
+        totalTurnaroundMinutes
+            berthOccupancyMinutes
+            waitingForBerthMinutes
+            arrivalDelayMinutes
+            departureDelayMinutes
+            operationsDelayMinutes
+            departureOffsetMinutes
+            }
+            
+            
+    class ComplementaryTask {
+      vesselVisitId
+        categoryId
+        title
+        description
+        startTime
+        endTime
+        runsInParallel
+    }
+  
+  class ComplementaryTaskCategory {
+     code
+     name
+     description
+     defaultDuration
+     expectedImpact
+  }
+  
+  class ResourceSummary {
+  
+   resourceType
+      resourceId
+      totalAllocatedTime
+      numberOfOperations
+      startDate
+      endDate
+  }
+  
+  
+  class Resource {
+  
+    resourceId
+        resourceType
+        availabilityWindows
+        qualifications
+  }
+
+
+class ResourceType {
+class 
+description
+}
   ' =======================
   ' RELATIONSHIPS
   ' =======================
