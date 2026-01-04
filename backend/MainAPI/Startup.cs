@@ -46,6 +46,9 @@ using DDDSample1.Domain.OperationPlans;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using DDDSample1.Application.DataRights;
+using DDDSample1.Domain.DataRights;
+using DDDSample1.Infrastructure.DataRights;
 
 namespace DDDSample1
 {
@@ -258,6 +261,9 @@ namespace DDDSample1
 
             services.AddTransient<IEmailService, EmailService>();
 services.AddTransient<UserService>();
+
+            services.AddTransient<IUserDataRequestRepository, UserDataRequestRepository>();
+            services.AddTransient<DataRightsService>();
             
         }
     }
