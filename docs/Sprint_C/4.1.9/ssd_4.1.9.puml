@@ -1,0 +1,375 @@
+@startuml US_4.1.9_Update_VVE_Executed_Operations
+
+title US 4.1.9 - Update VVE with Executed Operations\nLogistics Operator updates in-progress VVE with real execution progress and performance
+
+actor "Logistics Operator" as User
+participant "VVEOperationsComponent\n(UI)" as UI
+participant "VVEService\n(Angular)" as AngularService
+participant "API Route\nPATCH /vve/:vveId/operations/:operationId" as Route
+participant "VVEController" as Controller
+participant "VVEService" as Service
+participant "VVERepo" as Repo
+participant "VVEMap" as Mapper
+participant "VesselVisitExecution\n(Domain)" as Domain
+participant "ExecutedOperation\n(Domain)" as Operation
+database "MongoDB" as DB
+
+== User Views VVE Operations ==
+User -> UI: selects VVE to update
+activate UI
+
+UI -> AngularService: getVVEById(vveId)
+activate AngularService
+
+AngularService -> Route: GET /api/vve/:vvnId
+Route --> AngularService: VVE with executedOperations[]
+
+AngularService --> UI: VVE data
+deactivate AngularService
+
+UI -> UI: displays operations list\nwith status badges\n(planned/started/completed/delayed)
+UI --> User: shows operations
+
+== User Initiates Operation Start ==
+User -> UI: clicks "Start Operation" button
+UI -> User: shows dialog with\nactualStartTime and cranesUsed fields
+User -> UI: enters actualStartTime (8.5)\nand cranesUsed (2)
+
+UI -> AngularService: startOperation(vveId, operationId,\n{actualStartTime: 8.5, cranesUsed: 2, operatorId})
+activate AngularService
+
+== HTTP Request - Start Operation ==
+AngularService -> Route: PATCH /api/vve/:vveId/operations/:operationId/start\n{actualStartTime, cranesUsed, operatorId}
+activate Route
+
+Route -> Controller: startOperation(req, res, next)
+activate Controller
+
+== Controller Validation ==
+Controller -> Controller: extract vveId, operationId from params
+Controller -> Controller: extract actualStartTime, cranesUsed, operatorId from body
+
+alt operatorId missing
+    Controller --> Route: 400 {error: "Operator ID required"}
+    Route --> AngularService: 400 response
+    AngularService --> UI: error
+    UI -> User: alert("Operator ID required")
+else actualStartTime missing
+    Controller --> Route: 400 {error: "Actual start time required"}
+    Route --> AngularService: 400 response
+    AngularService --> UI: error
+    UI -> User: alert error
+else validation passes
+    
+    Controller -> Service: startOperation(vveId, operationId,\nactualStartTime, operatorId, cranesUsed)
+    activate Service
+    
+    == Service Layer Processing ==
+    Service -> Repo: findByDomainId(vveId)
+    activate Repo
+    
+    Repo -> DB: findOne({domainId: vveId})
+    activate DB
+    DB --> Repo: vveRecord
+    deactivate DB
+    
+    alt VVE not found
+        Repo --> Service: null
+        deactivate Repo
+        Service --> Controller: Result.fail("VVE not found")
+        Controller --> Route: 400 {error: "VVE not found"}
+        Route --> AngularService: 400 response
+        AngularService --> UI: error
+        UI -> User: alert error
+    else VVE found
+        
+        Repo -> Mapper: toDomain(vveRecord)
+        activate Mapper
+        Mapper -> Domain: VesselVisitExecution.create(...)
+        activate Domain
+        
+        Mapper -> Mapper: restore executedOperations\nfrom persistence
+        
+        loop for each executedOp
+            Mapper -> Operation: ExecutedOperation.create(opData)
+            activate Operation
+            Operation --> Mapper: operation
+            deactivate Operation
+        end
+        
+        Domain --> Mapper: vve
+        deactivate Domain
+        Mapper --> Repo: vve
+        deactivate Mapper
+        
+        Repo --> Service: existingVVE
+        deactivate Repo
+        
+        == Start Operation ==
+        Service -> Domain: existingVVE.startOperation(operationId,\nactualStartTime, operatorId, cranesUsed)
+        activate Domain
+        
+        Domain -> Domain: find operation by ID\nin executedOperations[]
+        
+        alt operation not found
+            Domain --> Service: Result.fail("Operation not found in this VVE")
+            Service --> Controller: Result.fail(error)
+            Controller --> Route: 400 {error}
+            Route --> AngularService: 400 response
+            AngularService --> UI: error
+            UI -> User: alert error
+        else operation found
+            
+            Domain -> Operation: operation.markAsStarted(actualStartTime,\noperatorId, cranesUsed)
+            activate Operation
+            
+            alt operation already completed
+                Operation --> Domain: Result.fail("Cannot start completed operation")
+                Domain --> Service: Result.fail(error)
+                Service --> Controller: Result.fail(error)
+                Controller --> Route: 400 {error}
+                Route --> AngularService: 400 response
+                AngularService --> UI: error
+                UI -> User: alert error
+            else can start
+                
+                Operation -> Operation: set actualStartTime
+                Operation -> Operation: set status = actualStartTime > plannedStartTime\n? "delayed" : "started"
+                Operation -> Operation: set executedBy = operatorId
+                Operation -> Operation: set timestamp = now()
+                Operation -> Operation: update cranesUsed if provided
+                
+                Operation --> Domain: Result.ok()
+                deactivate Operation
+                
+                Domain --> Service: Result.ok()
+                deactivate Domain
+                
+                == Persist Changes ==
+                Service -> Repo: save(existingVVE)
+                activate Repo
+                
+                Repo -> Mapper: toPersistence(existingVVE)
+                activate Mapper
+                Mapper --> Repo: persistence object\n{domainId, executedOperations, ...}
+                deactivate Mapper
+                
+                Repo -> DB: updateOne({domainId}, persistence)
+                activate DB
+                DB --> Repo: update result
+                deactivate DB
+                
+                Repo --> Service: updatedVVE
+                deactivate Repo
+                
+                == Return Updated DTO ==
+                Service -> Mapper: toDTO(updatedVVE)
+                activate Mapper
+                Mapper --> Service: vveDTO with updated operations
+                deactivate Mapper
+                
+                Service --> Controller: Result.ok(vveDTO)
+                deactivate Service
+                
+                Controller --> Route: 200 {vveDTO}
+                deactivate Controller
+                
+                Route --> AngularService: 200 response
+                deactivate Route
+                
+                AngularService --> UI: updated VVE
+                deactivate AngularService
+                
+                UI -> UI: update operation status badge\nto "started" or "delayed"
+                UI -> User: shows success message\n"Operation started at 08:30"
+                deactivate UI
+            end
+        end
+    end
+end
+
+== Alternative Flow: Complete Operation ==
+
+User -> UI: clicks "Complete Operation"
+activate UI
+UI -> User: shows dialog with\nactualEndTime field
+User -> UI: enters actualEndTime (12.75)
+
+UI -> AngularService: completeOperation(vveId, operationId,\n{actualEndTime: 12.75, operatorId})
+activate AngularService
+
+AngularService -> Route: PATCH /api/vve/:vveId/operations/:operationId/complete
+activate Route
+
+Route -> Controller: completeOperation(req, res, next)
+activate Controller
+
+Controller -> Service: completeOperation(vveId, operationId,\nactualEndTime, operatorId, cranesUsed)
+activate Service
+
+Service -> Repo: findByDomainId(vveId)
+activate Repo
+Repo -> DB: findOne({domainId})
+DB --> Repo: vveRecord
+Repo -> Mapper: toDomain(vveRecord)
+Mapper --> Repo: vve
+Repo --> Service: vve
+deactivate Repo
+
+Service -> Domain: vve.completeOperation(operationId,\nactualEndTime, operatorId, cranesUsed)
+activate Domain
+
+Domain -> Operation: operation.markAsCompleted(actualEndTime,\noperatorId, cranesUsed)
+activate Operation
+
+alt operation not started
+    Operation --> Domain: Result.fail("Cannot complete\noperation that hasn't started")
+    Domain --> Service: Result.fail(error)
+    Service --> Controller: Result.fail(error)
+    Controller --> Route: 400 {error}
+    Route --> AngularService: 400 response
+    AngularService --> UI: error
+    UI -> User: alert error
+else actualEndTime <= actualStartTime
+    Operation --> Domain: Result.fail("End time must be after start time")
+    Domain --> Service: Result.fail(error)
+    Service --> Controller: Result.fail(error)
+    Controller --> Route: 400 {error}
+    Route --> AngularService: 400 response
+    AngularService --> UI: error
+    UI -> User: alert error
+else valid
+    Operation -> Operation: set actualEndTime
+    Operation -> Operation: set status = "completed"
+    Operation -> Operation: set executedBy = operatorId
+    Operation -> Operation: set timestamp = now()
+    
+    Operation --> Domain: Result.ok()
+    deactivate Operation
+    
+    Domain -> Domain: updateVVEStatus()\n(check if all operations completed)
+    
+    alt all operations completed
+        Domain -> Domain: set VVE status = "Completed"
+    end
+    
+    Domain --> Service: Result.ok()
+    deactivate Domain
+    
+    Service -> Repo: save(vve)
+    Repo -> DB: updateOne(...)
+    DB --> Repo: result
+    Repo --> Service: vve
+    
+    Service -> Mapper: toDTO(vve)
+    Mapper --> Service: vveDTO
+    
+    Service --> Controller: Result.ok(vveDTO)
+    deactivate Service
+    
+    Controller --> Route: 200 {vveDTO}
+    deactivate Controller
+    
+    Route --> AngularService: 200 response
+    deactivate Route
+    
+    AngularService --> UI: updated VVE
+    deactivate AngularService
+    
+    UI -> UI: update operation status to "completed"
+    UI -> UI: update VVE status if all completed
+    UI -> User: shows success message
+    deactivate UI
+end
+
+== Alternative Flow: Update Operation Details ==
+
+User -> UI: clicks "Edit Operation"
+activate UI
+UI -> User: shows edit dialog
+User -> UI: modifies actualStartTime,\nactualEndTime, or cranesUsed
+
+UI -> AngularService: updateExecutedOperation(vveId, operationId,\n{updates, operatorId})
+activate AngularService
+
+AngularService -> Route: PATCH /api/vve/:vveId/operations/:operationId
+activate Route
+
+Route -> Controller: updateExecutedOperation(req, res, next)
+activate Controller
+
+Controller -> Controller: validate operatorId and updates
+
+alt no fields to update
+    Controller --> Route: 400 {error: "No fields to update"}
+    Route --> AngularService: 400 response
+    AngularService --> UI: error
+    UI -> User: alert error
+else has updates
+    
+    Controller -> Service: updateExecutedOperation(vveId, operationId,\nupdates, operatorId)
+    activate Service
+    
+    Service -> Repo: findByDomainId(vveId)
+    Repo -> DB: findOne(...)
+    DB --> Repo: vveRecord
+    Repo -> Mapper: toDomain(...)
+    Mapper --> Repo: vve
+    Repo --> Service: vve
+    
+    Service -> Domain: vve.updateExecutedOperation(operationId,\nupdates, operatorId)
+    activate Domain
+    
+    Domain -> Operation: operation.updateDetails(updates, operatorId)
+    activate Operation
+    
+    Operation -> Operation: validate updates\n(e.g., endTime > startTime)
+    
+    alt validation fails
+        Operation --> Domain: Result.fail(error)
+        Domain --> Service: Result.fail(error)
+        Service --> Controller: Result.fail(error)
+        Controller --> Route: 400 {error}
+        Route --> AngularService: 400 response
+        AngularService --> UI: error
+        UI -> User: alert error
+    else validation passes
+        
+        Operation -> Operation: apply updates
+        Operation -> Operation: recalculate status if needed
+        Operation -> Operation: set executedBy = operatorId
+        Operation -> Operation: set timestamp = now()
+        
+        Operation --> Domain: Result.ok()
+        deactivate Operation
+        
+        Domain --> Service: Result.ok()
+        deactivate Domain
+        
+        Service -> Repo: save(vve)
+        Repo -> DB: updateOne(...)
+        DB --> Repo: result
+        Repo --> Service: vve
+        
+        Service -> Mapper: toDTO(vve)
+        Mapper --> Service: vveDTO
+        
+        Service --> Controller: Result.ok(vveDTO)
+        deactivate Service
+        
+        Controller --> Route: 200 {vveDTO}
+        deactivate Controller
+        
+        Route --> AngularService: 200 response
+        deactivate Route
+        
+        AngularService --> UI: updated VVE
+        deactivate AngularService
+        
+        UI -> UI: refresh operation display
+        UI -> User: shows success message
+        deactivate UI
+    end
+end
+
+@enduml
