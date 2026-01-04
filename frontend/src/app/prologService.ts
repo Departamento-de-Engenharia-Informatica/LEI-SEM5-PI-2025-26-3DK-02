@@ -31,7 +31,7 @@ export interface GAResult {
   providedIn: 'root'
 })
 export class PrologService {
-  private baseUrl = environment.prologApiUrl;
+  private baseUrl = environment.apiUrl;
 
   constructor() { }
 
