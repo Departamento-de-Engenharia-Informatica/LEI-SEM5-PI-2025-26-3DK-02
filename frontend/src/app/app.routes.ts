@@ -180,8 +180,8 @@ export const routes: Routes = [
   {
     path: 'complementary-tasks',
     title: 'Complementary Tasks',
-    canActivate: [RoleGuard],
-    data: { roles: ['LogisticsOperator', 'Admin'] },
+    //canActivate: [RoleGuard],
+    //data: { roles: ['LogisticsOperator', 'Admin'] },
     loadChildren: () => import('./pages/complementaryTask/complementary-task.routes').then(m => m.COMPLEMENTARY_TASK_ROUTES)
   },
 
