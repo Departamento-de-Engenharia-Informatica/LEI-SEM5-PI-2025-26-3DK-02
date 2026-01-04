@@ -1,0 +1,91 @@
+@startuml
+        title Sequence Diagram – US 4.1.6 (Resource Allocation Summary)
+
+        actor "Logistics Operator" as User
+        participant "ResourceSummaryComponent" as Component
+        participant "ResourceSummaryService (Angular)" as AngularService
+        participant "ResourceSummaryController (Node)" as Controller
+        participant "ResourceSummaryService (Node)" as Service
+        participant "ResourceSummaryRepo" as Repo
+        participant "ResourceSummary (Domain)" as Domain
+        database "MongoDB" as DB
+
+        == Query Resource Summary ==
+
+        activate User
+        User -> Component: Navigate to /resource-summary
+        activate Component
+        Component --> User: Display form (Resource Type, ID, Date Range)
+
+        User -> Component: Fill form fields
+        User -> Component: Click "Fetch Summary"
+
+        Component -> Component: validateForm()
+        alt Validation Fails
+        Component --> User: Display validation errors
+        else Validation Success
+        Component -> AngularService: getSummary(resourceType, resourceId, startDate, endDate)
+        activate AngularService
+
+        AngularService -> Controller: GET /api/resource-summary?resourceType=...&resourceId=...&startDate=...&endDate=...
+        activate Controller
+
+        Controller -> Controller: validateQueryParams()
+        Controller -> Service: getSummary(resourceType, resourceId, startDate, endDate)
+        activate Service
+
+        Service -> Service: parseAndValidateDates()
+        alt Invalid Date Format
+        Service --> Controller: Result.fail("Invalid date format")
+        Controller --> AngularService: 400 Bad Request
+        AngularService --> Component: error
+        Component --> User: Display "Invalid date format"
+        else Valid Dates
+        Service -> Repo: getSummary(resourceType, resourceId, startDate, endDate)
+        activate Repo
+
+        Repo -> DB: aggregate([\n  $match: { startDate: {$gte}, endDate: {$lte}, status: 'SAVED' },\n  $unwind: '$resources',\n  $match: { 'resources.resourceType': type, 'resources.resourceId': id },\n  $group: { totalAllocatedTime: $sum, numberOfOperations: $sum }\n])
+        activate DB
+        DB --> Repo: aggregationResult
+        deactivate DB
+
+        alt No Results Found
+        Repo -> Domain**: ResourceSummary.create(\n  resourceType, resourceId,\n  totalAllocatedTime: 0,\n  numberOfOperations: 0\n)
+        activate Domain
+        Domain --> Repo: emptySummary
+        deactivate Domain
+        Repo --> Service: emptySummary
+        else Results Found
+        Repo -> Domain**: ResourceSummary.create(\n  resourceType, resourceId,\n  totalAllocatedTime: calculated,\n  numberOfOperations: count\n)
+        activate Domain
+        Domain -> Domain: validate()
+        Domain --> Repo: summaryEntity
+        deactivate Domain
+        Repo --> Service: summaryEntity
+        end
+        deactivate Repo
+
+        Service -> Service: ResourceSummaryMap.toDTO(summaryEntity)
+        Service --> Controller: Result.ok(dto)
+        deactivate Service
+
+        alt No Operations Found
+        Controller --> AngularService: 404 Not Found
+        AngularService --> Component: error (404)
+        Component --> User: Display "No saved Operation Plans found"
+        else Operations Found
+        Controller --> AngularService: 200 OK (dto)
+        deactivate Controller
+        AngularService --> Component: summaryData
+        deactivate AngularService
+
+        Component -> Component: populateTable(summaryData)
+        Component --> User: Display summary table with results
+        end
+        end
+        end
+
+        deactivate Component
+        deactivate User
+
+        @enduml

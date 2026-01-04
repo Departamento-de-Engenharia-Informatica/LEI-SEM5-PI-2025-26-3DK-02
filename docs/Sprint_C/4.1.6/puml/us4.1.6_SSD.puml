@@ -1,0 +1,31 @@
+@startuml
+        title System Sequence Diagram (SSD) – US 4.1.6
+
+        actor "Logistics Operator" as User
+        participant "System" as System
+
+        activate User
+
+        User -> System : navigate to Resource Summary page
+        activate System
+        System --> User : display form (Resource Type, Resource ID, Date Range)
+        deactivate System
+
+        User -> System : select resource type (DOCK/CRANE/STAFF)
+        User -> System : enter resource ID
+        User -> System : select start date
+        User -> System : select end date
+
+        User -> System : request resource summary
+        activate System
+        System -> System : validate input parameters
+        System -> System : aggregate Operation Plans by resource and period
+        System --> User : display summary table with results
+        deactivate System
+
+        alt No Operation Plans Found
+        System --> User : display "No saved Operation Plans found" message
+        end
+
+        deactivate User
+        @enduml
