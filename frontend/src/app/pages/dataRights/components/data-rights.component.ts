@@ -57,7 +57,7 @@ export class DataRightsComponent implements OnInit {
   loadUserData(): void {
     this.form.patchValue({
       name: localStorage.getItem('userName') || '',
-      foto: localStorage.getItem('userFoto') || ''
+      foto: localStorage.getItem('foto') || ''
     });
   }
 
@@ -90,7 +90,7 @@ export class DataRightsComponent implements OnInit {
         this.loading = false;
         this.snackBar.open(res.message, 'Sucesso', { duration: 3000 });
         localStorage.setItem('userName', res.data.name);
-        localStorage.setItem('userFoto', res.data.foto);
+        localStorage.setItem('foto', res.data.foto);
         this.loadHistory();
       },
       error: (err) => {
