@@ -31,41 +31,57 @@ namespace IartiAPI
                     Description = "API responsável por cálculos de planeamento dinâmico."
                 });
             });
+
+            services.AddCors(options =>
+            {
+                options.AddPolicy("AllowFrontend",
+                    builder =>
+                    {
+                        builder
+                            .AllowAnyOrigin()
+                            .AllowAnyMethod()
+                            .AllowAnyHeader();
+                    });
+            });
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+{
+    if (env.IsDevelopment())
+    {
+        app.UseDeveloperExceptionPage();
+        app.UseSwagger();
+        app.UseSwaggerUI(c =>
         {
-            if (env.IsDevelopment())
-            {
-                app.UseDeveloperExceptionPage();
-                app.UseSwagger();
-                app.UseSwaggerUI(c =>
-                {
-                    c.SwaggerEndpoint("/swagger/v1/swagger.json", "IartiAPI v1");
-                    c.RoutePrefix = string.Empty;
-                });
-            }
-            else
-            {
-                app.UseHsts();
-            }
+            c.SwaggerEndpoint("/swagger/v1/swagger.json", "IartiAPI v1");
+            c.RoutePrefix = string.Empty;
+        });
+    }
+    else
+    {
+        app.UseHsts();
+    }
 
-            app.UseHttpsRedirection();
-            app.UseRouting();
-            app.UseAuthorization();
+    app.UseHttpsRedirection();
 
-            app.UseEndpoints(endpoints =>
-            {
-                endpoints.MapControllers();
+    app.UseRouting();
 
-                // Health check endpoint (para o pipeline)
-                endpoints.MapGet("/health", async context =>
-                {
-                    context.Response.StatusCode = 200;
-                    await context.Response.WriteAsync("Healthy");
-                });
-            });
-        }
+    // ✅ CORS MUST be here
+    app.UseCors("AllowFrontend");
+
+    app.UseAuthorization();
+
+    app.UseEndpoints(endpoints =>
+    {
+        endpoints.MapControllers();
+
+        endpoints.MapGet("/health", async context =>
+        {
+            context.Response.StatusCode = 200;
+            await context.Response.WriteAsync("Healthy");
+        });
+    });
+}
 
         public void ConfigureMyServices(IServiceCollection services)
         {

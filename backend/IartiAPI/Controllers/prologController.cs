@@ -12,7 +12,7 @@ namespace IartiAPI.Controllers
     {
         private readonly prolog_connection _prologConnection;
         private readonly HttpClient _httpClient;
-        private const string PrologBaseUrl = "http://localhost:5209";
+        private const string PrologBaseUrl = "http://localhost:5208";
 
         public PrologController(
             prolog_connection prologConnection,
@@ -74,8 +74,10 @@ namespace IartiAPI.Controllers
 
         [HttpGet("planning/operation-plans/auto")]
         public async Task<IActionResult> GetAutoOperationPlans(
-            [FromQuery] string date,
-            [FromQuery] double time_limit = 5)
+    [FromQuery] string date,
+    [FromQuery] double time_limit = 5
+)
+            
         {
             if (string.IsNullOrWhiteSpace(date))
                 return BadRequest(new { error = "date is required" });
@@ -177,9 +179,9 @@ namespace IartiAPI.Controllers
         /// </summary>
         [HttpPost("genetic_algorithm_stream")]
         public async Task<IActionResult> GetGeneticAlgorithmStream(
-            [FromQuery] string date,
-            [FromQuery] string strategy = "multi",
-            [FromBody] JsonElement parameters)
+                [FromQuery] string date,
+    [FromBody] JsonElement parameters,
+    [FromQuery] string strategy = "multi")
         {
             if (string.IsNullOrWhiteSpace(date))
                 return BadRequest(new { error = "O parâmetro 'date' é obrigatório" });

@@ -19,6 +19,10 @@
 :- http_handler('/compare_strategies', cors_options_handler, [method(options)]).
 :- http_handler('/schedule_generic', schedule_generic_endpoint, [method(get)]).
 :- http_handler('/heuristic/combined', combined_heuristic_endpoint, [method(get)]).
+:- http_handler('/planning/operation-plans/auto',
+    cors_options_handler,
+    [method(options)]).
+
 
 
 cors_options_handler(_Request) :-
@@ -745,17 +749,16 @@ schedule_auto_endpoint(Request) :-
 
     (   Vessels = [] ->
         reply_json(_{ error: 'No approved VVNs for this date' })
-
     ;   catch(
             (
                 auto_schedule(Vessels, _{ time_limit: TimeLimit }, RawSchedule),
-                term_string(RawSchedule, ScheduleStr),
+                safe_total_delay(RawSchedule, TotalDelay),
 
                 reply_json(_{
-                    operationDate: Date,
+                    date: Date,
                     algorithm: auto,
-                    timeLimit: TimeLimit,
-                    schedule: ScheduleStr
+                    totalDelay: TotalDelay,
+                    schedule: RawSchedule
                 })
             ),
             Error,
@@ -765,6 +768,7 @@ schedule_auto_endpoint(Request) :-
             })
         )
     ).
+
 
 
 
