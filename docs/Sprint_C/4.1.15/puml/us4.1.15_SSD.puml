@@ -1,0 +1,38 @@
+@startuml us4.1.15_SSD
+autonumber
+actor "Logistics Operator" as Op
+participant ":System" as Sys
+
+Op -> Sys : Request to create Complementary Task
+activate Sys
+Sys --> Op : Request task data (VVE, category, team, timestamps, impact type)
+deactivate Sys
+
+Op -> Sys : Provide task data
+activate Sys
+Sys -> Sys : Validate data and VVE existence
+Sys -> Sys : Create Complementary Task
+Sys -> Sys : Record audit log
+Sys --> Op : Display success confirmation with Task ID
+deactivate Sys
+
+Op -> Sys : Request to list Complementary Tasks (filters: vessel, date range, status)
+activate Sys
+Sys -> Sys : Query tasks by filters
+Sys --> Op : Display filtered list of Complementary Tasks
+deactivate Sys
+
+Op -> Sys : Request to update/complete Complementary Task
+activate Sys
+Sys --> Op : Request task ID and updated data
+deactivate Sys
+
+Op -> Sys : Provide task ID and end timestamp
+activate Sys
+Sys -> Sys : Validate task existence
+Sys -> Sys : Update task status and timestamps
+Sys -> Sys : Record audit log
+Sys --> Op : Display success confirmation
+deactivate Sys
+
+@enduml

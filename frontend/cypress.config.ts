@@ -2,12 +2,12 @@ import { defineConfig } from 'cypress'
 
 export default defineConfig({
   e2e: {
-    baseUrl: 'http://localhost:4200',
-    // Aponta para a pasta correta onde estão os teus testes E2E
+    baseUrl: 'http://10.9.21.149.nip.io:5001',
+
     specPattern: 'cypress/e2e/**/*.cy.{js,ts,jsx,tsx}',
-    setupNodeEvents(on, config) {
-      // aqui podes adicionar event listeners se necessário
-    },
+    setupNodeEvents(on, config) { },
+
+    chromeWebSecurity: false
   },
 
   component: {
@@ -15,7 +15,6 @@ export default defineConfig({
       framework: 'angular',
       bundler: 'webpack',
     },
-    // Caso tenhas testes de component, podes usar algo como:
     specPattern: 'cypress/component/**/*.cy.{js,ts,jsx,tsx}',
   },
 })

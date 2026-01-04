@@ -1,0 +1,168 @@
+@startuml
+title Sequence Diagram – US 4.1.11 (Mark VVE as Completed)
+
+actor "Logistics Operator" as User
+participant "VVEDetailsComponent" as Component
+participant "VVEService (Angular)" as AngularService
+participant "VVEController (Node)" as Controller
+participant "VVEService (Node)" as Service
+participant "VesselVisitExecution (Domain)" as Domain
+participant "VVERepo" as Repo
+participant "VesselVisitExecutionMap" as Mapper
+database "MongoDB" as DB
+
+== Display VVE Details ==
+
+activate User
+User -> Component: Navigate to VVE details
+activate Component
+Component -> AngularService: getVVEById(vveId)
+activate AngularService
+AngularService -> Controller: GET /api/vve/{vveId}
+activate Controller
+Controller -> Service: getVVEById(vveId)
+activate Service
+Service -> Repo: findByDomainId(vveId)
+activate Repo
+Repo -> DB: findOne({ domainId })
+activate DB
+DB --> Repo: vveRecord
+deactivate DB
+Repo -> Mapper: toDomain(vveRecord)
+activate Mapper
+Mapper --> Repo: vveEntity
+deactivate Mapper
+Repo --> Service: vveEntity
+deactivate Repo
+Service -> Mapper: toDTO(vveEntity)
+activate Mapper
+Mapper -> Mapper: calculateMetrics()
+Mapper --> Service: vveDTO
+deactivate Mapper
+Service --> Controller: Result.ok(vveDTO)
+deactivate Service
+Controller --> AngularService: 200 OK (vveDTO)
+deactivate Controller
+AngularService --> Component: vveData
+deactivate AngularService
+Component --> User: Display VVE with operations list
+deactivate Component
+
+== Mark VVE as Completed ==
+
+User -> Component: Click "Mark as Completed"
+activate Component
+Component -> Component: openCompletionDialog()
+Component --> User: Display completion dialog\n(Unberth Time, Port Departure Time, Metrics Preview)
+
+User -> Component: Fill unberth time
+User -> Component: Fill port departure time
+Component -> Component: previewMetrics()
+Note right of Component: Calculate metrics preview\nbased on entered times
+
+User -> Component: Confirm completion
+Component -> AngularService: completeVVE(vveId, payload)
+activate AngularService
+Note right of AngularService: Payload: {\n  actualUnberthTime,\n  actualPortDepartureTime,\n  metrics (optional)\n}
+
+AngularService -> Controller: PATCH /api/vve/{vveId}/complete\nHeader: x-operator-id
+activate Controller
+
+Controller -> Controller: validateRequest()
+alt Missing Operator ID
+    Controller --> AngularService: 400 "Operator ID is required"
+    AngularService --> Component: error
+    Component --> User: Display error message
+else Missing Times
+    Controller --> AngularService: 400 "Both unberth and port departure times are required"
+    AngularService --> Component: error
+    Component --> User: Display error message
+else Valid Request
+    Controller -> Service: completeVVE(vveId, actualUnberthTime, actualPortDepartureTime, operatorId, metrics)
+    activate Service
+    
+    Service -> Repo: findByDomainId(vveId)
+    activate Repo
+    Repo -> DB: findOne({ domainId })
+    activate DB
+    DB --> Repo: vveRecord
+    deactivate DB
+    Repo -> Mapper: toDomain(vveRecord)
+    activate Mapper
+    Mapper --> Repo: vveEntity
+    deactivate Mapper
+    Repo --> Service: vveEntity
+    deactivate Repo
+    
+    alt VVE Not Found
+        Service --> Controller: Result.fail("VVE not found")
+        Controller --> AngularService: 404 Not Found
+        AngularService --> Component: error
+        Component --> User: Display "VVE not found"
+    else VVE Found
+        Service -> Domain: markAsCompleted(actualUnberthTime, actualPortDepartureTime, operatorId, metrics)
+        activate Domain
+        
+        Domain -> Domain: validateCompletionConditions()
+        alt Already Completed
+            Domain --> Service: Result.fail("VVE is already completed")
+            Service --> Controller: Result.fail(...)
+            Controller --> AngularService: 400 Bad Request
+            AngularService --> Component: error
+            Component --> User: Display "VVE is already completed"
+        else Not All Operations Completed
+            Domain --> Service: Result.fail("Cannot complete VVE: not all operations are completed")
+            Service --> Controller: Result.fail(...)
+            Controller --> AngularService: 400 Bad Request
+            AngularService --> Component: error
+            Component --> User: Display "Complete all operations first"
+        else Invalid Date Order
+            Domain --> Service: Result.fail("actualPortDepartureTime cannot be before actualUnberthTime")
+            Service --> Controller: Result.fail(...)
+            Controller --> AngularService: 400 Bad Request
+            AngularService --> Component: error
+            Component --> User: Display date validation error
+        else All Validations Pass
+            Domain -> Domain: recordAuditLog("actualUnberthTime")
+            Domain -> Domain: recordAuditLog("actualPortDepartureTime")
+            Domain -> Domain: recordAuditLog("status" → "Completed")
+            Domain -> Domain: persistMetrics(metrics) [if provided]
+            Domain --> Service: Result.ok()
+            deactivate Domain
+            
+            Service -> Repo: save(vveEntity)
+            activate Repo
+            Repo -> Mapper: toPersistence(vveEntity)
+            activate Mapper
+            Mapper --> Repo: vvePersistence
+            deactivate Mapper
+            Repo -> DB: updateOne({ domainId }, vvePersistence)
+            activate DB
+            DB --> Repo: OK
+            deactivate DB
+            Repo --> Service: vveEntity
+            deactivate Repo
+            
+            Service -> Mapper: toDTO(vveEntity)
+            activate Mapper
+            Mapper -> Mapper: includePersistedMetrics() [or calculateMetrics()]
+            Mapper --> Service: vveDTO
+            deactivate Mapper
+            
+            Service --> Controller: Result.ok(vveDTO)
+            deactivate Service
+            Controller --> AngularService: 200 OK (vveDTO with metrics)
+            deactivate Controller
+            AngularService --> Component: success (vveDTO)
+            deactivate AngularService
+            
+            Component -> Component: updateVVEDisplay()
+            Component --> User: Display success message\n"VVE marked as completed"\nShow calculated metrics\nVVE is now read-only
+        end
+    end
+end
+
+deactivate Component
+deactivate User
+
+@enduml

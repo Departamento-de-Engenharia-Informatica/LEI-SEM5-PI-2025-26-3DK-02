@@ -1,0 +1,34 @@
+<mat-card class="bd-card">
+  <mat-card-title>Rebalanceamento Dinâmico de Navios</mat-card-title>
+  <mat-card-subtitle>Executa o algoritmo e apresenta a proposta de realocação entre docas</mat-card-subtitle>
+
+  <mat-card-content>
+    <div class="controls">
+      <mat-form-field appearance="outline">
+        <mat-label>Data</mat-label>
+        <input matInput type="date" [ngModel]="date()" (ngModelChange)="date.set($event)">
+      </mat-form-field>
+
+      <button mat-flat-button color="primary" (click)="run()" [disabled]="loading()">
+        Executar
+      </button>
+
+      <mat-progress-spinner *ngIf="loading()" diameter="32" mode="indeterminate"></mat-progress-spinner>
+    </div>
+
+    <div class="result" *ngIf="hasResult()">
+      <h3>Métricas</h3>
+      <pre>{{ result?.analise_performance | json }}</pre>
+
+      <h3>Proposta de Rebalanceamento</h3>
+      <pre>{{ result?.proposta_rebalanceamento | json }}</pre>
+
+      <h3>Raw</h3>
+      <pre>{{ result | json }}</pre>
+    </div>
+
+    <div class="no-result" *ngIf="!hasResult() && !loading()">
+      Ainda não executado.
+    </div>
+  </mat-card-content>
+</mat-card>

@@ -1,0 +1,130 @@
+@startuml us4.1.15_SD
+autonumber
+actor "Logistics Operator" as Op
+participant "ComplementaryTaskController" as Ctrl
+participant "ComplementaryTaskService" as Svc
+participant "ComplementaryTask" as Task
+participant "ComplementaryTaskRepo" as Repo
+participant "VVERepo" as VVERepo
+database "MongoDB" as DB
+
+== Create Complementary Task ==
+
+Op -> Ctrl : POST /api/vve/:vveId/complementary-tasks\n(category, team, startTime, impactType)
+activate Ctrl
+
+Ctrl -> Ctrl : Extract operatorId from headers
+Ctrl -> Ctrl : Validate required fields
+
+Ctrl -> Svc : createComplementaryTask(vveId, dto, operatorId)
+activate Svc
+
+Svc -> VVERepo : findByDomainId(vveId)
+activate VVERepo
+VVERepo -> DB : Query VVE
+activate DB
+DB --> VVERepo : VVE document
+deactivate DB
+VVERepo --> Svc : VVE entity or null
+deactivate VVERepo
+
+alt VVE not found
+    Svc --> Ctrl : Result.fail("VVE not found")
+    Ctrl --> Op : 404 Not Found
+else VVE exists
+
+    Svc -> Task : create(dto)
+    activate Task
+    Task -> Task : Validate data\n(timestamps, category, team)
+    Task -> Task : Set status = "ongoing"
+    Task --> Svc : Result.ok(complementaryTask)
+    deactivate Task
+
+    Svc -> Repo : save(complementaryTask)
+    activate Repo
+    Repo -> DB : Insert document
+    activate DB
+    DB --> Repo : Saved document
+    deactivate DB
+    Repo --> Svc : Saved task entity
+    deactivate Repo
+
+    Svc -> Svc : ComplementaryTaskMap.toDTO(task)
+    Svc --> Ctrl : Result.ok(taskDTO)
+    Ctrl --> Op : 201 Created\n{ taskId, vveId, category, status, ... }
+end
+deactivate Svc
+deactivate Ctrl
+
+== List/Filter Complementary Tasks ==
+
+Op -> Ctrl : GET /api/complementary-tasks?vveId=X&status=ongoing&startDate=...
+activate Ctrl
+
+Ctrl -> Svc : queryComplementaryTasks(filters)
+activate Svc
+
+Svc -> Repo : findByFilter(filters)
+activate Repo
+Repo -> DB : Query with filters
+activate DB
+DB --> Repo : Task documents
+deactivate DB
+Repo --> Svc : List of task entities
+deactivate Repo
+
+Svc -> Svc : Map tasks to DTOs
+Svc --> Ctrl : Result.ok({ items, total })
+Ctrl --> Op : 200 OK\n[ { taskId, category, status, impactType, ... }, ... ]
+deactivate Svc
+deactivate Ctrl
+
+== Complete Complementary Task ==
+
+Op -> Ctrl : PATCH /api/complementary-tasks/:taskId/complete\n(endTimestamp)
+activate Ctrl
+
+Ctrl -> Ctrl : Extract operatorId from headers
+
+Ctrl -> Svc : completeComplementaryTask(taskId, endTimestamp, operatorId)
+activate Svc
+
+Svc -> Repo : findByDomainId(taskId)
+activate Repo
+Repo -> DB : Query task
+activate DB
+DB --> Repo : Task document
+deactivate DB
+Repo --> Svc : Task entity or null
+deactivate Repo
+
+alt Task not found
+    Svc --> Ctrl : Result.fail("Task not found")
+    Ctrl --> Op : 404 Not Found
+else Task exists
+
+    Svc -> Task : markAsCompleted(endTimestamp, operatorId)
+    activate Task
+    Task -> Task : Validate end ≥ start
+    Task -> Task : Set status = "completed"
+    Task -> Task : Record audit log
+    Task --> Svc : Result.ok()
+    deactivate Task
+
+    Svc -> Repo : save(task)
+    activate Repo
+    Repo -> DB : Update document
+    activate DB
+    DB --> Repo : Updated document
+    deactivate DB
+    Repo --> Svc : Updated task entity
+    deactivate Repo
+
+    Svc -> Svc : ComplementaryTaskMap.toDTO(task)
+    Svc --> Ctrl : Result.ok(taskDTO)
+    Ctrl --> Op : 200 OK\n{ taskId, status: "completed", endTimestamp, ... }
+end
+deactivate Svc
+deactivate Ctrl
+
+@enduml

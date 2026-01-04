@@ -42,8 +42,23 @@ app.use((req, res, next) => {
     .then((response) =>
       response ? writeResponseToNodeResponse(response, res) : next(),
     )
-    .catch(next);
-});
+
+      // Fallback: se a engine SSR não retornou resposta, serve o index.html do build browser
+      try {
+        const indexPath = join(browserDistFolder, 'index.html');
+        if (fs.existsSync(indexPath)) {
+          const indexHtml = fs.readFileSync(indexPath, 'utf-8');
+          res.setHeader('Content-Type', 'text/html');
+          res.status(200).send(indexHtml);
+          return;
+        }
+      } catch (e) {
+        console.error('Error serving fallback index.html:', e);
+      }
+
+      // Se tudo falhar, avança para o next middleware
+      next();
+    })
 
 /**
  * Start the server if this module is the main entry point, or it is ran via PM2.

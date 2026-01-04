@@ -34,6 +34,16 @@ export class App {
     translate.setDefaultLang('en');
     translate.use('en');
 
+    // Router events logging to help diagnose navigation/redirect issues
+    this.router.events.subscribe((e:any) => {
+      try {
+        const name = e.constructor?.name || e.type;
+        console.debug('[RouterEvent]', name, e);
+      } catch {
+        console.debug('[RouterEvent] event', e);
+      }
+    });
+
     // Detecta retorno do Google
     if (typeof window !== 'undefined') {
       this.handleGoogleCallback();
