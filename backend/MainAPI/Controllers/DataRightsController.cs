@@ -18,7 +18,7 @@ namespace DDDSample1.Controllers
             _dataRightsService = dataRightsService;
         }
 
-        // 1. Exportar Dados
+        // Exportar Dados
         [HttpGet("export")]
         public async Task<IActionResult> ExportMyData([FromQuery] string email)
         {
@@ -31,27 +31,28 @@ namespace DDDSample1.Controllers
             return File(jsonBytes, "application/json", $"meus_dados_{DateTime.UtcNow:yyyyMMdd}.json");
         }
 
-        // 2. Retificar Dados - Recebe email dentro do JSON (Body)
+        // Retificar Dados
         [HttpPut("rectify")]
         public async Task<IActionResult> RectifyData([FromBody] RectifyDataRequest request)
         {
             if (string.IsNullOrEmpty(request.Email)) return BadRequest(new { error = "Email é obrigatório." });
 
             var updatedUser = await _dataRightsService.UpdateUserDataAsync(
-                new AppUserId(request.Email), 
-                request.Name, 
+                new AppUserId(request.Email),
+                request.Name,
                 request.Foto
             );
 
             if (updatedUser == null) return BadRequest(new { error = "Não foi possível atualizar os dados." });
 
-            return Ok(new { 
+            return Ok(new
+            {
                 message = "Os seus dados foram atualizados com sucesso.",
-                data = updatedUser 
+                data = updatedUser
             });
         }
 
-        // 3. Eliminar Conta - Recebe email via Query String
+        // Eliminar Conta
         [HttpDelete("delete-account")]
         public async Task<IActionResult> DeleteAccount([FromQuery] string email)
         {
@@ -63,7 +64,7 @@ namespace DDDSample1.Controllers
             return Ok(new { message = "A sua conta foi anonimizada com sucesso." });
         }
 
-        // 4. Obter Histórico - Recebe email via Query String: api/data-rights/my-history?email=...
+        // Obter Histórico
         [HttpGet("my-history")]
         public async Task<IActionResult> GetMyRequestHistory([FromQuery] string email)
         {
@@ -73,20 +74,18 @@ namespace DDDSample1.Controllers
             return Ok(history);
         }
 
-        // 5. Auditoria (Mantém-se Admin)
+        // Auditoria Admin
         [HttpGet("admin/logs")]
         [Authorize(Roles = "Admin")]
         public Task<IActionResult> GetAllAuditLogs()
         {
-            // Lógica de admin...
             return Task.FromResult<IActionResult>(Ok());
         }
     }
 
-    // DTO ajustado para receber o email no Body do PUT
     public class RectifyDataRequest
     {
-        public string Email { get; set; } = ""; // <--- Adicionado
+        public string Email { get; set; } = "";
         public string Name { get; set; } = "";
         public string Foto { get; set; } = "";
     }
