@@ -1,0 +1,21 @@
+@startuml
+
+
+@startuml
+title SSD - Filtrar Planos de Operação por Datas
+
+actor "Logistics Operator" as User
+participant "Operation Planning System" as System
+
+User -> System : Introduz data inicial
+User -> System : Introduz data final
+User -> System : Clica "Filtrar Datas"
+
+System -> System : Validar intervalo de datas
+System -> System : Procurar planos no intervalo
+
+System --> User : Lista de Operation Plans filtrados
+
+@enduml
+
+@enduml

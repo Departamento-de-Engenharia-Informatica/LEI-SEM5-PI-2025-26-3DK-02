@@ -1,0 +1,81 @@
+@startuml
+title SD - Search & List Operation Plans (UC 4.1.3)
+
+actor "Logistics Operator" as User
+
+participant "OperationPlanListComponent\n(SPA)" as UI
+participant "OperationPlanService\n(SPA)" as FE_Service
+
+participant "OperationPlanController\n(API)" as Controller
+participant "OperationPlanService\n(Domain)" as BE_Service
+participant "OperationPlanRepository" as Repo
+database "Database" as DB
+
+== Initial List (Page Load) ==
+
+User -> UI : Access Operation Plans page
+UI -> UI : ngOnInit()
+
+UI -> FE_Service : getAll()
+FE_Service -> Controller : GET /operation-plans
+Controller -> BE_Service : getAll()
+BE_Service -> Repo : findAll()
+Repo -> DB : SELECT all operation plans
+DB --> Repo : Plans
+Repo --> BE_Service : List<OperationPlan>
+BE_Service --> Controller : Result<List<OperationPlanDTO>>
+Controller --> FE_Service : HTTP 200 + plans
+FE_Service --> UI : plans
+UI -> UI : Render table
+
+== Search by Date / Period ==
+
+User -> UI : Select date or date range
+User -> UI : Click "Filter Dates"
+
+UI -> FE_Service : getByDateRange(startDate, endDate)
+FE_Service -> Controller : GET /operation-plans/range?startDate&endDate
+Controller -> BE_Service : getByDateRange(startDate, endDate)
+BE_Service -> Repo : findByDateRange(startDate, endDate)
+Repo -> DB : SELECT plans BETWEEN dates
+DB --> Repo : Filtered plans
+Repo --> BE_Service : List<OperationPlan>
+BE_Service --> Controller : Result<List<OperationPlanDTO>>
+Controller --> FE_Service : HTTP 200 + filtered plans
+FE_Service --> UI : filtered plans
+UI -> UI : Update table
+
+== Search by Vessel Identifier ==
+
+User -> UI : Enter vessel identifier
+User -> UI : Click "Filter Vessel"
+
+UI -> FE_Service : getByVesselIdentifier(vesselId)
+FE_Service -> Controller : GET /operation-plans/vessel/{vesselId}
+Controller -> BE_Service : getByVesselIdentifier(vesselId)
+BE_Service -> Repo : findByVesselIdentifier(vesselId)
+Repo -> DB : SELECT plans WHERE vessel = id
+DB --> Repo : Plans
+Repo --> BE_Service : List<OperationPlan>
+BE_Service --> Controller : Result<List<OperationPlanDTO>>
+Controller --> FE_Service : HTTP 200 + plans
+FE_Service --> UI : plans
+UI -> UI : Update table
+
+== Sorting Results ==
+
+User -> UI : Click column header (e.g. start time)
+UI -> UI : Sort plans client-side
+UI --> User : Sorted table
+
+== Error Handling ==
+
+alt Invalid parameters or no results
+Controller --> FE_Service : HTTP 400 / empty list
+FE_Service --> UI : Error or empty result
+UI --> User : Show message
+end
+
+@enduml
+
+
