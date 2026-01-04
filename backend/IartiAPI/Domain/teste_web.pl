@@ -40,6 +40,7 @@ cors_options_handler(_Request) :-
 :- consult('combined_only.pl').
 :- consult('auto_selection.pl').
 :- consult('result_oem.pl').
+:- consult('generic_algorithm_vessels.pl').
 
 % ---------------------------------------------------------
 % Factos dinâmicos
@@ -58,6 +59,7 @@ cors_options_handler(_Request) :-
 :- http_handler('/shortest_delay_auto', shortest_delay_auto_endpoint, [method(get)]).
 :- http_handler('/compare_strategies', compare_strategies_endpoint, [method(get)]).
 :- http_handler('/planning/operation-plans/auto',schedule_auto_endpoint,[method(get)]).
+:- http_handler('/genetic_algorithm', handle_genetic_algorithm, [method(get)]).
 
 % =========================================================
 %  Inicialização do servidor HTTP
@@ -792,3 +794,130 @@ safe_total_delay(Schedule, TotalDelay) :-
     ;   TotalDelay = 0
     ).
 
+% =========================================================
+% Endpoint: Algoritmo Genético (Integração Completa)
+% =========================================================
+handle_genetic_algorithm(Request) :-
+    cors_enable(Request, [origin('*')]),
+    
+    % 1. Ler Parâmetros
+    http_parameters(Request, [
+        date(Date, [required(true)]),
+        population_size(PopSize, [default(50), integer]),
+        generations(NumGens, [default(100), integer]),
+        prob_crossover(ProbCross, [default(85), integer]),
+        prob_mutation(ProbMut, [default(10), integer]),
+        stable_generations(Stable, [default(20), integer]),
+        max_delay(MaxDelay, [default(48), integer]),
+        strategy(_Strategy, [default('multi'), atom]) % Preparado para futuro
+    ]),
+
+    format(user_error, 'AG Request: Date=~w Params=[P:~w, G:~w]~n', [Date, PopSize]),
+
+    ( is_future_or_today(Date) ->
+        % 2. Obter Dados da API
+        get_approved_vessels(Date, Vessels),
+        
+        ( Vessels = [] -> 
+            reply_json(_{error: 'No vessels found for this date'})
+        ;
+            % 3. Configurar Factos Dinâmicos
+            length(Vessels, QtdVessels),
+            retractall(vessel(_,_,_,_,_,_)),
+            assert_all_vessels(Vessels),
+
+            % 4. Executar o AG (initialize/9)
+            % O 8º argumento devolve a população final ordenada
+            catch(
+                initialize(NumGens, PopSize, QtdVessels, ProbCross, ProbMut, Stable, MaxDelay, FinalPopulation, StopReason),
+                Error,
+                (format(user_error, 'GA Error: ~w~n', [Error]), fail)
+            ),
+
+            % 5. Extrair o Melhor Resultado
+            ( FinalPopulation = [BestGene*BestTime | _] ->
+                true
+            ;   % Fallback se algo falhar
+                BestGene = [], BestTime = 0
+            ),
+
+            % 6. Converter para JSON (Recalcular tempos)
+            ga_schedule_to_json(BestGene, ScheduleJson),
+
+            % 7. Responder
+            reply_json(_{
+                date: Date,
+                algorithm: 'genetic_algorithm',
+                totalDelay: BestTime,
+                stopReason: StopReason,
+                schedule: ScheduleJson
+            })
+        )
+    ; 
+        reply_json(_{error: 'Date cannot be in the past'})
+    ).
+
+% =========================================================
+% Auxiliares de Conversão para o AG (JSON Formatter)
+% =========================================================
+
+% ga_schedule_to_json(+ListVessels, -JsonList)
+ga_schedule_to_json(ListVessels, JsonList) :-
+    % 1. Recalcular tempos exatos (Start, End) baseados na sequência do gene
+    recalculate_times(ListVessels, ScheduleWithTimes),
+    
+    % 2. Identificar todas as docas usadas
+    findall(Dock, member(vessel(Dock,_,_,_,_,_), ListVessels), Docks),
+    sort(Docks, UniqueDocks),
+    
+    % 3. Criar JSON por doca
+    maplist(create_ga_dock_json(ScheduleWithTimes), UniqueDocks, JsonList).
+
+% Cria o objeto JSON para uma doca específica
+create_ga_dock_json(FullSchedule, DockId, _{dock: DockId, delay: DockDelay, vessels: VesselsJson}) :-
+    findall(VJson, (
+        member((Vessel, Start, End), FullSchedule),
+        Vessel = vessel(DockId, Name, ETA, ETD, UT, LT),
+        % Calcular atraso individual
+        (End > ETD -> Delay is End - ETD ; Delay is 0),
+        VJson = _{
+            vessel: _{name: Name, eta: ETA, etd: ETD, ut: UT, lt: LT},
+            startTime: Start,
+            endTime: End,
+            delay: Delay,
+            cranesUsed: 1 % AG Single-Crane por enquanto
+        }
+    ), VesselsJson),
+    
+    % Calcular atraso total desta doca para o resumo
+    findall(D, (member(V, VesselsJson), D = V.delay), Delays),
+    sum_list(Delays, DockDelay).
+
+% Simula o agendamento para obter StartTime e EndTime exatos
+recalculate_times(Seq, Schedule) :- 
+    recalculate_aux(Seq, [], Schedule).
+
+recalculate_aux([], _, []).
+recalculate_aux([Vessel|Rest], Docks, [(Vessel, Start, End)|RestSched]) :-
+    Vessel = vessel(_, Dock, Load, Unload, ETA, _), 
+    
+    % Obter tempo livre da doca (ou 0 se vazia)
+    get_dock_time_ga(Dock, Docks, FreeTime),
+    
+    % O início é o maior valor entre ETA e TempoLivre da Doca
+    (FreeTime < ETA -> Start = ETA ; Start = FreeTime),
+    End is Start + Load + Unload,
+    
+    % Atualizar estado das docas
+    update_dock_time_ga(Dock, End, Docks, NewDocks),
+    recalculate_aux(Rest, NewDocks, RestSched).
+
+% Gestão de estado das docas (Local ao AG para não conflitar)
+get_dock_time_ga(_, [], 0).
+get_dock_time_ga(Dock, [(Dock, Time)|_], Time) :- !.
+get_dock_time_ga(Dock, [_|Rest], Time) :- get_dock_time_ga(Dock, Rest, Time).
+
+update_dock_time_ga(Dock, Time, [], [(Dock, Time)]).
+update_dock_time_ga(Dock, Time, [(Dock, _)|Rest], [(Dock, Time)|Rest]) :- !.
+update_dock_time_ga(Dock, Time, [H|Rest], [H|UpdatedRest]) :- 
+    update_dock_time_ga(Dock, Time, Rest, UpdatedRest).
