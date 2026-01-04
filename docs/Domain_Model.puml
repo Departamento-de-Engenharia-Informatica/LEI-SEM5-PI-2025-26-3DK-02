@@ -202,103 +202,86 @@ package DomainModel {
   }
   
   
-  
   ' =======================
-  ' New Entities
+  ' NEW ENTITIES (ORGANIZED)
   ' =======================
   
-  class OperationPlan {
-   vvnId
-      date
-      algorithm
-      totalDelay
-      operations
-      createdAt
-      createdBy
-  }
-  
-  class Operation {
-          plannedOperationId
-          dock
-          vesselName
+  package "Aggregate: OperationPlan" {
+      class OperationPlan {
+          date
+          algorithm
+          totalDelay
+          createdAt
+          createdBy
+      }
+      
+      class Operation {
+          name
           plannedStartTime
           plannedEndTime
           actualStartTime
           actualEndTime
-          cranesUsed
-          status
           executedBy
           timestamp
-  }
-  
-  class Incident {
-   incidentTypeId
-      description
-      severity
-      status
-      startTime
-      endTime
-      durationMinutes
-      responsibleUserId
-      affectedVVEIds
       }
-      
+
+      enum OperationStatus {
+          PENDING 
+          IN_PROGRESS 
+          COMPLETED 
+          DELAYED 
+          CANCELLED 
+      }
+  }
+
+  package "Aggregate: Incident" {
+      class Incident {
+          description
+          status
+          startTime
+          endTime
+          durationMinutes
+          responsibleUser
+      }
+          
       class IncidentType {
-       code                  
+          code                  
           name                 
           description
-          severity
           parentTypeId          
           isActive
           createdBy
           createdAt
-          }
-  
-  
-  enum OperationStatus {
-      PENDING 
-      IN_PROGRESS 
-      COMPLETED 
-      DELAYED 
-      CANCELLED 
+      }
+      
+      class Severity {
+          level
+          description
+          impactAssessment
+      }
+      
+      enum SeverityLevel {
+          MINOR 
+          MAJOR 
+          CRITICAL 
+      }
   }
   
-    enum SeverityLevel {
-        MINOR 
-        MAJOR 
-        CRITICAL 
-    }
-    
-    class VVE {
-      vvnId
-        vesselIdentifier
+  package "Aggregate: VVE" {
+    note "Vessel Visit Execution" as N1
+  
+    class VVE {      
         actualArrivalTime
-    
-        actualBerthTime
-        actualDockId
-        actualUnberthTime
         actualPortDepartureTime
-
-        plannedDockId
-    
         creatorUserId
-        status
-        executedOperations
-    
-        
         notes
-    
-        
         metrics
     }
     
-    class ExecutedOperation {
-        operationId
-        dockId
-        startTime
-        endTime
-        cranesUsed
-        status
+    class BerthTime {
+        arrivalTime
+        berthTime
+        unberthTime
     }
     
     enum VVEStatus {
@@ -310,57 +293,54 @@ package DomainModel {
     
     class VVEMetrics {
         totalTurnaroundMinutes
-            berthOccupancyMinutes
-            waitingForBerthMinutes
-            arrivalDelayMinutes
-            departureDelayMinutes
-            operationsDelayMinutes
-            departureOffsetMinutes
-            }
-            
-            
-    class ComplementaryTask {
-      vesselVisitId
-        categoryId
-        title
-        description
-        startTime
-        endTime
-        runsInParallel
+        berthOccupancyMinutes
+        waitingForBerthMinutes
+        arrivalDelayMinutes
+        departureDelayMinutes
+        operationsDelayMinutes
+        departureOffsetMinutes
     }
-  
-  class ComplementaryTaskCategory {
-     code
-     name
-     description
-     defaultDuration
-     expectedImpact
   }
   
-  class ResourceSummary {
-  
-   resourceType
-      resourceId
-      totalAllocatedTime
-      numberOfOperations
-      startDate
-      endDate
+  package "Aggregate: ComplementaryTask" {
+      class ComplementaryTask {
+          title
+          description
+          startTime
+          endTime
+          runsInParallel
+      }
+    
+      class ComplementaryTaskCategory {
+         code
+         name
+         description
+         defaultDuration
+         expectedImpact
+      }
   }
   
-  
-  class Resource {
-  
-    resourceId
-        resourceType
-        availabilityWindows
-        qualifications
+  package "Aggregate: ResourceManagement" {
+      class ResourceSummary {
+          totalAllocatedTime
+          numberOfOperations
+          startDate
+          endDate
+      }
+      
+      class Resource {
+          resourceId
+          resourceType
+          availabilityWindows
+          qualifications
+      }
+
+      class ResourceType {
+          typeName
+          description
+      }
   }
 
-
-class ResourceType {
-class 
-description
-}
   ' =======================
   ' RELATIONSHIPS
   ' =======================
@@ -411,6 +391,50 @@ description
   Cranes "1" -- "1" CraneTypes : is of type >
   Cranes "1" -- "1" ResourcesStatus : has status >
   Cranes "1" -- "1..*" Vessels : services >
+  
+  
+ 'Operation Plan 
+ OperationPlan "1..*" -- "1..*" VesselVisitNotification : has >
+ OperationPlan "1..*" -- "1..*" Operation : consists of >
+ 
+ ' Operation 
+ Operation "1..*" -- "1..*" Docks : executed in >
+ Operation "1..*" -- "*" Vessels : works on >
+ Operation "1" -- "1..*" OperationStatus : status >
+ Operation "1..*" -- "*" Cranes : uses >
+ 
+ 'Incident 
+ Incident "1..*" -- "1..*" IncidentType : has a type >
+ Incident "1..*" -- "1" SeverityLevel : has >
+ Incident "1..*" -- "1..*" VVE : affects >
+ 
+ 'Severity
+ Severity "1" -- "1" SeverityLevel : level >
+    
+ 'VVE
+ VVE "1" -- "1..*" Operation : includes >
+ VVE "1" -- "1..*" Incident : related to >
+ VVE "1" -- "1..*" VVEMetrics : has >
+ VVE "1" -- "1..*" Docks : uses >
+ VVE "1" -- "1..*" OperatingStaff : involves >
+ VVE "1" -- "1..*" Cranes : utilizes >
+ VVE "1" -- "1..*" VesselVisitNotification : linked to >
+ VVE "1" -- "1" VVEStatus : has status >
+ VVE "1" -- "1..*" BerthTime : has >
+    
+ 'VVEMetrics
+ VVEMetrics "1" -- "1" VVE : belongs to >
+    
+ 'Complementary Task
+ ComplementaryTask "1..*" -- "1" VesselVisitNotification : associated with >
+ ComplementaryTask "1..*" -- "1" ComplementaryTaskCategory : categorized as >
+    
+ 'Resource Summary
+ ResourceSummary "1..*" -- "1" Resource : summarizes >
+    
+ 'Resource
+ Resource "1" -- "1" ResourceType : is of type >
+ Resource "1" -- "0..*" Qualifications : requires >
+ 
 }
-
 @enduml
