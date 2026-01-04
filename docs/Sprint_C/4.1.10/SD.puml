@@ -1,0 +1,83 @@
+@startuml
+skinparam Style strictuml
+skinparam SequenceMessageAlignment center
+skinparam DefaultFontName Arial
+
+actor "Operador" as Operador 
+participant "SPA" as SPA 
+participant "REST API\nVveController" as API 
+participant "VveService" as Service 
+database "Cache / ReadModel" as Cache 
+database "VVE Repository" as VVERepo 
+database "Operation History\nRepository" as OpRepo 
+participant "Metrics Engine" as Metrics 
+
+title Consulta e Análise de VVEs (Vessel Visit Events)
+
+== Busca de VVEs ==
+
+Operador -> SPA : Define filtros e busca\n(Data, Navio, Status, Paginação)
+SPA -> API : GET /vves?filters...&page=...
+activate API
+
+API -> Cache : tryGet(filters, page)
+
+alt Cache Hit (Resultado rápido)
+Cache --> API : cachedResult
+else Cache Miss
+API -> Service : search(filters, paging)
+activate Service
+
+Service -> VVERepo : findByFilters(filters, paging)
+VVERepo --> Service : List<VVE> + totalCount
+
+Service -> OpRepo : getOperationsForVVNs(ids)
+OpRepo --> Service : List<Operations>
+
+group Cálculo de Métricas [Loop para cada VVE]
+Service -> Metrics : calculateMetrics(vve, ops)
+Metrics --> Service : {turnaround, occupancy, delays, etc.}
+Service -> Cache : storePartial(vveId, metrics)
+end
+
+Service --> API : Page<VVE+Metrics>
+API -> Cache : cacheResult(filters, page, result)
+deactivate Service
+end
+
+API --> SPA : 200 OK + Payload
+deactivate API
+
+alt Com Resultados
+SPA -> Operador : Renderiza Tabela / Timeline
+else Sem Resultados
+SPA -> Operador : Mensagem "Nenhum resultado encontrado"
+end
+
+== Exportação e Navegação ==
+
+group Ações de Interface
+Operador -> SPA : Pagina / Ordena / Alterna Vista
+note right: Repete o fluxo de busca acima
+
+Operador -> SPA : Clica em "Exportar" (CSV/XLS)
+SPA -> API : GET /vves/export?filters...
+activate API
+API -> Service : export(filters, format)
+Service -> Metrics : ensureMetricsForExport()
+Service --> API : fileStream
+API --> SPA : 200 OK + Blob (Download)
+deactivate API
+end
+
+note right of Metrics
+**Métricas Calculadas:**
+* Turnaround Time
+* Berth Occupancy
+* Waiting for Berth
+              * Delays (Arrival/Departure/Op)
+    end note
+
+
+
+@enduml

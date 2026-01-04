@@ -1,0 +1,75 @@
+@startuml
+skinparam Style strictuml
+skinparam SequenceMessageAlignment center
+
+actor "Operador" as user #White
+participant "SPA (Frontend)" as SPA #White
+participant "REST API\nController" as API #White
+participant "OperationPlan\nService" as Service #White
+database "Database\n(VVN / Plans)" as DB #White
+participant "Algorithm\nEngine" as Algo #White
+participant "Audit Log" as Audit #White
+
+title Fluxo de Gestão de Planos de Operação (VVN)
+
+== Listagem de VVNs Pendentes ==
+
+user -> SPA : Acessa aba "Missing Plans"
+SPA -> API : GET /api/v1/vvns?filter=missing-plan
+API -> DB : queryVVNsWithoutPlan()
+DB --> API : List<VVN>
+API --> SPA : 200 OK (JSON List)
+SPA -> user : Exibe grid de VVNs sem planejamento
+
+== Regeneração de Planos (Bulk Process) ==
+
+user -> SPA : Seleciona data e clica "Regenerar"
+SPA -> SPA : triggerConfirmationModal()
+
+alt Operação Cancelada
+    user -> SPA : Clique em "Cancelar"
+    SPA -> user : Fecha modal
+else Operação Confirmada
+    user -> SPA : Clique em "Confirmar"
+    
+    
+    SPA -> API : POST /api/v1/operation-plans/bulk-generate\n{ date, algorithmId, author }
+    
+    activate API
+    API -> Service : initiateRegeneration(date, algo, author)
+    
+    activate Service
+    Service -> DB : findVVNsByDate(date)
+    DB --> Service : List<VVN>
+    
+    Service --> API : jobTicketId (Processo iniciado)
+    API --> SPA : 202 Accepted (jobTicketId)
+    deactivate API
+    
+    SPA -> user : Exibe "Processamento iniciado..."
+    
+    group Processamento em Background [Loop por VVN]
+        loop para cada VVN
+            Service -> DB : deleteExistingPlans(vvnId, date)
+            
+            Service -> Algo : execute(vvn, algorithmId)
+            activate Algo
+            Algo --> Service : planResult
+            deactivate Algo
+            
+            Service -> DB : saveNewPlan(planResult)
+            Service -> Audit : logAction(vvnId, author, timestamp)
+        end
+    end
+    
+    Service -> Service : markJobAsComplete(jobTicketId)
+    deactivate Service
+    
+    |||
+   
+    SPA -> API : GET /api/v1/jobs/{jobTicketId}
+    API --> SPA : 200 OK { status: "COMPLETED", summary: {...} }
+    SPA -> user : Notifica sucesso e atualiza grid
+end
+
+@enduml
