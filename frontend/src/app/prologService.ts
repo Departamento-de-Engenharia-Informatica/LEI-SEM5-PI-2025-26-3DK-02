@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { environment } from '../environments/environment.prod';
+import { environment } from '../environments/environment';
 
 /**
  * Interfaces para os parâmetros do GA
@@ -39,11 +39,30 @@ export class PrologService {
   // Injeção do HttpClient (Angular moderno)
   private http = inject(HttpClient);
 
-  // URL ajustada para bater com o Controller C# [Route("api/[controller]")]
-  // Assumindo que environment.apiUrl é algo como "http://localhost:5000"
-  private baseUrl = `${environment.apiUrl}/api/Prolog`;
+  // =========================================================
+  // CORREÇÃO CRÍTICA DA URL (Mantida para evitar erro 404)
+  // =========================================================
+  private get baseUrl(): string {
+    let root = environment.apiUrl; // Vem como ".../api/" ou ".../api"
 
-  constructor() { }
+    // 1. Remover barra final se existir
+    if (root.endsWith('/')) {
+      root = root.slice(0, -1);
+    }
+
+    // 2. Verificar se já tem o sufixo "/api"
+    // Se o environment já tem ".../api", adicionamos apenas "/Prolog"
+    if (root.endsWith('/api')) {
+      return `${root}/Prolog`;
+    }
+
+    // Se o environment for apenas o host (ex: "...nip.io"), adicionamos "/api/Prolog"
+    return `${root}/api/Prolog`;
+  }
+
+  constructor() {
+    console.log('PrologService Base URL:', this.baseUrl);
+  }
 
   // ============================================
   // MÉTODOS EXISTENTES (Adaptados para HttpClient)
@@ -95,9 +114,6 @@ export class PrologService {
 
   async getAutoSchedule(date: string): Promise<any> {
     try {
-      // Nota: Verifica se a rota no backend é mesmo esta.
-      // Se estiver no PrologController, deve ser /api/Prolog/planning/...
-      // Se for outro controller, ajusta a URL aqui.
       return await firstValueFrom(
         this.http.get(`${this.baseUrl}/planning/operation-plans/auto`, { params: { date } })
       );
@@ -123,8 +139,11 @@ export class PrologService {
       let httpParams = new HttpParams().set('date', date);
 
       Object.keys(params).forEach(key => {
+        // @ts-ignore
         httpParams = httpParams.set(key, (params as any)[key].toString());
       });
+
+      console.log('Calling GA:', `${this.baseUrl}/genetic_algorithm`);
 
       const response: any = await firstValueFrom(
         this.http.get(`${this.baseUrl}/genetic_algorithm`, { params: httpParams })
@@ -154,7 +173,6 @@ export class PrologService {
 
   /**
    * Executa GA com streaming de progresso via POST
-   * (Mantido fetch para leitura de stream manual)
    */
   async getGeneticAlgorithmWithProgress(
     date: string,
@@ -162,7 +180,7 @@ export class PrologService {
     onProgress?: (event: any) => void
   ): Promise<GAResult> {
     try {
-      // Constrói URL com parâmetros query
+      // Constrói URL com parâmetros query usando this.baseUrl
       const url = new URL(`${this.baseUrl}/genetic_algorithm_stream`);
       url.searchParams.append('date', date);
       url.searchParams.append('strategy', params.strategy);
@@ -197,34 +215,23 @@ export class PrologService {
           if (done) break;
 
           const chunk = decoder.decode(value, { stream: true });
-          // Processa múltiplas linhas se vierem juntas
           const lines = chunk.split('\n');
 
           for (const line of lines) {
             if (line.trim()) {
               try {
                 const event = JSON.parse(line);
-
-                if (onProgress) {
-                  onProgress(event);
-                }
-
-                // Se o backend enviar um evento final com o resultado completo
+                if (onProgress) onProgress(event);
                 if (event.final || event.schedule) {
                   result = { ...result, ...event };
                 }
-              } catch (e) {
-                // Ignora linhas incompletas no stream
-              }
+              } catch (e) { }
             }
           }
         }
         return result;
       }
-
-      // Fallback se não for stream
       return await response.json();
-
     } catch (error) {
       console.error('Error executing genetic algorithm with progress:', error);
       return {
@@ -247,13 +254,12 @@ export class PrologService {
     gaParams: GAParameters
   ): Promise<any> {
     try {
-      const params = {
-        date,
-        ga_population: gaParams.population_size,
-        ga_generations: gaParams.generations,
-        ga_crossover: gaParams.prob_crossover,
-        ga_mutation: gaParams.prob_mutation
-      };
+      const params = new HttpParams()
+        .set('date', date)
+        .set('ga_population', gaParams.population_size)
+        .set('ga_generations', gaParams.generations)
+        .set('ga_crossover', gaParams.prob_crossover)
+        .set('ga_mutation', gaParams.prob_mutation);
 
       return await firstValueFrom(
         this.http.get(`${this.baseUrl}/compare_all_algorithms`, { params })
@@ -292,18 +298,19 @@ export class PrologService {
 
   validateGAParameters(params: GAParameters): { isValid: boolean; errors: string[] } {
     const errors: string[] = [];
-
     if (params.population_size < 2) errors.push('Population must be >= 2');
     if (params.population_size > 1000) errors.push('Population max 1000');
     if (params.generations < 1) errors.push('Generations must be >= 1');
+    if (params.generations > 10000) errors.push('Generations max 10000');
     if (params.prob_crossover < 0 || params.prob_crossover > 100) errors.push('Crossover % must be 0-100');
     if (params.prob_mutation < 0 || params.prob_mutation > 100) errors.push('Mutation % must be 0-100');
+    if (params.stable_generations < 1) errors.push('Stable generations must be >= 1');
+    if (params.max_delay < 1) errors.push('Max delay must be positive');
 
     return { isValid: errors.length === 0, errors };
   }
 
   calculateScheduleStatistics(result: GAResult): any {
-
     if (!result.schedule || result.schedule.length === 0) {
       return {
         totalDelay: result.totalDelay,
@@ -314,7 +321,6 @@ export class PrologService {
     }
 
     const vessels = result.schedule.flatMap((dock: any) => dock.vessels || []);
-    // Ajuste seguro: alguns vessels podem não ter etd definido se houver erro
     const delays = vessels.map((v: any) => {
       const etd = v.vessel?.etd ?? v.endTime;
       return Math.max(0, (v.endTime || 0) - etd);
@@ -335,14 +341,10 @@ export class PrologService {
   private calculateUtilizationRate(result: GAResult): number {
     if (!result.schedule || result.schedule.length === 0) return 0;
 
-    // Calcula tempo total disponível (do tempo 0 até ao último navio sair da doca mais tardia)
-    // Ou soma os tempos de operação vs tempos parados
-
-    // Simplificado: Soma das durações das operações / (NumDocas * TempoTotalOperação)
     const allEndTimes = result.schedule.flatMap((d: any) =>
       (d.vessels || []).map((v: any) => v.endTime || 0)
     );
-    const maxTime = Math.max(...allEndTimes, 1); // Evitar divisão por zero
+    const maxTime = Math.max(...allEndTimes, 1);
     const totalCapacity = result.schedule.length * maxTime;
 
     const usedTime = result.schedule.reduce((acc: number, dock: any) => {
@@ -351,24 +353,30 @@ export class PrologService {
       }, 0);
     }, 0);
 
-    return (usedTime / totalCapacity) * 100;
+    return totalCapacity > 0 ? (usedTime / totalCapacity) * 100 : 0;
   }
 
+  // ============================================
+  // NOVOS MÉTODOS DE FORMATAÇÃO
+  // ============================================
 
   public formatTime(hours: number): string {
-
     const days = Math.floor(hours / 24);
     const hrs = Math.floor(hours % 24);
     const mins = Math.floor((hours * 60) % 60);
 
-    return `${days}d ${hrs}h ${mins}m`;
+    // Formatação condicional para ficar mais limpo
+    if (days > 0) return `${days}d ${hrs}h ${mins}m`;
+    return `${hrs}h ${mins}m`;
   }
 
   public formatExecutionTime(seconds: number): string {
     const hrs = Math.floor(seconds / 3600);
     const mins = Math.floor((seconds % 3600) / 60);
-    const secs = seconds % 60;
+    const secs = (seconds % 60).toFixed(2); // Arredondar segundos
 
-    return `${hrs}h ${mins}m ${secs}s`;
+    if (hrs > 0) return `${hrs}h ${mins}m ${secs}s`;
+    if (mins > 0) return `${mins}m ${secs}s`;
+    return `${secs}s`;
   }
 }
