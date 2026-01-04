@@ -208,6 +208,32 @@ export class VesselVisitExecution extends Entity<VVEProps> {
             return Result.fail("Cannot complete VVE: not all operations are completed");
         }
 
+        // Validate dates and chronological order when possible. It's acceptable for actualBerthTime to be missing.
+        const berthMs = this.props.actualBerthTime ? this.props.actualBerthTime.getTime() : undefined;
+        const unberthMs = actualUnberthTime ? actualUnberthTime.getTime() : undefined;
+        const portDepMs = actualPortDepartureTime ? actualPortDepartureTime.getTime() : undefined;
+
+        if (unberthMs === undefined || portDepMs === undefined) {
+            return Result.fail("Invalid date provided");
+        }
+
+        if (isNaN(unberthMs) || isNaN(portDepMs)) {
+            return Result.fail("Invalid date provided");
+        }
+
+        // If berth exists, ensure unberth is after berth
+        if (berthMs !== undefined) {
+            if (isNaN(berthMs)) return Result.fail("Invalid berth date");
+            if (unberthMs < berthMs) {
+                return Result.fail("actualUnberthTime cannot be before actualBerthTime");
+            }
+        }
+
+        // Ensure port departure is after unberth
+        if (portDepMs < unberthMs) {
+            return Result.fail("actualPortDepartureTime cannot be before actualUnberthTime");
+        }
+
         // Audit old values and set new ones
         this.props.auditLogs.push({
             timestamp: Date.now(),

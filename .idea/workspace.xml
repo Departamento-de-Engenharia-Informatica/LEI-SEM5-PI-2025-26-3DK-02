@@ -7,8 +7,12 @@
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/OEM/node_modules/.package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/node_modules/.package-lock.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/complementaryTask/compontens/complementary-task-list/complementary-task-list.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/complementaryTask/compontens/complementary-task-list/complementary-task-list.component.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/complementaryTask/compontens/complementary-task-list/complementary-task-list.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/complementaryTask/compontens/complementary-task-list/complementary-task-list.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/OEM/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/OEM/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/OEM/src/api/routes/vveRoute.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/api/routes/vveRoute.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/OEM/src/controllers/IControllers/IVVEController.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/controllers/IControllers/IVVEController.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/OEM/src/domain/vesselVisitExecution.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/domain/vesselVisitExecution.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/OEM/src/mappers/VesselVisitExecutionMap.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/OEM/src/mappers/VesselVisitExecutionMap.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -236,30 +240,8 @@
       <workItem from="1767436338838" duration="7113000" />
       <workItem from="1767463241252" duration="986000" />
       <workItem from="1767466858089" duration="4762000" />
-    </task>
-    <task id="LOCAL-00086" summary="Corrected a minor error on US4.2.4 #160">
-      <option name="closed" value="true" />
-      <created>1767295789382</created>
-      <option name="number" value="00086" />
-      <option name="presentableId" value="LOCAL-00086" />
-      <option name="project" value="LOCAL" />
-      <updated>1767295789382</updated>
-    </task>
-    <task id="LOCAL-00087" summary="Corrected a minor error on US4.2.4 #160">
-      <option name="closed" value="true" />
-      <created>1767296162314</created>
-      <option name="number" value="00087" />
-      <option name="presentableId" value="LOCAL-00087" />
-      <option name="project" value="LOCAL" />
-      <updated>1767296162314</updated>
-    </task>
-    <task id="LOCAL-00088" summary="Trying to correct a minor error on US4.2.4 #160">
-      <option name="closed" value="true" />
-      <created>1767296642913</created>
-      <option name="number" value="00088" />
-      <option name="presentableId" value="LOCAL-00088" />
-      <option name="project" value="LOCAL" />
-      <updated>1767296642913</updated>
+      <workItem from="1767479954593" duration="153000" />
+      <workItem from="1767480163597" duration="4641000" />
     </task>
     <task id="LOCAL-00089" summary="Trying to correct a minor error on US4.2.4 #160">
       <option name="closed" value="true" />
@@ -629,7 +611,31 @@
       <option name="project" value="LOCAL" />
       <updated>1767474570410</updated>
     </task>
-    <option name="localTasksCounter" value="135" />
+    <task id="LOCAL-00135" summary="Started doing the US4.1.11 #152">
+      <option name="closed" value="true" />
+      <created>1767482347550</created>
+      <option name="number" value="00135" />
+      <option name="presentableId" value="LOCAL-00135" />
+      <option name="project" value="LOCAL" />
+      <updated>1767482347550</updated>
+    </task>
+    <task id="LOCAL-00136" summary="Keep doing the US4.1.11 #152">
+      <option name="closed" value="true" />
+      <created>1767483308463</created>
+      <option name="number" value="00136" />
+      <option name="presentableId" value="LOCAL-00136" />
+      <option name="project" value="LOCAL" />
+      <updated>1767483308463</updated>
+    </task>
+    <task id="LOCAL-00137" summary="Almost finished the US4.1.11 #152">
+      <option name="closed" value="true" />
+      <created>1767483768515</created>
+      <option name="number" value="00137" />
+      <option name="presentableId" value="LOCAL-00137" />
+      <option name="project" value="LOCAL" />
+      <updated>1767483768515</updated>
+    </task>
+    <option name="localTasksCounter" value="138" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -686,9 +692,6 @@
   </component>
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
-    <MESSAGE value="operation plan now on frontend" />
-    <MESSAGE value="operation plant list and create now in control panel" />
-    <MESSAGE value="incident dto route and service frontend #153" />
     <MESSAGE value="incident type create #153" />
     <MESSAGE value="incident type list on frontend #153" />
     <MESSAGE value="list dialog #153" />
@@ -711,7 +714,10 @@
     <MESSAGE value="Minor error correction on the us4.1.10 #151" />
     <MESSAGE value="Still doing the us4.1.10 #151" />
     <MESSAGE value="Still doing the us4.1.15 #156" />
-    <option name="LAST_COMMIT_MESSAGE" value="Still doing the us4.1.15 #156" />
+    <MESSAGE value="Started doing the US4.1.11 #152" />
+    <MESSAGE value="Keep doing the US4.1.11 #152" />
+    <MESSAGE value="Almost finished the US4.1.11 #152" />
+    <option name="LAST_COMMIT_MESSAGE" value="Almost finished the US4.1.11 #152" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

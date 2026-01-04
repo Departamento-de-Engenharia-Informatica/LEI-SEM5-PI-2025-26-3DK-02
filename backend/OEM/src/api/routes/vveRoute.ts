@@ -326,4 +326,48 @@ export default (app: Router) => {
     route.patch('/:vveId/operations/:operationId', (req, res, next) =>
         ctrl.updateExecutedOperation(req, res, next)
     );
+
+    /**
+     * @openapi
+     * /api/vve/{vveId}/complete:
+     *   patch:
+     *     tags:
+     *       - VesselVisitExecution
+     *     summary: Marcar VVE como completada (US 4.1.11)
+     *     parameters:
+     *       - in: path
+     *         name: vveId
+     *         required: true
+     *         schema:
+     *           type: string
+     *       - in: header
+     *         name: x-operator-id
+     *         required: true
+     *         schema:
+     *           type: string
+     *     requestBody:
+     *       required: true
+     *       content:
+     *         application/json:
+     *           schema:
+     *             type: object
+     *             required:
+     *               - actualUnberthTime
+     *               - actualPortDepartureTime
+     *             properties:
+     *               actualUnberthTime:
+     *                 type: string
+     *                 format: date-time
+     *               actualPortDepartureTime:
+     *                 type: string
+     *                 format: date-time
+     *     responses:
+     *       200:
+     *         description: VVE marcada como completada
+     *       400:
+     *         description: Dados inválidos ou VVE não pode ser completada
+     */
+    route.patch('/:vveId/complete', (req, res, next) =>
+        ctrl.completeVVE(req, res, next)
+    );
 };

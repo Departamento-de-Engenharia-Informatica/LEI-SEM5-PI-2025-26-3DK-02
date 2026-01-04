@@ -12,4 +12,6 @@ export default interface IVVEController {
     startOperation(req: Request, res: Response, next: NextFunction): Promise<Response>| void;
     completeOperation(req: Request, res: Response, next: NextFunction): Promise<Response>| void;
     updateExecutedOperation(req: Request, res: Response, next: NextFunction): Promise<Response>| void;
+    // US 4.1.11 - Mark VVE complete
+    completeVVE(req: Request, res: Response, next: NextFunction): Promise<Response>| void;
 }

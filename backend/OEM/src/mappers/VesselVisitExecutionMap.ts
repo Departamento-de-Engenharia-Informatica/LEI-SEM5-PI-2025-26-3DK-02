@@ -21,14 +21,29 @@ export class VesselVisitExecutionMap extends Mapper<VesselVisitExecution> {
         const lastOpEndMs = opEndTimes.length > 0 ? Math.max(...opEndTimes) : undefined;
 
         const actualBerthMs = vve.props.actualBerthTime ? vve.props.actualBerthTime.getTime() : undefined;
+        const actualUnberthMs = vve.props.actualUnberthTime ? vve.props.actualUnberthTime.getTime() : undefined;
+        const actualPortDepartureMs = vve.props.actualPortDepartureTime ? vve.props.actualPortDepartureTime.getTime() : undefined;
 
-        const totalTurnaroundMinutes = lastOpEndMs ? Math.round((lastOpEndMs - arrivalMs) / 60000) : null;
-        const berthOccupancyMinutes = (actualBerthMs !== undefined && lastOpEndMs !== undefined)
-            ? Math.round((lastOpEndMs - actualBerthMs) / 60000)
-            : null;
-        const waitingForBerthMinutes = (actualBerthMs !== undefined)
-            ? Math.round((actualBerthMs - arrivalMs) / 60000)
-            : null;
+        // prefer explicit port departure/unberth times when available; otherwise fallback to last operation end
+        const effectiveUnberthMs = (actualUnberthMs !== undefined) ? actualUnberthMs : lastOpEndMs;
+        const effectivePortDepartureMs = (actualPortDepartureMs !== undefined) ? actualPortDepartureMs : (lastOpEndMs !== undefined ? lastOpEndMs : actualUnberthMs);
+
+        // fallback for berth start: prefer actualBerthTime, else use first operation start (if any), else use arrival
+        const opStartTimes = vve.executedOperations
+            .map(op => op.actualStartTime)
+            .filter((t): t is number => t !== undefined && t !== null);
+        const firstOpStartMs = opStartTimes.length > 0 ? Math.min(...opStartTimes) : undefined;
+        const effectiveBerthStartMs = (actualBerthMs !== undefined) ? actualBerthMs : (firstOpStartMs !== undefined ? firstOpStartMs : arrivalMs);
+
+        const toMinutes = (start?: number, end?: number) => {
+            if (start === undefined || end === undefined) return null;
+            const diff = Math.round((end - start) / 60000);
+            return diff >= 0 ? diff : null;
+        };
+
+        const totalTurnaroundMinutes = toMinutes(arrivalMs, effectivePortDepartureMs);
+        const berthOccupancyMinutes = toMinutes(effectiveBerthStartMs, effectiveUnberthMs);
+        const waitingForBerthMinutes = toMinutes(arrivalMs, effectiveBerthStartMs);
 
         // operations delay (sum of operation delays in ms -> minutes). ExecutedOperation.delayHours returns ms per current domain implementation
         const operationsDelayMs = vve.executedOperations
