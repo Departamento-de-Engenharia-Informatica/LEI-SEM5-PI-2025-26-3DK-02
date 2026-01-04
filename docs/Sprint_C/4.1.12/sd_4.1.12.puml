@@ -1,0 +1,564 @@
+@startuml US_4.1.12_Manage_Incident_Types_Catalog
+
+title US 4.1.12 - Manage Incident Types Catalog\nPort Authority Officer manages hierarchical incident type classification
+
+actor "Port Authority Officer" as User
+participant "IncidentTypeListComponent\n(UI)" as UI
+participant "IncidentTypeService\n(Angular)" as AngularService
+participant "API Route\nPOST/PUT/GET/DELETE /incident-types" as Route
+participant "IncidentTypeController" as Controller
+participant "IncidentTypeService" as Service
+participant "IncidentTypeRepo" as Repo
+participant "IncidentTypeMap" as Mapper
+participant "IncidentType\n(Domain)" as Domain
+database "MongoDB" as DB
+
+== User Views Incident Types Hierarchy ==
+User -> UI: navigates to Incident Types page
+activate UI
+
+UI -> AngularService: getHierarchy()
+activate AngularService
+
+AngularService -> Route: GET /api/incident-types/hierarchy
+activate Route
+
+Route -> Controller: getHierarchy(req, res, next)
+activate Controller
+
+Controller -> Service: getHierarchy()
+activate Service
+
+Service -> Repo: findRootTypes()
+activate Repo
+
+Repo -> DB: find({parentTypeId: null, isActive: true})
+activate DB
+DB --> Repo: root types records
+deactivate DB
+
+Repo -> Mapper: toDomain(record) for each
+activate Mapper
+Mapper -> Domain: IncidentType.create(...)
+activate Domain
+Domain --> Mapper: incidentType
+deactivate Domain
+Mapper --> Repo: rootTypes[]
+deactivate Mapper
+
+Repo --> Service: rootTypes[]
+deactivate Repo
+
+== Build Hierarchy Tree ==
+loop for each root type
+    Service -> Repo: findByParentId(rootType.id)
+    activate Repo
+    
+    Repo -> DB: find({parentTypeId: rootId, isActive: true})
+    activate DB
+    DB --> Repo: children records
+    deactivate DB
+    
+    Repo -> Mapper: toDomain(record) for each
+    Mapper --> Repo: childTypes[]
+    Repo --> Service: childTypes[]
+    deactivate Repo
+    
+    Service -> Service: buildTree recursively\n{...rootType, children: [...]}
+end
+
+Service --> Controller: Result.ok(hierarchyTree)
+deactivate Service
+
+Controller --> Route: 200 {hierarchyTree}
+deactivate Controller
+
+Route --> AngularService: 200 response with hierarchy
+deactivate Route
+
+AngularService --> UI: hierarchyTree
+deactivate AngularService
+
+UI -> UI: renders hierarchical display\n- Root types with borders\n- Children indented with icons
+UI --> User: displays incident types catalog
+
+== User Creates Root Type ==
+User -> UI: clicks "New Type"
+UI -> UI: shows create form
+activate UI
+
+User -> UI: fills form:\ncode: "T-INC001"\nname: "Environmental Conditions"\ndescription: "Weather factors"\nseverity: "Major"\nparentTypeId: (empty - root)
+
+UI -> UI: validates code format\n(T-INCxxx pattern)
+
+alt validation fails
+    UI -> User: shows error "Invalid code format"
+else validation passes
+    
+    UI -> AngularService: createIncidentType({code, name,\ndescription, severity, createdBy})
+    activate AngularService
+    
+    == HTTP Request - Create Root Type ==
+    AngularService -> Route: POST /api/incident-types\n{code, name, description, severity, createdBy}
+    activate Route
+    
+    Route -> Route: celebrate validation (Joi schema)\n- code matches /^T-INC\d{3}$/\n- severity in [Minor, Major, Critical]
+    
+    alt validation fails
+        Route --> AngularService: 400 Bad Request
+        AngularService --> UI: error
+        UI -> User: alert("Validation error")
+    else validation passes
+        
+        Route -> Controller: createIncidentType(req, res, next)
+        activate Controller
+        
+        Controller -> Controller: extract dto from req.body
+        Controller -> Controller: extract createdBy
+        
+        Controller -> Service: createIncidentType(dto, createdBy)
+        activate Service
+        
+        == Service Validation ==
+        Service -> Repo: findByCode(dto.code)
+        activate Repo
+        
+        Repo -> DB: findOne({code: "T-INC001"})
+        activate DB
+        DB --> Repo: null (code available)
+        deactivate DB
+        
+        Repo --> Service: null
+        deactivate Repo
+        
+        alt code already exists
+            Service --> Controller: Result.fail("Code already exists")
+            Controller --> Route: 400 {error: "Code T-INCxxx already exists"}
+            Route --> AngularService: 400 response
+            AngularService --> UI: error
+            UI -> User: alert error
+        else code available
+            
+            alt has parentTypeId
+                Service -> Repo: findById(parentTypeId)
+                activate Repo
+                Repo -> DB: findOne({domainId: parentId})
+                DB --> Repo: parent record or null
+                Repo -> Mapper: toDomain(parent)
+                Mapper --> Repo: parentType
+                Repo --> Service: parentType
+                deactivate Repo
+                
+                alt parent not found
+                    Service --> Controller: Result.fail("Parent not found")
+                    Controller --> Route: 400 {error}
+                    Route --> AngularService: 400 response
+                    AngularService --> UI: error
+                    UI -> User: alert error
+                else parent inactive
+                    Service --> Controller: Result.fail("Cannot create child of inactive parent")
+                    Controller --> Route: 400 {error}
+                    Route --> AngularService: 400 response
+                    AngularService --> UI: error
+                    UI -> User: alert error
+                end
+            end
+            
+            == Create Domain Entity ==
+            Service -> Domain: IncidentType.create(dto, createdBy)
+            activate Domain
+            
+            Domain -> Domain: validate code format\n(/^T-INC\d{3}$/)
+            Domain -> Domain: validate name not empty
+            Domain -> Domain: validate severity\n(Minor|Major|Critical)
+            
+            alt validation fails
+                Domain --> Service: Result.fail(error)
+                Service --> Controller: Result.fail(error)
+                Controller --> Route: 400 {error}
+                Route --> AngularService: 400 response
+                AngularService --> UI: error
+                UI -> User: alert error
+            else validation passes
+                
+                Domain -> Domain: new IncidentType({\ncode, name, description,\nseverity, parentTypeId,\nisActive: true, createdBy, createdAt})
+                
+                Domain --> Service: Result.ok(incidentType)
+                deactivate Domain
+                
+                == Persist to Database ==
+                Service -> Repo: save(incidentType)
+                activate Repo
+                
+                Repo -> Mapper: toPersistence(incidentType)
+                activate Mapper
+                Mapper --> Repo: persistence object
+                deactivate Mapper
+                
+                Repo -> DB: create(persistence)
+                activate DB
+                DB --> Repo: created document
+                deactivate DB
+                
+                Repo -> Mapper: toDomain(document)
+                activate Mapper
+                Mapper --> Repo: incidentType
+                deactivate Mapper
+                
+                Repo --> Service: incidentType
+                deactivate Repo
+                
+                == Return DTO ==
+                Service -> Mapper: toDTO(incidentType)
+                activate Mapper
+                Mapper --> Service: incidentTypeDTO
+                deactivate Mapper
+                
+                Service --> Controller: Result.ok(incidentTypeDTO)
+                deactivate Service
+                
+                Controller --> Route: 201 {incidentTypeDTO}
+                deactivate Controller
+                
+                Route --> AngularService: 201 Created
+                deactivate Route
+                
+                AngularService --> UI: new type created
+                deactivate AngularService
+                
+                UI -> UI: reload hierarchy
+                UI -> UI: navigate to list
+                UI -> User: shows success message\n"Type T-INC001 created!"
+                deactivate UI
+            end
+        end
+    end
+end
+
+== User Creates Child Type ==
+User -> UI: clicks "New Type"
+activate UI
+UI -> UI: loads available types for parent selection
+
+User -> UI: fills form:\ncode: "T-INC002"\nname: "Fog"\nseverity: "Minor"\nparentTypeId: (selects "T-INC001")
+
+UI -> AngularService: createIncidentType({code, name,\ndescription, severity, parentTypeId, createdBy})
+activate AngularService
+
+AngularService -> Route: POST /api/incident-types
+activate Route
+
+Route -> Controller: createIncidentType(req, res, next)
+activate Controller
+
+Controller -> Service: createIncidentType(dto, createdBy)
+activate Service
+
+Service -> Repo: findByCode("T-INC002")
+Repo -> DB: findOne({code})
+DB --> Repo: null
+Repo --> Service: null
+
+== Validate Parent Type ==
+Service -> Repo: findById(parentTypeId)
+activate Repo
+
+Repo -> DB: findOne({domainId: parentId})
+activate DB
+DB --> Repo: parent record
+deactivate DB
+
+Repo -> Mapper: toDomain(parent)
+activate Mapper
+Mapper -> Domain: IncidentType.create(...)
+Domain --> Mapper: parentType
+Mapper --> Repo: parentType
+deactivate Mapper
+
+Repo --> Service: parentType ("T-INC001" - Environmental Conditions)
+deactivate Repo
+
+alt parent not active
+    Service --> Controller: Result.fail("Parent is inactive")
+    Controller --> Route: 400 {error}
+    Route --> AngularService: 400
+    AngularService --> UI: error
+    UI -> User: alert error
+else parent is active
+    
+    Service -> Domain: IncidentType.create(dto, createdBy)
+    activate Domain
+    Domain -> Domain: validate and create\nwith parentTypeId set
+    Domain --> Service: Result.ok(childType)
+    deactivate Domain
+    
+    Service -> Repo: save(childType)
+    Repo -> DB: create(...)
+    DB --> Repo: document
+    Repo --> Service: childType
+    
+    Service -> Mapper: toDTO(childType)
+    Mapper --> Service: childTypeDTO
+    
+    Service --> Controller: Result.ok(childTypeDTO)
+    deactivate Service
+    
+    Controller --> Route: 201 {childTypeDTO}
+    deactivate Controller
+    
+    Route --> AngularService: 201 Created
+    deactivate Route
+    
+    AngularService --> UI: child type created
+    deactivate AngularService
+    
+    UI -> UI: reload hierarchy\n(now shows T-INC002 under T-INC001)
+    UI -> User: shows hierarchy with indentation
+    deactivate UI
+end
+
+== User Updates Type ==
+User -> UI: clicks edit button on type
+activate UI
+UI -> UI: shows edit form with current values
+
+User -> UI: modifies name, description,\nor severity
+
+UI -> AngularService: updateIncidentType(id, {name, description, severity})
+activate AngularService
+
+AngularService -> Route: PUT /api/incident-types/:id
+activate Route
+
+Route -> Controller: updateIncidentType(req, res, next)
+activate Controller
+
+Controller -> Controller: extract id from params
+Controller -> Controller: extract updates from body
+
+Controller -> Service: updateIncidentType(id, updates)
+activate Service
+
+Service -> Repo: findById(id)
+activate Repo
+
+Repo -> DB: findOne({domainId: id})
+activate DB
+DB --> Repo: type record
+deactivate DB
+
+alt type not found
+    Repo --> Service: null
+    deactivate Repo
+    Service --> Controller: Result.fail("Type not found")
+    Controller --> Route: 400 {error}
+    Route --> AngularService: 400
+    AngularService --> UI: error
+    UI -> User: alert error
+else type found
+    
+    Repo -> Mapper: toDomain(record)
+    activate Mapper
+    Mapper --> Repo: incidentType
+    deactivate Mapper
+    
+    Repo --> Service: incidentType
+    deactivate Repo
+    
+    Service -> Domain: incidentType.update({name, description, severity})
+    activate Domain
+    
+    Domain -> Domain: validate updates\n- name not empty\n- severity valid
+    
+    alt validation fails
+        Domain --> Service: Result.fail(error)
+        Service --> Controller: Result.fail(error)
+        Controller --> Route: 400 {error}
+        Route --> AngularService: 400
+        AngularService --> UI: error
+        UI -> User: alert error
+    else validation passes
+        
+        Domain -> Domain: apply updates to props
+        Domain --> Service: Result.ok()
+        deactivate Domain
+        
+        Service -> Repo: save(incidentType)
+        activate Repo
+        
+        Repo -> Mapper: toPersistence(incidentType)
+        Mapper --> Repo: persistence
+        
+        Repo -> DB: updateOne({domainId}, persistence)
+        activate DB
+        DB --> Repo: update result
+        deactivate DB
+        
+        Repo --> Service: incidentType
+        deactivate Repo
+        
+        Service -> Mapper: toDTO(incidentType)
+        Mapper --> Service: updatedDTO
+        
+        Service --> Controller: Result.ok(updatedDTO)
+        deactivate Service
+        
+        Controller --> Route: 200 {updatedDTO}
+        deactivate Controller
+        
+        Route --> AngularService: 200 response
+        deactivate Route
+        
+        AngularService --> UI: updated type
+        deactivate AngularService
+        
+        UI -> UI: refresh display
+        UI -> User: shows success message
+        deactivate UI
+    end
+end
+
+== User Deactivates Type ==
+User -> UI: clicks delete button on type
+activate UI
+UI -> User: shows confirmation\n"Deactivate 'Fog'?"
+User -> UI: confirms
+
+UI -> AngularService: deactivate(id)
+activate AngularService
+
+AngularService -> Route: DELETE /api/incident-types/:id
+activate Route
+
+Route -> Controller: deactivateIncidentType(req, res, next)
+activate Controller
+
+Controller -> Service: deactivateIncidentType(id)
+activate Service
+
+Service -> Repo: findById(id)
+activate Repo
+Repo -> DB: findOne({domainId})
+DB --> Repo: type record
+Repo -> Mapper: toDomain(record)
+Mapper --> Repo: incidentType
+Repo --> Service: incidentType
+deactivate Repo
+
+alt type not found
+    Service --> Controller: Result.fail("Type not found")
+    Controller --> Route: 400 {error}
+    Route --> AngularService: 400
+    AngularService --> UI: error
+    UI -> User: alert error
+else type found
+    
+    == Check for Active Children ==
+    Service -> Repo: findByParentId(id)
+    activate Repo
+    
+    Repo -> DB: find({parentTypeId: id, isActive: true})
+    activate DB
+    DB --> Repo: children records
+    deactivate DB
+    
+    Repo --> Service: children[]
+    deactivate Repo
+    
+    alt has active children
+        Service --> Controller: Result.fail("Cannot deactivate\ntype with active children")
+        Controller --> Route: 400 {error}
+        Route --> AngularService: 400
+        AngularService --> UI: error
+        UI -> User: alert("Cannot deactivate.\nDeactivate children first.")
+    else no active children
+        
+        Service -> Domain: incidentType.deactivate()
+        activate Domain
+        Domain -> Domain: set isActive = false
+        Domain --> Service: void
+        deactivate Domain
+        
+        Service -> Repo: save(incidentType)
+        activate Repo
+        
+        Repo -> Mapper: toPersistence(incidentType)
+        Mapper --> Repo: persistence with isActive=false
+        
+        Repo -> DB: updateOne({domainId}, {isActive: false})
+        activate DB
+        DB --> Repo: update result
+        deactivate DB
+        
+        Repo --> Service: incidentType
+        deactivate Repo
+        
+        Service --> Controller: Result.ok()
+        deactivate Service
+        
+        Controller --> Route: 204 No Content
+        deactivate Controller
+        
+        Route --> AngularService: 204 response
+        deactivate Route
+        
+        AngularService --> UI: success
+        deactivate AngularService
+        
+        UI -> UI: reload hierarchy\n(type no longer shown)
+        UI -> User: shows success message\n"Type deactivated"
+        deactivate UI
+    end
+end
+
+== User Filters by Parent ==
+User -> UI: selects parent type\n("Environmental Conditions")
+activate UI
+
+UI -> AngularService: getChildTypes(parentId)
+activate AngularService
+
+AngularService -> Route: GET /api/incident-types/parent/:parentId
+activate Route
+
+Route -> Controller: getIncidentTypesByParent(req, res, next)
+activate Controller
+
+Controller -> Service: getIncidentTypesByParent(parentId)
+activate Service
+
+Service -> Repo: findByParentId(parentId)
+activate Repo
+
+Repo -> DB: find({parentTypeId: parentId, isActive: true})
+activate DB
+DB --> Repo: children records (Fog, Strong Winds, Heavy Rain)
+deactivate DB
+
+Repo -> Mapper: toDomain(record) for each
+Mapper --> Repo: childTypes[]
+
+Repo --> Service: childTypes[]
+deactivate Repo
+
+Service -> Mapper: toDTO(type) for each
+Mapper --> Service: childDTOs[]
+
+Service --> Controller: Result.ok(childDTOs)
+deactivate Service
+
+Controller --> Route: 200 {childDTOs}
+deactivate Controller
+
+Route --> AngularService: 200 response
+deactivate Route
+
+AngularService --> UI: child types
+deactivate AngularService
+
+UI -> UI: filters display to show only:\n- Fog (T-INC002)\n- Strong Winds (T-INC003)\n- Heavy Rain (T-INC004)
+
+UI --> User: displays filtered children
+deactivate UI
+
+@enduml
