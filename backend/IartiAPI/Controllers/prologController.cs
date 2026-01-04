@@ -3,6 +3,7 @@ using IartiAPI.Domain;
 using System.Net.Http;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Configuration;
 
 namespace IartiAPI.Controllers
 {
@@ -12,14 +13,16 @@ namespace IartiAPI.Controllers
     {
         private readonly prolog_connection _prologConnection;
         private readonly HttpClient _httpClient;
-        private const string PrologBaseUrl = "http://localhost:5208";
+        private readonly string _prologBaseUrl;
 
         public PrologController(
             prolog_connection prologConnection,
-            IHttpClientFactory httpClientFactory)
+            IHttpClientFactory httpClientFactory,
+            IConfiguration configuration)
         {
             _prologConnection = prologConnection;
             _httpClient = httpClientFactory.CreateClient();
+            _prologBaseUrl = configuration.GetValue<string>("Prolog:BaseUrl") ?? "http://localhost:8080";
         }
 
         [HttpPost("compute")]
@@ -35,7 +38,7 @@ namespace IartiAPI.Controllers
             if (string.IsNullOrWhiteSpace(date))
                 return BadRequest(new { error = "O parâmetro 'date' é obrigatório" });
 
-            return await ProxyToProlog($"{PrologBaseUrl}/shortest_delay?date={date}");
+            return await ProxyToProlog($"{_prologBaseUrl}/shortest_delay?date={date}");
         }
 
         [HttpGet("shortest_delay_auto")]
@@ -44,7 +47,7 @@ namespace IartiAPI.Controllers
             if (string.IsNullOrWhiteSpace(date))
                 return BadRequest(new { error = "O parâmetro 'date' é obrigatório" });
 
-            return await ProxyToProlog($"{PrologBaseUrl}/shortest_delay_auto?date={date}");
+            return await ProxyToProlog($"{_prologBaseUrl}/shortest_delay_auto?date={date}");
         }
 
         [HttpGet("compare_strategies")]
@@ -53,7 +56,7 @@ namespace IartiAPI.Controllers
             if (string.IsNullOrWhiteSpace(date))
                 return BadRequest(new { error = "O parâmetro 'date' é obrigatório" });
 
-            return await ProxyToProlog($"{PrologBaseUrl}/compare_strategies?date={date}");
+            return await ProxyToProlog($"{_prologBaseUrl}/compare_strategies?date={date}");
         }
 
         [HttpGet("heuristic")]
@@ -68,8 +71,18 @@ namespace IartiAPI.Controllers
                 type = "spt_dynamic";
 
             return await ProxyToProlog(
-                $"{PrologBaseUrl}/heuristic?date={date}&type={type}"
+                $"{_prologBaseUrl}/heuristic?date={date}&type={type}"
             );
+        }
+
+        // Novo endpoint para rebalance_docks
+        [HttpGet("rebalance_docks")]
+        public async Task<IActionResult> RebalanceDocks([FromQuery] string date)
+        {
+            if (string.IsNullOrWhiteSpace(date))
+                return BadRequest(new { error = "O parâmetro 'date' é obrigatório" });
+
+            return await ProxyToProlog($"{_prologBaseUrl}/rebalance_docks?date={date}");
         }
 
         [HttpGet("planning/operation-plans/auto")]
@@ -83,7 +96,7 @@ namespace IartiAPI.Controllers
                 return BadRequest(new { error = "date is required" });
         
             return await ProxyToProlog(
-                $"{PrologBaseUrl}/planning/operation-plans/auto?date={date}&time_limit={time_limit}"
+                $"{_prologBaseUrl}/planning/operation-plans/auto?date={date}&time_limit={time_limit}"
             );
         }
 
@@ -133,7 +146,7 @@ namespace IartiAPI.Controllers
                 return BadRequest(new { error = "strategy deve ser 'single' ou 'multi'" });
 
             // Construir URL para Prolog
-            var prologUrl = $"{PrologBaseUrl}/genetic_algorithm?" +
+            var prologUrl = $"{_prologBaseUrl}/genetic_algorithm?" +
                 $"date={date}&" +
                 $"population_size={population_size}&" +
                 $"generations={generations}&" +
@@ -162,7 +175,7 @@ namespace IartiAPI.Controllers
                 return BadRequest(new { error = "O parâmetro 'date' é obrigatório" });
 
             // Construir URL para Prolog
-            var prologUrl = $"{PrologBaseUrl}/compare_all_algorithms?" +
+            var prologUrl = $"{_prologBaseUrl}/compare_all_algorithms?" +
                 $"date={date}&" +
                 $"ga_population={ga_population}&" +
                 $"ga_generations={ga_generations}&" +
@@ -203,7 +216,7 @@ namespace IartiAPI.Controllers
                     ? mdProp.GetInt32() : 48;
 
                 // Construir URL para Prolog com streaming
-                var prologUrl = $"{PrologBaseUrl}/genetic_algorithm_stream?" +
+                var prologUrl = $"{_prologBaseUrl}/genetic_algorithm_stream?" +
                     $"date={date}&" +
                     $"population_size={populationSize}&" +
                     $"generations={generations}&" +
