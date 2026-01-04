@@ -22,7 +22,9 @@ export class BalancedDistributionComponent implements OnInit {
 
   constructor() {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    console.debug('[BalancedDistribution] ngOnInit - component initialized');
+  }
 
   run() {
     const d = this.date();

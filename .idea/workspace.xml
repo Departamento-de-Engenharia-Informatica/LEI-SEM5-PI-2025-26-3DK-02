@@ -5,12 +5,13 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/frontend/src/app/pages/balanced-distribution/balanced-distribution.component.html" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/frontend/src/app/pages/balanced-distribution/balanced-distribution.component.scss" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/frontend/src/app/pages/balanced-distribution/balanced-distribution.component.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/app_routing.module.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/app_routing.module.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/app.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/app.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/interceptors/error.interceptor.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/interceptors/error.interceptor.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/balanced-distribution/balanced-distribution.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/balanced-distribution/balanced-distribution.component.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/control-panel/controlpanel.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/control-panel/controlpanel.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/control-panel/controlpanel.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/control-panel/controlpanel.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/server.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/server.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -240,14 +241,6 @@
       <workItem from="1767466858089" duration="4762000" />
       <workItem from="1767479954593" duration="153000" />
       <workItem from="1767480163597" duration="6676000" />
-    </task>
-    <task id="LOCAL-00096" summary="Still doing the US4.2.4 #160">
-      <option name="closed" value="true" />
-      <created>1767307527028</created>
-      <option name="number" value="00096" />
-      <option name="presentableId" value="LOCAL-00096" />
-      <option name="project" value="LOCAL" />
-      <updated>1767307527028</updated>
     </task>
     <task id="LOCAL-00097" summary="Still doing the US4.2.4 #160">
       <option name="closed" value="true" />
@@ -633,7 +626,15 @@
       <option name="project" value="LOCAL" />
       <updated>1767553509806</updated>
     </task>
-    <option name="localTasksCounter" value="145" />
+    <task id="LOCAL-00145" summary="Keep doing the US4.3.3 #166">
+      <option name="closed" value="true" />
+      <created>1767555153916</created>
+      <option name="number" value="00145" />
+      <option name="presentableId" value="LOCAL-00145" />
+      <option name="project" value="LOCAL" />
+      <updated>1767555153916</updated>
+    </task>
+    <option name="localTasksCounter" value="146" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -690,7 +691,6 @@
   </component>
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
-    <MESSAGE value="incident type list mistakes fixed #153" />
     <MESSAGE value="minor mistake fixed" />
     <MESSAGE value="minor errors fixed #153" />
     <MESSAGE value="minor changes in list #153" />
@@ -715,7 +715,8 @@
     <MESSAGE value="doc for us 4.1.9 #150" />
     <MESSAGE value="documentation for us 4.1.12" />
     <MESSAGE value="Started doing the US4.3.3 #166" />
-    <option name="LAST_COMMIT_MESSAGE" value="Started doing the US4.3.3 #166" />
+    <MESSAGE value="Keep doing the US4.3.3 #166" />
+    <option name="LAST_COMMIT_MESSAGE" value="Keep doing the US4.3.3 #166" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

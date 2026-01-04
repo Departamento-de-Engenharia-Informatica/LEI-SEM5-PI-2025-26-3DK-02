@@ -163,17 +163,17 @@
 
     <!-- Features Grid -->
     <div class="features-grid" *ngIf="!isLoadingRoleFeatures">
-      <a *ngFor="let feature of roleFeatures"
-         [routerLink]="feature.route"
+      <button *ngFor="let feature of roleFeatures"
+         type="button"
          class="feature-card"
-         routerLinkActive="active">
+         (click)="goToFeature($event, feature)">
         <div class="feature-icon" *ngIf="feature.icon" aria-hidden="true">{{ feature.icon }}</div>
         <div class="feature-content">
           <h3>{{ feature.name }}</h3>
           <p>{{ feature.description }}</p>
         </div>
         <div class="feature-arrow"><i class="fas fa-arrow-right"></i></div>
-      </a>
+      </button>
 
       <!-- Fixed features (opcional) -->
       <a *ngFor="let f of fixedFeatures"

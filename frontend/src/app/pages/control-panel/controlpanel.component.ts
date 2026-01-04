@@ -2,7 +2,7 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../../services/auth.service';
-import { RouterModule } from '@angular/router';
+import { RouterModule, Router } from '@angular/router';
 import { ScheduleViewerComponent } from '../../schedule-viewer/schedule-viewer';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AdminFunctionsComponent } from '../../admin-functions/admin-functions.component';
@@ -118,7 +118,8 @@ export class ControlPanelComponent implements OnInit {
     private translate: TranslateService,
     private fb: FormBuilder,
     private adminService: AdminService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private router: Router
    ) {
     this.translate.addLangs(['pt', 'en']);
 
@@ -165,26 +166,38 @@ export class ControlPanelComponent implements OnInit {
 
   loadRoleBasedFeatures() {
     // Carrega features baseadas no role atual
-    // role$ é um Observable<string | null>, então precisamos nos inscrever nele
-    this.authService.role$.subscribe(role => {
-      // normalize aliases to canonical keys used in roleMenus
-      const rawRole = role || localStorage.getItem('role') || 'Unknown';
-      const aliasMap: Record<string, string> = {
-        'PortAuthorityOfficer': 'PortOfficer',
-        'PortOfficer': 'PortOfficer',
-        'ShippingAgentRepresentative': 'ShippingRepresentative',
-        'ShippingRepresentative': 'ShippingRepresentative'
-      };
-      const normalized = aliasMap[rawRole] || rawRole;
+    try {
+      // Se AuthService expõe role$ (observable), usa-o; senão usa getters ou localStorage
+      const maybeRole$ = (this.authService as any).role$;
+      if (maybeRole$ && typeof maybeRole$.subscribe === 'function') {
+        maybeRole$.subscribe((role: string | null) => {
+          this.applyRoleFeatures(role || localStorage.getItem('role') || 'Unknown');
+        });
+      } else {
+        const role = (this.authService as any).role ?? this.authService.getRole?.() ?? localStorage.getItem('role') ?? 'Unknown';
+        this.applyRoleFeatures(role);
+      }
+    } catch (e) {
+      // fallback robusto
+      const role = localStorage.getItem('role') || 'Unknown';
+      this.applyRoleFeatures(role);
+    }
+  }
 
-      this.currentRole = rawRole;
+  private applyRoleFeatures(rawRole: string) {
+    const aliasMap: Record<string, string> = {
+      'PortAuthorityOfficer': 'PortOfficer',
+      'PortOfficer': 'PortOfficer',
+      'ShippingAgentRepresentative': 'ShippingRepresentative',
+      'ShippingRepresentative': 'ShippingRepresentative'
+    };
+    const normalized = aliasMap[rawRole] || rawRole;
 
-      // Obtém os menus para o role atual (usando key normalizada)
-      const menus = this.roleMenus[normalized as keyof typeof this.roleMenus] || [];
-      this.roleFeatures = menus;
+    this.currentRole = rawRole;
+    const menus = this.roleMenus[normalized as keyof typeof this.roleMenus] || [];
+    this.roleFeatures = menus;
 
-      console.log(`Features carregadas para role (raw) ${rawRole}, (normalized) ${normalized}:`, menus);
-    });
+    console.log(`Features carregadas para role (raw) ${rawRole}, (normalized) ${normalized}:`, menus);
   }
 
   // Método auxiliar para verificar se é admin
@@ -332,5 +345,30 @@ export class ControlPanelComponent implements OnInit {
     }
 
     return '';
+  }
+
+  goToFeature(event: Event, feature: RoleFeature) {
+    try {
+      event.preventDefault();
+      event.stopPropagation();
+    } catch {}
+
+    console.debug('[ControlPanel] goToFeature', feature);
+
+    if (!feature || !feature.route) {
+      console.warn('[ControlPanel] feature has no route', feature);
+      return;
+    }
+
+    // Navigate using router to keep SPA behavior and allow guards/interceptors to run normally
+    try {
+      this.router.navigateByUrl(feature.route).then(ok => {
+        console.debug('[ControlPanel] navigateByUrl result', ok, feature.route);
+      }).catch(err => {
+        console.error('[ControlPanel] navigation error', err);
+      });
+    } catch (e) {
+      console.error('[ControlPanel] navigate exception', e);
+    }
   }
 }

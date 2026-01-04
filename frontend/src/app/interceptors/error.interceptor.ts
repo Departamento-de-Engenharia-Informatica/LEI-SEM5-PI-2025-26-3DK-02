@@ -10,17 +10,18 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
-      // Handle 401 Unauthorized - redirect to home/login
+      // Handle 401 Unauthorized - notify user but DO NOT redirect automatically
       if (error.status === 401) {
         feedback.showError('Sessão expirada ou não autenticado. Por favor, faça login novamente.');
-        router.navigate(['/']);
+        // NÃO redirecionar automaticamente para '/' aqui — permitir que a navegação do usuário continue
         return throwError(() => error);
       }
-      
-      // Handle 403 Forbidden - redirect to access denied
+
+      // Handle 403 Forbidden - notify user but DO NOT redirect automatically
       if (error.status === 403) {
         feedback.showError('Acesso negado. Você não tem permissão para realizar esta ação.');
-        router.navigate(['/access-denied']);
+        // Opcional: poderíamos navegar para /access-denied, mas evitar navegação automática para não interromper fluxo
+        // router.navigate(['/access-denied']);
         return throwError(() => error);
       }
 
