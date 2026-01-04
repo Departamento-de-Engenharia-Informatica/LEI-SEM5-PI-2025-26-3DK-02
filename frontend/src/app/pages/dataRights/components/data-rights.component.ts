@@ -74,8 +74,18 @@ export class DataRightsComponent implements OnInit {
   }
 
   // Retificar dados do usuário
+  get isUnchanged(): boolean {
+    const currentName = this.form.value.name;
+    const currentFoto = this.form.value.foto;
+
+    const originalName = localStorage.getItem('userName') || '';
+    const originalFoto = localStorage.getItem('foto') || '';
+
+    return currentName === originalName && currentFoto === originalFoto;
+  }
   submitRectification(): void {
-    if (this.form.invalid) return;
+    if (this.form.invalid || this.isUnchanged) return;
+
     this.loading = true;
     const email = localStorage.getItem('email') || '';
 
