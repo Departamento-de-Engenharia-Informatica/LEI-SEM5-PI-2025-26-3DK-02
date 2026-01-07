@@ -34,7 +34,7 @@ export interface GAResult {
 })
 export class PrologService {
 
-  private baseUrl = 'http://localhost:5000/api/Prolog'
+  private baseUrl = 'http://localhost:8080'
   constructor() {
     console.log('PrologService Base URL:', this.baseUrl);
   }
