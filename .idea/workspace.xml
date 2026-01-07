@@ -6,7 +6,13 @@
   <component name="ChangeListManager">
     <list default="true" id="c189de5e-7893-4cd2-9671-d99e522263e2" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/IartiAPI/Domain/teste_web.pl" beforeDir="false" afterPath="$PROJECT_DIR$/backend/IartiAPI/Domain/teste_web.pl" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Domain/VesselVisitNotifications/VesselVisitNotification/VesselVisitNotification.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Domain/VesselVisitNotifications/VesselVisitNotification/VesselVisitNotification.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Domain/VesselVisitNotifications/VesselVisitNotificationService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Domain/VesselVisitNotifications/VesselVisitNotificationService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Infraestructure/VesselVisitNotifications/VesselVisitNotificationEntityTypeConfiguration.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Infraestructure/VesselVisitNotifications/VesselVisitNotificationEntityTypeConfiguration.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Migrations/DDDSample1DbContextModelSnapshot.cs" beforeDir="false" afterPath="$PROJECT_DIR$/backend/MainAPI/Migrations/DDDSample1DbContextModelSnapshot.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Tests/Domain/VesselVisitNotification/VesselVisitNotificationServiceTests.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/MainAPI/Tests/Domain/VesselVisitNotification/VesselVisitNotificationTests.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/prologService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/prologService.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -40,21 +46,24 @@
   }
 }</component>
   <component name="HighlightingSettingsPerFile">
+    <setting file="file://$PROJECT_DIR$/Migrations/20251030083529_InitialCreate.Designer.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Migrations/20251030083529_InitialCreate.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/IartiAPI/Controllers/prologController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/IartiAPI/Domain/prolog_connection.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/IartiAPI/Program.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/IartiAPI/Startup.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://C:/Users/PC/Desktop/LEI-SEM5-PI-2025-26-3DK-02/backend/IartiAPI/appsettings.json" root0="FORCE_HIGHLIGHTING" />
-    <setting file="mock://C:/Users/PC/Desktop/LEI-SEM5-PI-2025-26-3DK-02/backend/IartiAPI/appsettings.json" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/AuthController.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/ControlPanelController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/DockController.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/FamiliesController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/HealthController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/ImageProxyController.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/PersonInfoController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/PhysicalResourceController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/Port3DController.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/PrologController.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/ProductsController.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/QualificationController.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/ShippingAgentController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/StorageAreaController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/UserController.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Controllers/VesselController.cs" root0="FORCE_HIGHLIGHTING" />
@@ -67,6 +76,7 @@
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/IEmailService.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Authentication/UserService.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Docks/Dock.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Docks/DockService.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/Docks/History/DockHistory.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/OperatingStaff/OperatingStaff.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/OperationPlans/IOperationPlanRepository.cs" root0="SKIP_HIGHLIGHTING" />
@@ -92,32 +102,41 @@
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/VesselVisitNotifications/Container/Container.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/VesselVisitNotifications/DecisionLog/VesselVsisitDecisionLog.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/VesselVisitNotifications/PersonInfo/PersonInfo.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/VesselVisitNotifications/PersonInfo/PersonInfoId.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/VesselVisitNotifications/VesselVisitNotification/VesselVisitNotification.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/VesselVisitNotifications/VesselVisitNotification/VesselVisitNotificationDto.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Domain/VesselVisitNotifications/VesselVisitNotificationService.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Infraestructure/Authentication/AppUserEntityTypeConfiguration.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Infraestructure/Authentication/AppUserRepository.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Infraestructure/Containers/ContainerEntityTypeConfiguration.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Infraestructure/DDDSample1DbContext.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Infraestructure/OperationPlans/OperationPlanRepository.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Infraestructure/Shared/BaseRepository.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Infraestructure/Vessel/VesselEntityTypeConfiguration.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Infraestructure/Vessel/VesselRepository.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Infraestructure/VesselVisitNotifications/VesselVisitNotificationEntityTypeConfiguration.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Infraestructure/VesselVisitNotifications/VesselVisitNotificationRepository.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Infrastructure/Authorization/AuthorizationMiddleware.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Infrastructure/Authorization/RoleRequirementAttribute.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Migrations/20260107191044_FixDockRelationship_v2.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Migrations/DDDSample1DbContextModelSnapshot.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Program.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Startup.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Startup.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/Domain/Authentication/UserServiceTests.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/Domain/GoogleAuth/GoogleAuthServiceTests.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/Domain/StorageAreaTests/StorageAreaServiceTests.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/Domain/StorageAreaTests/StorageAreaTests.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/Domain/VesselTypeTests/VesselTypeServiceTests.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/Domain/VesselTypeTests/VesselTypeTests.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/Domain/VesselVisitNotification/VesselVisitNotificationServiceTests.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/Integration/RBACIntegrationTests.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/System/OperatingStaffSystemTests.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/System/PhysicalResourceSystemTests.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/System/QualificationSystemTests.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/System/ShippingAgentRepresentativeSystem.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/System/ShippingAgentsSystemTests.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/System/StorageAreaSystemTests.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/System/UserControllerSystemTests.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/backend/MainAPI/Tests/System/VesselSystemTests.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/backend/OEM/package-lock.json" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/frontend/package-lock.json" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/package-lock.json" root0="SKIP_HIGHLIGHTING" />
@@ -239,14 +258,6 @@
       <workItem from="1767466858089" duration="4762000" />
       <workItem from="1767479954593" duration="153000" />
       <workItem from="1767480163597" duration="6676000" />
-    </task>
-    <task id="LOCAL-00101" summary="frontend minor change">
-      <option name="closed" value="true" />
-      <created>1767366367883</created>
-      <option name="number" value="00101" />
-      <option name="presentableId" value="LOCAL-00101" />
-      <option name="project" value="LOCAL" />
-      <updated>1767366367883</updated>
     </task>
     <task id="LOCAL-00102" summary="inicident types now on frontend">
       <option name="closed" value="true" />
@@ -632,7 +643,15 @@
       <option name="project" value="LOCAL" />
       <updated>1767808793320</updated>
     </task>
-    <option name="localTasksCounter" value="150" />
+    <task id="LOCAL-00150" summary="minro changes">
+      <option name="closed" value="true" />
+      <created>1767809604843</created>
+      <option name="number" value="00150" />
+      <option name="presentableId" value="LOCAL-00150" />
+      <option name="project" value="LOCAL" />
+      <updated>1767809604843</updated>
+    </task>
+    <option name="localTasksCounter" value="151" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -698,7 +717,6 @@
     <MESSAGE value="create incident type minor change #153" />
     <MESSAGE value="operation plan dto and service frontend #145" />
     <MESSAGE value="operation plan create #145" />
-    <MESSAGE value="minro changes" />
     <MESSAGE value="frontend for iarti" />
     <MESSAGE value="us 4.1.9 fixed #150" />
     <MESSAGE value="us 4.1.9 frontend #150" />
@@ -714,7 +732,8 @@
     <MESSAGE value="Started doing the US4.3.3 #166" />
     <MESSAGE value="Keep doing the US4.3.3 #166" />
     <MESSAGE value="minor changes" />
-    <option name="LAST_COMMIT_MESSAGE" value="minor changes" />
+    <MESSAGE value="minro changes" />
+    <option name="LAST_COMMIT_MESSAGE" value="minro changes" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

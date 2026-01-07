@@ -667,6 +667,9 @@ namespace DDDNetCore.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid?>("AssignedDockId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Captain")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -703,6 +706,8 @@ namespace DDDNetCore.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AssignedDockId");
 
                     b.HasIndex("RepresentativeId");
 
@@ -866,11 +871,17 @@ namespace DDDNetCore.Migrations
 
             modelBuilder.Entity("DDDSample1.Domain.VesselVisitNotifications.VesselVisitNotification", b =>
                 {
+                    b.HasOne("DDDSample1.Domain.Docks.Dock", "AssignedDock")
+                        .WithMany()
+                        .HasForeignKey("AssignedDockId");
+
                     b.HasOne("DDDSample1.Domain.ShippingAgentRepresentative.ShippingAgentRepresentative", "Representative")
                         .WithMany()
                         .HasForeignKey("RepresentativeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("AssignedDock");
 
                     b.Navigation("Representative");
                 });

@@ -148,7 +148,17 @@ namespace DDDSample1.Domain.VesselVisitNotifications
                 }
             }
             
+// --- NOVA LÓGICA DE VALIDAÇÃO DA DOCA ---
+            Dock assignedDock = null;
+            if (!string.IsNullOrWhiteSpace(dto.AssignedDockId))
+            {
+                var dockId = new DockId(dto.AssignedDockId);
+                assignedDock = await _repo_dock.GetByIdAsync(dockId);
 
+                if (assignedDock == null)
+                    throw new BusinessRuleValidationException($"Dock with ID '{dto.AssignedDockId}' not found.");
+            }
+            
             // Cargo manifests
             if (dto.ContainersInfo == null)
                 throw new BusinessRuleValidationException("ContainersInfo list is null.");
@@ -162,7 +172,8 @@ namespace DDDSample1.Domain.VesselVisitNotifications
                 dto.SpecialInstructions,
                 crewMembers,
                 representative,
-                vessels
+                vessels,
+                assignedDock
 
 
             );
@@ -196,7 +207,7 @@ namespace DDDSample1.Domain.VesselVisitNotifications
                     }
                     containers.Add(container);
                 }
-            
+                
                 var cargoManifest = new CargoManifest(cmDto.Type, containers, vvn, cmDto.ProcessingTime);
                 vvn.AddCargoManifest(cargoManifest);
                 await _repo_cargo.AddAsync(cargoManifest);
@@ -520,6 +531,10 @@ namespace DDDSample1.Domain.VesselVisitNotifications
 
         public async Task<PrologVesselResult> GetVesselsForPrologWithWarningsAsync(DateTime start, DateTime end)
         {
+            if (start == end)
+            {
+                end = start.Date.AddDays(1).AddTicks(-1); 
+            }
             int loadTime = 0, unloadTime = 0, limitVessels = 1;
             var listVvn = await GetVesselVisitNotificationsByTimeFrameAsync(start, end);
 
@@ -570,7 +585,10 @@ namespace DDDSample1.Domain.VesselVisitNotifications
         private VesselVisitNotificationDto ToDTO(VesselVisitNotification vvn)
         {
             var approvedDockId = vvn.DecisionLogs
-                .FirstOrDefault(dl => dl.Decision == "Approved")?.Reason ?? "Dock não definido";
+                .FirstOrDefault(dl => dl.Decision == "Approved")?.Reason;
+            
+            // Lógica combinada: Se tiver AssignedDockId na entidade usa esse, senão tenta ver se foi aprovada
+            var finalDockId = vvn.AssignedDockId?.AsString() ?? approvedDockId ?? string.Empty;
             
             return new VesselVisitNotificationDto
             {
@@ -624,7 +642,7 @@ namespace DDDSample1.Domain.VesselVisitNotifications
                 DangerousCargo = vvn.DangerousCargo,
                 SpecialInstructions = vvn.SpecialInstructions ?? string.Empty,
                 Status = vvn.Status ?? string.Empty,
-                AssignedDockId = vvn.Status == "Approved" ? approvedDockId : string.Empty
+                AssignedDockId = finalDockId
             };
         }
     }

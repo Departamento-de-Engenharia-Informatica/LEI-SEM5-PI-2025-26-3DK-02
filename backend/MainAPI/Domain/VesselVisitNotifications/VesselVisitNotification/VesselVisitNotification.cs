@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using DDDSample1.Domain.Shared;
 using System.ComponentModel.DataAnnotations.Schema;
 using DDDSample1.Domain.Vessels;
+using DDDSample1.Domain.Docks;
 
 namespace DDDSample1.Domain.VesselVisitNotifications
 {
@@ -31,6 +32,9 @@ namespace DDDSample1.Domain.VesselVisitNotifications
         public List<Vessel> vessels { get; private set; } = new List<Vessel>();
         
         public int maxCargoManifests = 2;
+        
+        public Dock AssignedDock { get; private set; }
+        public DockId AssignedDockId { get; private set; }
 
         public VesselVisitNotification(
             string ETA, string ETD,
@@ -40,7 +44,8 @@ namespace DDDSample1.Domain.VesselVisitNotifications
             string specialInstructions,
             List<PersonInfo> crew,
             ShippingAgentRepresentative.ShippingAgentRepresentative representative,
-            List<Vessel> vesselsUsed)
+            List<Vessel> vesselsUsed,
+            Dock assignedDock)
         {
             this.Id = new VesselVisitNotificationID(Guid.NewGuid());
             this.ETA = ETA;
@@ -71,6 +76,13 @@ namespace DDDSample1.Domain.VesselVisitNotifications
             }
             this.Representative = representative;
             this.RepresentativeId = representative.Id;
+            
+            // --- ATRIBUIÇÃO DA DOCA ---
+            if (assignedDock != null)
+            {
+                this.AssignedDock = assignedDock;
+                this.AssignedDockId = assignedDock.Id;
+            }
         }
 
         protected VesselVisitNotification() { }
