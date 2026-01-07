@@ -1,7 +1,4 @@
-import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { firstValueFrom } from 'rxjs';
-import { environment } from '../environments/environment';
+import { Injectable } from '@angular/core';
 
 /**
  * Interfaces para os parâmetros do GA
@@ -36,32 +33,22 @@ export interface GAResult {
   providedIn: 'root'
 })
 export class PrologService {
-  // Injeção do HttpClient (Angular moderno)
-  private http = inject(HttpClient);
 
-  // =========================================================
-  // CORREÇÃO CRÍTICA DA URL (Mantida para evitar erro 404)
-  // =========================================================
-  private get baseUrl(): string {
-    let root = "https://localhost:8080"; // Default para desenvolvimento local
-
-    // Se o environment for apenas o host (ex: "...nip.io"), adicionamos "/api/Prolog"
-    return `${root}/api/Prolog`;
-  }
-
+  private baseUrl = 'http://localhost:8080';
   constructor() {
     console.log('PrologService Base URL:', this.baseUrl);
   }
 
-  // ============================================
-  // MÉTODOS EXISTENTES (Adaptados para HttpClient)
-  // ============================================
 
   async getShortestDelay(date: string): Promise<any> {
     try {
-      return await firstValueFrom(
-        this.http.get(`${this.baseUrl}/shortest_delay`, { params: { date } })
-      );
+      const response = await fetch(`${this.baseUrl}/shortest_delay?date=${date}`);
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      return await response.json();
     } catch (error) {
       console.error('Error fetching single-crane schedule:', error);
       return { error: 'Failed to fetch schedule' };
@@ -70,9 +57,13 @@ export class PrologService {
 
   async getShortestDelayAuto(date: string): Promise<any> {
     try {
-      return await firstValueFrom(
-        this.http.get(`${this.baseUrl}/shortest_delay_auto`, { params: { date } })
-      );
+      const response = await fetch(`${this.baseUrl}/shortest_delay_auto?date=${date}`);
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      return await response.json();
     } catch (error) {
       console.error('Error fetching multi-crane schedule:', error);
       return { error: 'Failed to fetch multi-crane schedule' };
@@ -81,9 +72,13 @@ export class PrologService {
 
   async compareStrategies(date: string): Promise<any> {
     try {
-      return await firstValueFrom(
-        this.http.get(`${this.baseUrl}/compare_strategies`, { params: { date } })
-      );
+      const response = await fetch(`${this.baseUrl}/compare_strategies?date=${date}`);
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      return await response.json();
     } catch (error) {
       console.error('Error fetching comparison:', error);
       return { error: 'Failed to fetch comparison' };
@@ -92,9 +87,8 @@ export class PrologService {
 
   async getHeuristic(type: string, date: string): Promise<any> {
     try {
-      return await firstValueFrom(
-        this.http.get(`${this.baseUrl}/heuristic`, { params: { date, type } })
-      );
+      const response = await fetch(`${this.baseUrl}/heuristic?date=${date}&type=${type}`);
+      return await response.json();
     } catch (error) {
       console.error('Error fetching heuristic:', error);
       return { error: 'Failed to fetch heuristic' };
@@ -103,9 +97,13 @@ export class PrologService {
 
   async getAutoSchedule(date: string): Promise<any> {
     try {
-      return await firstValueFrom(
-        this.http.get(`${this.baseUrl}/planning/operation-plans/auto`, { params: { date } })
-      );
+      const response = await fetch(`${this.baseUrl}/planning/operation-plans/auto?date=${date}`);
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      return await response.json();
     } catch (error) {
       console.error('Error fetching auto schedule:', error);
       return { error: 'Failed to fetch auto schedule' };
@@ -124,26 +122,33 @@ export class PrologService {
     params: GAParameters
   ): Promise<GAResult> {
     try {
-      // Converte o objeto de parâmetros para HttpParams
-      let httpParams = new HttpParams().set('date', date);
+      // Constrói a URL com query parameters
+      const url = new URL(`${this.baseUrl}/genetic_algorithm`);
+      url.searchParams.append('date', date);
+      url.searchParams.append('population_size', params.population_size.toString());
+      url.searchParams.append('generations', params.generations.toString());
+      url.searchParams.append('prob_crossover', params.prob_crossover.toString());
+      url.searchParams.append('prob_mutation', params.prob_mutation.toString());
+      url.searchParams.append('stable_generations', params.stable_generations.toString());
+      url.searchParams.append('max_delay', params.max_delay.toString());
+      url.searchParams.append('strategy', params.strategy);
 
-      Object.keys(params).forEach(key => {
-        // @ts-ignore
-        httpParams = httpParams.set(key, (params as any)[key].toString());
-      });
+      console.log('Calling GA:', url.toString());
 
-      console.log('Calling GA:', `${this.baseUrl}/genetic_algorithm`);
+      const response = await fetch(url.toString());
 
-      const response: any = await firstValueFrom(
-        this.http.get(`${this.baseUrl}/genetic_algorithm`, { params: httpParams })
-      );
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
 
       return {
-        ...response,
+        ...result,
         algorithm: 'genetic_algorithm',
         parameters: params,
         // Garante compatibilidade de campos
-        stoppedReason: response.stopReason || response.stoppedReason
+        stoppedReason: result.stopReason || result.stoppedReason
       } as GAResult;
 
     } catch (error) {
@@ -169,7 +174,7 @@ export class PrologService {
     onProgress?: (event: any) => void
   ): Promise<GAResult> {
     try {
-      // Constrói URL com parâmetros query usando this.baseUrl
+      // Constrói URL com parâmetros query
       const url = new URL(`${this.baseUrl}/genetic_algorithm_stream`);
       url.searchParams.append('date', date);
       url.searchParams.append('strategy', params.strategy);
@@ -243,16 +248,20 @@ export class PrologService {
     gaParams: GAParameters
   ): Promise<any> {
     try {
-      const params = new HttpParams()
-        .set('date', date)
-        .set('ga_population', gaParams.population_size)
-        .set('ga_generations', gaParams.generations)
-        .set('ga_crossover', gaParams.prob_crossover)
-        .set('ga_mutation', gaParams.prob_mutation);
+      const url = new URL(`${this.baseUrl}/compare_all_algorithms`);
+      url.searchParams.append('date', date);
+      url.searchParams.append('ga_population', gaParams.population_size.toString());
+      url.searchParams.append('ga_generations', gaParams.generations.toString());
+      url.searchParams.append('ga_crossover', gaParams.prob_crossover.toString());
+      url.searchParams.append('ga_mutation', gaParams.prob_mutation.toString());
 
-      return await firstValueFrom(
-        this.http.get(`${this.baseUrl}/compare_all_algorithms`, { params })
-      );
+      const response = await fetch(url.toString());
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      return await response.json();
     } catch (error) {
       console.error('Error comparing algorithms:', error);
       return { error: 'Failed to compare algorithms' };
