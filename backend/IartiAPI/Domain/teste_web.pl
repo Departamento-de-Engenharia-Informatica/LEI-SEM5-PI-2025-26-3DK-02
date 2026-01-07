@@ -39,6 +39,7 @@
 :- consult('auto_selection.pl').
 :- consult('result_oem.pl').
 :- consult('generic_algorithm_vessels.pl').
+:- consult('balancedistribution.pl').
 
 % ---------------------------------------------------------
 % Factos dinâmicos
