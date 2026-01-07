@@ -43,7 +43,7 @@ export class PrologService {
   // CORREÇÃO CRÍTICA DA URL (Mantida para evitar erro 404)
   // =========================================================
   private get baseUrl(): string {
-    let root = "https://localhost:5000";
+    let root = "https://localhost:8080"; // Default para desenvolvimento local
 
     // Se o environment for apenas o host (ex: "...nip.io"), adicionamos "/api/Prolog"
     return `${root}/api/Prolog`;

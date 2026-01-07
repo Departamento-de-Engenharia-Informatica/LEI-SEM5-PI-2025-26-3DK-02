@@ -25,7 +25,7 @@ namespace IartiAPI.Controllers
             // _prologConnection = prologConnection;
             _httpClient = httpClientFactory.CreateClient();
             // Garante que a porta aqui (8080) é a mesma que definiste no server(Port) do Prolog
-            _prologBaseUrl = configuration.GetValue<string>("Prolog:BaseUrl") ?? "http://localhost:8080";
+            _prologBaseUrl = "http://localhost:8080";
         }
 
         // ============================================
