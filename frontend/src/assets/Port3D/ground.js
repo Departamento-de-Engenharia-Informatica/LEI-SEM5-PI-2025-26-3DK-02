@@ -114,29 +114,29 @@ export function addBridge(scene, bridge) {
 
   const bridgeDeck = new THREE.Mesh(geometry, material);
 
+  // 🔑 A PONTE COMEÇA NO ASFALTO E SEGUE PARA FORA
   bridgeDeck.position.set(
     bridge.position.x,
     bridge.position.y,
-    bridge.position.z
+    bridge.position.z + bridgeLength / 2
   );
 
   bridgeDeck.castShadow = true;
   bridgeDeck.receiveShadow = true;
-
   scene.add(bridgeDeck);
 
-  const pillarGeometry = new THREE.BoxGeometry(2, bridge.position.y, 2);
+  const pillarGeometry = new THREE.BoxGeometry(2, bridge.position.y + 1, 2);
   const pillarMaterial = new THREE.MeshStandardMaterial({ color: 0x4a4a4a });
 
   const pillarCount = Math.floor(bridgeLength / 15);
 
-  for (let i = 0; i <= pillarCount; i++) {
+  for (let i = 1; i <= pillarCount; i++) {
     const pillar = new THREE.Mesh(pillarGeometry, pillarMaterial);
 
     pillar.position.set(
-      bridge.position.x - bridgeLength / 2 + i * 15,
-      bridge.position.y / 2,
-      bridge.position.z
+      bridge.position.x,
+      (bridge.position.y + 1) / 2,
+      bridge.position.z + i * 15
     );
 
     pillar.castShadow = true;
@@ -144,9 +144,10 @@ export function addBridge(scene, bridge) {
     scene.add(pillar);
   }
 
-  console.log('Ponte criada');
+  console.log('Ponte criada corretamente');
   return bridgeDeck;
 }
+
 
 
 export function addAsphalt(scene, asphalt) {
