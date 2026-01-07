@@ -92,6 +92,63 @@ export function addWater(scene, water) {
     return mesh;
   }
 }
+
+export function addBridge(scene, bridge) {
+  console.log('Criando ponte até ao porto...');
+
+  const bridgeLength = bridge.length;
+  const bridgeWidth = bridge.width;
+  const bridgeHeight = 1;
+
+  const geometry = new THREE.BoxGeometry(
+    bridgeLength,
+    bridgeHeight,
+    bridgeWidth
+  );
+
+  const material = new THREE.MeshStandardMaterial({
+    color: 0x6b6b6b,
+    roughness: 0.7,
+    metalness: 0.2
+  });
+
+  const bridgeDeck = new THREE.Mesh(geometry, material);
+
+  bridgeDeck.position.set(
+    bridge.position.x,
+    bridge.position.y,
+    bridge.position.z
+  );
+
+  bridgeDeck.castShadow = true;
+  bridgeDeck.receiveShadow = true;
+
+  scene.add(bridgeDeck);
+
+  const pillarGeometry = new THREE.BoxGeometry(2, bridge.position.y, 2);
+  const pillarMaterial = new THREE.MeshStandardMaterial({ color: 0x4a4a4a });
+
+  const pillarCount = Math.floor(bridgeLength / 15);
+
+  for (let i = 0; i <= pillarCount; i++) {
+    const pillar = new THREE.Mesh(pillarGeometry, pillarMaterial);
+
+    pillar.position.set(
+      bridge.position.x - bridgeLength / 2 + i * 15,
+      bridge.position.y / 2,
+      bridge.position.z
+    );
+
+    pillar.castShadow = true;
+    pillar.receiveShadow = true;
+    scene.add(pillar);
+  }
+
+  console.log('Ponte criada');
+  return bridgeDeck;
+}
+
+
 export function addAsphalt(scene, asphalt) {
   const geometry = new THREE.PlaneGeometry(asphalt.size.x, asphalt.size.z);
   const material = new THREE.MeshStandardMaterial({
