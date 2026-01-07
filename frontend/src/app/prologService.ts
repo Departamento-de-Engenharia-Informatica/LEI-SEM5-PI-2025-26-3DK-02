@@ -249,11 +249,20 @@ export class PrologService {
   ): Promise<any> {
     try {
       const url = new URL(`${this.baseUrl}/compare_all_algorithms`);
+
+      // 1. Data
       url.searchParams.append('date', date);
-      url.searchParams.append('ga_population', gaParams.population_size.toString());
-      url.searchParams.append('ga_generations', gaParams.generations.toString());
-      url.searchParams.append('ga_crossover', gaParams.prob_crossover.toString());
-      url.searchParams.append('ga_mutation', gaParams.prob_mutation.toString());
+
+      // 2. Parâmetros do AG (Nomes corrigidos para igualar ao C#)
+      url.searchParams.append('population_size', gaParams.population_size.toString());
+      url.searchParams.append('generations', gaParams.generations.toString());
+
+      // 3. Estratégia (CRÍTICO para o Multi-Crane funcionar na comparação)
+      // Se o gaParams.strategy for undefined, assume 'multi'
+      url.searchParams.append('strategy', gaParams.strategy || 'multi');
+
+      // 4. Time Limit (Fixo em 2s ou 5s para a comparação não demorar muito)
+      url.searchParams.append('time_limit', '2.0');
 
       const response = await fetch(url.toString());
 
