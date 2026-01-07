@@ -43,17 +43,7 @@ export class PrologService {
   // CORREÇÃO CRÍTICA DA URL (Mantida para evitar erro 404)
   // =========================================================
   private get baseUrl(): string {
-    let root = environment.apiUrl; // Vem como ".../api/" ou ".../api"
-
-    // 1. Remover barra final se existir
-    if (root.endsWith('/')) {
-      root = root.slice(0, -1);
-    }
-
-
-    if (root.endsWith('/api')) {
-      return `${root}/Prolog`;
-    }
+    let root = "https://localhost:5000";
 
     // Se o environment for apenas o host (ex: "...nip.io"), adicionamos "/api/Prolog"
     return `${root}/api/Prolog`;

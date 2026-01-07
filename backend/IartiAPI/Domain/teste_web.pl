@@ -550,7 +550,7 @@ total_delay([_-_-Delay | Rest], TotalDelay) :-
 % BUSCAR DADOS DA API EXTERNA
 % =========================================================
 get_approved_vessels(DateStr, Vessels) :-
-   API_URL = 'https://10.9.21.149.nip.io/api/VesselVisitNotifications/status/Approved',
+   API_URL = 'http://localhost:5000/api/VesselVisitNotifications/status/Approved',
 
     catch(
         http_get(API_URL, JsonList, [json(JsonList), json_object(dict)]),
