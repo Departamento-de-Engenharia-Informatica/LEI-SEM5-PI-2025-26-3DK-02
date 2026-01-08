@@ -137,12 +137,9 @@ export function addBridge(scene, bridge) {
     for (let i = 0; i < numDashes; i++) {
       const lineGeo = new THREE.PlaneGeometry(0.8, dashLength);
       const dash = new THREE.Mesh(lineGeo, lineMat);
-
       dash.rotation.x = -Math.PI / 2;
-
       const zOffset = -customLength / 2 + (i * (dashLength + gap)) + gap;
       dash.position.set(0, (thickness / 2) + 0.1, zOffset);
-
       group.add(dash);
     }
 
@@ -152,34 +149,31 @@ export function addBridge(scene, bridge) {
   const rampGeo = new THREE.BoxGeometry(bridgeWidth, thickness, rampLength);
   const rampGroup = createRoadSegment(rampGeo, true, rampLength);
   const angle = Math.atan2(targetHeight, rampLength);
-
   rampGroup.rotation.x = -angle;
-  rampGroup.position.set(
-    bridge.position.x,
-    0.5 + (targetHeight / 2),
-    bridge.position.z + (rampLength / 2)
-  );
+  rampGroup.position.set(bridge.position.x, 0.5 + (targetHeight / 2), bridge.position.z + (rampLength / 2));
   scene.add(rampGroup);
 
   const mainGeo = new THREE.BoxGeometry(bridgeWidth, thickness, mainBridgeLength);
   const mainGroup = createRoadSegment(mainGeo, false, mainBridgeLength);
-  mainGroup.position.set(
-    bridge.position.x,
-    0.5 + targetHeight,
-    bridge.position.z + rampLength + (mainBridgeLength / 2)
-  );
+  mainGroup.position.set(bridge.position.x, 0.5 + targetHeight, bridge.position.z + rampLength + (mainBridgeLength / 2));
   scene.add(mainGroup);
 
-  const pillarGeo = new THREE.BoxGeometry(8, targetHeight + 5, 8);
+
+  const pillarHeight = targetHeight + 0.5;
+  const pillarGeo = new THREE.BoxGeometry(8, pillarHeight, 8);
   const pillarMat = new THREE.MeshStandardMaterial({ color: 0x222222 });
+
   const pillarSpacing = 80;
   const numPillars = Math.floor(mainBridgeLength / pillarSpacing);
 
   for (let i = 0; i <= numPillars; i++) {
     const p = new THREE.Mesh(pillarGeo, pillarMat);
     const zPos = bridge.position.z + rampLength + (i * pillarSpacing);
-    p.position.set(bridge.position.x, targetHeight / 2, zPos);
+
+    p.position.set(bridge.position.x, pillarHeight / 2, zPos);
+
     p.castShadow = true;
+    p.receiveShadow = true;
     scene.add(p);
   }
 
