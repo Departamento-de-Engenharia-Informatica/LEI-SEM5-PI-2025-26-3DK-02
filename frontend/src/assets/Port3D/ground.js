@@ -101,24 +101,24 @@ export function addBridge(scene, bridge) {
   const bridgeHeight = 1;
 
   const geometry = new THREE.BoxGeometry(
-    bridgeLength,
+    bridgeWidth,
     bridgeHeight,
-    bridgeWidth
+    bridgeLength
   );
 
   const material = new THREE.MeshStandardMaterial({
-    color: 0x6b6b6b,
-    roughness: 0.7,
+    color: 0x444444,
+    roughness: 0.8,
     metalness: 0.2
   });
 
   const bridgeDeck = new THREE.Mesh(geometry, material);
 
-  // 🔑 A PONTE COMEÇA NO ASFALTO E SEGUE PARA FORA
+
   bridgeDeck.position.set(
     bridge.position.x,
     bridge.position.y,
-    bridge.position.z + bridgeLength / 2
+    bridge.position.z + (bridgeLength / 2)
   );
 
   bridgeDeck.castShadow = true;
@@ -126,9 +126,10 @@ export function addBridge(scene, bridge) {
   scene.add(bridgeDeck);
 
   const pillarGeometry = new THREE.BoxGeometry(2, bridge.position.y + 1, 2);
-  const pillarMaterial = new THREE.MeshStandardMaterial({ color: 0x4a4a4a });
+  const pillarMaterial = new THREE.MeshStandardMaterial({ color: 0x333333 });
 
-  const pillarCount = Math.floor(bridgeLength / 15);
+  const pillarSpacing = 20;
+  const pillarCount = Math.floor(bridgeLength / pillarSpacing);
 
   for (let i = 1; i <= pillarCount; i++) {
     const pillar = new THREE.Mesh(pillarGeometry, pillarMaterial);
@@ -136,15 +137,13 @@ export function addBridge(scene, bridge) {
     pillar.position.set(
       bridge.position.x,
       (bridge.position.y + 1) / 2,
-      bridge.position.z + i * 15
+      bridge.position.z + (i * pillarSpacing) - 5
     );
 
     pillar.castShadow = true;
-    pillar.receiveShadow = true;
     scene.add(pillar);
   }
 
-  console.log('Ponte criada corretamente');
   return bridgeDeck;
 }
 
