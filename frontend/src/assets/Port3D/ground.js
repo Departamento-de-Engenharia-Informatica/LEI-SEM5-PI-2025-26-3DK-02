@@ -92,6 +92,96 @@ export function addWater(scene, water) {
     return mesh;
   }
 }
+
+export function addBridge(scene, bridge) {
+  const rampLength = 100;
+  const mainBridgeLength = bridge.length;
+  const bridgeWidth = 60;
+  const targetHeight = 15;
+  const thickness = 2.5;
+
+  const bridgeMaterial = new THREE.MeshStandardMaterial({
+    color: 0x333333,
+    roughness: 0.9,
+    metalness: 0.1
+  });
+
+  const barrierMat = new THREE.MeshStandardMaterial({ color: 0x888888 });
+  const lineMat = new THREE.MeshBasicMaterial({
+    color: 0xffffff,
+    side: THREE.DoubleSide
+  });
+
+  const createRoadSegment = (geometry, isRamp = false, customLength) => {
+    const group = new THREE.Group();
+
+    const road = new THREE.Mesh(geometry, bridgeMaterial);
+    road.receiveShadow = true;
+    group.add(road);
+
+    const wallHeight = 3;
+    const wallGeo = new THREE.BoxGeometry(1.5, wallHeight, customLength);
+
+    const leftWall = new THREE.Mesh(wallGeo, barrierMat);
+    const rightWall = new THREE.Mesh(wallGeo, barrierMat);
+
+    leftWall.position.set(-(bridgeWidth / 2) + 0.75, (wallHeight / 2) + (thickness / 2), 0);
+    rightWall.position.set((bridgeWidth / 2) - 0.75, (wallHeight / 2) + (thickness / 2), 0);
+
+    group.add(leftWall, rightWall);
+
+    const dashLength = 4;
+    const gap = 6;
+    const numDashes = Math.floor(customLength / (dashLength + gap));
+
+    for (let i = 0; i < numDashes; i++) {
+      const lineGeo = new THREE.PlaneGeometry(0.8, dashLength);
+      const dash = new THREE.Mesh(lineGeo, lineMat);
+      dash.rotation.x = -Math.PI / 2;
+      const zOffset = -customLength / 2 + (i * (dashLength + gap)) + gap;
+      dash.position.set(0, (thickness / 2) + 0.1, zOffset);
+      group.add(dash);
+    }
+
+    return group;
+  };
+
+  const rampGeo = new THREE.BoxGeometry(bridgeWidth, thickness, rampLength);
+  const rampGroup = createRoadSegment(rampGeo, true, rampLength);
+  const angle = Math.atan2(targetHeight, rampLength);
+  rampGroup.rotation.x = -angle;
+  rampGroup.position.set(bridge.position.x, 0.5 + (targetHeight / 2), bridge.position.z + (rampLength / 2));
+  scene.add(rampGroup);
+
+  const mainGeo = new THREE.BoxGeometry(bridgeWidth, thickness, mainBridgeLength);
+  const mainGroup = createRoadSegment(mainGeo, false, mainBridgeLength);
+  mainGroup.position.set(bridge.position.x, 0.5 + targetHeight, bridge.position.z + rampLength + (mainBridgeLength / 2));
+  scene.add(mainGroup);
+
+
+  const pillarHeight = targetHeight + 0.5;
+  const pillarGeo = new THREE.BoxGeometry(8, pillarHeight, 8);
+  const pillarMat = new THREE.MeshStandardMaterial({ color: 0x222222 });
+
+  const pillarSpacing = 80;
+  const numPillars = Math.floor(mainBridgeLength / pillarSpacing);
+
+  for (let i = 0; i <= numPillars; i++) {
+    const p = new THREE.Mesh(pillarGeo, pillarMat);
+    const zPos = bridge.position.z + rampLength + (i * pillarSpacing);
+
+    p.position.set(bridge.position.x, pillarHeight / 2, zPos);
+
+    p.castShadow = true;
+    p.receiveShadow = true;
+    scene.add(p);
+  }
+
+  return mainGroup;
+}
+
+
+
 export function addAsphalt(scene, asphalt) {
   const geometry = new THREE.PlaneGeometry(asphalt.size.x, asphalt.size.z);
   const material = new THREE.MeshStandardMaterial({

@@ -4,7 +4,7 @@ import { applyCameraLimits, autoCenterCamera, setupWASDControls } from './camera
 import { addDock } from './dock.js';
 import { addWarehouse } from './warehouse.js';
 import { addYard } from './yard.js';
-import { addWater, addAsphalt } from './ground.js';
+import { addWater, addAsphalt, addBridge } from './ground.js';
 import { setupLighting } from './lighting.js';
 import { addVessel } from './vessel.js';
 import { addCrane } from './cranes.js';
@@ -108,6 +108,19 @@ async function startPort3D() {
   // 1) Ground
   addWater(ctx.scene, layout.water);
   addAsphalt(ctx.scene, layout.asphalt);
+
+  const bridgeLength = 700;
+  const asphaltStartZ = layout.asphalt.position.z + (layout.asphalt.size.z / 2);
+
+  addBridge(ctx.scene, {
+    length: bridgeLength,
+    width: 35,
+    position: {
+      x: layout.asphalt.position.x,
+      y: 0.5,
+      z: asphaltStartZ
+    }
+  });
 
   // 2) Docks
   layout.docks.forEach(d => {
