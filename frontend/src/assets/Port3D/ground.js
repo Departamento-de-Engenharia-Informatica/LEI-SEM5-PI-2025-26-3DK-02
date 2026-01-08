@@ -93,14 +93,6 @@ export function addWater(scene, water) {
   }
 }
 
-Para resolver o problema da rampa "desligada" que aparece na sua imagem e tornar a ponte mais sólida sem usar ficheiros externos de imagem, vamos focar na geometria correta e no uso de materiais nativos do Three.js que simulam realismo através de propriedades físicas.
-
-  Aqui está o código corrigido para o seu ficheiro ground.js:
-
-JavaScript
-
-import * as THREE from 'three';
-
 export function addBridge(scene, bridge) {
   const rampLength = 80;
   const mainBridgeLength = bridge.length;
