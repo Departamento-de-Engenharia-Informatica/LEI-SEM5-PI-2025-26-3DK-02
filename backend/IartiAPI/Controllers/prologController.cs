@@ -12,20 +12,13 @@ namespace IartiAPI.Controllers
     [Route("api/[controller]")]
     public class PrologController : ControllerBase
     {
-        // Se usares a conexão direta (DLL/CLI) mantém, senão podes remover se for só HTTP
-        // private readonly prolog_connection _prologConnection; 
         private readonly HttpClient _httpClient;
-        private readonly string _prologBaseUrl;
+        // Confirma se esta é a porta do teu Prolog!
+        private readonly string _prologBaseUrl = "http://localhost:8080";
 
-        public PrologController(
-            // prolog_connection prologConnection, // Descomenta se usares
-            IHttpClientFactory httpClientFactory,
-            IConfiguration configuration)
+        public PrologController(IHttpClientFactory httpClientFactory)
         {
-            // _prologConnection = prologConnection;
             _httpClient = httpClientFactory.CreateClient();
-            // Garante que a porta aqui (8080) é a mesma que definiste no server(Port) do Prolog
-            _prologBaseUrl = "http://localhost:8080";
         }
 
         // ============================================
@@ -103,37 +96,47 @@ namespace IartiAPI.Controllers
         [HttpGet("genetic_algorithm")]
         public async Task<IActionResult> GetGeneticAlgorithm(
             [FromQuery] string date,
-            [FromQuery] int population_size = 50,
-            [FromQuery] int generations = 100,
-            [FromQuery] int prob_crossover = 85,
-            [FromQuery] int prob_mutation = 10,
-            [FromQuery] int stable_generations = 20,
-            [FromQuery] int max_delay = 48,
-            [FromQuery] string strategy = "multi")
+            [FromQuery] int population_size,
+            [FromQuery] int generations,
+            [FromQuery] int prob_crossover,
+            [FromQuery] int prob_mutation,
+            [FromQuery] int stable_generations,
+            [FromQuery] int max_delay,
+            [FromQuery] string strategy,
+            [FromQuery] double time_limit = 10) // Valor default caso o front não envie
         {
-            // 1. Validações Básicas
             if (string.IsNullOrWhiteSpace(date))
                 return BadRequest(new { error = "O parâmetro 'date' é obrigatório" });
 
-            if (population_size < 2) return BadRequest(new { error = "population_size deve ser >= 2" });
-            if (generations < 1) return BadRequest(new { error = "generations deve ser >= 1" });
-            if (prob_crossover < 0 || prob_crossover > 100) return BadRequest(new { error = "prob_crossover deve ser 0-100" });
-            if (prob_mutation < 0 || prob_mutation > 100) return BadRequest(new { error = "prob_mutation deve ser 0-100" });
-
-            // 2. Construção da URL para o Prolog
-            // Nota: Os nomes dos parâmetros aqui devem bater certo com http_parameters no Prolog
+            // Constroi a URL para chamar o Prolog
             var prologUrl = $"{_prologBaseUrl}/genetic_algorithm?" +
-                $"date={date}&" +
-                $"population_size={population_size}&" +
-                $"generations={generations}&" +
-                $"prob_crossover={prob_crossover}&" +
-                $"prob_mutation={prob_mutation}&" +
-                $"stable_generations={stable_generations}&" +
-                $"max_delay={max_delay}&" +
-                $"strategy={strategy}";
+                            $"date={date}&" +
+                            $"population_size={population_size}&" +
+                            $"generations={generations}&" +
+                            $"prob_crossover={prob_crossover}&" +
+                            $"prob_mutation={prob_mutation}&" +
+                            $"stable_generations={stable_generations}&" +
+                            $"max_delay={max_delay}&" +
+                            $"strategy={strategy}&" +
+                            $"time_limit={time_limit}";
 
-            // 3. Chamada Proxy
-            return await ProxyToProlog(prologUrl);
+            try
+            {
+                // Chama o Prolog
+                var response = await _httpClient.GetAsync(prologUrl);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    return StatusCode((int)response.StatusCode, await response.Content.ReadAsStringAsync());
+                }
+
+                var json = await response.Content.ReadAsStringAsync();
+                return Content(json, "application/json");
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = "Erro ao contactar o servidor Prolog", details = ex.Message });
+            }
         }
 
         /// <summary>
@@ -142,18 +145,23 @@ namespace IartiAPI.Controllers
         [HttpGet("compare_all_algorithms")]
         public async Task<IActionResult> CompareAllAlgorithms(
             [FromQuery] string date,
-            [FromQuery] int ga_population = 50,
-            [FromQuery] int ga_generations = 100)
+            // 1. Nomes corrigidos para bater certo com o Frontend e Prolog
+            [FromQuery] int population_size = 50,
+            [FromQuery] int generations = 100,
+            // 2. Novos parâmetros adicionados (essenciais para a lógica funcionar bem)
+            [FromQuery] double time_limit = 2.0,
+            [FromQuery] string strategy = "multi") 
         {
             if (string.IsNullOrWhiteSpace(date))
                 return BadRequest(new { error = "O parâmetro 'date' é obrigatório" });
 
-            // Assume que existe um endpoint no Prolog ou reutiliza lógica
-            // Se não existir no Prolog, isto dará 404
+            // 3. Construção da URL correta para o Prolog
             var prologUrl = $"{_prologBaseUrl}/compare_all_algorithms?" +
-                $"date={date}&" +
-                $"ga_population={ga_population}&" +
-                $"ga_generations={ga_generations}";
+                            $"date={date}&" +
+                            $"population_size={population_size}&" +
+                            $"generations={generations}&" +
+                            $"time_limit={time_limit}&" +
+                            $"strategy={strategy}";
 
             return await ProxyToProlog(prologUrl);
         }

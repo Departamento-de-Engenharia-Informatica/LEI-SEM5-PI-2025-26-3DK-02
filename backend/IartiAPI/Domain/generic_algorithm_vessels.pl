@@ -1,321 +1,197 @@
-:-dynamic generations/1.
-:-dynamic population/1.
-:-dynamic prob_crossover/1.
-:-dynamic prob_mutation/1.
-:-dynamic maxDelay/1.
-:-dynamic last_best/1.
-:-dynamic g_stable/1.
-:-dynamic gStableMax/1.
+% =========================================================
+%  Módulo: Algoritmo Genético (Versão Adaptada para Integração)
+% =========================================================
 
-% ----------------------------------------------------------------
-% vessel(NavId, Dock, LoadTime, UnloadTime, ETA, ETD).
-% ----------------------------------------------------------------
-vessel(v1, 1, 2, 1, 1, 5).   
-vessel(v2, 2, 3, 1, 2, 7).   
-vessel(v3, 1, 1, 1, 3, 6).   
-vessel(v4, 2, 2, 2, 1, 8).   
-vessel(v5, 1, 1, 2, 2, 5).   
+:- module(generic_algorithm_vessels, [
+    initialize/10
+]).
 
-% ----------------------------------------------------------------
-% Schedule of vessels.
-% ----------------------------------------------------------------
-:-dynamic vessels/1.
+:- use_module(library(random)).
+:- use_module(library(lists)).
 
-% ----------------------------------------------------------------
-% parameters initialization
-% ----------------------------------------------------------------
-initialize(Qtd_generate, Population_size, Qtd_vessels, Prob_crossover, Prob_mutation, Stable, Max, GensDone, Reason):- 
-    (retract(generations(_));true), asserta(generations(Qtd_generate)),
-	(retract(population(_));true), asserta(population(Population_size)),
-	(retract(vessels(_));true), asserta(vessels(Qtd_vessels)),
-	PC is Prob_crossover/100, 
-	(retract(prob_crossover(_));true), 	asserta(prob_crossover(PC)),
-	PM is Prob_mutation/100, 
-	(retract(prob_mutation(_));true), asserta(prob_mutation(PM)),
-	(retract(last_best(_));true), asserta(last_best(999999)),
-	(retract(g_stable(_));true), asserta(g_stable(0)),
-	(retract(gStableMax(_));true), asserta(gStableMax(Stable)),
-	(retract(maxDelay(_));true), asserta(maxDelay(Max)),
-	generate(GensDone, Reason).
+% Parâmetros Dinâmicos
+:- dynamic generations/1.
+:- dynamic population/1.
+:- dynamic prob_crossover/1.
+:- dynamic prob_mutation/1.
+:- dynamic maxDelay/1.
+:- dynamic last_best/1.
+:- dynamic g_stable/1.
+:- dynamic gStableMax/1.
+:- dynamic vessels_count/1.
 
-% ----------------------------------------------------------------
-% Creation of initial population
-% ----------------------------------------------------------------
-generate(GensDone, Reason) :-
-    generate_population(Pop),
-    evaluate_population(Pop,PopValue),
-    order_population(PopValue,PopOrd),
-    generations(NG),
-    generate_generation(0, NG, PopOrd, GensDone, Reason),
-    write('Geracoes feitas: '), write(GensDone), nl,
-    write('Razao do termino: '), write(Reason), nl.
-
-
-generate_population(Pop):-
-    population(PopSize),
-    vessels(NumV),
-    findall(Vessel, 
-        vessel(Vessel,_,_,_,_,_),
-        VesselsList),
-    generate_population(PopSize,VesselsList,NumV,Pop).
-
-generate_population(0,_,_,[]):-!.
-generate_population(PopSize,VesselsList,NumV,[Ind|Rest]):-
-    PopSize1 is PopSize-1,
-    generate_population(PopSize1,VesselsList,NumV,Rest),
-    generate_individual(VesselsList,NumV,Ind),
-    not(member(Ind,Rest)).
+% =========================================================
+%  PREDICADO PRINCIPAL
+% =========================================================
+% initialize(+Generations, +PopSize, +VesselsList, +ProbCross, +ProbMut, +StableGens, +MaxDelay, +TimeLimit, -FinalPop, -StopReason)
+initialize(Generations, PopSize, VesselsList, ProbCross, ProbMut, StableGens, MaxDelay, TimeLimit, FinalResult, StopReason) :-
+    retractall(generations(_)), asserta(generations(Generations)),
+    retractall(population(_)), asserta(population(PopSize)),
     
-generate_individual(_, 0, []) :- !.
-generate_individual([G],1,[G]) :- !.
-generate_individual(VesselsList,NumV,[G|Rest]):-
-    NumTemp is NumV + 1, % to use with random
-    random(1,NumTemp,N),
-    remove(N,VesselsList,G,NewList),
-    NumT1 is NumV-1,
-    generate_individual(NewList,NumT1,Rest).
-
-remove(1,[G|Rest],G,Rest).
-remove(N,[G1|Rest],G,[G1|Rest1]):- N1 is N-1,
-            remove(N1,Rest,G,Rest1).
-            
-% ----------------------------------------------------------------
-% Evaluation of population
-% ----------------------------------------------------------------
-% FALTA IMPLEMENTAR NESTA PARTE
-% ----------------------------------------------------------------
-% SUPORTAR MULTICRANE
-% ----------------------------------------------------------------
-
-evaluate_population([],[]).
-evaluate_population([Ind|Rest],[Ind*V|Rest1]):-
-    evaluate(Ind,V),
-    evaluate_population(Rest,Rest1).
-
-evaluate(Seq,V):- evaluate(Seq,[],V).
-
-evaluate([ ],_,0). 
-evaluate([T|Rest], Docks, V) :-
-    vessel(T, Dock, Load, Unload, ETA, ETD),
-    get_dock_time(Dock, Docks, DockFreeTime),
-    (DockFreeTime < ETA -> StartTime = ETA ; StartTime = DockFreeTime),
-    FinishTime is StartTime + Load + Unload,
-    (FinishTime =< ETD -> Delay = 0 ; Delay is FinishTime - ETD),
-    update_dock_time(Dock, FinishTime, Docks, UpdatedDocks),
-    evaluate(Rest, UpdatedDocks, VRest),
-    V is Delay + VRest.
-
-% ===========================================================================
-% PREDICADOS AUXILIARES (Gestão das Docas)
-% ===========================================================================
-
-% get_dock_time(+DockId, +ListDocks, -Time)
-% Se a doca não estiver na lista, assume-se que está livre no tempo 0.
-get_dock_time(_, [], 0).
-get_dock_time(Dock, [(Dock, Time)|_], Time) :- !.
-get_dock_time(Dock, [_|Rest], Time) :- 
-    get_dock_time(Dock, Rest, Time).
-
-% update_dock_time(+DockId, +NewTime, +CurrentDocks, -NewDocks)
-% Atualiza o tempo da doca se ela existir, ou adiciona-a se for nova.
-update_dock_time(Dock, Time, [], [(Dock, Time)]).
-update_dock_time(Dock, Time, [(Dock, _)|Rest], [(Dock, Time)|Rest]) :- !.
-update_dock_time(Dock, Time, [H|Rest], [H|UpdatedRest]) :- 
-    update_dock_time(Dock, Time, Rest, UpdatedRest).
+    length(VesselsList, NumVessels),
+    retractall(vessels_count(_)), asserta(vessels_count(NumVessels)),
     
-% ----------------------------------------------------------------
-% Order population by fitness to do the crossover and mutation
-% ----------------------------------------------------------------
-
-order_population(PopValue,PopValueOrd):-
-    bsort(PopValue,PopValueOrd).
-
-bsort([X],[X]):-!.
-bsort([X|Xs],Ys):-
-    bsort(Xs,Zs),
-    bchange([X|Zs],Ys).
-
-
-bchange([X],[X]):-!.
-
-bchange([X*VX,Y*VY|L1],[Y*VY|L2]):-
-    VX>VY,!,
-    bchange([X*VX|L1],L2).
-
-bchange([X|L1],[X|L2]):-bchange(L1,L2).
-
-% ----------------------------------------------------------------
-% Generate other solutions with crossover and mutation
-% ----------------------------------------------------------------
-% COISAS EM FALTA NESTA PARTE
-% ----------------------------------------------------------------
-% PRESERVAR INDIVÍDUO COM MENOR DELAY AO FAZER NOVA GERAÇÃO (CROSSOVER ENTRE DELAYS ALTOS)
-% ----------------------------------------------------------------
-
-best_of_population([_Ind*V|_], V).
-
-goal_achieved(Pop) :-
-    member(_Ind*V, Pop),
-    maxDelay(MaxDelay),
-    V =< MaxDelay, !.
+    PC is ProbCross / 100.0,
+    retractall(prob_crossover(_)), asserta(prob_crossover(PC)),
     
-generate_generation(N, NG, Pop, [Pop|GensRest], Reason) :-
-    % Critério 1: objetivo atingido
-    ( goal_achieved(Pop) ->
-        Reason = 'Target delay achieved',
-        GensRest = []
+    PM is ProbMut / 100.0,
+    retractall(prob_mutation(_)), asserta(prob_mutation(PM)),
+    
+    retractall(last_best(_)), asserta(last_best(999999)),
+    retractall(g_stable(_)), asserta(g_stable(0)),
+    retractall(gStableMax(_)), asserta(gStableMax(StableGens)),
+    retractall(maxDelay(_)), asserta(maxDelay(MaxDelay)),
+
+    % Capturar o tempo de início
+    get_time(StartTime),
+
+    generate_population_internal(PopSize, VesselsList, Population),
+    evaluate_population(Population, EvaluatedPop),
+    order_population(EvaluatedPop, SortedPop),
+    
+    % Iniciar Ciclo Evolutivo (Passando StartTime e TimeLimit)
+    evolve(0, Generations, SortedPop, StartTime, TimeLimit, FinalResult, StopReason).
+
+% =========================================================
+%  CICLO EVOLUTIVO (EVOLVE) - TODOS COM 7 ARGUMENTOS
+% =========================================================
+
+% 1. Critério de Paragem: Tempo Excedido
+evolve(_, _, [Best*Fit|_], StartTime, TimeLimit, [Best*Fit], 'Time Limit Reached') :-
+    get_time(Now),
+    Elapsed is Now - StartTime,
+    Elapsed >= TimeLimit, !.
+
+% 2. Critério de Paragem: Atraso alvo atingido (0 ou menor que MaxDelay)
+evolve(_, _, [Best*Fit|_], _, _, [Best*Fit], 'Target delay achieved') :-
+    maxDelay(Max),
+    Fit =< Max, !.
+
+% 3. Critério de Paragem: Máximo de Gerações
+evolve(Gen, MaxGen, [Best*Fit|_], _, _, [Best*Fit], 'Maximum generations reached') :-
+    Gen >= MaxGen, !.
+
+% 4. Passo Recursivo (Note que agora o cabeçalho tem 7 argumentos!)
+evolve(Gen, MaxGen, Population, StartTime, TimeLimit, FinalResult, StopReason) :-
+    Population = [BestGene*BestFit | _],
+    
+    % Verificar Estabilidade
+    check_stability(BestFit, IsStable),
+    (IsStable == true ->
+        FinalResult = [BestGene*BestFit],
+        StopReason = 'Population stabilized'
     ;
-      % Critério 2: população estabilizada
-      best_of_population(Pop, BestVal),
-      last_best(LastBest),
-      g_stable(GSt),
-      ( BestVal =:= LastBest -> GSt1 is GSt + 1 ; GSt1 is 0 ),
-      retractall(last_best(_)), asserta(last_best(BestVal)),
-      retractall(g_stable(_)), asserta(g_stable(GSt1)),
-      gStableMax(S),
-      ( GSt1 >= S ->
-          Reason = 'Population stabilized',
-          GensRest = []
-      ;
-        % Critério 3: número máximo de gerações
-        ( N >= NG ->
-            Reason = 'Maximum number of generations reached',
-            GensRest = []
-        ;
-          % Caso contrário, continuar para próxima geração
-          shuffle_population(Pop, ShuffledPop),
-          crossover(ShuffledPop, NPop1),
-          mutation(NPop1, NPop),
-          evaluate_population(NPop, NPopValue),
-          order_population(NPopValue, NPopOrd),
-          N1 is N + 1,
-          generate_generation(N1, NG, NPopOrd, GensRest, Reason)
-        )
-      )
+        % Criar Nova Geração
+        population(PopSize),
+        
+        % Elitismo: Mantém os 2 melhores
+        ElitismCount = 2,
+        take(ElitismCount, Population, Elites),
+        
+        % Gera o resto via Crossover/Mutação
+        NumParents is PopSize - ElitismCount,
+        
+        shuffle_population(Population, Shuffled),
+        crossover_loop(NumParents, Shuffled, Children),
+        mutation_loop(Children, MutatedChildren),
+        
+        % Juntar Elites + Novos
+        extract_genes(Elites, EliteGenes),
+        append(EliteGenes, MutatedChildren, NewGenGenes),
+        
+        % Avaliar e Ordenar
+        evaluate_population(NewGenGenes, EvalNew),
+        order_population(EvalNew, SortedNew),
+        
+        NextGen is Gen + 1,
+        % Chamada recursiva mantendo o StartTime e TimeLimit
+        evolve(NextGen, MaxGen, SortedNew, StartTime, TimeLimit, FinalResult, StopReason)
     ).
 
+% =========================================================
+%  RESTO DO CÓDIGO (Igual)
+% =========================================================
 
-shuffle_population(Pop, ShuffledPop) :-
-    random_permutation(Pop, ShuffledPop).
+check_stability(CurrentBest, true) :-
+    last_best(Last),
+    CurrentBest =:= Last,
+    g_stable(Count),
+    gStableMax(Limit),
+    NewCount is Count + 1,
+    retractall(g_stable(_)), asserta(g_stable(NewCount)),
+    NewCount >= Limit.
 
+check_stability(CurrentBest, false) :-
+    retractall(last_best(_)), asserta(last_best(CurrentBest)),
+    retractall(g_stable(_)), asserta(g_stable(0)).
 
-generate_crossover_points(P1,P2):- generate_crossover_points1(P1,P2).
+generate_population_internal(0, _, []) :- !.
+generate_population_internal(N, VesselsList, [Ind|Rest]) :-
+    random_permutation(VesselsList, Ind),
+    N1 is N - 1,
+    generate_population_internal(N1, VesselsList, Rest).
 
-generate_crossover_points1(P1,P2):-
-	vessels(N),
-	NTemp is N+1,
-	random(1,NTemp,P11),
-	random(1,NTemp,P21),
-	P11\==P21,!,
-	((P11<P21,!,P1=P11,P2=P21);P1=P21,P2=P11).
-generate_crossover_points1(P1,P2):-
-	generate_crossover_points1(P1,P2).
+evaluate_population([], []).
+evaluate_population([Ind|Rest], [Ind*Fitness|EvalRest]) :-
+    evaluate(Ind, Fitness),
+    evaluate_population(Rest, EvalRest).
 
+evaluate(Schedule, TotalDelay) :-
+    evaluate_recursive(Schedule, [], 0, TotalDelay).
 
-crossover([ ],[ ]).
-crossover([Ind*_],[Ind]).
-crossover([Ind1*_,Ind2*_|Rest],[NInd1,NInd2|Rest1]):-
-	generate_crossover_points(P1,P2),
-	prob_crossover(Pcruz),random(0.0,1.0,Pc),
-	((Pc =< Pcruz,!,
-        cross(Ind1,Ind2,P1,P2,NInd1),
-	  cross(Ind2,Ind1,P1,P2,NInd2))
-	;
-	(NInd1=Ind1,NInd2=Ind2)),
-	crossover(Rest,Rest1).
+evaluate_recursive([], _, TotalDelay, TotalDelay).
+evaluate_recursive([vessel(Dock, _, ETA, ETD, UT, LT)|Rest], DockTimes, CurrentDelay, FinalDelay) :-
+    get_dock_time(Dock, DockTimes, FreeTime),
+    StartTime is max(ETA, FreeTime),
+    EndTime is StartTime + UT + LT,
+    (EndTime > ETD -> Delay is EndTime - ETD ; Delay = 0),
+    NewDelay is CurrentDelay + Delay,
+    update_dock_time(Dock, EndTime, DockTimes, NewDockTimes),
+    evaluate_recursive(Rest, NewDockTimes, NewDelay, FinalDelay).
 
-fillh([ ],[ ]).
+get_dock_time(_, [], 0).
+get_dock_time(Dock, [(Dock, Time)|_], Time) :- !.
+get_dock_time(Dock, [_|Rest], Time) :- get_dock_time(Dock, Rest, Time).
 
-fillh([_|R1],[h|R2]):-
-	fillh(R1,R2).
+update_dock_time(Dock, Time, [], [(Dock, Time)]).
+update_dock_time(Dock, Time, [(Dock, _)|Rest], [(Dock, Time)|Rest]) :- !.
+update_dock_time(Dock, Time, [H|Rest], [H|NewRest]) :- update_dock_time(Dock, Time, Rest, NewRest).
 
-sublist(L1,I1,I2,L):-I1 < I2,!,
-    sublist1(L1,I1,I2,L).
+order_population(Pop, Sorted) :- sort(2, @=<, Pop, Sorted).
 
-sublist(L1,I1,I2,L):-sublist1(L1,I2,I1,L).
+shuffle_population(Pop, Shuffled) :- random_permutation(Pop, Shuffled).
+extract_genes([], []).
+extract_genes([Gene*_|Rest], [Gene|Genes]) :- extract_genes(Rest, Genes).
+take(0, _, []).
+take(N, [H|T], [H|R]) :- N > 0, N1 is N - 1, take(N1, T, R).
 
-sublist1([X|R1],1,1,[X|H]):-!, fillh(R1,H).
+crossover_loop(0, _, []).
+crossover_loop(N, Pop, [Child|Rest]) :-
+    N > 0, random_member(P1*_, Pop), random_member(P2*_, Pop), prob_crossover(PC), random(0.0, 1.0, R),
+    (R =< PC -> cross_wrapper(P1, P2, Child) ; Child = P1),
+    N1 is N - 1, crossover_loop(N1, Pop, Rest).
 
-sublist1([X|R1],1,N2,[X|R2]):-!,N3 is N2 - 1,
-	sublist1(R1,1,N3,R2).
+cross_wrapper(P1, P2, Child) :-
+    length(P1, Len), Len > 1, random(0, Len, CP1), random(0, Len, CP2),
+    Min is min(CP1, CP2), Max is max(CP1, CP2), crossover_order(P1, P2, Min, Max, Child).
+cross_wrapper(P1, _, P1).
 
-sublist1([_|R1],N1,N2,[h|R2]):-N3 is N1 - 1,
-		N4 is N2 - 1,
-		sublist1(R1,N3,N4,R2).
+mutation_loop([], []).
+mutation_loop([Ind|Rest], [Mutated|MutRest]) :-
+    prob_mutation(PM), random(0.0, 1.0, R),
+    (R =< PM -> mutate_swap(Ind, Mutated) ; Mutated = Ind),
+    mutation_loop(Rest, MutRest).
 
-rotate_right(L,K,L1):- vessels(N),
-	T is N - K,
-	rr(T,L,L1).
+mutate_swap(List, Mutated) :-
+    length(List, Len), Len > 1, random(0, Len, I1), random(0, Len, I2), I1 \= I2, swap(List, I1, I2, Mutated).
+mutate_swap(L, L).
 
-rr(0,L,L):-!.
-
-rr(N,[X|R],R2):- N1 is N - 1,
-	append(R,[X],R1),
-	rr(N1,R1,R2).
-
-remove([],_,[]):-!.
-
-remove([X|R1],L,[X|R2]):- not(member(X,L)),!,
-        remove(R1,L,R2).
-
-remove([_|R1],L,R2):-
-    remove(R1,L,R2).
-
-insert([],L,_,L):-!.
-insert([X|R],L,N,L2):-
-    vessels(T),
-   
-    N1 is ((N - 1) mod T) + 1,
-    insert1(X,N1,L,L1),
-    N2 is N + 1,
-    insert(R,L1,N2,L2).
-
-
-insert1(X,1,L,[X|L]):-!.
-insert1(X,N,[Y|L],[Y|L1]):-
-    N1 is N-1,
-    insert1(X,N1,L,L1).
-
-cross(Ind1,Ind2,P1,P2,NInd11):-
-    sublist(Ind1,P1,P2,Sub1),
-    vessels(NumT),
-    R is NumT-P2,
-    rotate_right(Ind2,R,Ind21),
-    remove(Ind21,Sub1,Sub2),
-    P3 is P2 + 1,
-    insert(Sub2,Sub1,P3,NInd1),
-    removeh(NInd1,NInd11).
-
-
-removeh([],[]).
-
-removeh([h|R1],R2):-!,
-    removeh(R1,R2).
-
-removeh([X|R1],[X|R2]):-
-    removeh(R1,R2).
-
-mutation([],[]).
-mutation([Ind|Rest],[NInd|Rest1]):-
-	prob_mutation(Pmut),
-	random(0.0,1.0,Pm),
-	((Pm < Pmut,!,mutacao1(Ind,NInd));NInd = Ind),
-	mutation(Rest,Rest1).
-
-mutacao1(Ind,NInd):-
-	generate_crossover_points(P1,P2),
-	mutacao22(Ind,P1,P2,NInd).
-
-mutacao22([G1|Ind],1,P2,[G2|NInd]):-
-	!, P21 is P2-1,
-	mutacao23(G1,P21,Ind,G2,NInd).
-mutacao22([G|Ind],P1,P2,[G|NInd]):-
-	P11 is P1-1, P21 is P2-1,
-	mutacao22(Ind,P11,P21,NInd).
-
-mutacao23(G1,1,[G2|Ind],G2,[G1|Ind]):-!.
-mutacao23(G1,P,[G|Ind],G2,[G|NInd]):-
-	P1 is P-1,
-	mutacao23(G1,P1,Ind,G2,NInd).
-
-% FALTA APLICAR UM MECANISMO PARA CALCULAR O TEMPO DE COMPUTAÇÃO PARA DEPOIS COMPARAR COM OUTROS MÉTODOS DE SCHEDULE 
+crossover_order(P1, P2, Min, Max, Child) :-
+    sublist_idx(P1, Min, Max, Segment), subtract(P2, Segment, Remaining), fill_child(Remaining, Segment, Min, Child).
+sublist_idx(List, Start, End, Sub) :- findall(X, (between(Start, End, I), nth0(I, List, X)), Sub).
+fill_child(Remaining, Segment, CutPoint, Child) :-
+    length(Prefix, CutPoint), append(Prefix, RestRem, Remaining), append(Prefix, Segment, Temp), append(Temp, RestRem, Child).
+swap(List, I1, I2, Result) :-
+    nth0(I1, List, E1), nth0(I2, List, E2), replace_nth0(List, I1, E2, Temp), replace_nth0(Temp, I2, E1, Result).
+replace_nth0([_|T], 0, X, [X|T]).
+replace_nth0([H|T], I, X, [H|R]) :- I > 0, I1 is I - 1, replace_nth0(T, I1, X, R).
