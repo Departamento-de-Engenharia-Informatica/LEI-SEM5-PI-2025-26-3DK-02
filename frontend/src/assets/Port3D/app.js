@@ -109,12 +109,12 @@ async function startPort3D() {
   addWater(ctx.scene, layout.water);
   addAsphalt(ctx.scene, layout.asphalt);
 
-  const bridgeLength = 300;
+  const bridgeLength = 500;
   const asphaltStartZ = layout.asphalt.position.z + (layout.asphalt.size.z / 2);
 
   addBridge(ctx.scene, {
     length: bridgeLength,
-    width: 16,
+    width: 35,
     position: {
       x: layout.asphalt.position.x,
       y: 0.5,
