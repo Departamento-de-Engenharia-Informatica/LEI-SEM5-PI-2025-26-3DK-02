@@ -93,26 +93,35 @@ export function addWater(scene, water) {
   }
 }
 
+Para resolver o problema da rampa "desligada" que aparece na sua imagem e tornar a ponte mais sólida sem usar ficheiros externos de imagem, vamos focar na geometria correta e no uso de materiais nativos do Three.js que simulam realismo através de propriedades físicas.
+
+  Aqui está o código corrigido para o seu ficheiro ground.js:
+
+JavaScript
+
+import * as THREE from 'three';
+
 export function addBridge(scene, bridge) {
-  console.log('Criando ponte com rampa de acesso...');
+  console.log('Criando ponte corrigida e robusta...');
 
-  const rampLength = 60;
+  const rampLength = 80;
   const mainBridgeLength = bridge.length;
-  const bridgeWidth = 35;
-  const targetHeight = 15;
-  const thickness = 1.5;
+  const bridgeWidth = 45;
+  const targetHeight = 12;
+  const thickness = 2.5;
 
-  const material = new THREE.MeshStandardMaterial({
-    color: 0x444444,
+  const bridgeMaterial = new THREE.MeshStandardMaterial({
+    color: 0x333333,
     roughness: 0.8,
-    metalness: 0.2
+    metalness: 0.1
   });
 
   const rampGeometry = new THREE.BoxGeometry(bridgeWidth, thickness, rampLength);
-  const ramp = new THREE.Mesh(rampGeometry, material);
+  const ramp = new THREE.Mesh(rampGeometry, bridgeMaterial);
 
-  const angle = Math.atan2(targetHeight, rampLength);
+  const angle = -Math.atan2(targetHeight, rampLength);
   ramp.rotation.x = angle;
+
 
   ramp.position.set(
     bridge.position.x,
@@ -120,10 +129,12 @@ export function addBridge(scene, bridge) {
     bridge.position.z + (rampLength / 2)
   );
 
+  ramp.castShadow = true;
+  ramp.receiveShadow = true;
   scene.add(ramp);
 
   const mainGeo = new THREE.BoxGeometry(bridgeWidth, thickness, mainBridgeLength);
-  const mainBridge = new THREE.Mesh(mainGeo, material);
+  const mainBridge = new THREE.Mesh(mainGeo, bridgeMaterial);
 
   mainBridge.position.set(
     bridge.position.x,
@@ -131,19 +142,38 @@ export function addBridge(scene, bridge) {
     bridge.position.z + rampLength + (mainBridgeLength / 2)
   );
 
+  mainBridge.castShadow = true;
+  mainBridge.receiveShadow = true;
   scene.add(mainBridge);
 
-  const pillarGeo = new THREE.BoxGeometry(3, targetHeight + 2, 3);
-  const pillarMat = new THREE.MeshStandardMaterial({ color: 0x333333 });
+  const pillarGeo = new THREE.BoxGeometry(6, targetHeight + 5, 6);
+  const pillarMat = new THREE.MeshStandardMaterial({
+    color: 0x222222,
+    roughness: 0.9
+  });
 
-  const numPillars = 6;
+  const pillarSpacing = 70;
+  const numPillars = Math.floor(mainBridgeLength / pillarSpacing);
+
   for (let i = 0; i <= numPillars; i++) {
     const p = new THREE.Mesh(pillarGeo, pillarMat);
-    const zPos = bridge.position.z + rampLength + (i * (mainBridgeLength / numPillars));
+    const zPos = bridge.position.z + rampLength + (i * pillarSpacing);
 
     p.position.set(bridge.position.x, (targetHeight / 2), zPos);
+    p.castShadow = true;
     scene.add(p);
   }
+
+  const sideWallGeo = new THREE.BoxGeometry(1.5, 3, mainBridgeLength);
+  const sideWallMat = new THREE.MeshStandardMaterial({ color: 0x555555 });
+
+  const leftWall = new THREE.Mesh(sideWallGeo, sideWallMat);
+  leftWall.position.set(bridge.position.x - (bridgeWidth / 2), bridge.position.y + targetHeight + 1, bridge.position.z + rampLength + (mainBridgeLength / 2));
+  scene.add(leftWall);
+
+  const rightWall = new THREE.Mesh(sideWallGeo, sideWallMat);
+  rightWall.position.set(bridge.position.x + (bridgeWidth / 2), bridge.position.y + targetHeight + 1, bridge.position.z + rampLength + (mainBridgeLength / 2));
+  scene.add(rightWall);
 
   return mainBridge;
 }
