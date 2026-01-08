@@ -102,8 +102,6 @@ JavaScript
 import * as THREE from 'three';
 
 export function addBridge(scene, bridge) {
-  console.log('Criando ponte corrigida e robusta...');
-
   const rampLength = 80;
   const mainBridgeLength = bridge.length;
   const bridgeWidth = 45;
@@ -119,13 +117,12 @@ export function addBridge(scene, bridge) {
   const rampGeometry = new THREE.BoxGeometry(bridgeWidth, thickness, rampLength);
   const ramp = new THREE.Mesh(rampGeometry, bridgeMaterial);
 
-  const angle = -Math.atan2(targetHeight, rampLength);
-  ramp.rotation.x = angle;
-
+  const angle = Math.atan2(targetHeight, rampLength);
+  ramp.rotation.x = -angle;
 
   ramp.position.set(
     bridge.position.x,
-    bridge.position.y + (targetHeight / 2),
+    0.5 + (targetHeight / 2),
     bridge.position.z + (rampLength / 2)
   );
 
@@ -138,7 +135,7 @@ export function addBridge(scene, bridge) {
 
   mainBridge.position.set(
     bridge.position.x,
-    bridge.position.y + targetHeight,
+    0.5 + targetHeight,
     bridge.position.z + rampLength + (mainBridgeLength / 2)
   );
 
@@ -146,11 +143,8 @@ export function addBridge(scene, bridge) {
   mainBridge.receiveShadow = true;
   scene.add(mainBridge);
 
-  const pillarGeo = new THREE.BoxGeometry(6, targetHeight + 5, 6);
-  const pillarMat = new THREE.MeshStandardMaterial({
-    color: 0x222222,
-    roughness: 0.9
-  });
+  const pillarGeo = new THREE.BoxGeometry(6, targetHeight + 0.5, 6);
+  const pillarMat = new THREE.MeshStandardMaterial({ color: 0x222222 });
 
   const pillarSpacing = 70;
   const numPillars = Math.floor(mainBridgeLength / pillarSpacing);
@@ -158,22 +152,10 @@ export function addBridge(scene, bridge) {
   for (let i = 0; i <= numPillars; i++) {
     const p = new THREE.Mesh(pillarGeo, pillarMat);
     const zPos = bridge.position.z + rampLength + (i * pillarSpacing);
-
     p.position.set(bridge.position.x, (targetHeight / 2), zPos);
     p.castShadow = true;
     scene.add(p);
   }
-
-  const sideWallGeo = new THREE.BoxGeometry(1.5, 3, mainBridgeLength);
-  const sideWallMat = new THREE.MeshStandardMaterial({ color: 0x555555 });
-
-  const leftWall = new THREE.Mesh(sideWallGeo, sideWallMat);
-  leftWall.position.set(bridge.position.x - (bridgeWidth / 2), bridge.position.y + targetHeight + 1, bridge.position.z + rampLength + (mainBridgeLength / 2));
-  scene.add(leftWall);
-
-  const rightWall = new THREE.Mesh(sideWallGeo, sideWallMat);
-  rightWall.position.set(bridge.position.x + (bridgeWidth / 2), bridge.position.y + targetHeight + 1, bridge.position.z + rampLength + (mainBridgeLength / 2));
-  scene.add(rightWall);
 
   return mainBridge;
 }
