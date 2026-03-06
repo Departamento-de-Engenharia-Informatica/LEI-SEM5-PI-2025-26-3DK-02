@@ -1,8 +1,6 @@
 name: US3.5.1 - Deploy Total (Backend & Frontend)
 
 on:
-  schedule:
-    - cron: '0 */6 * * *'   # 6 em 6 horas
   push:
     branches:
       - main
