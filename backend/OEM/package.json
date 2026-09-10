@@ -56,7 +56,7 @@
     "mongodb": "^4.17.2",
     "mongodb-memory-server": "^11.0.1",
     "mongoose": "^6.1.0",
-    "morgan": "^1.9.1",
+    "morgan": "^1.12.0",
     "nodemon": "^3.0.1",
     "reflect-metadata": "^0.1.13",
     "shallow-equal-object": "^1.1.1",
